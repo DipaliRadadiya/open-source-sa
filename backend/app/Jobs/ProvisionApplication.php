@@ -9,6 +9,7 @@ use App\Jobs\Concerns\ExpiresUniqueLock;
 use App\Jobs\Concerns\TracksActor;
 use App\Models\Application;
 use App\Models\ApplicationRun;
+use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\ApplicationRuns;
@@ -63,6 +64,15 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
      */
     public static function queueOrFail(int $applicationId, ?int $actorId = null): void
     {
+        // Laravel drops a unique job whose lock is held without a word: no error, nothing queued,
+        // and the site would wait in `provisioning` for a run that never comes. Asked first, so
+        // that case fails the site with a reason Retry setup can act on.
+        if (! static::lockFree($applicationId, $actorId)) {
+            static::failNotQueued($applicationId, $actorId);
+
+            return;
+        }
+
         try {
             static::dispatch($applicationId, $actorId);
         } catch (Throwable $e) {
@@ -78,6 +88,71 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
 
             $job->failed($e);
         }
+    }
+
+    /**
+     * Whether a dispatch now would really be queued: free means the lock could be taken (and is
+     * given straight back for the dispatch to take). Unknown (lock store down) counts as free, so
+     * the dispatch runs and its own failure is handled as before.
+     */
+    private static function lockFree(int $applicationId, ?int $actorId): bool
+    {
+        $job = new static($applicationId, $actorId);
+        $lock = new UniqueLock(app(Cache::class));
+
+        try {
+            if (! $lock->acquire($job)) {
+                return false;
+            }
+
+            $lock->release($job);
+        } catch (Throwable) {
+            return true;
+        }
+
+        return true;
+    }
+
+    /** Release a dead run's lock, so the next Retry setup is queued rather than dropped. */
+    public static function releaseLock(int $applicationId): void
+    {
+        try {
+            (new UniqueLock(app(Cache::class)))->release(new static($applicationId));
+        } catch (Throwable) {
+            // The lock store is down; the lock expires on its own.
+        }
+    }
+
+    /** The dispatch would have been dropped: fail the site now, with a reason, instead. */
+    private static function failNotQueued(int $applicationId, ?int $actorId): void
+    {
+        $reference = (string) Str::uuid();
+
+        Log::warning('provisioning not queued: a previous run still holds the lock', [
+            'reference' => $reference,
+            'application_id' => $applicationId,
+        ]);
+
+        $updated = Application::whereKey($applicationId)
+            ->whereIn('status', [ApplicationStatus::Pending->value, ApplicationStatus::Provisioning->value])
+            ->update([
+                'status' => ApplicationStatus::Failed->value,
+                'failed_step' => 'queue',
+                'failed_reason' => 'setup_not_queued',
+                'reference' => $reference,
+            ]);
+
+        if ($updated !== 1) {
+            return;
+        }
+
+        app(ApplicationRuns::class)->failOpen($applicationId, ApplicationRun::INSTALL, 'queue', $reference);
+
+        $application = Application::find($applicationId);
+        app(ActivityLogger::class)->log('application.provision_failed', $application, [
+            'name' => $application?->name,
+            'step' => 'queue',
+        ], actor: $actorId === null ? null : User::find($actorId));
     }
 
     public function handle(ApplicationProvisioner $provisioner, ActivityLogger $activityLogger): void
@@ -101,6 +176,10 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
             'reference' => null,
             'provisioning_started_at' => now(),
         ]);
+
+        // Which process runs it, so a worker that dies mid-install is seen as gone at once
+        // ({@see StrandedProvisioning}) instead of only once this job's time budget has passed.
+        app(Cache::class)->put(self::workerKey($this->applicationId), getmypid(), $this->uniqueFor());
 
         // What Background jobs lists: the row opened at queue time, or a new one for older jobs.
         // Resolved here, not injected, because callers invoke handle() with two services.
@@ -143,7 +222,15 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
                 'name' => $application->name,
                 'step' => $e->step,
             ], actor: $this->actor());
+        } finally {
+            app(Cache::class)->forget(self::workerKey($this->applicationId));
         }
+    }
+
+    /** Cache key holding the process id of the worker running this site's install. */
+    public static function workerKey(int $applicationId): string
+    {
+        return 'application-provision-worker:'.$applicationId;
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Jobs\ProvisionApplication;
 use App\Models\Application;
 use App\Models\ApplicationRun;
 use App\Services\ActivityLogger;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -39,9 +40,35 @@ class StrandedProvisioning
             return false;
         }
 
+        if ($this->workerGone($application)) {
+            return true;
+        }
+
         $deadline = $this->budget->forSiteType($application->site_type) + ProvisionApplication::UNIQUE_LOCK_GRACE;
 
         return $application->provisioning_started_at->lt(now()->subSeconds($deadline));
+    }
+
+    /**
+     * The worker that started this install is no longer running (killed, out of memory, restarted
+     * by an update), so the job died with it. Known at once, rather than after the time budget,
+     * which is half an hour for some types.
+     *
+     * Only when the job recorded its worker ({@see ProvisionApplication::workerKey()}): no record
+     * means it cannot be told, and the time budget decides as before. The worker runs on this
+     * machine, so `/proc` answers; the command line guards against a reused process id.
+     */
+    private function workerGone(Application $application): bool
+    {
+        $pid = Cache::get(ProvisionApplication::workerKey($application->id));
+
+        if (! is_int($pid) || $pid <= 0) {
+            return false;
+        }
+
+        $cmdline = @file_get_contents("/proc/{$pid}/cmdline");
+
+        return $cmdline === false || ! str_contains($cmdline, 'queue:work');
     }
 
     /** Mark it failed if it is stranded. True when it was. */
@@ -67,6 +94,11 @@ class StrandedProvisioning
         if ($updated !== 1) {
             return false;
         }
+
+        // The dead run's lock outlives it by its whole time budget, and a dispatch it blocks is
+        // dropped without a word: Retry setup would answer "accepted" and run nothing.
+        ProvisionApplication::releaseLock($application->id);
+        Cache::forget(ProvisionApplication::workerKey($application->id));
 
         app(ApplicationRuns::class)->failOpen($application->id, ApplicationRun::INSTALL, 'worker', $reference);
 

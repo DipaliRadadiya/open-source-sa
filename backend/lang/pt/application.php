@@ -216,6 +216,7 @@ return [
         'create_admin' => 'Criando a conta de administrador',
         'schedule_cron' => 'Agendando as tarefas em segundo plano',
         'worker' => 'O processo em segundo plano parou',
+        'queue' => 'Colocando a instalação na fila',
     ],
     /*
     | Why provisioning failed, keyed by the `failed_reason` code on the
@@ -232,6 +233,7 @@ return [
     ],
 
     'failure_reason' => [
+'setup_not_queued' => 'A instalação não foi iniciada: uma execução anterior desta aplicação ainda ocupava o seu lugar na fila. Tente a instalação novamente.',
 
         'git_repository_unreachable' => 'O painel não conseguiu obter o repositório. Ele não existe, ou é privado e a conta git deste site não o consegue ler (um site com URL pública não tem conta). Verifique o endereço do repositório e a conta, e faça o deploy de novo.',
 
