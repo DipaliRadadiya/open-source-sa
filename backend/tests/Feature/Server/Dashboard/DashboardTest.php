@@ -50,7 +50,7 @@ function fakeDashboard(): void
             ($cmd[0] ?? '') === 'redis-server' => Process::result(output: 'Redis server v=7.2.4 sha=0'),
             ($cmd[0] ?? '') === 'mysql' => Process::result(output: 'mysql  Ver 8.0.36 for Linux'),
             $cmd === ['ps', '-eo', 'pid=,ppid=,unit=,comm='] => Process::result(output: "    1     0 init.scope systemd\n 1234     1 nginx.service nginx\n 5678     1 mysql.service mysqld\n 4242  4000 session-4.scope sleep\n"),
-            ($cmd[0] ?? '') === 'ps' => Process::result(output: "  PID USER  %CPU %MEM COMMAND\n 9999 panel 99.0  0.1 /usr/bin/ps -eo pid,user:20,%cpu,%mem,args --sort=-%cpu\n 1234 root   5.0  2.1 /usr/sbin/nginx -g daemon off;\n 5678 mysql  3.0 10.5 /usr/sbin/mysqld --defaults-file=/etc/mysql/my.cnf --password=topsecret --api-key abc123\n"),
+            ($cmd[0] ?? '') === 'ps' => Process::result(output: "  PID  PPID USER  %CPU %MEM COMMAND\n 9999  9990 panel 99.0  0.1 /usr/bin/ps -eo pid,ppid,user:20,%cpu,%mem,args --sort=-%cpu\n 1234     1 root   5.0  2.1 /usr/sbin/nginx -g daemon off;\n 5678     1 mysql  3.0 10.5 /usr/sbin/mysqld --defaults-file=/etc/mysql/my.cnf --password=topsecret --api-key abc123\n"),
             default => Process::result(exitCode: 0),
         };
     });
@@ -115,7 +115,7 @@ it('returns the server process table', function () {
         ->assertJsonMissing(['pid' => 9999]);
 
     Process::assertRan(fn ($process) => $process->command === [
-        'ps', '-eo', 'pid,user:20,%cpu,%mem,args', '--sort=-%cpu',
+        'ps', '-eo', 'pid,ppid,user:20,%cpu,%mem,args', '--sort=-%cpu',
     ]);
 });
 
@@ -139,7 +139,7 @@ it('offers Stop on an ordinary process', function () {
     Process::fake(function ($process) {
         return match ($process->command) {
             ['ps', '-eo', 'pid=,ppid=,unit=,comm='] => Process::result(output: " 4242  4000 session-4.scope sleep\n"),
-            default => Process::result(output: "  PID USER %CPU %MEM COMMAND\n 4242 deploy 1.0 0.1 sleep 600\n"),
+            default => Process::result(output: "  PID  PPID USER %CPU %MEM COMMAND\n 4242  4000 deploy 1.0 0.1 sleep 600\n"),
         };
     });
 
@@ -153,7 +153,7 @@ it('does not offer Stop on a process that exited between the two reads', functio
     Process::fake(function ($process) {
         return match ($process->command) {
             ['ps', '-eo', 'pid=,ppid=,unit=,comm='] => Process::result(output: " 1     0 init.scope systemd\n"),
-            default => Process::result(output: "  PID USER %CPU %MEM COMMAND\n 4242 deploy 1.0 0.1 sleep 600\n"),
+            default => Process::result(output: "  PID  PPID USER %CPU %MEM COMMAND\n 4242  4000 deploy 1.0 0.1 sleep 600\n"),
         };
     });
 
@@ -233,4 +233,37 @@ it('denies a user without the dashboard permission', function () {
 
     $this->withHeader('Authorization', "Bearer {$token}")
         ->getJson('/api/server/facts')->assertForbidden();
+});
+
+/*
+ * The panel's own scheduled commands (and what they start) showed up in the list every minute,
+ * and counted in the total; only this list's own `ps` was hidden.
+ */
+it('leaves the panel\'s own housekeeping out of the list and the total', function () {
+    config(['server.panel_account' => 'panel']);
+    Process::fake(function ($process) {
+        return match ($process->command) {
+            ['ps', '-eo', 'pid=,ppid=,unit=,comm='] => Process::result(output: " 4242  4000 session-4.scope sleep\n 700  1 panel-queue.service php8.4\n 900 700 panel-queue.service npm\n"),
+            default => Process::result(output: implode("\n", [
+                '  PID  PPID USER   %CPU %MEM COMMAND',
+                '  500     1 panel   9.0  0.5 /usr/bin/php8.4 /var/www/panel/backend/artisan schedule:run',
+                '  501   500 panel   1.0  0.1 sh -c \'/usr/bin/php8.4 artisan backups:run-due > /dev/null 2>&1\'',
+                '  502   501 panel   3.0  0.4 /usr/bin/php8.4 artisan backups:run-due',
+                '  503   502 root    0.5  0.1 sudo -n ufw status',
+                '  504   503 root    0.5  0.1 /usr/bin/python3 /usr/sbin/ufw status',
+                '  505     1 panel   2.0  0.3 /usr/bin/php8.4 /var/www/panel/backend/artisan server:sample-metrics',
+                '  700     1 panel   1.0  0.9 /usr/bin/php8.4 /var/www/panel/backend/artisan queue:work --queue=high,default',
+                '  900   700 apps   40.0  5.0 npm install n8n@latest',
+                ' 4242  4000 deploy  1.0  0.1 sleep 600',
+                // Another account running a Laravel app's own artisan is the user's workload.
+                ' 4300     1 deploy  1.0  0.1 php artisan schedule:run',
+            ])."\n"),
+        };
+    });
+
+    $response = $this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson('/api/server/processes')->assertOk();
+
+    expect(collect($response->json('processes'))->pluck('pid')->sort()->values()->all())->toBe([700, 900, 4242, 4300])
+        ->and($response->json('meta.total'))->toBe(4);
 });

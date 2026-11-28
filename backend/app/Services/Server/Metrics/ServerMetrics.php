@@ -10,6 +10,7 @@ use App\Services\Server\HostCpus;
 use App\Services\Server\ProcessKiller;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerPublicIp;
+use App\Services\Server\SystemUsers\HomeDirectoryAccess;
 use App\Support\Bytes;
 use App\Support\CommandRedactor;
 use Illuminate\Support\Facades\Cache;
@@ -37,6 +38,7 @@ class ServerMetrics
         private ServerCapabilities $capabilities,
         private DatabaseManager $databases,
         private ProcessKiller $killer,
+        private HomeDirectoryAccess $homeAccess,
     ) {}
 
     /**
@@ -174,7 +176,7 @@ class ServerMetrics
         $limit = (int) config('server.metrics.processes_limit', 25);
 
         $output = $this->serverOps->run(
-            ['ps', '-eo', 'pid,user:20,%cpu,%mem,args', '--sort=-%cpu'],
+            ['ps', '-eo', 'pid,ppid,user:20,%cpu,%mem,args', '--sort=-%cpu'],
             ['feature' => 'dashboard', 'op' => 'processes'],
         )->output();
 
@@ -182,11 +184,23 @@ class ServerMetrics
         $total = 0;
         $placement = null;
 
+        $rows = [];
         foreach (array_slice(preg_split('/\r?\n/', trim($output)) ?: [], 1) as $line) {
-            $parts = preg_split('/\s+/', trim($line), 5);
-            if (count($parts) < 5 || $this->isProcessProbe($parts[4])) {
+            $parts = preg_split('/\s+/', trim($line), 6);
+            if (count($parts) === 6) {
+                $rows[] = $parts;
+            }
+        }
+
+        $hidden = $this->panelOwnProcesses($rows);
+
+        foreach ($rows as $parts) {
+            if (isset($hidden[(int) $parts[0]])) {
                 continue;
             }
+
+            // Column order as before: pid, user, cpu, mem, args.
+            $parts = [$parts[0], $parts[2], $parts[3], $parts[4], $parts[5]];
 
             // Counted before the limit is applied, and only for rows that
             // would have been shown (the probe row is excluded).
@@ -293,9 +307,49 @@ class ServerMetrics
 
         return array_slice($arguments, 1) === [
             '-eo',
-            'pid,user:20,%cpu,%mem,args',
+            'pid,ppid,user:20,%cpu,%mem,args',
             '--sort=-%cpu',
         ];
+    }
+
+    /**
+     * The panel's own housekeeping, by pid: this list's `ps`, the artisan commands the panel account
+     * runs on a schedule (`schedule:run`, `backups:run-due`, the metrics samplers) and everything
+     * they start (`sudo ufw status` and the like). Not the user's workload, and they come and go
+     * every minute, so they are left out of the list and the total.
+     *
+     * The queue worker stays: it is long-lived, and what it runs (a site install, an npm build) is
+     * work the user started and may need to see.
+     *
+     * @param  list<array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string}>  $rows
+     * @return array<int, true>
+     */
+    private function panelOwnProcesses(array $rows): array
+    {
+        $panel = $this->homeAccess->panelAccount();
+        $hidden = [];
+
+        foreach ($rows as [$pid, , $user, , , $args]) {
+            $housekeeping = $panel !== '' && $user === $panel
+                && preg_match('/(^|[\s\/])artisan\s+(?!queue:work\b)[a-z][\w:-]*/', $args) === 1;
+
+            if ($housekeeping || $this->isProcessProbe($args)) {
+                $hidden[(int) $pid] = true;
+            }
+        }
+
+        // Their children, and theirs: `ps` is sorted by CPU, not as a tree, so until nothing changes.
+        do {
+            $before = count($hidden);
+
+            foreach ($rows as [$pid, $ppid]) {
+                if (isset($hidden[(int) $ppid])) {
+                    $hidden[(int) $pid] = true;
+                }
+            }
+        } while (count($hidden) !== $before);
+
+        return $hidden;
     }
 
     // ---- usage breakdowns (total / used / free / percent) ----
