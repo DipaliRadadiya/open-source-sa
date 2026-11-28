@@ -233,7 +233,7 @@ return [
     ],
 
     'failure_reason' => [
-'setup_not_queued' => 'L\'installation n\'a pas démarré : une exécution précédente de cette application occupait encore sa place dans la file d\'attente. Relancez l\'installation.',
+        'setup_not_queued' => 'L\'installation n\'a pas démarré : une exécution précédente de cette application occupait encore sa place dans la file d\'attente. Relancez l\'installation.',
 
         'git_repository_unreachable' => 'Le panneau n\'a pas pu récupérer le dépôt. Il n\'existe pas, ou il est privé et le compte git de ce site ne peut pas le lire (un site sur une URL publique n\'a pas de compte). Vérifiez l\'adresse du dépôt et le compte, puis déployez à nouveau.',
 
