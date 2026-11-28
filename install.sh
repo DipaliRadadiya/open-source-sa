@@ -4388,8 +4388,19 @@ location ^~ /sanctum {
 SANCTUM
     fi
 
+    # The panel's own traffic (its screens' API calls, Central's) in a file of its own. Left to the
+    # default it filled /var/log/nginx/access.log, the log the Logs screen shows for the sites.
+    # In this snippet because every panel server block includes it, port 80 and 443 alike; the
+    # web snippet carries it too only when it has a server block of its own (two hostnames), or a
+    # single-host request would be logged twice.
+    local panel_access_log="access_log /var/log/nginx/${PANEL_SLUG}-access.log;"
+    local web_access_log=""
+    (( SINGLE_HOST )) || web_access_log="$panel_access_log"
+
     cat >"$api_locations" <<NGINX
 # Managed by the Control panel installer.
+${panel_access_log}
+
 # Bounds one request, not one upload: files of any size go through the
 # resumable chunked endpoint, which sends a chunk per request. This never has
 # to grow to accommodate bigger files.
@@ -4433,6 +4444,8 @@ NGINX
 
     cat >"$panel_locations" <<NGINX
 # Managed by the Control panel installer.
+${web_access_log}
+
 # Hashed, immutable assets served straight off disk — Next's standalone output
 # does not serve them, and round-tripping them through Node is wasted work.
 location /_next/static/ {

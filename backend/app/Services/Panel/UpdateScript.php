@@ -45,6 +45,7 @@ class UpdateScript
         'frontend_build',
         'configure_frontend_unit',
         'configure_ols_webadmin',
+        'configure_panel_access_log',
         'restart_services',
         'maintenance_off',
         'health_check',
@@ -494,6 +495,12 @@ class UpdateScript
         # (graceful); nothing to do on nginx or Apache. Never fatal.
         note configure_ols_webadmin
         {$run}{$php} {$backend}/artisan panel:ols-webadmin || echo "WARNING: WebAdmin console still listens on every address; run 'artisan panel:ols-webadmin' as root"
+
+        # The panel's own nginx traffic filled /var/log/nginx/access.log, the sites' log on the Logs
+        # screen, on servers installed before install.sh gave it a file of its own. Root; tests the
+        # config and puts the snippets back if nginx refuses. Nothing to do on Apache or OLS. Never fatal.
+        note configure_panel_access_log
+        {$run}{$php} {$backend}/artisan panel:nginx-access-log || echo "WARNING: the panel still logs to nginx's access.log; run 'artisan panel:nginx-access-log' as root"
 
         note restart_services
         # The checkout keeps the same backend path. A graceful reload can keep

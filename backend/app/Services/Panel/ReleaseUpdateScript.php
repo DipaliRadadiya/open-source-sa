@@ -259,6 +259,11 @@ class ReleaseUpdateScript
         # as configure_ols_webadmin does in the legacy flow. Never fatal.
         {$run}{$php} {$newBackend}/artisan panel:ols-webadmin || echo "WARNING: WebAdmin console still listens on every address; run 'artisan panel:ols-webadmin' as root"
 
+        # The panel's own nginx traffic filled /var/log/nginx/access.log, the sites' log on the Logs
+        # screen, on servers installed before install.sh gave it a file of its own. Root; tests the
+        # config and puts the snippets back if nginx refuses. Nothing to do on Apache or OLS. Never fatal.
+        {$run}{$php} {$newBackend}/artisan panel:nginx-access-log || echo "WARNING: the panel still logs to nginx's access.log; run 'artisan panel:nginx-access-log' as root"
+
         # ---- Past here, failures are visible to users.
 
         # Reconcile only after the build-only safe region, against the live
