@@ -59,6 +59,11 @@ return [
      */
     'node_bin_dir' => env('PANEL_NODE_BIN_DIR', '/opt/fnm/aliases/default/bin'),
 
+    // The panel's slug: names its nginx snippets and site file (install.sh's PANEL_SLUG).
+    'slug' => env('PANEL_SLUG', 'panel'),
+    'nginx_snippet_dir' => env('PANEL_NGINX_SNIPPET_DIR', '/etc/nginx/snippets'),
+    'nginx_sites_dir' => env('PANEL_NGINX_SITES_DIR', '/etc/nginx/sites-available'),
+
     /*
      * Units the update reloads/restarts. install.sh names them from the panel slug; set these
      * too if the slug was changed.
