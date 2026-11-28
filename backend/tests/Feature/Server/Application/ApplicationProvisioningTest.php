@@ -12,6 +12,7 @@ use App\Services\ActivityLogger;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\ProvisioningBudget;
 use App\Services\Server\Applications\StrandedProvisioning;
+use App\Services\Server\Php\MemoryBudget;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
@@ -62,6 +63,65 @@ function provisionHeaders(): array
 {
     return ['Authorization' => 'Bearer '.test()->token];
 }
+
+/*
+ * A new site got 20 workers of 256M (5 GB at the limit) whatever the server, so a 2 GB server was
+ * over-committed by its first site.
+ */
+describe('a new PHP site\'s worker count', function () {
+    function serverWithMemory(int $bytes): void
+    {
+        app()->instance(MemoryBudget::class, new class($bytes) extends MemoryBudget
+        {
+            public function __construct(private int $bytes) {}
+
+            public function totalMemoryBytes(): int
+            {
+                return $this->bytes;
+            }
+        });
+    }
+
+    it('follows the server\'s memory', function (int $megabytes, ?int $workers) {
+        Process::fake();
+        serverWithMemory($megabytes * 1024 * 1024);
+        $app = makeApp();
+
+        app(ApplicationProvisioner::class)->provision($app, skipInstaller: true);
+
+        expect(ApplicationPhpSettings::where('application_id', $app->id)->value('pm_max_children'))->toBe($workers);
+    })->with([
+        '2 GB' => [1990, 2],
+        // What a "4 GB" server reports: still the 4 GB size, not the small one.
+        '4 GB' => [3910, 6],
+        '8 GB' => [7960, 12],
+        '16 GB' => [16000, 12],
+        // Unknown: the default stays.
+        'unknown' => [0, null],
+    ]);
+
+    it('leaves a clone with its source\'s workers', function () {
+        Process::fake();
+        serverWithMemory(1990 * 1024 * 1024);
+        $app = makeApp();
+        ApplicationPhpSettings::create(['application_id' => $app->id, 'pm_max_children' => 30]);
+
+        app(ApplicationProvisioner::class)->provision($app, skipInstaller: true);
+
+        expect(ApplicationPhpSettings::where('application_id', $app->id)->value('pm_max_children'))->toBe(30);
+    });
+
+    it('does not change an existing site still on the default', function () {
+        Process::fake();
+        serverWithMemory(1990 * 1024 * 1024);
+        $app = makeApp();
+        ApplicationPhpSettings::create(['application_id' => $app->id]);
+
+        app(ApplicationProvisioner::class)->provision($app, skipInstaller: true);
+
+        expect(ApplicationPhpSettings::where('application_id', $app->id)->value('pm_max_children'))->toBeNull();
+    });
+});
 
 it('creates the directory, writes a tested config and reloads', function () {
     Process::fake();

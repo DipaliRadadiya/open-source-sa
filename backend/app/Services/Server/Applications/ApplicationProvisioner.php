@@ -11,6 +11,7 @@ use App\Jobs\MeasureApplicationSize;
 use App\Models\Application;
 use App\Models\ApplicationPhpSettings;
 use App\Services\Server\Docker\DockerResources;
+use App\Services\Server\Php\MemoryBudget;
 use App\Services\Server\Php\PoolManager;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
@@ -288,6 +289,13 @@ class ApplicationProvisioner
                 // source's row already saved, so `exists` tells the two apart.
                 if (! $settings->exists) {
                     $settings->open_basedir_enabled = true;
+
+                    // Sized to the server, so a new site does not start over-committed (20 workers
+                    // of 256M on a 2 GB server). Only a new site: a clone keeps its source's, and an
+                    // existing site keeps what it runs with.
+                    $settings->pm_max_children ??= ApplicationPhpSettings::workersForMemory(
+                        app(MemoryBudget::class)->totalMemoryBytes(),
+                    );
                 }
 
                 $settings->save();

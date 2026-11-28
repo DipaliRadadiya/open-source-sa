@@ -142,6 +142,29 @@ class ApplicationPhpSettings extends Model
         return $values;
     }
 
+    /**
+     * The worker count a new site starts with on a server of this size: the Low traffic, Balanced
+     * and High traffic presets (2, 6, 12), 256M each.
+     *
+     * The default of 20 is 5 GB at the limit, more than a 2 or 4 GB server has. Cut at 3.5 and 7.5
+     * GB rather than 4 and 8: a "4 GB" server reports about 3.8 GB of MemTotal, and would otherwise
+     * be treated as the smaller size. Null when the size is unknown: the default stays.
+     */
+    public static function workersForMemory(int $totalBytes): ?int
+    {
+        if ($totalBytes <= 0) {
+            return null;
+        }
+
+        $gigabytes = $totalBytes / 1024 ** 3;
+
+        return match (true) {
+            $gigabytes < 3.5 => 2,
+            $gigabytes < 7.5 => 6,
+            default => 12,
+        };
+    }
+
     /** Worst-case memory for this site: every worker running at its limit (what the OOM killer reacts to). */
     public function memoryCeilingBytes(): int
     {
