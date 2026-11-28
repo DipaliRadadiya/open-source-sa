@@ -82,6 +82,12 @@ class ProvisioningFailedException extends Exception
             }
         }
 
+        // git, run as the site user, cannot write the folder it deploys into: a folder the site user
+        // does not own. git's wording: `<path>/.git: Permission denied`.
+        if ($step === 'init' && str_contains($result->output()."\n".$result->errorOutput(), 'Permission denied')) {
+            return 'git_folder_not_writable';
+        }
+
         // A native addon needed compiling and this server has no compiler.
         // Checked before the exit status because npm exits 1, which says nothing on its own;
         // node-gyp's "not found: make" is unambiguous. Worth naming because npm buries that line

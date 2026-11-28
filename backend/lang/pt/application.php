@@ -234,6 +234,7 @@ return [
     'failure_reason' => [
 
         'git_repository_unreachable' => 'O painel não conseguiu obter o repositório. Ele não existe, ou é privado e a conta git deste site não o consegue ler (um site com URL pública não tem conta). Verifique o endereço do repositório e a conta, e faça o deploy de novo.',
+        'git_folder_not_writable' => 'O utilizador do site não conseguiu escrever na pasta onde o código é implementado, por isso o git não pôde começar. Tente a instalação novamente; se falhar outra vez, verifique se a pasta da aplicação pertence ao seu utilizador de sistema.',
 
         'git_branch_missing' => 'O branch que este site publica não existe no repositório. Escolha um branch existente nas definições de deploy e faça o deploy de novo.',
 

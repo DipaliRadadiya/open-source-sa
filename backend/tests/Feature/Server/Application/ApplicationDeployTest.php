@@ -194,9 +194,24 @@ it('says why the fetch failed, in words', function (string $stderr, ?string $rea
     'something else' => ["error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly\n", null],
 ]);
 
+it('says the folder is not writable when git init is refused', function () {
+    // git runs as the site user; a folder it does not own failed as a bare "failed at init".
+    Process::fake(fn ($process) => match (true) {
+        in_array('init', $process->command, true) => Process::result(errorOutput: "/home/deploy/app/public_html/.git: Permission denied\n", exitCode: 1),
+        default => Process::result(exitCode: 0),
+    });
+
+    $app = gitApp();
+    runDeploy($app);
+
+    $app->refresh();
+    expect($app->failed_step)->toBe('init')
+        ->and($app->failed_reason)->toBe('git_folder_not_writable');
+});
+
 it('has the fetch reasons translated in every locale', function () {
     foreach (['en', 'es', 'de', 'fr', 'pt', 'ja', 'ru', 'hi'] as $locale) {
-        foreach (['git_repository_unreachable', 'git_branch_missing'] as $reason) {
+        foreach (['git_repository_unreachable', 'git_branch_missing', 'git_folder_not_writable'] as $reason) {
             expect(__("application.failure_reason.{$reason}", [], $locale))->not->toBe("application.failure_reason.{$reason}");
         }
     }
