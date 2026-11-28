@@ -3,6 +3,7 @@
 namespace App\Services\Server\Applications;
 
 use App\Exceptions\Server\Application\ProvisioningFailedException;
+use App\Exceptions\Server\Setting\SettingOperationException;
 use App\Models\Application;
 use App\Models\Worker;
 use App\Services\Git\GitProviderManager;
@@ -590,9 +591,11 @@ class GitDeployer
             throw new ProvisioningFailedException('script', $reference, 'script_php_missing');
         }
 
+        $nodePath = $this->packageManagersReady($application, $body);
+
         $script = implode("\n", [
             'set -e',
-            $this->nodePath($application),
+            $nodePath,
             $this->phpPath($application),
             'cd '.escapeshellarg($documentRoot),
             $this->expand($body, $application, $documentRoot),
@@ -823,6 +826,43 @@ class GitDeployer
      * Written into the shell command, not the environment: how much of that survives `runuser`
      * depends on its configuration.
      */
+    /**
+     * Install the package managers this script calls (pnpm, yarn, bun) into the Node it runs on, and
+     * return the PATH line for that Node.
+     *
+     * A fresh server has only npm, so choosing pnpm failed with "pnpm: not found" at the script.
+     * Asked of the script itself, not the recorded choice: the user can edit it. A site with no
+     * pinned Node runs the default version, whose own folder holds what is installed into it;
+     * `/usr/local/bin` links only node, npm and npx, so that folder goes on PATH too.
+     *
+     * @throws ProvisioningFailedException
+     */
+    private function packageManagersReady(Application $application, string $body): string
+    {
+        preg_match_all('/(?<![\w\/.-])(pnpm|yarn|bun)(?=[\s;&|)]|$)/m', $body, $matches);
+        $managers = array_values(array_unique($matches[1]));
+
+        if ($managers === []) {
+            return $this->nodePath($application);
+        }
+
+        $version = filled($application->node_version) ? (string) $application->node_version : $this->node->default();
+
+        if ($version === null) {
+            return $this->nodePath($application);
+        }
+
+        try {
+            foreach ($managers as $manager) {
+                $this->node->ensurePackageManager($version, $manager);
+            }
+        } catch (SettingOperationException $e) {
+            throw new ProvisioningFailedException('script', $e->reference, 'package_manager_unavailable');
+        }
+
+        return 'export PATH='.escapeshellarg(dirname($this->node->binaryPath($version))).':"$PATH"; ';
+    }
+
     private function nodePath(Application $application): string
     {
         if (blank($application->node_version)) {

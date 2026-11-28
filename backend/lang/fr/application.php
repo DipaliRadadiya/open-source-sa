@@ -237,6 +237,8 @@ return [
 
         'git_repository_unreachable' => 'Le panneau n\'a pas pu récupérer le dépôt. Il n\'existe pas, ou il est privé et le compte git de ce site ne peut pas le lire (un site sur une URL publique n\'a pas de compte). Vérifiez l\'adresse du dépôt et le compte, puis déployez à nouveau.',
         'git_folder_not_writable' => 'L\'utilisateur du site n\'a pas pu écrire dans le dossier où le code est déployé, donc git n\'a pas pu démarrer. Relancez l\'installation ; si elle échoue encore, vérifiez que le dossier de l\'application appartient à son utilisateur système.',
+        'npm_ci_no_lockfile' => 'Le dépôt n\'a pas de package-lock.json, donc npm ne peut pas l\'installer. Il a été préparé avec un autre gestionnaire de paquets : choisissez celui qui correspond à son fichier de verrouillage (pnpm-lock.yaml : pnpm, yarn.lock : yarn, bun.lock : bun) dans les réglages du déploiement, puis redéployez.',
+        'package_manager_unavailable' => 'Le gestionnaire de paquets utilisé par le script de déploiement n\'a pas pu être installé sur ce serveur. Vérifiez l\'accès Internet du serveur, puis redéployez.',
 
         'git_branch_missing' => 'La branche que ce site déploie n\'existe pas dans le dépôt. Choisissez une branche existante dans les paramètres de déploiement, puis déployez à nouveau.',
 

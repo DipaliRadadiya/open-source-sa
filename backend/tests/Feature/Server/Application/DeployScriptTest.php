@@ -389,3 +389,122 @@ describe('v7 {PHPxx} variables', function () {
         expect(scriptCommand())->toContain("\nphp artisan migrate --force");
     });
 });
+
+/*
+ * A fresh server has only npm (Node 25+ no longer ships corepack), so a deploy script calling
+ * pnpm, yarn or bun failed at the script with "pnpm: not found" and no reason.
+ */
+describe('package managers other than npm', function () {
+    /** Fake a server where `$installed` package managers exist in each Node version folder. */
+    function fakeNode(array $installed = [], string $fnmList = '', bool $installFails = false): void
+    {
+        test()->installs = collect();
+
+        Process::fake(function ($process) use (&$installed, $fnmList, $installFails) {
+            $command = $process->command;
+
+            if (($answer = fakeGitRemoteAnswer($process)) !== null) {
+                return $answer;
+            }
+
+            if ($command[0] === 'test' && $command[1] === '-x') {
+                return Process::result(exitCode: in_array(basename($command[2]), $installed, true) ? 0 : 1);
+            }
+
+            if (str_ends_with((string) $command[0], 'fnm') || in_array('list', $command, true) && str_contains(implode(' ', $command), 'fnm')) {
+                return Process::result(output: $fnmList);
+            }
+
+            if ($command[0] === 'env' && in_array('-g', $command, true)) {
+                test()->installs->push(end($command).' into '.dirname((string) $command[2]));
+
+                if (! $installFails) {
+                    $installed[] = explode('@', (string) end($command))[0];
+                }
+
+                return Process::result(exitCode: $installFails ? 1 : 0);
+            }
+
+            return Process::result(exitCode: 0);
+        });
+    }
+
+    /** The global installs the fake saw, as "<package> into <bin folder>". */
+    function globalInstalls(): array
+    {
+        return test()->installs->all();
+    }
+
+    it('installs pnpm into the site\'s Node version before the script calls it', function () {
+        fakeNode();
+        test()->application->update(['node_version' => '24.11.1', 'deploy_script' => "pnpm install --frozen-lockfile\npnpm build"]);
+
+        deployNow();
+
+        expect(globalInstalls())->toBe(['pnpm@12 into /opt/fnm/node-versions/v24.11.1/installation/bin'])
+            ->and(scriptCommand())->toContain("export PATH='/opt/fnm/node-versions/v24.11.1/installation/bin'");
+    });
+
+    it('installs yarn and bun the same way', function (string $manager, string $package) {
+        fakeNode();
+        test()->application->update(['node_version' => '24.11.1', 'deploy_script' => "{$manager} install"]);
+
+        deployNow();
+
+        expect(globalInstalls())->toBe(["{$package} into /opt/fnm/node-versions/v24.11.1/installation/bin"]);
+    })->with([['yarn', 'yarn@1'], ['bun', 'bun@1']]);
+
+    it('leaves one that is already installed alone', function () {
+        fakeNode(installed: ['pnpm']);
+        test()->application->update(['node_version' => '24.11.1', 'deploy_script' => 'pnpm install']);
+
+        deployNow();
+
+        expect(globalInstalls())->toBe([]);
+    });
+
+    it('installs nothing for a script that only uses npm, or only names a lock file', function () {
+        fakeNode();
+        test()->application->update(['node_version' => '24.11.1', 'deploy_script' => "test -f bun.lockb || npm ci\nnpm run build"]);
+
+        deployNow();
+
+        expect(globalInstalls())->toBe([]);
+    });
+
+    it('uses the server default Node for a site that pinned none, and puts it on PATH', function () {
+        // `/usr/local/bin` links only node, npm and npx, so pnpm in the default version's folder
+        // is not found unless that folder is on PATH.
+        fakeNode(fnmList: "* v26.13.1 default\n");
+        test()->application->update(['node_version' => null, 'deploy_script' => 'pnpm install']);
+
+        deployNow();
+
+        expect(globalInstalls())->toBe(['pnpm@12 into /opt/fnm/node-versions/v26.13.1/installation/bin'])
+            ->and(scriptCommand())->toContain("export PATH='/opt/fnm/node-versions/v26.13.1/installation/bin'");
+    });
+
+    it('says the package manager could not be installed, instead of running the script', function () {
+        fakeNode(installFails: true);
+        test()->application->update(['node_version' => '24.11.1', 'deploy_script' => 'pnpm install']);
+
+        deployNow();
+
+        expect(test()->application->fresh()->failed_step)->toBe('script')
+            ->and(test()->application->fresh()->failed_reason)->toBe('package_manager_unavailable');
+    });
+});
+
+it('explains an npm ci refused for having no package-lock.json', function () {
+    // The form preselects npm; a repository set up with pnpm or yarn has no package-lock.json.
+    Process::fake(fn ($process) => fakeGitRemoteAnswer($process) ?? (
+        in_array('runuser', $process->command, true) && str_contains((string) end($process->command), 'npm ci')
+            ? Process::result(errorOutput: "npm error code EUSAGE\nnpm error The `npm ci` command can only install with an existing package-lock.json or\n", exitCode: 1)
+            : Process::result(exitCode: 0)
+    ));
+    test()->application->update(['deploy_script' => "npm ci\nnpm run build --if-present"]);
+
+    deployNow();
+
+    expect(test()->application->fresh()->failed_reason)->toBe('npm_ci_no_lockfile');
+});

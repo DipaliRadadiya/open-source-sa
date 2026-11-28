@@ -237,6 +237,8 @@ return [
 
         'git_repository_unreachable' => 'Das Panel konnte das Repository nicht abrufen. Es existiert nicht, oder es ist privat und das Git-Konto dieser Website kann es nicht lesen (eine Website mit öffentlicher URL hat kein Konto). Prüfen Sie die Repository-Adresse und das Konto und deployen Sie erneut.',
         'git_folder_not_writable' => 'Der Site-Benutzer konnte nicht in den Ordner schreiben, in den der Code bereitgestellt wird, daher konnte git nicht starten. Einrichtung erneut versuchen; schlägt sie wieder fehl, prüfen, ob der Anwendungsordner seinem Systembenutzer gehört.',
+        'npm_ci_no_lockfile' => 'Das Repository hat keine package-lock.json, daher kann npm es nicht installieren. Es wurde mit einem anderen Paketmanager eingerichtet: in den Bereitstellungseinstellungen den passenden zur Lock-Datei wählen (pnpm-lock.yaml: pnpm, yarn.lock: yarn, bun.lock: bun) und erneut bereitstellen.',
+        'package_manager_unavailable' => 'Der Paketmanager, den das Bereitstellungsskript verwendet, konnte auf diesem Server nicht installiert werden. Internetzugang des Servers prüfen und erneut bereitstellen.',
 
         'git_branch_missing' => 'Der Branch, den diese Website deployt, existiert im Repository nicht. Wählen Sie in den Deployment-Einstellungen einen vorhandenen Branch und deployen Sie erneut.',
 

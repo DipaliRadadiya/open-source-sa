@@ -237,6 +237,8 @@ return [
 
         'git_repository_unreachable' => 'O painel não conseguiu obter o repositório. Ele não existe, ou é privado e a conta git deste site não o consegue ler (um site com URL pública não tem conta). Verifique o endereço do repositório e a conta, e faça o deploy de novo.',
         'git_folder_not_writable' => 'O utilizador do site não conseguiu escrever na pasta onde o código é implementado, por isso o git não pôde começar. Tente a instalação novamente; se falhar outra vez, verifique se a pasta da aplicação pertence ao seu utilizador de sistema.',
+        'npm_ci_no_lockfile' => 'O repositório não tem package-lock.json, por isso o npm não o consegue instalar. Foi preparado com outro gestor de pacotes: escolha o que corresponde ao seu ficheiro de bloqueio (pnpm-lock.yaml: pnpm, yarn.lock: yarn, bun.lock: bun) nas definições de implementação e implemente novamente.',
+        'package_manager_unavailable' => 'Não foi possível instalar neste servidor o gestor de pacotes que o script de implementação usa. Verifique o acesso à internet do servidor e implemente novamente.',
 
         'git_branch_missing' => 'O branch que este site publica não existe no repositório. Escolha um branch existente nas definições de deploy e faça o deploy de novo.',
 

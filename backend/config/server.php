@@ -2414,6 +2414,14 @@ return [
             // Pinned, not `@latest`: servers provisioned a week apart would get different majors, and
             // re-running the install would upgrade PM2 under running applications.
             'pm2_version' => env('SERVER_PM2_VERSION', '6.0.13'),
+            // The package managers a git deploy can choose besides npm, installed into the site's Node
+            // version the first time a deploy needs one (NodeRuntime::ensurePackageManager). A major,
+            // so servers agree. yarn 1 is the one `yarn install --frozen-lockfile` is written for.
+            'package_managers' => [
+                'pnpm' => env('SERVER_PNPM_PACKAGE', 'pnpm@12'),
+                'yarn' => env('SERVER_YARN_PACKAGE', 'yarn@1'),
+                'bun' => env('SERVER_BUN_PACKAGE', 'bun@1'),
+            ],
         ],
 
         // Where "the newest npm this Node version can run" comes from. Read by a scheduled command

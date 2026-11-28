@@ -375,6 +375,45 @@ class NodeRuntime implements Runtime
     }
 
     /**
+     * Install a package manager (pnpm, yarn, bun) into one Node version, if it is not there.
+     *
+     * The deploy form offers all three, and a fresh server has only npm: Node 25 and later no longer
+     * ship corepack, so there is nothing to switch on. Installed into the version, like PM2 above,
+     * because each site can pin its own Node. Pinned to a major in config so servers agree; pnpm
+     * itself switches to the version a project's `packageManager` asks for.
+     *
+     * Idempotent: a version that already has it is left alone.
+     *
+     * @throws SettingOperationException
+     */
+    public function ensurePackageManager(string $version, string $manager): void
+    {
+        $package = config("server.runtimes.node.package_managers.{$manager}");
+
+        if (! is_string($package) || $package === '') {
+            return;
+        }
+
+        $binDir = dirname($this->binaryPath($version));
+        $context = ['feature' => 'runtime', 'op' => 'package_manager_install', 'version' => $version, 'manager' => $manager];
+
+        if ($this->serverOps->probe(['test', '-x', "{$binDir}/{$manager}"], $context)->ok) {
+            return;
+        }
+
+        $this->must($this->serverOps->run(
+            ['env', "PATH={$binDir}:/usr/local/bin:/usr/bin:/bin", "{$binDir}/npm", 'install', '-g', '--no-audit', '--no-fund', $package],
+            $context,
+            timeout: (int) config('server.runtimes.node.install_timeout', 900),
+        ));
+
+        // Root wrote into the version's prefix; npm updates there run as the fnm owner.
+        $this->adoptOwnership($version);
+
+        $this->must($this->serverOps->run(['test', '-x', "{$binDir}/{$manager}"], $context));
+    }
+
+    /**
      * @throws SettingOperationException
      */
     public function install(string $version, ?callable $onOutput = null): void
