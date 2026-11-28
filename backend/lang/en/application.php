@@ -243,6 +243,8 @@ return [
     */
     'failure_reason' => [
         'git_repository_unreachable' => 'The panel could not fetch the repository. It does not exist, or it is private and this site\'s git account cannot read it (a site on a public URL has no account). Check the repository address and the account, then deploy again.',
+        'npm_ci_no_lockfile' => 'The repository has no package-lock.json, so npm cannot install it. It was set up with another package manager: choose the one that matches its lock file (pnpm-lock.yaml: pnpm, yarn.lock: yarn, bun.lock: bun) in the deployment settings, then deploy again.',
+        'package_manager_unavailable' => 'The package manager the deploy script uses could not be installed on this server. Check the server\'s internet access, then deploy again.',
         'git_branch_missing' => 'The branch this site deploys does not exist in the repository. Choose a branch that exists in the deployment settings, then deploy again.',
         'download_unreachable' => 'The download did not happen: the server could not reach the host it downloads from. Check the server\'s internet access and DNS, then retry.',
         'download_timeout' => 'The download took longer than the time allowed and was stopped. The server\'s connection to the host is too slow or is being cut off. Check the server\'s internet access, then retry.',

@@ -82,6 +82,13 @@ class ProvisioningFailedException extends Exception
             }
         }
 
+        // npm was chosen, but the repository has no package-lock.json: it was set up with another
+        // package manager (a pnpm, yarn or bun lock file), and `npm ci` refuses. npm's wording:
+        //   The `npm ci` command can only install with an existing package-lock.json or
+        if ($step === 'script' && str_contains($result->output()."\n".$result->errorOutput(), 'can only install with an existing package-lock.json')) {
+            return 'npm_ci_no_lockfile';
+        }
+
         // A native addon needed compiling and this server has no compiler.
         // Checked before the exit status because npm exits 1, which says nothing on its own;
         // node-gyp's "not found: make" is unambiguous. Worth naming because npm buries that line
