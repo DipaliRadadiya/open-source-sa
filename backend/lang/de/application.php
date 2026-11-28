@@ -233,7 +233,7 @@ return [
     ],
 
     'failure_reason' => [
-'setup_not_queued' => 'Die Einrichtung wurde nicht gestartet: Ein früherer Einrichtungslauf dieser Anwendung belegte noch ihren Platz in der Warteschlange. Einrichtung erneut versuchen.',
+        'setup_not_queued' => 'Die Einrichtung wurde nicht gestartet: Ein früherer Einrichtungslauf dieser Anwendung belegte noch ihren Platz in der Warteschlange. Einrichtung erneut versuchen.',
 
         'git_repository_unreachable' => 'Das Panel konnte das Repository nicht abrufen. Es existiert nicht, oder es ist privat und das Git-Konto dieser Website kann es nicht lesen (eine Website mit öffentlicher URL hat kein Konto). Prüfen Sie die Repository-Adresse und das Konto und deployen Sie erneut.',
 
