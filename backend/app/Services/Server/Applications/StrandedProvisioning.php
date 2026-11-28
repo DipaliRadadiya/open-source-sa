@@ -60,9 +60,10 @@ class StrandedProvisioning
      */
     private function workerGone(Application $application): bool
     {
-        $pid = Cache::get(ProvisionApplication::workerKey($application->id));
+        // The Redis store hands a number back as a string ("85674"), the array store as an int.
+        $pid = filter_var(Cache::get(ProvisionApplication::workerKey($application->id)), FILTER_VALIDATE_INT);
 
-        if (! is_int($pid) || $pid <= 0) {
+        if ($pid === false || $pid <= 0) {
             return false;
         }
 

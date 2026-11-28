@@ -862,6 +862,13 @@ describe('a site whose install job died without finishing', function () {
             }
         });
 
+        it('reads the process id the way Redis returns it, as a string', function () {
+            $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
+            Cache::put(ProvisionApplication::workerKey($app->id), '4194000', 600);
+
+            expect(app(StrandedProvisioning::class)->isStranded($app->fresh()))->toBeTrue();
+        });
+
         it('counts a reused process id that is not a queue worker as gone', function () {
             $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
             // This test runner: alive, but not the worker.
