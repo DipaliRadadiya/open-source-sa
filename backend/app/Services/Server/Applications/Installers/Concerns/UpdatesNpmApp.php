@@ -88,9 +88,7 @@ trait UpdatesNpmApp
         $this->runAsSiteUser('prepare', $application, ['mv', '--', $root.'/node_modules', $saved], null, $root);
 
         try {
-            $this->runWithNode('install_app', $application, [
-                'npm', 'install', '--omit=dev', '--no-audit', '--no-fund', $this->npmPackage().'@'.$to,
-            ], $root);
+            $this->npmInstall($application, $root, $this->npmPackage().'@'.$to);
             $this->restartAndConfirm($application);
         } catch (Throwable $e) {
             $this->putBack($application, $root, $saved);

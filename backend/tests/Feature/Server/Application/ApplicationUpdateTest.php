@@ -582,6 +582,7 @@ it('updates n8n with npm in the site as its user, restarts it, waits until it is
     $update = runUpdateJob(pendingUpdate($application, '2.40.1', '2.43.6'));
     $npm = UpdateHost::run('n8n@2.43.6');
     $root = $application->documentRoot();
+    $cache = rtrim($application->systemUser->home_path, '/').'/.npm-panel-'.$application->slug;
 
     expect($update->status)->toBe(ApplicationUpdateStatus::Completed)
         ->and($npm['command'])->toContain('runuser', 'siteuser')
@@ -591,6 +592,10 @@ it('updates n8n with npm in the site as its user, restarts it, waits until it is
         ->and(UpdateHost::ran('systemctl restart'))->toBeTrue()
         ->and(UpdateHost::ran('/rest/settings'))->toBeTrue()
         ->and(UpdateHost::ran("rm -rf -- {$root}/.node_modules.pre-update"))->toBeTrue()
+        // Its own empty cache: against the site user's full one npm unpacks every package at
+        // once and is killed for memory on a 4 GB server. Removed again afterwards.
+        ->and(implode(' ', $npm['command']))->toContain('npm_config_cache='.$cache)
+        ->and(UpdateHost::ran("rm -rf -- {$cache}"))->toBeTrue()
         // The encryption key lives in .env; the update must never write it.
         ->and(collect(UpdateHost::$runs)->contains(fn ($r) => in_array("{$root}/.env", $r['command'], true) && $r['command'][0] !== 'cat'))->toBeFalse()
         ->and(UpdateHost::ran('-g'))->toBeFalse();

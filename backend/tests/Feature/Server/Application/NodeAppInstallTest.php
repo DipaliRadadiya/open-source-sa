@@ -283,6 +283,29 @@ it('installs the release n8n calls current, not a pinned major', function () {
     expect(ranCommands())->toContain('npm install --omit=dev --no-audit --no-fund n8n@latest');
 });
 
+it('installs into an empty node_modules, so a retry after a killed install builds again', function (string $type, string $package) {
+    // A killed npm leaves node_modules behind; npm then treats it as installed and skips the
+    // build scripts (n8n: "SQLite package has not been found" on every Retry Setup).
+    app(ApplicationProvisioner::class)->provision(oneClickApp($type));
+
+    $commands = test()->ran->map(fn ($process) => implode(' ', (array) $process->command))->values();
+    $clean = $commands->search(fn (string $c) => str_contains($c, "runuser -u apps -- rm -rf /home/apps/{$type}/public_html/node_modules"));
+    $install = $commands->search(fn (string $c) => str_contains($c, "npm install --omit=dev --no-audit --no-fund {$package}"));
+
+    // And its own empty npm cache, removed after: a full one makes npm unpack every package at
+    // once and get killed for memory on a 4 GB server.
+    $cache = "/home/apps/.npm-panel-{$type}";
+
+    expect($clean)->not->toBeFalse()
+        ->and($install)->not->toBeFalse()
+        ->and($clean)->toBeLessThan($install)
+        ->and($commands[$install])->toContain("npm_config_cache={$cache}")
+        ->and($commands->slice($install + 1)->contains(fn (string $c) => str_contains($c, "rm -rf -- {$cache}")))->toBeTrue();
+})->with([
+    'n8n' => ['n8n', 'n8n@latest'],
+    'nodered' => ['nodered', 'node-red@'],
+]);
+
 it('repairs the release channel on a site that predates it', function () {
     // Writing the variable in `environment()` only fixes new sites. `syncUrl()` is the one path
     // that rewrites a live site's environment (it appends a missing key), so an existing site

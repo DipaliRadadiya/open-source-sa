@@ -118,6 +118,51 @@ abstract class AbstractNodeInstaller extends AbstractSiteInstaller
     }
 
     /**
+     * `npm install` one package into the site, from an empty `node_modules`.
+     *
+     * A run killed part-way (out of memory, timeout) leaves a `node_modules` that npm treats as
+     * installed, so Retry Setup skipped the dependencies' build scripts and n8n stopped at start
+     * with "SQLite package has not been found". `--omit=dev`: nothing here runs the dev tree.
+     *
+     * @throws ProvisioningFailedException
+     */
+    protected function installPackage(Application $application, string $documentRoot, string $package): void
+    {
+        $this->runAsSiteUser('install_app', $application, ['rm', '-rf', $documentRoot.'/node_modules']);
+
+        $this->npmInstall($application, $documentRoot, $package);
+    }
+
+    /**
+     * `npm install <package>` in `$root`, against a cache of its own that starts empty.
+     *
+     * With every tarball already in the cache, npm unpacks n8n's ~2,200 packages at once and
+     * grows past 3 GB (measured: 0.8 GB to 2.6 GB in seconds, killed by the kernel on a 4 GB
+     * server, every time). Fetching them instead paces the unpacking: peak under 1 GB. The
+     * user's own `~/.npm` is shared by every site and every earlier install, so it is never
+     * empty after the first. Removed afterwards: it holds a gigabyte nothing reads again.
+     *
+     * @throws ProvisioningFailedException
+     */
+    protected function npmInstall(Application $application, string $root, string $package): void
+    {
+        $cache = rtrim((string) $application->systemUser->home_path, '/').'/.npm-panel-'.$application->slug;
+
+        $this->runAsSiteUser('install_app', $application, ['rm', '-rf', '--', $cache]);
+
+        try {
+            $this->runWithNode('install_app', $application, [
+                'npm', 'install', '--omit=dev', '--no-audit', '--no-fund', $package,
+            ], $root, ['npm_config_cache' => $cache]);
+        } finally {
+            $this->serverOps->run(
+                ['runuser', '-u', $application->systemUser->username, '--', 'rm', '-rf', '--', $cache],
+                ['feature' => 'application', 'op' => 'installer.cleanup'],
+            );
+        }
+    }
+
+    /**
      * Run a command whose environment holds secrets.
      *
      * The variables go into a 0600 file owned by the site user and are sourced by a shell, not

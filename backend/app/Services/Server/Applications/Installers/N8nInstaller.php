@@ -50,10 +50,7 @@ class N8nInstaller extends AbstractNodeInstaller implements ApplicationUpdater
      */
     public function install(Application $application, string $documentRoot, array $context): void
     {
-        $this->runWithNode('install_app', $application, [
-            'npm', 'install', '--omit=dev', '--no-audit', '--no-fund',
-            'n8n@'.config('server.installers.n8n.version', 'latest'),
-        ], $documentRoot);
+        $this->installPackage($application, $documentRoot, 'n8n@'.config('server.installers.n8n.version', 'latest'));
 
         $this->writeSecretFile($application, "{$documentRoot}/.env", $this->environment($application, $documentRoot));
     }

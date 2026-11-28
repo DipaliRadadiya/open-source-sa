@@ -51,11 +51,8 @@ class NodeRedInstaller extends AbstractNodeInstaller implements ApplicationUpdat
     {
         $settings = $application->installSettings();
 
-        // --omit=dev: the editor ships built; the dev tree is hundreds of MB nothing runs.
-        $this->runWithNode('install_app', $application, [
-            'npm', 'install', '--omit=dev', '--no-audit', '--no-fund',
-            'node-red@'.config('server.installers.nodered.version', 'latest'),
-        ], $documentRoot);
+        // The editor ships built; the dev tree is hundreds of MB nothing runs.
+        $this->installPackage($application, $documentRoot, 'node-red@'.config('server.installers.nodered.version', 'latest'));
 
         $this->writeSecretFile(
             $application,
