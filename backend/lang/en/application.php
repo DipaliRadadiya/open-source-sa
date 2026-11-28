@@ -221,6 +221,7 @@ return [
         'create_admin' => 'Creating the admin account',
         'schedule_cron' => 'Scheduling background jobs',
         'worker' => 'The background worker stopped',
+        'queue' => 'Queueing the setup',
     ],
     /*
     | Refusing to relabel a site, keyed by reason. Each says what is in the
@@ -242,6 +243,7 @@ return [
     | the cause; most failures carry the step and reference instead.
     */
     'failure_reason' => [
+        'setup_not_queued' => 'The setup was not started: a previous setup run of this application was still holding its place in the queue. Retry setup.',
         'git_repository_unreachable' => 'The panel could not fetch the repository. It does not exist, or it is private and this site\'s git account cannot read it (a site on a public URL has no account). Check the repository address and the account, then deploy again.',
         'git_branch_missing' => 'The branch this site deploys does not exist in the repository. Choose a branch that exists in the deployment settings, then deploy again.',
         'download_unreachable' => 'The download did not happen: the server could not reach the host it downloads from. Check the server\'s internet access and DNS, then retry.',

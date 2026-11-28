@@ -13,6 +13,9 @@ use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\ProvisioningBudget;
 use App\Services\Server\Applications\StrandedProvisioning;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
@@ -814,4 +817,103 @@ describe('a site whose install job died without finishing', function () {
     it('is scheduled', function () {
         $this->artisan('schedule:list')->expectsOutputToContain('applications:close-stranded')->assertSuccessful();
     });
+
+    /*
+     * A worker killed mid-install (out of memory, systemctl kill) left the site provisioning for
+     * the whole time budget, half an hour for some types, with a lock that silently dropped every
+     * Retry setup and a Delete that answered "busy".
+     */
+    describe('when the worker running it has died', function () {
+        // A real process whose command line reads like a queue worker's.
+        function fakeWorker(): array
+        {
+            $process = proc_open(['bash', '-c', 'exec -a "php artisan queue:work" sleep 30'], [], $pipes);
+            usleep(200_000);
+
+            return [$process, proc_get_status($process)['pid']];
+        }
+
+        it('is marked failed at once, and its lock is released', function () {
+            $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
+            // A process id nothing is running under.
+            Cache::put(ProvisionApplication::workerKey($app->id), 4194000, 600);
+            (new UniqueLock(app(CacheRepository::class)))->acquire(new ProvisionApplication($app->id));
+
+            $this->artisan('applications:close-stranded')->assertSuccessful();
+
+            expect($app->fresh()->status->value)->toBe('failed')
+                ->and($app->fresh()->failed_step)->toBe('worker')
+                ->and((new UniqueLock(app(CacheRepository::class)))->acquire(new ProvisionApplication($app->id)))->toBeTrue();
+        });
+
+        it('is left alone while the worker is still running', function () {
+            [$process, $pid] = fakeWorker();
+
+            try {
+                $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
+                Cache::put(ProvisionApplication::workerKey($app->id), $pid, 600);
+
+                $this->artisan('applications:close-stranded')->assertSuccessful();
+
+                expect($app->fresh()->status->value)->toBe('provisioning');
+            } finally {
+                proc_terminate($process);
+                proc_close($process);
+            }
+        });
+
+        it('counts a reused process id that is not a queue worker as gone', function () {
+            $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
+            // This test runner: alive, but not the worker.
+            Cache::put(ProvisionApplication::workerKey($app->id), getmypid(), 600);
+
+            expect(app(StrandedProvisioning::class)->isStranded($app->fresh()))->toBeTrue();
+        });
+
+        it('is retried by Retry setup instead of answered for a run that is not coming', function () {
+            Queue::fake();
+            $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
+            Cache::put(ProvisionApplication::workerKey($app->id), 4194000, 600);
+            (new UniqueLock(app(CacheRepository::class)))->acquire(new ProvisionApplication($app->id));
+
+            $this->withHeaders(provisionHeaders())
+                ->postJson("/api/applications/{$app->id}/provision")
+                ->assertStatus(202)
+                ->assertJsonPath('application.status', 'provisioning');
+
+            Queue::assertPushed(ProvisionApplication::class);
+        });
+
+        it('can be deleted straight away', function () {
+            Process::fake();
+            $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);
+            Cache::put(ProvisionApplication::workerKey($app->id), 4194000, 600);
+
+            $this->withHeaders(provisionHeaders())
+                ->deleteJson("/api/applications/{$app->id}")
+                ->assertOk();
+
+            expect(Application::find($app->id))->toBeNull();
+        });
+    });
+});
+
+/*
+ * Laravel drops a unique job whose lock is held without an error and without queueing anything,
+ * so the site waited in `provisioning` for a run that never came.
+ */
+it('fails a setup the queue would silently drop, with a reason, and queues nothing', function () {
+    Queue::fake();
+    $app = makeApp(['status' => 'failed', 'failed_step' => 'download']);
+    (new UniqueLock(app(CacheRepository::class)))->acquire(new ProvisionApplication($app->id));
+
+    $this->withHeaders(provisionHeaders())
+        ->postJson("/api/applications/{$app->id}/provision")
+        ->assertStatus(202)
+        ->assertJsonPath('application.status', 'failed')
+        ->assertJsonPath('application.failed_step', 'queue')
+        ->assertJsonPath('application.failed_reason', 'setup_not_queued');
+
+    Queue::assertNothingPushed();
+    expect($app->fresh()->reference)->not->toBeEmpty();
 });

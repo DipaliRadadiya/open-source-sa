@@ -216,6 +216,7 @@ return [
         'create_admin' => 'Creando la cuenta de administrador',
         'schedule_cron' => 'Programando las tareas en segundo plano',
         'worker' => 'El proceso en segundo plano se detuvo',
+        'queue' => 'Poniendo la instalación en cola',
     ],
     /*
     | Why provisioning failed, keyed by the `failed_reason` code on the
@@ -232,6 +233,7 @@ return [
     ],
 
     'failure_reason' => [
+'setup_not_queued' => 'La instalación no se inició: una ejecución anterior de esta aplicación aún ocupaba su lugar en la cola. Vuelve a intentar la instalación.',
 
         'git_repository_unreachable' => 'El panel no pudo descargar el repositorio. No existe, o es privado y la cuenta de git de este sitio no puede leerlo (un sitio con URL pública no tiene cuenta). Revisa la dirección del repositorio y la cuenta, y vuelve a desplegar.',
 

@@ -133,8 +133,14 @@ class ApplicationController extends Controller
      * Retry provisioning after a failure. Explicit, never automatic: repeating a server mutation
      * whose failure the user has not seen risks half-applied state.
      */
-    public function provision(Application $application): JsonResponse
+    public function provision(Application $application, StrandedProvisioning $stranded): JsonResponse
     {
+        // A run whose worker died is closed first, so this click retries it instead of answering
+        // "accepted" for a run that is not coming.
+        if ($stranded->close($application)) {
+            $application->refresh();
+        }
+
         // A second click while queued/running must not reset progress or enqueue concurrent writes.
         if ($application->status === ApplicationStatus::Provisioning) {
             return response()->json([
