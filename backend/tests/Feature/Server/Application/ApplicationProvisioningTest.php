@@ -66,6 +66,28 @@ function provisionHeaders(): array
     return ['Authorization' => 'Bearer '.test()->token];
 }
 
+it('hands a git site its whole checkout folder when it serves a web root below it', function () {
+    // git runs in `public_html` as the site user. Handing over only `public_html/dist` left
+    // `public_html` root's, and the first deploy died on `git init`: Permission denied.
+    Process::fake();
+    $app = makeApp(['site_type' => 'git', 'serving_profile' => 'static', 'web_root' => '/dist', 'repository_url' => 'https://github.com/octocat/hello.git', 'branch' => 'main']);
+
+    app(ApplicationProvisioner::class)->provision($app, skipInstaller: true);
+
+    Process::assertRan(fn ($p) => $p->command === ['mkdir', '-p', '/home/deploy/shop/public_html/dist']);
+    Process::assertRan(fn ($p) => $p->command === ['chown', '-R', 'deploy:deploy', '/home/deploy/shop/public_html']);
+});
+
+it('still hands a non-git site only its document root', function () {
+    Process::fake();
+    $app = makeApp(['web_root' => '/public']);
+
+    app(ApplicationProvisioner::class)->provision($app, skipInstaller: true);
+
+    Process::assertRan(fn ($p) => $p->command === ['chown', '-R', 'deploy:deploy', '/home/deploy/shop/public_html/public']);
+    Process::assertNotRan(fn ($p) => $p->command === ['chown', '-R', 'deploy:deploy', '/home/deploy/shop/public_html']);
+});
+
 it('creates the directory, writes a tested config and reloads', function () {
     Process::fake();
     $app = makeApp();

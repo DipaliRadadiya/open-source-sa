@@ -228,8 +228,13 @@ class ApplicationProvisioner
             );
         });
 
+        // A git site's checkout is `public_html` whatever the web root ({@see Application::codePath()}),
+        // and git runs there as the site user. Handing over only a web root below it (`/dist`) left
+        // `public_html` root's, and the first deploy died on `git init`: Permission denied.
+        $owned = $application->site_type === 'git' ? $this->codePath($application) : $documentRoot;
+
         $this->step('set_ownership', fn () => $this->serverOps->run(
-            ['chown', '-R', "{$user->username}:{$user->username}", $documentRoot],
+            ['chown', '-R', "{$user->username}:{$user->username}", $owned],
             ['feature' => 'application', 'op' => 'chown', 'application' => $application->id],
         ));
 

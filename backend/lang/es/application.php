@@ -236,6 +236,7 @@ return [
         'setup_not_queued' => 'La instalación no se inició: una ejecución anterior de esta aplicación aún ocupaba su lugar en la cola. Vuelve a intentar la instalación.',
 
         'git_repository_unreachable' => 'El panel no pudo descargar el repositorio. No existe, o es privado y la cuenta de git de este sitio no puede leerlo (un sitio con URL pública no tiene cuenta). Revisa la dirección del repositorio y la cuenta, y vuelve a desplegar.',
+        'git_folder_not_writable' => 'El usuario del sitio no pudo escribir en la carpeta donde se despliega el código, así que git no pudo empezar. Vuelve a intentar la instalación; si falla de nuevo, comprueba que la carpeta de la aplicación pertenece a su usuario del sistema.',
 
         'git_branch_missing' => 'La rama que despliega este sitio no existe en el repositorio. Elige una rama que exista en la configuración de despliegue y vuelve a desplegar.',
 

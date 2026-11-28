@@ -236,6 +236,7 @@ return [
         'setup_not_queued' => 'Die Einrichtung wurde nicht gestartet: Ein früherer Einrichtungslauf dieser Anwendung belegte noch ihren Platz in der Warteschlange. Einrichtung erneut versuchen.',
 
         'git_repository_unreachable' => 'Das Panel konnte das Repository nicht abrufen. Es existiert nicht, oder es ist privat und das Git-Konto dieser Website kann es nicht lesen (eine Website mit öffentlicher URL hat kein Konto). Prüfen Sie die Repository-Adresse und das Konto und deployen Sie erneut.',
+        'git_folder_not_writable' => 'Der Site-Benutzer konnte nicht in den Ordner schreiben, in den der Code bereitgestellt wird, daher konnte git nicht starten. Einrichtung erneut versuchen; schlägt sie wieder fehl, prüfen, ob der Anwendungsordner seinem Systembenutzer gehört.',
 
         'git_branch_missing' => 'Der Branch, den diese Website deployt, existiert im Repository nicht. Wählen Sie in den Deployment-Einstellungen einen vorhandenen Branch und deployen Sie erneut.',
 
