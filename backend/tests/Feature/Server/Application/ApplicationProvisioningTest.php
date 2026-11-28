@@ -94,7 +94,7 @@ it('still hands a non-git site only its document root', function () {
  * over-committed by its first site.
  */
 describe('a new PHP site\'s worker count', function () {
-    function serverWithMemory(int $bytes): void
+    function fakeServerMemoryBytes(int $bytes): void
     {
         app()->instance(MemoryBudget::class, new class($bytes) extends MemoryBudget
         {
@@ -109,7 +109,7 @@ describe('a new PHP site\'s worker count', function () {
 
     it('follows the server\'s memory', function (int $megabytes, ?int $workers) {
         Process::fake();
-        serverWithMemory($megabytes * 1024 * 1024);
+        fakeServerMemoryBytes($megabytes * 1024 * 1024);
         $app = makeApp();
 
         app(ApplicationProvisioner::class)->provision($app, skipInstaller: true);
@@ -127,7 +127,7 @@ describe('a new PHP site\'s worker count', function () {
 
     it('leaves a clone with its source\'s workers', function () {
         Process::fake();
-        serverWithMemory(1990 * 1024 * 1024);
+        fakeServerMemoryBytes(1990 * 1024 * 1024);
         $app = makeApp();
         ApplicationPhpSettings::create(['application_id' => $app->id, 'pm_max_children' => 30]);
 
@@ -138,7 +138,7 @@ describe('a new PHP site\'s worker count', function () {
 
     it('does not change an existing site still on the default', function () {
         Process::fake();
-        serverWithMemory(1990 * 1024 * 1024);
+        fakeServerMemoryBytes(1990 * 1024 * 1024);
         $app = makeApp();
         ApplicationPhpSettings::create(['application_id' => $app->id]);
 
@@ -907,7 +907,7 @@ describe('a site whose install job died without finishing', function () {
      */
     describe('when the worker running it has died', function () {
         // A real process whose command line reads like a queue worker's.
-        function fakeWorker(): array
+        function fakeQueueWorkerProcess(): array
         {
             $process = proc_open(['bash', '-c', 'exec -a "php artisan queue:work" sleep 30'], [], $pipes);
             usleep(200_000);
@@ -929,7 +929,7 @@ describe('a site whose install job died without finishing', function () {
         });
 
         it('is left alone while the worker is still running', function () {
-            [$process, $pid] = fakeWorker();
+            [$process, $pid] = fakeQueueWorkerProcess();
 
             try {
                 $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subMinute()]);

@@ -396,7 +396,7 @@ describe('v7 {PHPxx} variables', function () {
  */
 describe('package managers other than npm', function () {
     /** Fake a server where `$installed` package managers exist in each Node version folder. */
-    function fakeNode(array $installed = [], string $fnmList = '', bool $installFails = false): void
+    function fakePackageManagerNode(array $installed = [], string $fnmList = '', bool $installFails = false): void
     {
         test()->installs = collect();
 
@@ -430,62 +430,62 @@ describe('package managers other than npm', function () {
     }
 
     /** The global installs the fake saw, as "<package> into <bin folder>". */
-    function globalInstalls(): array
+    function packageManagerInstalls(): array
     {
         return test()->installs->all();
     }
 
     it('installs pnpm into the site\'s Node version before the script calls it', function () {
-        fakeNode();
+        fakePackageManagerNode();
         test()->application->update(['node_version' => '24.11.1', 'deploy_script' => "pnpm install --frozen-lockfile\npnpm build"]);
 
         deployNow();
 
-        expect(globalInstalls())->toBe(['pnpm@12 into /opt/fnm/node-versions/v24.11.1/installation/bin'])
+        expect(packageManagerInstalls())->toBe(['pnpm@12 into /opt/fnm/node-versions/v24.11.1/installation/bin'])
             ->and(scriptCommand())->toContain("export PATH='/opt/fnm/node-versions/v24.11.1/installation/bin'");
     });
 
     it('installs yarn and bun the same way', function (string $manager, string $package) {
-        fakeNode();
+        fakePackageManagerNode();
         test()->application->update(['node_version' => '24.11.1', 'deploy_script' => "{$manager} install"]);
 
         deployNow();
 
-        expect(globalInstalls())->toBe(["{$package} into /opt/fnm/node-versions/v24.11.1/installation/bin"]);
+        expect(packageManagerInstalls())->toBe(["{$package} into /opt/fnm/node-versions/v24.11.1/installation/bin"]);
     })->with([['yarn', 'yarn@1'], ['bun', 'bun@1']]);
 
     it('leaves one that is already installed alone', function () {
-        fakeNode(installed: ['pnpm']);
+        fakePackageManagerNode(installed: ['pnpm']);
         test()->application->update(['node_version' => '24.11.1', 'deploy_script' => 'pnpm install']);
 
         deployNow();
 
-        expect(globalInstalls())->toBe([]);
+        expect(packageManagerInstalls())->toBe([]);
     });
 
     it('installs nothing for a script that only uses npm, or only names a lock file', function () {
-        fakeNode();
+        fakePackageManagerNode();
         test()->application->update(['node_version' => '24.11.1', 'deploy_script' => "test -f bun.lockb || npm ci\nnpm run build"]);
 
         deployNow();
 
-        expect(globalInstalls())->toBe([]);
+        expect(packageManagerInstalls())->toBe([]);
     });
 
     it('uses the server default Node for a site that pinned none, and puts it on PATH', function () {
         // `/usr/local/bin` links only node, npm and npx, so pnpm in the default version's folder
         // is not found unless that folder is on PATH.
-        fakeNode(fnmList: "* v26.13.1 default\n");
+        fakePackageManagerNode(fnmList: "* v26.13.1 default\n");
         test()->application->update(['node_version' => null, 'deploy_script' => 'pnpm install']);
 
         deployNow();
 
-        expect(globalInstalls())->toBe(['pnpm@12 into /opt/fnm/node-versions/v26.13.1/installation/bin'])
+        expect(packageManagerInstalls())->toBe(['pnpm@12 into /opt/fnm/node-versions/v26.13.1/installation/bin'])
             ->and(scriptCommand())->toContain("export PATH='/opt/fnm/node-versions/v26.13.1/installation/bin'");
     });
 
     it('says the package manager could not be installed, instead of running the script', function () {
-        fakeNode(installFails: true);
+        fakePackageManagerNode(installFails: true);
         test()->application->update(['node_version' => '24.11.1', 'deploy_script' => 'pnpm install']);
 
         deployNow();
