@@ -1118,10 +1118,13 @@ return [
         //
         // `--if-present` is npm's flag (bun matches it); yarn has no equivalent and pnpm removed
         // its, so those two check the script exists instead of failing with "Unknown option".
+        // As an `if`, not `grep && build`: the deploy runs under `set -e`, and as the last line a
+        // failed grep (a project with no build script) was the script's exit status, so the deploy
+        // failed with nothing to say why.
         'package_manager_scripts' => [
             'npm' => "npm ci\nnpm run build --if-present\n",
-            'yarn' => "yarn install --frozen-lockfile\ngrep -q '\"build\"' package.json && yarn build\n",
-            'pnpm' => "pnpm install --frozen-lockfile\ngrep -q '\"build\"' package.json && pnpm build\n",
+            'yarn' => "yarn install --frozen-lockfile\nif grep -q '\"build\"' package.json; then yarn build; fi\n",
+            'pnpm' => "pnpm install --frozen-lockfile\nif grep -q '\"build\"' package.json; then pnpm build; fi\n",
             'bun' => "bun install --frozen-lockfile\nbun run build --if-present\n",
         ],
 
