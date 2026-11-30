@@ -3190,7 +3190,7 @@
       "unreachableHint": "このサーバーにありますが、パネルがまだ接続できません。",
       "recommended": "推奨",
       "purpose": {
-        "mysql": "一般的な選択肢です。WordPress、Laravel とほとんどの PHP アプリで動作します。",
+        "mysql": "アプリが MySQL を必要とする場合に選んでください。",
         "mariadb": "MySQL をそのまま置き換えられます。コマンドもアプリも同じです。",
         "mongodb": "テーブルではなくドキュメントを保存します。Node.js アプリでよく使われます。",
         "postgresql": "複雑なクエリとデータの整合性に強みがあります。"
@@ -6953,7 +6953,7 @@
     "pillUnavailable": "利用できません",
     "retryNamed": "{name} のインストールを再試行",
     "purposeMysql": "アプリが MySQL を必要とする場合に選択",
-    "purposeMariadb": "WordPress や多くの PHP アプリに最適",
+    "purposeMariadb": "MySQL をそのまま置き換えられます。コマンドもアプリも同じです",
     "purposeMongodb": "ドキュメントデータベース向けアプリ用",
     "sectionAttention": "対応が必要",
     "sectionRecommended": "推奨",

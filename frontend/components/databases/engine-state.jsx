@@ -128,9 +128,10 @@ function EngineCard({
 
   const clickable = !installing && !useless && !blocked;
 
+  // The same engine the Setup page pre-selects (the backend's choice).
   const recommended =
     !anyPresent &&
-    engine.engine === "mysql" &&
+    engine.engine === "mariadb" &&
     engine.installable &&
     !failed &&
     !installing;

@@ -3190,7 +3190,7 @@
       "unreachableHint": "यह इस सर्वर पर है, लेकिन पैनल अभी इससे कनेक्ट नहीं कर पा रहा।",
       "recommended": "अनुशंसित",
       "purpose": {
-        "mysql": "सामान्य विकल्प। WordPress, Laravel और ज़्यादातर PHP ऐप्स चलाता है।",
+        "mysql": "इसे चुनें अगर किसी ऐप को MySQL चाहिए।",
         "mariadb": "MySQL की सीधी जगह ले सकता है — वही कमांड, वही ऐप्स।",
         "mongodb": "टेबल के बजाय दस्तावेज़ सहेजता है। Node.js ऐप्स में आम।",
         "postgresql": "जटिल क्वेरी और डेटा की एकरूपता बनाए रखने में मज़बूत।"
@@ -6953,7 +6953,7 @@
     "pillUnavailable": "उपलब्ध नहीं",
     "retryNamed": "{name} इंस्टॉल फिर से करें",
     "purposeMysql": "इसे चुनें अगर किसी ऐप को MySQL चाहिए",
-    "purposeMariadb": "WordPress और ज़्यादातर PHP ऐप्स के लिए सबसे अच्छा",
+    "purposeMariadb": "MySQL की सीधी जगह ले सकता है — वही कमांड, वही ऐप्स",
     "purposeMongodb": "डॉक्युमेंट-डेटाबेस ऐप्स के लिए",
     "sectionAttention": "ध्यान चाहिए",
     "sectionRecommended": "अनुशंसित",

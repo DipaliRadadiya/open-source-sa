@@ -3190,7 +3190,7 @@
       "unreachableHint": "Il est sur ce serveur, mais le panneau ne peut pas encore s'y connecter.",
       "recommended": "Recommandé",
       "purpose": {
-        "mysql": "Le choix habituel. Fait tourner WordPress, Laravel et la plupart des applications PHP.",
+        "mysql": "À choisir si une application a besoin de MySQL.",
         "mariadb": "Un remplacement direct de MySQL : mêmes commandes, mêmes applications.",
         "mongodb": "Stocke des documents plutôt que des tables. Courant avec les applications Node.js.",
         "postgresql": "Excelle sur les requêtes complexes et la cohérence des données."
@@ -6953,7 +6953,7 @@
     "pillUnavailable": "Non disponible",
     "retryNamed": "Réessayer l'installation de {name}",
     "purposeMysql": "À choisir si une application a besoin de MySQL",
-    "purposeMariadb": "Idéal pour WordPress et la plupart des applications PHP",
+    "purposeMariadb": "Un remplacement direct de MySQL : mêmes commandes, mêmes applications",
     "purposeMongodb": "Pour les applications avec base de données orientée documents",
     "sectionAttention": "À vérifier",
     "sectionRecommended": "Recommandé",
