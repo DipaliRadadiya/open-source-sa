@@ -1292,7 +1292,8 @@
       "runAsUnavailable": "The account list could not be loaded. Choose \"Other system user…\" and type the username.",
       "runAsHint": "The system user the command runs under. It decides which files the job can read and write.",
       "scheduleHint": "How often to run it. Pick one of the common timings, or choose Custom to write the schedule yourself.",
-      "phpFromSite": "Runs with this application's PHP {version} ({binary})."
+      "phpFromSite": "Runs with this application's PHP {version} ({binary}).",
+      "commandHintGeneric": "Use full paths, such as <code>/usr/bin/curl</code>. Output is saved for you — see Run history."
     },
     "toast": {
       "created": "Cron job created",
@@ -6116,7 +6117,9 @@
       "databaseRow": "Database",
       "noDatabase": "None attached",
       "atRisk": "If this server is lost, {name} can't be brought back.",
-      "lastFailed": "Failed {when}"
+      "lastFailed": "Failed {when}",
+      "volumesRow": "Docker volumes",
+      "composeRow": "Compose and config"
     },
     "attention": {
       "title": "Needs attention",

@@ -1292,7 +1292,8 @@
       "runAsUnavailable": "Die Kontoliste konnte nicht geladen werden. Wählen Sie „Anderer OS-Benutzer…“ und geben Sie den Benutzernamen ein.",
       "runAsHint": "Das Linux-Konto, unter dem der Befehl ausgeführt wird. Es legt fest, welche Dateien der Cron-Job lesen und schreiben kann.",
       "scheduleHint": "Wie oft er ausgeführt wird. Wählen Sie eine der üblichen Zeitpläne oder „Benutzerdefiniert“, um den Zeitplan selbst festzulegen.",
-      "phpFromSite": "Läuft mit PHP {version} dieser Anwendung ({binary})."
+      "phpFromSite": "Läuft mit PHP {version} dieser Anwendung ({binary}).",
+      "commandHintGeneric": "Verwenden Sie vollständige Pfade wie <code>/usr/bin/curl</code>. Die Ausgabe wird automatisch gespeichert — siehe Ausführungsverlauf."
     },
     "toast": {
       "created": "Cronjob erstellt",
@@ -6116,7 +6117,9 @@
       "databaseRow": "Datenbank",
       "noDatabase": "Keine verknüpft",
       "atRisk": "Geht dieser Server verloren, lässt sich {name} nicht wiederherstellen.",
-      "lastFailed": "Fehlgeschlagen {when}"
+      "lastFailed": "Fehlgeschlagen {when}",
+      "volumesRow": "Docker-Volumes",
+      "composeRow": "Compose und Konfiguration"
     },
     "attention": {
       "title": "Handlungsbedarf",

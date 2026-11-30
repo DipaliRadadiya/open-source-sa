@@ -1292,7 +1292,8 @@
       "runAsUnavailable": "खातों की सूची लोड नहीं हो सकी। «अन्य OS उपयोगकर्ता…» चुनें और नाम टाइप करें।",
       "runAsHint": "वह Linux खाता जिसके अंतर्गत कमांड चलती है। यह तय करता है कि जॉब कौन सी फ़ाइलें पढ़ और लिख सकती है।",
       "scheduleHint": "इसे कितनी बार चलाना है। सामान्य समय-सीमा में से कोई एक चुनें, या स्वयं शेड्यूल लिखने के लिए Custom चुनें।",
-      "phpFromSite": "इस ऐप्लिकेशन के PHP {version} से चलता है ({binary})।"
+      "phpFromSite": "इस ऐप्लिकेशन के PHP {version} से चलता है ({binary})।",
+      "commandHintGeneric": "पूरे पाथ इस्तेमाल करें, जैसे <code>/usr/bin/curl</code>। आउटपुट अपने-आप सेव होता है — रन इतिहास देखें।"
     },
     "toast": {
       "created": "क्रॉन जॉब बनाई गई",
@@ -6116,7 +6117,9 @@
       "databaseRow": "डेटाबेस",
       "noDatabase": "कोई जुड़ा नहीं",
       "atRisk": "अगर यह सर्वर खो गया, तो {name} वापस नहीं लाया जा सकेगा।",
-      "lastFailed": "विफल {when}"
+      "lastFailed": "विफल {when}",
+      "volumesRow": "Docker वॉल्यूम",
+      "composeRow": "Compose और कॉन्फ़िगरेशन"
     },
     "attention": {
       "title": "ध्यान चाहिए",

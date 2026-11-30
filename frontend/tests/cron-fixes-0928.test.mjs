@@ -87,7 +87,8 @@ test("CJ-6 + preview + badge + hint", () => {
   assert.match(f, /<FormControl aria-invalid=\{selectInvalid\}>/);
   assert.match(f, /showRawField \? <SchedulePreview expression=\{expression\} timezone=\{timezone\} \/> : null/);
   assert.match(read("components/cron-jobs/cronjobs-table.jsx"), /<Badge variant="warning" className="h-auto font-normal whitespace-normal">\s*\{t\("paused"\)\}/);
-  assert.match(read("components/cron-jobs/command-field.jsx"), /t\.rich\("form\.commandHint"/);
+  // The hint names /usr/bin/php only where PHP presets exist (tests/docker-fit.test.mjs renders both).
+  assert.match(read("components/cron-jobs/command-field.jsx"), /t\.rich\(phpPresets \? "form\.commandHint" : "form\.commandHintGeneric"/);
 });
 
 test("CJ-7: a per_page the list refuses shows a size on offer, not a blank box", () => {

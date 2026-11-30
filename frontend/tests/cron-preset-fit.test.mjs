@@ -50,5 +50,7 @@ test("with only Custom left, the template menu is not shown", () => {
 });
 
 test("the command example is a PHP one only where a PHP template fits", () => {
-  assert.match(read("components/cron-jobs/command-field.jsx"), /placeholder=\{presets\.some\(\(p\) => p\.command\) \? PHP_EXAMPLE : GENERIC_EXAMPLE\}/);
+  const src = read("components/cron-jobs/command-field.jsx");
+  assert.match(src, /const phpPresets = presets\.some\(\(p\) => p\.command\);/);
+  assert.match(src, /placeholder=\{phpPresets \? PHP_EXAMPLE : GENERIC_EXAMPLE\}/);
 });

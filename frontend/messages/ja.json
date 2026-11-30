@@ -1292,7 +1292,8 @@
       "runAsUnavailable": "アカウント一覧を読み込めませんでした。「その他の OS ユーザー…」を選択してユーザー名を入力してください。",
       "runAsHint": "コマンドを実行するLinuxアカウントです。ジョブが読み書きできるファイルが決まります。",
       "scheduleHint": "実行する頻度です。よくあるタイミングから選ぶか、「カスタム」を選んで自分でスケジュールを記述してください。",
-      "phpFromSite": "このアプリケーションの PHP {version} で実行されます（{binary}）。"
+      "phpFromSite": "このアプリケーションの PHP {version} で実行されます（{binary}）。",
+      "commandHintGeneric": "<code>/usr/bin/curl</code> のようにフルパスを使ってください。出力は自動で保存されます（実行履歴を参照）。"
     },
     "toast": {
       "created": "cron ジョブを作成しました",
@@ -6116,7 +6117,9 @@
       "databaseRow": "データベース",
       "noDatabase": "接続なし",
       "atRisk": "このサーバーが失われると、{name} は復元できません。",
-      "lastFailed": "失敗 {when}"
+      "lastFailed": "失敗 {when}",
+      "volumesRow": "Docker ボリューム",
+      "composeRow": "Compose と設定"
     },
     "attention": {
       "title": "対応が必要",

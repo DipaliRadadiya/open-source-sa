@@ -1292,7 +1292,8 @@
       "runAsUnavailable": "No se pudo cargar la lista de cuentas. Elige «Otro usuario del sistema…» y escribe el nombre.",
       "runAsHint": "La cuenta de Linux con la que se ejecuta el comando. Decide qué archivos puede leer y escribir la tarea.",
       "scheduleHint": "Cada cuánto se ejecuta. Elija uno de los intervalos comunes, o elija Personalizado para escribir la programación usted mismo.",
-      "phpFromSite": "Se ejecuta con el PHP {version} de esta aplicación ({binary})."
+      "phpFromSite": "Se ejecuta con el PHP {version} de esta aplicación ({binary}).",
+      "commandHintGeneric": "Usa rutas completas, como <code>/usr/bin/curl</code>. La salida se guarda sola: consulta el Historial de ejecuciones."
     },
     "toast": {
       "created": "Tarea cron creada",
@@ -6116,7 +6117,9 @@
       "databaseRow": "Base de datos",
       "noDatabase": "Ninguna vinculada",
       "atRisk": "Si se pierde este servidor, {name} no se podrá recuperar.",
-      "lastFailed": "Falló {when}"
+      "lastFailed": "Falló {when}",
+      "volumesRow": "Volúmenes Docker",
+      "composeRow": "Compose y configuración"
     },
     "attention": {
       "title": "Requiere atención",

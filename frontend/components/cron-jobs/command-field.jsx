@@ -48,6 +48,7 @@ export function CommandField({
   const starter = starterKey
     ? presets.find((p) => p.key === starterKey && p.command)
     : null;
+  const phpPresets = presets.some((p) => p.command);
   const [template, setTemplate] = useState(starter?.command ?? null);
   const [templateKey, setTemplateKey] = useState(starter?.key ?? null);
   const [path, setPath] = useState("");
@@ -178,12 +179,13 @@ export function CommandField({
                 className="font-mono"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={presets.some((p) => p.command) ? PHP_EXAMPLE : GENERIC_EXAMPLE}
+                placeholder={phpPresets ? PHP_EXAMPLE : GENERIC_EXAMPLE}
                 {...field}
               />
             </FormControl>
             <p className="text-xs text-muted-foreground">
-              {t.rich("form.commandHint", {
+              {/* A server that hosts no PHP sites (MERN, Docker) gets no PHP presets: no PHP example either. */}
+              {t.rich(phpPresets ? "form.commandHint" : "form.commandHintGeneric", {
                 code: (chunks) => <code className="font-mono text-foreground">{chunks}</code>,
               })}
             </p>

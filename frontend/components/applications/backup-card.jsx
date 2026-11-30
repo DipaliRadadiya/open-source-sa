@@ -31,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { shownSizeBytes } from "@/lib/applications/size-measurement";
+import { showsContainerAccess } from "@/lib/applications/container-access";
 
 const QUEUE_STALLED_MS = 3 * 60 * 1000;
 
@@ -47,6 +48,7 @@ export function BackupCard({
 }) {
   const t = useTranslations("applications.backups");
   const format = useFormatter();
+  const container = showsContainerAccess(application);
   const { refreshAndWait } = useRefresh();
   const [starting, setStarting] = useState(false);
   const [queuedAfter, setQueuedAfter] = useState(null);
@@ -164,6 +166,18 @@ export function BackupCard({
                 </Row>
               </>
             ) : (
+              container ? (
+              // A container's backup is its volumes plus compose and config; its database lives in a
+              // volume, so a "Database —" row read as "not covered".
+              <>
+                <Row icon={HardDrive} label={t("volumesRow")}>
+                  {formatBytes(application?.volume_size_bytes, format) ?? "—"}
+                </Row>
+                <Row icon={Folder} label={t("composeRow")}>
+                  {formatBytes(shownSizeBytes(application), format) ?? "—"}
+                </Row>
+              </>
+              ) : (
               <>
                 <Row icon={Folder} label={t("filesSize")}>
                   {formatBytes(shownSizeBytes(application), format) ?? "—"}
@@ -176,6 +190,7 @@ export function BackupCard({
                     : t("noDatabase")}
                 </Row>
               </>
+              )
             )}
           </dl>
         )}
