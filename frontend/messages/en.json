@@ -4085,7 +4085,12 @@
         "start_app": "Starting the application",
         "verify_install": "Checking the installation",
         "verify_serving": "Checking the application is served",
-        "worker": "Background install job"
+        "worker": "Background install job",
+        "queue": "Queueing the setup",
+        "write_env": "Writing the environment variables",
+        "write_unit": "Preparing the service",
+        "write_credential": "Preparing Git access",
+        "dependencies": "Checking the dependencies"
       },
       "stalledTitle": "This is taking longer than expected",
       "stalledBody": "Setup has not reported progress for a while. It may still be running — check again, or contact support if it stays like this.",

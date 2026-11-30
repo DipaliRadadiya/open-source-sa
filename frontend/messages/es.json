@@ -4085,7 +4085,12 @@
         "start_app": "Iniciando la aplicación",
         "verify_install": "Comprobando la instalación",
         "verify_serving": "Comprobando que la aplicación se sirve",
-        "worker": "Tarea de instalación en segundo plano"
+        "worker": "Tarea de instalación en segundo plano",
+        "queue": "Poniendo la instalación en cola",
+        "write_env": "Escribiendo las variables de entorno",
+        "write_unit": "Preparando el servicio",
+        "write_credential": "Preparando el acceso a Git",
+        "dependencies": "Comprobando las dependencias"
       },
       "stalledTitle": "Esto está tardando más de lo esperado",
       "stalledBody": "La configuración no ha informado avances desde hace un rato. Puede que siga en marcha: vuelve a comprobarlo o contacta con soporte si sigue así.",

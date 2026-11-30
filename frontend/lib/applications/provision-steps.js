@@ -34,6 +34,11 @@ export const PROVISION_STEPS = new Set([
   "verify_install",
   "verify_serving",
   "worker",
+  "queue",
+  "write_env",
+  "write_unit",
+  "write_credential",
+  "dependencies",
 ]);
 
 export function provisionStepLabel(step, t, prefix = "") {

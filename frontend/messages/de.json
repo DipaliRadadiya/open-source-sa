@@ -4085,7 +4085,12 @@
         "start_app": "Anwendung wird gestartet",
         "verify_install": "Installation wird geprüft",
         "verify_serving": "Es wird geprüft, ob die Anwendung ausgeliefert wird",
-        "worker": "Installationsjob im Hintergrund"
+        "worker": "Installationsjob im Hintergrund",
+        "queue": "Einrichtung wird eingereiht",
+        "write_env": "Umgebungsvariablen werden geschrieben",
+        "write_unit": "Dienst wird vorbereitet",
+        "write_credential": "Git-Zugang wird vorbereitet",
+        "dependencies": "Abhängigkeiten werden geprüft"
       },
       "stalledTitle": "Das dauert länger als erwartet",
       "stalledBody": "Die Einrichtung hat seit einer Weile keinen Fortschritt gemeldet. Möglicherweise läuft sie noch — prüfen Sie erneut oder wenden Sie sich an den Support, wenn es so bleibt.",

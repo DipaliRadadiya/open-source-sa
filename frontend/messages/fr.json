@@ -4085,7 +4085,12 @@
         "start_app": "Démarrage de l'application",
         "verify_install": "Vérification de l'installation",
         "verify_serving": "Vérification que l'application est servie",
-        "worker": "Tâche d'installation en arrière-plan"
+        "worker": "Tâche d'installation en arrière-plan",
+        "queue": "Mise en file de l'installation",
+        "write_env": "Écriture des variables d'environnement",
+        "write_unit": "Préparation du service",
+        "write_credential": "Préparation de l'accès Git",
+        "dependencies": "Vérification des dépendances"
       },
       "stalledTitle": "Cela prend plus de temps que prévu",
       "stalledBody": "La configuration n'a pas signalé de progrès depuis un moment. Elle tourne peut-être encore — réessayez, ou contactez le support si cela persiste.",
