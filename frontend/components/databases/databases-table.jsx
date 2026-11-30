@@ -26,6 +26,7 @@ import { DatabasesCards } from "@/components/databases/databases-cards";
 import { DeleteDatabaseDialog } from "@/components/databases/delete-database-dialog";
 import { AttachApplicationDialog } from "@/components/databases/attach-application-dialog";
 import { DatabaseRowActions } from "@/components/databases/database-row-actions";
+import { toolsInstallable } from "@/lib/databases/tool-installable";
 import { HoverHint } from "@/components/ui/hover-hint";
 import { SizeText } from "@/components/ui/size-text";
 
@@ -147,6 +148,7 @@ function RowActionsCell({ row, table }) {
       canManage={table.options.meta.canManage}
       phpmyadminSites={table.options.meta.phpmyadminSites}
       adminerSites={table.options.meta.adminerSites}
+      installable={table.options.meta.installable}
       showManage={false}
       menu
       className="flex justify-end"
@@ -178,6 +180,7 @@ function DatabasesList({
   databasesKnown = false,
 }) {
   const t = useTranslations("databases");
+  const installable = toolsInstallable(siteTypes);
   const searchParams = useSearchParams();
   const setQuery = useSetQuery();
   const [createOpen, setCreateOpen] = useState(false);
@@ -317,6 +320,7 @@ function DatabasesList({
               onDelete={setDeleting}
               phpmyadminSites={phpmyadminSites}
               adminerSites={adminerSites}
+              installable={installable}
               showEngine={showEngine}
               engineName={(engine) => t(`engines.${engine}`)}
               lastBackup={lastBackup}
@@ -340,6 +344,7 @@ function DatabasesList({
                 backupsUnknown,
                 phpmyadminSites,
                 adminerSites,
+                installable,
               }}
             />
           </div>

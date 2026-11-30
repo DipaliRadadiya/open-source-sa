@@ -24,6 +24,7 @@ export function DatabaseRowActions({
   canManage,
   phpmyadminSites = null,
   adminerSites = null,
+  installable = {},
   showManage = true,
   menu = false,
   className = TABLE_ROW,
@@ -32,13 +33,13 @@ export function DatabaseRowActions({
   const openingDialog = useRef(false);
   const stateArgs = { engine: database.engine, driver: database.driver, users: userCount(database) };
   const hasClientActions =
-    phpmyadminState({ ...stateArgs, installed: phpmyadminSites === null ? null : phpmyadminSites.length > 0 }) !== "hidden" ||
-    adminerState({ ...stateArgs, installed: adminerSites === null ? null : adminerSites.length > 0 }) !== "hidden";
+    phpmyadminState({ ...stateArgs, installed: phpmyadminSites === null ? null : phpmyadminSites.length > 0, installable: installable.phpmyadmin ?? null }) !== "hidden" ||
+    adminerState({ ...stateArgs, installed: adminerSites === null ? null : adminerSites.length > 0, installable: installable.adminer ?? null }) !== "hidden";
 
   const clients = (
     <>
-      <PhpmyadminButton database={database} canManage={canManage} sites={phpmyadminSites} compact menuItem={menu} />
-      <AdminerButton database={database} canManage={canManage} sites={adminerSites} compact menuItem={menu} />
+      <PhpmyadminButton database={database} canManage={canManage} sites={phpmyadminSites} installable={installable.phpmyadmin ?? null} compact menuItem={menu} />
+      <AdminerButton database={database} canManage={canManage} sites={adminerSites} installable={installable.adminer ?? null} compact menuItem={menu} />
     </>
   );
 

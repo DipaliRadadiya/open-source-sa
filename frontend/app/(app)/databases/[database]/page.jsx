@@ -20,6 +20,7 @@ import { DatabaseTabs } from "@/components/databases/database-tabs";
 import { DatabaseDetailsCard } from "@/components/databases/database-details-card";
 import { PhpmyadminButton } from "@/components/databases/phpmyadmin-button";
 import { AdminerButton } from "@/components/databases/adminer-button";
+import { toolInstallable } from "@/lib/databases/tool-installable";
 import { parseApiDate } from "@/lib/format/api-date";
 import { DatabaseTables } from "@/components/databases/database-tables";
 import { DatabaseExports } from "@/components/databases/database-exports";
@@ -152,6 +153,7 @@ export default async function DatabasePage({ params, searchParams }) {
                 sites={phpmyadmin.known ? phpmyadmin.sites : null}
                 variant="default"
                 size="default"
+                installable={toolInstallable(catalogue.siteTypes, "phpmyadmin")}
               />
               <AdminerButton
                 database={data}
@@ -159,6 +161,7 @@ export default async function DatabasePage({ params, searchParams }) {
                 sites={adminer.known ? adminer.sites : null}
                 variant={data.driver === "pgsql" ? "default" : "outline"}
                 size="default"
+                installable={toolInstallable(catalogue.siteTypes, "adminer")}
               />
             </div>
           }

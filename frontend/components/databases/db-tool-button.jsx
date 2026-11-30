@@ -36,6 +36,8 @@ export function DbToolButton({
   size = "sm",
   // null means the lookup failed, not none.
   sites = null,
+  // false: this server cannot install the tool (no PHP), so no Install button.
+  installable = null,
 }) {
   const t = useTranslations(tool.namespace);
   const { Icon } = tool;
@@ -47,6 +49,7 @@ export function DbToolButton({
     driver: database.driver,
     installed,
     users: userCount(database),
+    installable,
   });
 
   if (state === "hidden" || !canManage) return null;

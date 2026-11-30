@@ -17,6 +17,7 @@ export function DatabasesCards({
   backupsUnknown = false,
   phpmyadminSites = null,
   adminerSites = null,
+  installable = {},
   onDelete,
   applications = [],
   canOpenApplications = false,
@@ -137,6 +138,7 @@ export function DatabasesCards({
                 canManage={canManage}
                 phpmyadminSites={phpmyadminSites}
                 adminerSites={adminerSites}
+                installable={installable}
               />
             </div>
           </CardListItem>
