@@ -4226,7 +4226,9 @@
       "systemUserNew": "{username} (nouveau)",
       "tablePrefixInvalid": "Commencez par une lettre, utilisez uniquement des lettres et des chiffres et terminez par un tiret bas (par exemple jml_).",
       "runtimeLoadFailed": "Impossible de lire les versions de {runtime} installées.",
-      "httpsAutomatic": "Le HTTPS s’active tout seul dès que le domaine pointe ici."
+      "httpsAutomatic": "Le HTTPS s’active tout seul dès que le domaine pointe ici.",
+      "repositoryUrlNotHttps": "Utilisez l’URL https:// du dépôt, par exemple https://github.com/owner/repository.git. Les adresses SSH (git@…) ne fonctionnent pas ici.",
+      "repositoryUrlMalformed": "Saisissez l’URL complète du dépôt, par exemple https://github.com/owner/repository.git."
     },
     "actions": {
       "label": "Actions",

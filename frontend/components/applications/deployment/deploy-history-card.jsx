@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CircleAlert, CircleCheck, GitCommitHorizontal, Loader2, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { provisionStepLabel } from "@/lib/applications/provision-steps";
 import { fetchDeployment } from "@/lib/api/deployment";
 import { deploymentResponseSchema } from "@/lib/schemas/deploy-history";
 import { apiMessage } from "@/lib/api/error-message";
@@ -42,6 +43,7 @@ const TONE = {
 
 export function DeployHistoryCard({ ref, applicationId, deployments }) {
   const t = useTranslations("applications.deployment.history");
+  const td = useTranslations("applications.details");
   const [open, setOpen] = useState(null);
   const [loading, setLoading] = useState(false);
   const [logFailed, setLogFailed] = useState(false);
@@ -161,6 +163,17 @@ export function DeployHistoryCard({ ref, applicationId, deployments }) {
                 .filter(Boolean)
                 .join(" · ")}
             </DialogDescription>
+            {/* The log ends at the last line the step printed; say which step failed and why. */}
+            {open?.status === "failed" && (open.failed_step || open.failed_reason_title) ? (
+              <p className="flex items-start gap-1.5 text-sm text-destructive">
+                <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  {open.failed_step ? td("failedAt", { step: provisionStepLabel(open.failed_step, td) }) : null}
+                  {open.failed_step && open.failed_reason_title ? " " : null}
+                  {open.failed_reason_title}
+                </span>
+              </p>
+            ) : null}
           </DialogHeader>
 
           <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-console-border bg-console">

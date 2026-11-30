@@ -24,7 +24,8 @@ import {
 import { provisionStepLabel } from "@/lib/applications/provision-steps";
 import { PANEL_CARD } from "@/lib/theme/card-chrome";
 import { cn } from "@/lib/utils";
-import { isDeployIncomplete, liveCommit } from "@/lib/applications/code-on-disk";
+import { liveCommit } from "@/lib/applications/code-on-disk";
+import { deployFailure } from "@/lib/applications/deploy-failure";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -84,11 +85,9 @@ export function DeployCard({
   const ts = useTranslations("applications.details");
   const stepLabel = (step) => provisionStepLabel(step, ts);
   const commit = liveCommit(application);
-  const incomplete = isDeployIncomplete(application);
+  const { failed: deployFailed, incomplete, reason } = deployFailure(application);
   const repository = application.repository ?? application.repository_url;
   const branch = application.branch ?? "main";
-  const deployFailed =
-    application.status === "active" && (Boolean(application.failed_step) || incomplete);
   const neverDeployed = !application.last_deployed_at && !commit;
   const commitHref = commitUrl(application.repository_url, commit);
   const steps = application.steps ?? [];
@@ -157,6 +156,7 @@ export function DeployCard({
                 ) : (
                   <p>{t("deploy.failedAt", { step: stepLabel(application.failed_step) })}</p>
                 )}
+                {reason ? <p>{reason}</p> : null}
                 {application.reference ? (
                   <p className="font-mono text-xs opacity-90">
                     {t("deploy.reference", { reference: application.reference })}

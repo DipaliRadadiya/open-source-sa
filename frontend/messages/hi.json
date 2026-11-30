@@ -4226,7 +4226,9 @@
       "systemUserNew": "{username} (नया)",
       "tablePrefixInvalid": "अक्षर से शुरू करें, केवल अक्षर और अंक उपयोग करें, और अंडरस्कोर पर खत्म करें (जैसे jml_)।",
       "runtimeLoadFailed": "इंस्टॉल किए गए {runtime} वर्ज़न पढ़े नहीं जा सके।",
-      "httpsAutomatic": "डोमेन के यहाँ पॉइंट होते ही HTTPS अपने-आप चालू हो जाता है।"
+      "httpsAutomatic": "डोमेन के यहाँ पॉइंट होते ही HTTPS अपने-आप चालू हो जाता है।",
+      "repositoryUrlNotHttps": "रिपॉज़िटरी का https:// URL इस्तेमाल करें, जैसे https://github.com/owner/repository.git. SSH पते (git@…) यहाँ काम नहीं करते।",
+      "repositoryUrlMalformed": "रिपॉज़िटरी का पूरा URL लिखें, जैसे https://github.com/owner/repository.git."
     },
     "actions": {
       "label": "क्रियाएँ",

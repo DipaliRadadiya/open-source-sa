@@ -4226,7 +4226,9 @@
       "systemUserNew": "{username} (новый)",
       "tablePrefixInvalid": "Начните с буквы, используйте только буквы и цифры и закончите подчёркиванием (например, jml_).",
       "runtimeLoadFailed": "Не удалось прочитать установленные версии {runtime}.",
-      "httpsAutomatic": "HTTPS включится сам, как только домен будет указывать сюда."
+      "httpsAutomatic": "HTTPS включится сам, как только домен будет указывать сюда.",
+      "repositoryUrlNotHttps": "Укажите ссылку на репозиторий с https://, например https://github.com/owner/repository.git. Адреса SSH (git@…) здесь не работают.",
+      "repositoryUrlMalformed": "Введите полную ссылку на репозиторий, например https://github.com/owner/repository.git."
     },
     "actions": {
       "label": "Действия",

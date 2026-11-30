@@ -16,6 +16,7 @@ export const deploymentSchema = z
     commit_author: z.string().nullish(),
     steps: z.array(z.string()).default([]),
     failed_step: z.string().nullish(),
+    failed_reason_title: z.string().nullish(),
     reference: z.string().nullish(),
     output: z.string().nullish(),
     duration: z.union([z.number(), z.string()]).nullish(),

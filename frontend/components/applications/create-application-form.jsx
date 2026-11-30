@@ -57,7 +57,7 @@ import { useWatchUnsaved } from "@/components/ui/unsaved-guard";
 import { cn } from "@/lib/utils";
 import { ChoiceField } from "@/components/ui/choice-field";
 import { initialDomainMode, ipToLabel, temporaryDomain } from "@/lib/applications/temporary-domain";
-import { normalizeRepositoryUrl } from "@/lib/applications/repository-url";
+import { normalizeRepositoryUrl, repositoryUrlProblem } from "@/lib/applications/repository-url";
 import { TITLE_FIELDS, siteTitleFrom } from "@/lib/applications/site-title";
 import { declaredDefault, toggleValue } from "@/lib/applications/field-default";
 import {
@@ -278,6 +278,8 @@ function PortField({ field, config, placeholder }) {
     </>
   );
 }
+
+const REPOSITORY_URL_PROBLEM = { notHttps: "form.repositoryUrlNotHttps", malformed: "form.repositoryUrlMalformed" };
 
 // The start command doesn't run through a shell; the backend rejects shell syntax.
 function startCommandProblem(value) {
@@ -1348,6 +1350,13 @@ export function CreateApplicationForm({
             { name: "repository_url", label: t("publicRepository") },
             { name: "branch", label: t("branch") },
           ].filter((field) => !String(values[field.name] ?? "").trim());
+    // The server's own answer to a malformed URL is worded for a self-hosted GitLab address.
+    const urlProblem = isGit && gitSource !== "account" ? repositoryUrlProblem(values.repository_url) : null;
+    if (urlProblem && !missingGitFields.length) {
+      form.setError("repository_url", { type: "manual", message: t(REPOSITORY_URL_PROBLEM[urlProblem]) });
+      revealErrors(["repository_url"]);
+      return;
+    }
     if (missingFields.length || missingGitFields.length) {
       [...missingFields, ...missingGitFields].forEach((field) =>
         form.setError(field.name, {
@@ -2122,6 +2131,13 @@ export function CreateApplicationForm({
                                     type="url"
                                     placeholder="https://github.com/owner/repository.git"
                                     {...field}
+                                    onBlur={async () => {
+                                      // After the form's own blur validation, which would clear this.
+                                      await field.onBlur();
+                                      const problem = repositoryUrlProblem(field.value);
+                                      if (problem) form.setError("repository_url", { type: "manual", message: t(REPOSITORY_URL_PROBLEM[problem]) });
+                                      else if (form.getFieldState("repository_url").error?.type === "manual") form.clearErrors("repository_url");
+                                    }}
                                   />
                                 </FormControl>
                                 {normalizeRepositoryUrl(repositoryUrl).strippedCredentials ? (

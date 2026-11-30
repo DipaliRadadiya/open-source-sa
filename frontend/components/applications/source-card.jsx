@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
-import { isDeployIncomplete, liveCommit } from "@/lib/applications/code-on-disk";
+import { liveCommit } from "@/lib/applications/code-on-disk";
+import { deployFailure } from "@/lib/applications/deploy-failure";
 import { provisionStepLabel } from "@/lib/applications/provision-steps";
 import { toast } from "sonner";
 import { Loader2, Rocket, Settings2, Unlink, Webhook, GitBranch } from "lucide-react";
@@ -32,11 +33,9 @@ export function SourceCard({ application, gitAccounts = [], canDeploy = false, c
   const [relinking, setRelinking] = useState(false);
 
   const commit = liveCommit(application);
-  const incomplete = isDeployIncomplete(application);
+  const { failed: deployFailed, incomplete, reason } = deployFailure(application);
   const repository = application.repository ?? application.repository_url;
   const pushToDeploy = application.webhook?.enabled;
-  const deployFailed =
-    application.status === "active" && (Boolean(application.failed_step) || incomplete);
 
   async function deploy() {
     setDeploying(true);
@@ -133,6 +132,7 @@ export function SourceCard({ application, gitAccounts = [], canDeploy = false, c
               ) : (
                 <p className="text-muted-foreground">{t("failedAt", { step: provisionStepLabel(application.failed_step, td) })}</p>
               )}
+              {reason ? <p className="text-muted-foreground">{reason}</p> : null}
               {application.reference ? (
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <span className="min-w-0 break-all">{t("reference", { reference: application.reference })}</span>

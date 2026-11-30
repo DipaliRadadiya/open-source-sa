@@ -4226,7 +4226,9 @@
       "systemUserNew": "{username} (new)",
       "tablePrefixInvalid": "Start with a letter, use only letters and numbers, and end with an underscore (for example jml_).",
       "runtimeLoadFailed": "The installed {runtime} versions could not be read.",
-      "httpsAutomatic": "HTTPS turns on by itself once the domain points here."
+      "httpsAutomatic": "HTTPS turns on by itself once the domain points here.",
+      "repositoryUrlNotHttps": "Use the repository's https:// URL, like https://github.com/owner/repository.git. SSH addresses (git@…) don't work here.",
+      "repositoryUrlMalformed": "Enter the repository's full URL, like https://github.com/owner/repository.git."
     },
     "actions": {
       "label": "Actions",

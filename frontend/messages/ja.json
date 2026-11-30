@@ -4226,7 +4226,9 @@
       "systemUserNew": "{username}（新規）",
       "tablePrefixInvalid": "英字で始め、英字と数字のみを使い、アンダースコアで終えてください（例: jml_）。",
       "runtimeLoadFailed": "インストール済みの {runtime} バージョンを読み込めませんでした。",
-      "httpsAutomatic": "ドメインがこのサーバーを向くと、HTTPS は自動でオンになります。"
+      "httpsAutomatic": "ドメインがこのサーバーを向くと、HTTPS は自動でオンになります。",
+      "repositoryUrlNotHttps": "リポジトリの https:// URL を使ってください（例: https://github.com/owner/repository.git）。SSH アドレス（git@…）はここでは使えません。",
+      "repositoryUrlMalformed": "リポジトリの完全な URL を入力してください（例: https://github.com/owner/repository.git）。"
     },
     "actions": {
       "label": "操作",
