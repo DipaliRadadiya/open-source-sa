@@ -107,6 +107,8 @@ export function DeploymentPanel({
     const startedAt = Date.now();
     gaveUpRef.current = false;
     setDeploying(true);
+    // The steps on hand are the last run's; until the first poll they would read as this one done.
+    setApplication((current) => ({ ...current, steps: [] }));
     try {
       await deployApplication(application.id);
       toast.info(t("deploy.started"));

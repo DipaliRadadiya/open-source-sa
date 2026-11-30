@@ -70,3 +70,13 @@ test("the build log of a failed deploy says which step failed and why", async ()
   await waitFor(() => assert.match(dialog.textContent, /Stopped at: Running the setup script/));
   assert.match(dialog.textContent, /exited with an error/);
 });
+
+test("a new deploy starts with an empty step list, not the last run's finished one", async () => {
+  const lastRun = ["init", "fetch", "checkout", "set_ownership", "seed_env", "script", "verify"];
+  const active = { ...firstDeployFailed, status: "active", failed_step: null, steps: lastRun, code_on_disk: { state: "complete", commit: "d0dd1f61b3" }, last_deployed_at: "2026-11-30 08:20:34" };
+  globalThis.__polledApplication = { ...active, status: "provisioning", steps: ["init"] };
+  render(createElement(h.PanelHarness, { messages, application: active, deployments: [] }));
+  fireEvent.click(screen.getByRole("button", { name: /Deploy now/ }));
+  await screen.findByText("Starting…");
+  assert.equal(screen.queryByText("Checking the application responds"), null);
+});
