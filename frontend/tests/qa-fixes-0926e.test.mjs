@@ -19,8 +19,10 @@ test("CL-G: the name shown is the one the backend will give", () => {
 });
 
 test("CL-F: WordPress copies are not promised a repository or told to reconnect deploys", () => {
-  assert.deepEqual(cloneCarries({ needs_database: true }, { repository: null }), ["files", "database", "phpVersion", "webRoot"]);
-  assert.deepEqual(cloneCarries({ needs_database: false }, { repository: "a/b" }), ["files", "phpVersion", "webRoot", "buildCommand", "repository"]);
+  assert.deepEqual(cloneCarries({ needs_database: true }, { repository: null, php_version: "8.4" }), ["files", "database", "phpVersion", "webRoot"]);
+  assert.deepEqual(cloneCarries({ needs_database: false }, { repository: "a/b", php_version: "8.4" }), ["files", "phpVersion", "webRoot", "buildCommand", "repository"]);
+  // A Node app on a MERN server: no PHP version to copy (stack check, 30 Nov).
+  assert.deepEqual(cloneCarries({ needs_database: false }, { repository: "a/b", node_version: "26.13.1" }), ["files", "nodeVersion", "webRoot", "buildCommand", "repository"]);
   assert.ok(!cloneDrops({ repository: null }).includes("deploys"));
   assert.ok(cloneDrops({ repository: "a/b" }).includes("deploys"));
   assert.match(progress, /sourceHasRepository && !webhook\?\.url/);

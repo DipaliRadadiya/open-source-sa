@@ -5440,7 +5440,8 @@
         "carriesItems": {
           "files": "Arquivos",
           "database": "Banco de dados",
-          "phpVersion": "Versões de PHP e Node.js",
+          "phpVersion": "Versão do PHP",
+          "nodeVersion": "Versão do Node.js",
           "webRoot": "Diretório raiz web",
           "buildCommand": "Build e deploy",
           "repository": "Repositório, ramo e conta Git"

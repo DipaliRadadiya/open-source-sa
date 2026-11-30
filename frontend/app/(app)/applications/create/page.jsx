@@ -9,7 +9,7 @@ import { getNode } from "@/lib/node/get-node";
 import { installedNodeVersions } from "@/lib/node/installed-node-versions";
 import { getTimezones } from "@/lib/settings/get-timezones";
 import { getEngines } from "@/lib/databases/get-databases";
-import { engineInstalling, noDatabaseEngine } from "@/lib/applications/database-readiness";
+import { engineInstalling, noDatabaseEngine, offersDatabaseTypes } from "@/lib/applications/database-readiness";
 import { withAvailability } from "@/lib/applications/blockers";
 import { withServableRenderingTypes } from "@/lib/applications/rendering-options";
 import { NoDatabaseEngineNotice } from "@/components/applications/no-database-engine-notice";
@@ -98,7 +98,7 @@ export default async function CreateApplicationPage({ searchParams }) {
       <PageHeader title={t("createTitle")} />
       <CreateApplicationForm
         databaseNotice={
-          noDatabaseEngine(engines) ? <NoDatabaseEngineNotice installing={engineInstalling(engines)} /> : null
+          noDatabaseEngine(engines) && offersDatabaseTypes(siteTypes) ? <NoDatabaseEngineNotice installing={engineInstalling(engines)} /> : null
         }
         initialType={prefillType}
         initialDockerSource={initialDockerSource}

@@ -35,7 +35,9 @@ export function cloneCarries(siteType, application = null) {
   return [
     "files",
     ...(siteType?.needs_database ? ["database"] : []),
-    "phpVersion",
+    // Only the runtime the application has: a Node app on a MERN server has no PHP version to copy.
+    ...(application?.php_version ? ["phpVersion"] : []),
+    ...(application?.node_version ? ["nodeVersion"] : []),
     "webRoot",
     ...(git ? ["buildCommand", "repository"] : []),
   ];

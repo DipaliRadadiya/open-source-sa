@@ -5440,7 +5440,8 @@
         "carriesItems": {
           "files": "ファイル",
           "database": "データベース",
-          "phpVersion": "PHP と Node.js のバージョン",
+          "phpVersion": "PHP バージョン",
+          "nodeVersion": "Node.js バージョン",
           "webRoot": "Web ルート",
           "buildCommand": "ビルド & デプロイ",
           "repository": "リポジトリ・ブランチ・Git アカウント"

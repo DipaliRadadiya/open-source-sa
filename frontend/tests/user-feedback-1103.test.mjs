@@ -29,7 +29,8 @@ test("a failed version list says which runtime, not 'We could not load applicati
 test("the no-database banner goes once a type that needs no database is chosen", () => {
   const page = read("app/(app)/applications/create/page.jsx");
   const form = read("components/applications/create-application-form.jsx");
-  assert.match(page, /databaseNotice=\{\s*noDatabaseEngine\(engines\) \? <NoDatabaseEngineNotice/);
+  // Only where an offered type needs a database (tests/mern-fit.test.mjs).
+  assert.match(page, /databaseNotice=\{\s*noDatabaseEngine\(engines\) && offersDatabaseTypes\(siteTypes\) \? <NoDatabaseEngineNotice/);
   assert.match(form, /databaseNotice && \(!selected \|\| selected\.needs_database\) \? databaseNotice : null/);
 });
 

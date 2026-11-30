@@ -6,6 +6,12 @@ export function noDatabaseEngine({ engines, failed } = {}) {
   return engines.every((engine) => engine?.installed !== true);
 }
 
+// The "no database engine" notice only matters where an offered type needs one: on MERN or Docker none
+// does, and the notice's examples (WordPress, Joomla) are not even offered there.
+export function offersDatabaseTypes(siteTypes) {
+  return (Array.isArray(siteTypes) ? siteTypes : []).some((type) => type?.needs_database && type?.available !== false);
+}
+
 export function engineInstalling({ engines } = {}) {
   return (Array.isArray(engines) ? engines : []).some(
     (engine) => engine?.install_status === "installing",

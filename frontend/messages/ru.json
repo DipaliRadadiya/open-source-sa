@@ -5440,7 +5440,8 @@
         "carriesItems": {
           "files": "Файлы",
           "database": "База данных",
-          "phpVersion": "Версии PHP и Node.js",
+          "phpVersion": "Версия PHP",
+          "nodeVersion": "Версия Node.js",
           "webRoot": "Корень приложения",
           "buildCommand": "Сборка и деплой",
           "repository": "Репозиторий, ветка и учётная запись Git"

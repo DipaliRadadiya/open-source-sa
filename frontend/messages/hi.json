@@ -5440,7 +5440,8 @@
         "carriesItems": {
           "files": "फ़ाइलें",
           "database": "डेटाबेस",
-          "phpVersion": "PHP और Node.js वर्ज़न",
+          "phpVersion": "PHP संस्करण",
+          "nodeVersion": "Node.js संस्करण",
           "webRoot": "वेब रूट",
           "buildCommand": "बिल्ड और डिप्लॉय",
           "repository": "रिपॉज़िटरी, ब्रांच और Git खाता"
