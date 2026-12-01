@@ -3,9 +3,11 @@
 use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Models\Cronjob;
+use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
 use App\Models\Worker;
+use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Services\Server\LogManager;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\File;
@@ -933,3 +935,17 @@ function fakeFpmLog(string $version, int $mode): string
 
     return $log;
 }
+
+it('does not list the PHP-FPM log on a stack that hosts no PHP sites', function (string $stack, bool $listed) {
+    fakeFpmLog('8.4', 0644);
+    ServerCapability::query()->delete();
+    app(ServerCapabilities::class)->recordStack($stack);
+
+    $keys = collect($this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson('/api/logs')->assertOk()->json('logs'))->pluck('key');
+
+    expect($keys->contains('php8.4_fpm'))->toBe($listed);
+})->with([
+    'MERN' => ['mern', false],
+    'LEMP' => ['lemp', true],
+]);

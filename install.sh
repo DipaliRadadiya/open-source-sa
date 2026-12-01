@@ -3404,9 +3404,17 @@ configure_fpm() {
 process_control_timeout = 30s
 GRACE
 
-    # The distro unit stays enabled for hosted-site pools; the panel no longer rides on it.
-    run systemctl enable "php${PHP_VERSION}-fpm"
-    run systemctl restart "php${PHP_VERSION}-fpm"
+    # The distro unit serves the hosted sites' pools; the panel no longer rides on it. A stack
+    # that hosts no PHP sites (MERN, Docker) has nothing for it to serve, so it is stopped and kept
+    # off rather than left running its default pool for nothing. panel-fpm, below, uses the same
+    # binary and is not affected. The panel's updater does the same on servers installed before
+    # (panel:idle-php-fpm).
+    if [[ "$STACK" == "mern" || "$STACK" == "docker" ]]; then
+        run systemctl disable --now "php${PHP_VERSION}-fpm"
+    else
+        run systemctl enable "php${PHP_VERSION}-fpm"
+        run systemctl restart "php${PHP_VERSION}-fpm"
+    fi
     run systemctl daemon-reload
     # enable + restart, not enable --now: on a re-run the pool config may have
     # changed and --now would leave the old master running with the old config.

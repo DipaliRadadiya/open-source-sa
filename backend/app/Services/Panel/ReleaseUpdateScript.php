@@ -264,6 +264,10 @@ class ReleaseUpdateScript
         # config and puts the snippets back if nginx refuses. Nothing to do on Apache or OLS. Never fatal.
         {$run}{$php} {$newBackend}/artisan panel:nginx-access-log || echo "WARNING: the panel still logs to nginx's access.log; run 'artisan panel:nginx-access-log' as root"
 
+        # A stack that hosts no PHP sites (MERN, Docker) left the distro PHP-FPM running for nothing on
+        # servers installed before install.sh stopped it. Root; nothing to do elsewhere. Never fatal.
+        {$run}{$php} {$newBackend}/artisan panel:idle-php-fpm || echo "WARNING: the unused PHP-FPM is still running; run 'artisan panel:idle-php-fpm' as root"
+
         # ---- Past here, failures are visible to users.
 
         # Reconcile only after the build-only safe region, against the live
