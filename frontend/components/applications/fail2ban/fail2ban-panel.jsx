@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import Link from "@/components/ui/app-link";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -59,7 +60,7 @@ const FILES = [
   { key: "filter", icon: FileCode2, filename: "filter.conf" },
 ];
 
-export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filterTemplate, canManage, loginRuleOffered = false }) {
+export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filterTemplate, canManage, loginRuleOffered = false, notInstalled = false, installHref = null }) {
   const t = useTranslations("applications.fail2ban");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -203,6 +204,31 @@ export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filte
     setOverride(null);
     toast.success(t("removed"));
     router.refresh();
+  }
+
+  // Nothing to set up until fail2ban is on the server: a MERN install leaves it off, and the
+  // form used to be filled in only for "Turn on" to answer "not installed".
+  if (!config && notInstalled) {
+    return (
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardContent className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+          <span className="flex size-11 items-center justify-center rounded-lg bg-muted">
+            <ShieldOff className="size-5 text-muted-foreground" />
+          </span>
+          <div className="space-y-1.5">
+            <p className="font-medium">{t("empty.notInstalledTitle")}</p>
+            <p className="mx-auto max-w-md text-sm text-muted-foreground">
+              {installHref ? t("empty.notInstalledBody") : t("empty.notInstalledAskAdmin")}
+            </p>
+          </div>
+          {installHref ? (
+            <Button asChild className="mt-1">
+              <Link href={installHref}>{t("empty.notInstalledAction")}</Link>
+            </Button>
+          ) : null}
+        </CardContent>
+      </Card>
+    );
   }
 
   if (!config && !editing) {

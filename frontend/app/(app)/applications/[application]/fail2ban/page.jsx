@@ -9,6 +9,7 @@ import { Fail2banPanel } from "@/components/applications/fail2ban/fail2ban-panel
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { PermissionDenied } from "@/components/sections/permission-denied";
 import { isSettled } from "@/lib/applications/settled";
+import { getFail2ban } from "@/lib/fail2ban/get-fail2ban";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,11 @@ export default async function ApplicationFail2banPage({ params }) {
   const canManage = can(appPermissions, "app_fail2ban", "manage", "application");
   const settled = isSettled(application);
 
-  const status = settled ? await getApplicationFail2ban(id) : null;
+  const [status, server] = settled
+    ? await Promise.all([getApplicationFail2ban(id), getFail2ban()])
+    : [null, null];
+  // Only a confirmed "not installed" counts: an unanswered read keeps the setup form.
+  const notInstalled = server?.data?.installed === false;
   const bans = status?.config ? await getApplicationBans(id) : null;
 
   return (
@@ -64,6 +69,8 @@ export default async function ApplicationFail2banPage({ params }) {
             filterTemplate={status.filterTemplate}
             canManage={canManage}
             loginRuleOffered={status.loginRuleOffered}
+            notInstalled={notInstalled}
+            installHref={can(permissions, "fail2ban", "manage") ? "/fail2ban" : null}
           />
           {bans ? <BannedAddressesCard appId={id} bans={bans} jailName={status.config?.jail_name ?? null} canManage={canManage} /> : null}
         </div>

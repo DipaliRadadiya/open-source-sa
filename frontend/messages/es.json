@@ -3574,7 +3574,10 @@
       "unknownSite": "Vinculada a una aplicación que no puedes ver.",
       "attach": "Vincular a una aplicación",
       "change": "Cambiar",
-      "noPermission": "No tienes permiso para cambiar esto."
+      "noPermission": "No tienes permiso para cambiar esto.",
+      "filesOnly": "Sin copia de seguridad: las copias de esta aplicación solo incluyen sus archivos.",
+      "notSetUp": "Sin copia de seguridad: esta aplicación no tiene copias configuradas.",
+      "openBackups": "Abrir sus copias"
     },
     "attach": {
       "title": "¿Qué aplicación usa esta base de datos?",
@@ -5774,7 +5777,11 @@
       "empty": {
         "title": "Fail2ban no está configurado",
         "body": "Nada impide todavía que adivinen contraseñas en esta aplicación.",
-        "action": "Configurar Fail2ban"
+        "action": "Configurar Fail2ban",
+        "notInstalledTitle": "Fail2ban no está instalado",
+        "notInstalledBody": "Primero instálalo en el servidor y luego vuelve aquí para proteger esta aplicación.",
+        "notInstalledAskAdmin": "Pide a un administrador que lo instale en el servidor.",
+        "notInstalledAction": "Instalar fail2ban"
       },
       "state": {
         "on": "Fail2ban está activo",
@@ -7840,7 +7847,10 @@
       "backedUpWith": {
         "title": "Con copias junto a {application}",
         "body": "Sus copias se configuran en esa aplicación.",
-        "action": "Abrir sus copias"
+        "action": "Abrir sus copias",
+        "notTitle": "Sin copias junto a {application}",
+        "filesOnlyBody": "Las copias de esa aplicación solo incluyen sus archivos. Cámbialas para que incluyan la base de datos.",
+        "noneBody": "Esa aplicación aún no tiene copias. Configúralas e incluye la base de datos."
       },
       "archived": {
         "title": "Copias de bases de datos eliminadas",

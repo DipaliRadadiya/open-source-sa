@@ -29,7 +29,8 @@ import { getImports } from "@/lib/databases/get-imports";
 import { applicationById } from "@/lib/backups/database-availability";
 import { DeleteDatabaseCard } from "@/components/databases/delete-database-card";
 import { DatabaseBackups } from "@/components/databases/database-backups";
-import { getActiveRestore, getArchivedDatabaseBackups, getBackupTargetOptions, getDatabaseBackups, getDatabaseBackupTarget } from "@/lib/backups/get-backups";
+import { getActiveRestore, getArchivedDatabaseBackups, getBackupTarget, getBackupTargetOptions, getDatabaseBackups, getDatabaseBackupTarget } from "@/lib/backups/get-backups";
+import { appBackupCoverage } from "@/lib/databases/app-backup-coverage";
 import { DISMISSED_RESTORES_COOKIE, parseDismissedRestores } from "@/lib/backups/dismissed-restores";
 import { cookies } from "next/headers";
 import { getStorageDestinations } from "@/lib/storage/get-storage";
@@ -106,6 +107,8 @@ export default async function DatabasePage({ params, searchParams }) {
         failure={failure} message={message}
       />
     );
+
+  const appCoverage = data.application_id ? appBackupCoverage(await getBackupTarget(data.application_id)) : "unknown";
 
   const engineRow = (engines.engines ?? []).find((row) => row.engine === data.engine);
   const engineDown = Boolean(engineRow?.installed) && !engineRow.running;
@@ -197,6 +200,7 @@ export default async function DatabasePage({ params, searchParams }) {
                 databaseCounts={dbCounts.counts}
                 databasesKnown={dbCounts.known}
                 siteTypes={catalogue.siteTypes}
+                appCoverage={appCoverage}
               />
               <DeleteDatabaseCard
                 database={data}
@@ -254,6 +258,7 @@ export default async function DatabasePage({ params, searchParams }) {
               activeRestore={activeRestore}
               canManage={canManage}
               canHandleArchives={canHandleArchives}
+              appCoverage={appCoverage}
             />
           }
         />

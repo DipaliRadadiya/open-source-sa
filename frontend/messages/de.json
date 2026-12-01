@@ -3574,7 +3574,10 @@
       "unknownSite": "Mit einer Anwendung verknüpft, die Sie nicht sehen können.",
       "attach": "Mit einer Anwendung verknüpfen",
       "change": "Ändern",
-      "noPermission": "Sie haben keine Berechtigung, das zu ändern."
+      "noPermission": "Sie haben keine Berechtigung, das zu ändern.",
+      "filesOnly": "Nicht gesichert: Die Backups dieser Anwendung enthalten nur ihre Dateien.",
+      "notSetUp": "Nicht gesichert: Für diese Anwendung sind keine Backups eingerichtet.",
+      "openBackups": "Ihre Backups öffnen"
     },
     "attach": {
       "title": "Welche Anwendung nutzt diese Datenbank?",
@@ -5774,7 +5777,11 @@
       "empty": {
         "title": "Fail2ban ist nicht eingerichtet",
         "body": "Noch schützt nichts diese Anwendung vor dem Erraten von Passwörtern.",
-        "action": "Fail2ban einrichten"
+        "action": "Fail2ban einrichten",
+        "notInstalledTitle": "Fail2ban ist nicht installiert",
+        "notInstalledBody": "Installieren Sie es zuerst auf dem Server und kommen Sie dann hierher zurück, um diese Anwendung zu schützen.",
+        "notInstalledAskAdmin": "Bitten Sie eine Administratorin oder einen Administrator, es auf dem Server zu installieren.",
+        "notInstalledAction": "Fail2ban installieren"
       },
       "state": {
         "on": "Fail2ban ist an",
@@ -7840,7 +7847,10 @@
       "backedUpWith": {
         "title": "Gesichert mit {application}",
         "body": "Die Backups werden bei dieser Anwendung eingerichtet.",
-        "action": "Ihre Backups öffnen"
+        "action": "Ihre Backups öffnen",
+        "notTitle": "Nicht mit {application} gesichert",
+        "filesOnlyBody": "Die Backups dieser Anwendung enthalten nur ihre Dateien. Ändern Sie sie, damit die Datenbank enthalten ist.",
+        "noneBody": "Für diese Anwendung gibt es noch keine Backups. Richten Sie sie ein und schließen Sie die Datenbank ein."
       },
       "archived": {
         "title": "Backups gelöschter Datenbanken",

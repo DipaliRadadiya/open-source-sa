@@ -3574,7 +3574,10 @@
       "unknownSite": "Linked to an application you cannot see.",
       "attach": "Attach to an application",
       "change": "Change",
-      "noPermission": "You do not have permission to change this."
+      "noPermission": "You do not have permission to change this.",
+      "filesOnly": "Not backed up: this application's backups contain its files only.",
+      "notSetUp": "Not backed up: this application has no backups set up.",
+      "openBackups": "Open its backups"
     },
     "attach": {
       "title": "Which application uses this database?",
@@ -5774,7 +5777,11 @@
       "empty": {
         "title": "Fail2ban is not set up",
         "body": "Nothing stops password guessing on this application yet.",
-        "action": "Set up Fail2ban"
+        "action": "Set up Fail2ban",
+        "notInstalledTitle": "Fail2ban is not installed",
+        "notInstalledBody": "Install it on the server first, then come back here to protect this application.",
+        "notInstalledAskAdmin": "Ask an administrator to install it on the server.",
+        "notInstalledAction": "Install fail2ban"
       },
       "state": {
         "on": "Fail2ban is on",
@@ -7840,7 +7847,10 @@
       "backedUpWith": {
         "title": "Backed up with {application}",
         "body": "Its backups are set up on that application.",
-        "action": "Open its backups"
+        "action": "Open its backups",
+        "notTitle": "Not backed up with {application}",
+        "filesOnlyBody": "That application's backups contain its files only. Change them to include the database.",
+        "noneBody": "That application has no backups yet. Set them up and include the database."
       },
       "archived": {
         "title": "Backups of deleted databases",

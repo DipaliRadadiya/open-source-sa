@@ -3574,7 +3574,10 @@
       "unknownSite": "Lié à une application que vous ne pouvez pas voir.",
       "attach": "Lier à une application",
       "change": "Modifier",
-      "noPermission": "Vous n'avez pas l'autorisation de modifier ceci."
+      "noPermission": "Vous n'avez pas l'autorisation de modifier ceci.",
+      "filesOnly": "Non sauvegardée : les sauvegardes de cette application ne contiennent que ses fichiers.",
+      "notSetUp": "Non sauvegardée : aucune sauvegarde n'est configurée pour cette application.",
+      "openBackups": "Ouvrir ses sauvegardes"
     },
     "attach": {
       "title": "Quelle application utilise cette base de données ?",
@@ -5774,7 +5777,11 @@
       "empty": {
         "title": "Fail2ban n'est pas configuré",
         "body": "Rien n’empêche encore de deviner les mots de passe sur cette application.",
-        "action": "Configurer Fail2ban"
+        "action": "Configurer Fail2ban",
+        "notInstalledTitle": "Fail2ban n'est pas installé",
+        "notInstalledBody": "Installez-le d’abord sur le serveur, puis revenez ici pour protéger cette application.",
+        "notInstalledAskAdmin": "Demandez à un administrateur de l'installer sur le serveur.",
+        "notInstalledAction": "Installer fail2ban"
       },
       "state": {
         "on": "Fail2ban est activé",
@@ -7840,7 +7847,10 @@
       "backedUpWith": {
         "title": "Sauvegardée avec {application}",
         "body": "Ses sauvegardes se règlent sur cette application.",
-        "action": "Ouvrir ses sauvegardes"
+        "action": "Ouvrir ses sauvegardes",
+        "notTitle": "Non sauvegardée avec {application}",
+        "filesOnlyBody": "Les sauvegardes de cette application ne contiennent que ses fichiers. Modifiez-les pour inclure la base de données.",
+        "noneBody": "Cette application n'a pas encore de sauvegardes. Configurez-les en incluant la base de données."
       },
       "archived": {
         "title": "Sauvegardes de bases de données supprimées",

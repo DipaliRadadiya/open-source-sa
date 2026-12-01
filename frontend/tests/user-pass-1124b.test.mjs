@@ -21,6 +21,7 @@ before(async () => {
     "@/lib/api/applications": "tests/support/app-fail2ban-api-stub.js",
     "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
     "next/navigation": "tests/support/next-navigation-stub.js",
+    "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
     "next/dynamic": "tests/support/next-dynamic-stub.jsx",
   };
   ({ Fail2banPanel } = await loadComponent("components/applications/fail2ban/fail2ban-panel.jsx", stubs));

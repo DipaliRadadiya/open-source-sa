@@ -23,6 +23,7 @@ export function DatabaseDetailsCard({
   databaseCounts = null,
   databasesKnown = false,
   siteTypes = [],
+  appCoverage = "unknown",
 }) {
   const t = useTranslations("databases");
   const tu = useTranslations("databases.usedBy");
@@ -30,6 +31,8 @@ export function DatabaseDetailsCard({
   const [open, setOpen] = useState(false);
 
   const application = applicationById(applications, database.application_id);
+  // "unknown" (an unanswered read) keeps the old sentence rather than guess either way.
+  const notBackedUp = Boolean(application) && (appCoverage === "filesOnly" || appCoverage === "none");
   const attachedButUnknown = database.application_id !== null
     && database.application_id !== undefined
     && application === null;
@@ -110,12 +113,28 @@ export function DatabaseDetailsCard({
         </dl>
 
         <p className="flex items-start gap-2 border-t px-5 py-3 text-xs text-muted-foreground">
-          {application ? (
+          {application && !notBackedUp ? (
             <CircleCheck className="mt-px size-3.5 shrink-0 text-success" aria-hidden />
           ) : (
             <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" aria-hidden />
           )}
-          {application ? tu("included") : attachedButUnknown ? tu("unknownSite") : tu("noneWarning")}
+          <span>
+            {!application
+              ? attachedButUnknown ? tu("unknownSite") : tu("noneWarning")
+              : appCoverage === "filesOnly"
+                ? tu("filesOnly")
+                : appCoverage === "none"
+                  ? tu("notSetUp")
+                  : tu("included")}
+            {notBackedUp ? (
+              <>
+                {" "}
+                <Link href={`/applications/${application.id}/backups`} className="font-medium text-foreground underline underline-offset-2">
+                  {tu("openBackups")}
+                </Link>
+              </>
+            ) : null}
+          </span>
         </p>
       </Card>
 

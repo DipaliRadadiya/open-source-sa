@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { BackupsPanel } from "@/components/applications/backups/backups-panel";
 
-export function DatabaseBackups({ database, read, backups, destinations, backupOptions, archived = [], activeRestore = null, canManage, canHandleArchives }) {
+export function DatabaseBackups({ database, read, backups, destinations, backupOptions, archived = [], activeRestore = null, canManage, canHandleArchives, appCoverage = "unknown" }) {
   const t = useTranslations("backups.database");
 
   if (read.failed) {
@@ -15,6 +15,7 @@ export function DatabaseBackups({ database, read, backups, destinations, backupO
 
   if (read.backedUpWith) {
     const owner = read.backedUpWith;
+    const notBackedUp = appCoverage === "filesOnly" || appCoverage === "none";
     return (
       <Card className="gap-0 py-0">
         <CardContent className="flex flex-wrap items-center gap-3 px-5 py-4">
@@ -22,8 +23,12 @@ export function DatabaseBackups({ database, read, backups, destinations, backupO
             <AppWindow className="size-5" aria-hidden />
           </span>
           <div className="min-w-60 flex-1 space-y-1">
-            <p className="font-semibold">{t("backedUpWith.title", { application: owner.application_name ?? "" })}</p>
-            <p className="text-sm text-muted-foreground">{t("backedUpWith.body")}</p>
+            <p className="font-semibold">
+              {t(notBackedUp ? "backedUpWith.notTitle" : "backedUpWith.title", { application: owner.application_name ?? "" })}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t(appCoverage === "filesOnly" ? "backedUpWith.filesOnlyBody" : appCoverage === "none" ? "backedUpWith.noneBody" : "backedUpWith.body")}
+            </p>
           </div>
           <Button asChild variant="outline">
             <Link href={`/applications/${owner.application_id}/backups`}>{t("backedUpWith.action")}</Link>

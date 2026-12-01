@@ -3574,7 +3574,10 @@
       "unknownSite": "Vinculado a uma aplicação que você não pode ver.",
       "attach": "Vincular a uma aplicação",
       "change": "Alterar",
-      "noPermission": "Você não tem permissão para alterar isso."
+      "noPermission": "Você não tem permissão para alterar isso.",
+      "filesOnly": "Sem backup: os backups desta aplicação incluem apenas os arquivos dela.",
+      "notSetUp": "Sem backup: esta aplicação não tem backups configurados.",
+      "openBackups": "Abrir os backups dela"
     },
     "attach": {
       "title": "Qual aplicação usa este banco de dados?",
@@ -5774,7 +5777,11 @@
       "empty": {
         "title": "Fail2ban não configurado",
         "body": "Nada impede ainda que adivinhem senhas nesta aplicação.",
-        "action": "Configurar Fail2ban"
+        "action": "Configurar Fail2ban",
+        "notInstalledTitle": "O Fail2ban não está instalado",
+        "notInstalledBody": "Instale-o primeiro no servidor e depois volte aqui para proteger esta aplicação.",
+        "notInstalledAskAdmin": "Peça a um administrador para instalá-lo no servidor.",
+        "notInstalledAction": "Instalar fail2ban"
       },
       "state": {
         "on": "Fail2ban ativado",
@@ -7840,7 +7847,10 @@
       "backedUpWith": {
         "title": "Com backup junto de {application}",
         "body": "Os backups dele são configurados nessa aplicação.",
-        "action": "Abrir os backups dela"
+        "action": "Abrir os backups dela",
+        "notTitle": "Sem backup junto de {application}",
+        "filesOnlyBody": "Os backups dessa aplicação incluem apenas os arquivos dela. Altere-os para incluir o banco de dados.",
+        "noneBody": "Essa aplicação ainda não tem backups. Configure-os e inclua o banco de dados."
       },
       "archived": {
         "title": "Backups de bancos de dados excluídos",
