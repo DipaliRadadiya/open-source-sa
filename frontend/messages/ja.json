@@ -1287,7 +1287,7 @@
         "days": "日・曜日",
         "custom": "カスタム"
       },
-      "commandHint": "<code>/usr/bin/php</code> のようにフルパスを使ってください。出力は自動で保存されます（実行履歴を参照）。",
+      "commandHint": "<code>{example}</code> のようにフルパスを使ってください。出力は自動で保存されます（実行履歴を参照）。",
       "serverTimeNote": "サーバー時刻 ({timezone}) で実行されます",
       "runAsUnavailable": "アカウント一覧を読み込めませんでした。「その他の OS ユーザー…」を選択してユーザー名を入力してください。",
       "runAsHint": "コマンドを実行するLinuxアカウントです。ジョブが読み書きできるファイルが決まります。",

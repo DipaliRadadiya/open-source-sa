@@ -1287,7 +1287,7 @@
         "days": "Tage & Wochen",
         "custom": "Benutzerdefiniert"
       },
-      "commandHint": "Verwenden Sie vollständige Pfade wie <code>/usr/bin/php</code>. Die Ausgabe wird automatisch gespeichert — siehe Ausführungsverlauf.",
+      "commandHint": "Verwenden Sie vollständige Pfade wie <code>{example}</code>. Die Ausgabe wird automatisch gespeichert — siehe Ausführungsverlauf.",
       "serverTimeNote": "Läuft in Serverzeit ({timezone})",
       "runAsUnavailable": "Die Kontoliste konnte nicht geladen werden. Wählen Sie „Anderer OS-Benutzer…“ und geben Sie den Benutzernamen ein.",
       "runAsHint": "Das Linux-Konto, unter dem der Befehl ausgeführt wird. Es legt fest, welche Dateien der Cron-Job lesen und schreiben kann.",

@@ -1287,7 +1287,7 @@
         "days": "Days & weeks",
         "custom": "Custom"
       },
-      "commandHint": "Use full paths, such as <code>/usr/bin/php</code>. Output is saved for you — see Run history.",
+      "commandHint": "Use full paths, such as <code>{example}</code>. Output is saved for you — see Run history.",
       "serverTimeNote": "Runs in server time ({timezone})",
       "runAsUnavailable": "The account list could not be loaded. Choose \"Other system user…\" and type the username.",
       "runAsHint": "The system user the command runs under. It decides which files the job can read and write.",

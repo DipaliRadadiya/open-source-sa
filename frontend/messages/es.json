@@ -1287,7 +1287,7 @@
         "days": "Días y semanas",
         "custom": "Personalizado"
       },
-      "commandHint": "Usa rutas completas, como <code>/usr/bin/php</code>. La salida se guarda sola: consulta el Historial de ejecuciones.",
+      "commandHint": "Usa rutas completas, como <code>{example}</code>. La salida se guarda sola: consulta el Historial de ejecuciones.",
       "serverTimeNote": "Se ejecuta en hora del servidor ({timezone})",
       "runAsUnavailable": "No se pudo cargar la lista de cuentas. Elige «Otro usuario del sistema…» y escribe el nombre.",
       "runAsHint": "La cuenta de Linux con la que se ejecuta el comando. Decide qué archivos puede leer y escribir la tarea.",

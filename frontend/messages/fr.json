@@ -1287,7 +1287,7 @@
         "days": "Jours & semaines",
         "custom": "Personnalisé"
       },
-      "commandHint": "Utilisez des chemins complets, comme <code>/usr/bin/php</code>. La sortie est enregistrée pour vous : voir l'Historique des exécutions.",
+      "commandHint": "Utilisez des chemins complets, comme <code>{example}</code>. La sortie est enregistrée pour vous : voir l'Historique des exécutions.",
       "serverTimeNote": "S'exécute à l'heure du serveur ({timezone})",
       "runAsUnavailable": "La liste des comptes n'a pas pu être chargée. Choisissez « Autre utilisateur OS… » et saisissez le nom d'utilisateur.",
       "runAsHint": "Le compte Linux sous lequel la commande s'exécute. Il détermine les fichiers que la tâche peut lire et écrire.",

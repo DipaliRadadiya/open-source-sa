@@ -59,3 +59,14 @@ test("dashboard software names are never cut (OpenLiteSpeed was 'OpenLiteSpe…'
   assert.match(card, /block break-words text-sm font-medium">\{name\}/);
   assert.match(card, /gap-2 px-3 py-3 sm:gap-3 sm:px-4/);
 });
+
+test("the cron hint names the PHP binary the server really has, never a fixed /usr/bin/php", () => {
+  const field = fs.readFileSync(new URL("../components/cron-jobs/command-field.jsx", import.meta.url), "utf8");
+  assert.match(field, /selectedSite\?\.php_binary \|\| applications\.find\(\(application\) => application\.php_binary\)\?\.php_binary \|\| null/);
+  assert.match(field, /example: phpExample \?\? ""/);
+  for (const l of locales) {
+    const hint = JSON.parse(fs.readFileSync(new URL(`../messages/${l}.json`, import.meta.url), "utf8")).cronJobs.form.commandHint;
+    assert.match(hint, /<code>\{example\}<\/code>/, `${l} uses {example}`);
+    assert.doesNotMatch(hint, /\/usr\/bin\/php/, `${l} has no fixed path`);
+  }
+});

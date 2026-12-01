@@ -45,7 +45,16 @@ test("no PHP presets (MERN, Docker): the cron example is not PHP", () => {
   assert.doesNotMatch(document.querySelector("textarea").placeholder, /php/);
 });
 
-test("with PHP presets the PHP example stays", () => {
+test("with PHP presets the PHP example names the site's own PHP binary", () => {
+  // OpenLiteSpeed has no /usr/bin/php (1 Dec, .79): the example is the binary a site really runs.
+  const applications = [{ id: 3, name: "blog", path: "/home/qa/blog/public_html", php_version: "8.4", php_binary: "/usr/local/lsws/lsphp84/bin/php" }];
+  render(createElement(h.CommandFieldHarness, { messages, presets: [{ key: "laravel", command: "{php} {path}/artisan schedule:run" }], applications }));
+  assert.match(screen.getByText(/Use full paths/).textContent, /\/usr\/local\/lsws\/lsphp84\/bin\/php/);
+  assert.match(document.querySelector("textarea").placeholder, /^\/usr\/local\/lsws\/lsphp84\/bin\/php /);
+});
+
+test("with PHP presets but no site to name a binary, the example stays generic", () => {
   render(createElement(h.CommandFieldHarness, { messages, presets: [{ key: "laravel", command: "{php} {path}/artisan schedule:run" }] }));
-  assert.match(screen.getByText(/Use full paths/).textContent, /\/usr\/bin\/php/);
+  assert.match(screen.getByText(/Use full paths/).textContent, /\/usr\/bin\/curl/);
+  assert.doesNotMatch(screen.getByText(/Use full paths/).textContent, /\/usr\/bin\/php/);
 });

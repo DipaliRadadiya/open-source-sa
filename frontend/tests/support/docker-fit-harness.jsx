@@ -15,13 +15,13 @@ export function BackupCardHarness({ messages, application }) {
   );
 }
 
-export function CommandFieldHarness({ messages, presets }) {
+export function CommandFieldHarness({ messages, presets, applications = [] }) {
   const form = useForm({ defaultValues: { command: "" } });
   return (
     <IntlProvider locale="en" messages={messages} timeZone="UTC">
       <TooltipProvider>
         <Form {...form}>
-          <CommandField form={form} presets={presets} />
+          <CommandField form={form} presets={presets} applications={applications} />
         </Form>
       </TooltipProvider>
     </IntlProvider>

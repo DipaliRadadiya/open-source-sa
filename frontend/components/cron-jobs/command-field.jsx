@@ -32,7 +32,7 @@ import {
 import { HoverHint } from "@/components/ui/hover-hint";
 
 const CUSTOM = "custom";
-const PHP_EXAMPLE = "php /home/deploy/myapp/artisan schedule:run";
+const PHP_EXAMPLE_ARGS = "/home/deploy/myapp/artisan schedule:run";
 const GENERIC_EXAMPLE = "/usr/bin/curl -fsS https://example.com/cron";
 const CUSTOM_PATH = "__custom_path__";
 
@@ -58,6 +58,11 @@ export function CommandField({
     (application) => application.path && (!templateKey || presetFits(templateKey, application)),
   );
   const selectedSite = sites.find((application) => String(application.id) === source);
+  // The PHP this server really has: /usr/bin/php does not exist on OpenLiteSpeed, and cron's PATH
+  // has no /usr/local/bin. Without a PHP site there is no binary to name, so the curl example stays.
+  const phpExample =
+    selectedSite?.php_binary || applications.find((application) => application.php_binary)?.php_binary || null;
+  const showPhpExample = phpPresets && Boolean(phpExample);
 
   function applyTemplate(tpl, dir, site = null) {
     const resolved = resolveTemplate(tpl, { dir, site, placeholder, phpPlaceholder });
@@ -179,13 +184,14 @@ export function CommandField({
                 className="font-mono"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={phpPresets ? PHP_EXAMPLE : GENERIC_EXAMPLE}
+                placeholder={showPhpExample ? `${phpExample} ${PHP_EXAMPLE_ARGS}` : GENERIC_EXAMPLE}
                 {...field}
               />
             </FormControl>
             <p className="text-xs text-muted-foreground">
               {/* A server that hosts no PHP sites (MERN, Docker) gets no PHP presets: no PHP example either. */}
-              {t.rich(phpPresets ? "form.commandHint" : "form.commandHintGeneric", {
+              {t.rich(showPhpExample ? "form.commandHint" : "form.commandHintGeneric", {
+                example: phpExample ?? "",
                 code: (chunks) => <code className="font-mono text-foreground">{chunks}</code>,
               })}
             </p>
