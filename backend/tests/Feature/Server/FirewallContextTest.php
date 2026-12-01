@@ -4,7 +4,9 @@ use App\Contracts\DatabaseEngine;
 use App\Models\FirewallRule;
 use App\Models\User;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Firewall\ListeningPorts;
 use App\Services\Server\Firewall\RiskyPorts;
+use App\Services\Server\ServerOps;
 use App\Support\FirewallPresets;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\File;
@@ -90,6 +92,56 @@ it('counts a service bound to IPv4 and IPv6 once', function () {
     );
 
     expect(collect(firewall()['listening'])->where('port', 443))->toHaveCount(1);
+});
+
+describe('OpenLiteSpeed\'s own temporary UDP sockets', function () {
+    beforeEach(function () {
+        $this->range = sys_get_temp_dir().'/sv-oss-port-range-'.getmypid();
+        file_put_contents($this->range, "32768\t60999\n");
+        app()->bind(ListeningPorts::class, fn ($app) => new ListeningPorts($app->make(ServerOps::class), $this->range));
+    });
+
+    afterEach(fn () => @unlink($this->range));
+
+    it('leaves them out: they are not listeners and their numbers change on every restart', function () {
+        fakeFirewallEnv(
+            "udp UNCONN 0 0 0.0.0.0:52364 0.0.0.0:* users:((\"litespeed\",pid=33676,fd=21))\n"
+            ."udp UNCONN 0 0 0.0.0.0:443 0.0.0.0:* users:((\"litespeed\",pid=33676,fd=28))\n"
+            ."tcp LISTEN 0 4096 0.0.0.0:443 0.0.0.0:* users:((\"litespeed\",pid=33676,fd=26))\n"
+        );
+
+        $listening = collect(firewall()['listening']);
+
+        expect($listening->pluck('port')->all())->not->toContain(52364)
+            // HTTP/3 on 443 is a real port and stays.
+            ->and($listening->where('port', 443)->pluck('protocol')->sort()->values()->all())->toBe(['tcp', 'udp']);
+    });
+
+    it('keeps another program\'s port in that range, which is a real service', function () {
+        fakeFirewallEnv("udp UNCONN 0 0 0.0.0.0:51820 0.0.0.0:*\n"
+            ."udp UNCONN 0 0 0.0.0.0:41000 0.0.0.0:* users:((\"wg-quick\",pid=10,fd=3))\n");
+
+        expect(collect(firewall()['listening'])->pluck('port')->all())->toContain(51820)->toContain(41000);
+    });
+
+    it('keeps an OpenLiteSpeed UDP port it also listens on over TCP', function () {
+        fakeFirewallEnv(
+            "udp UNCONN 0 0 0.0.0.0:40443 0.0.0.0:* users:((\"litespeed\",pid=1,fd=5))\n"
+            ."tcp LISTEN 0 4096 0.0.0.0:40443 0.0.0.0:* users:((\"litespeed\",pid=1,fd=4))\n"
+        );
+
+        expect(collect(firewall()['listening'])->where('port', 40443))->toHaveCount(2);
+    });
+
+    it('uses the server\'s own temporary range', function () {
+        file_put_contents($this->range, "50000\t50100\n");
+        fakeFirewallEnv(
+            "udp UNCONN 0 0 0.0.0.0:52364 0.0.0.0:* users:((\"litespeed\",pid=1,fd=5))\n"
+            ."udp UNCONN 0 0 0.0.0.0:50050 0.0.0.0:* users:((\"litespeed\",pid=1,fd=6))\n"
+        );
+
+        expect(collect(firewall()['listening'])->pluck('port')->all())->toBe([52364]);
+    });
 });
 
 it('names risky ports from what is installed, with a reason', function () {

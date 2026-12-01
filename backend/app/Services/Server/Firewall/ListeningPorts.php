@@ -16,7 +16,16 @@ use App\Services\Server\ServerOps;
  */
 class ListeningPorts
 {
-    public function __construct(private ServerOps $serverOps) {}
+    /** OpenLiteSpeed's process name in `ss`. */
+    private const OLS_PROGRAM = 'litespeed';
+
+    /** The kernel's own default, used when the range cannot be read. */
+    private const EPHEMERAL_DEFAULT = [32768, 60999];
+
+    public function __construct(
+        private ServerOps $serverOps,
+        private string $portRangeFile = '/proc/sys/net/ipv4/ip_local_port_range',
+    ) {}
 
     /**
      * @return array<int, array<string, mixed>>
@@ -44,7 +53,55 @@ class ListeningPorts
         }
 
         // A service bound to both IPv4 and IPv6 is one thing listening, not two.
-        return array_values($listening);
+        return array_values($this->withoutOlsClientSockets($listening));
+    }
+
+    /**
+     * Drop OpenLiteSpeed's own short-lived UDP sockets.
+     *
+     * OpenLiteSpeed opens UDP sockets on every address from the kernel's temporary port range for
+     * its own outgoing traffic. `ss` shows them like a listener, so the firewall screen offered to
+     * "allow" a port nobody connects to, whose number changes on every restart. Only UDP, only
+     * OpenLiteSpeed, only that range, and never a port OpenLiteSpeed also listens on over TCP
+     * (a listener set up on such a port has a QUIC twin that is real). Another program's port in
+     * that range is a real service (WireGuard's 51820) and stays.
+     *
+     * @param  array<string, array<string, mixed>>  $listening
+     * @return array<string, array<string, mixed>>
+     */
+    private function withoutOlsClientSockets(array $listening): array
+    {
+        [$low, $high] = $this->ephemeralRange();
+
+        $olsTcp = [];
+        foreach ($listening as $entry) {
+            if ($entry['program'] === self::OLS_PROGRAM && $entry['protocol'] === 'tcp') {
+                $olsTcp[$entry['port']] = true;
+            }
+        }
+
+        return array_filter($listening, fn (array $entry): bool => ! (
+            $entry['program'] === self::OLS_PROGRAM
+            && $entry['protocol'] === 'udp'
+            && $entry['port'] >= $low && $entry['port'] <= $high
+            && ! isset($olsTcp[$entry['port']])
+        ));
+    }
+
+    /**
+     * The kernel's temporary (ephemeral) port range. World-readable, so no privilege is needed.
+     *
+     * @return array{int, int}
+     */
+    private function ephemeralRange(): array
+    {
+        $raw = @file_get_contents($this->portRangeFile);
+
+        if ($raw !== false && preg_match('/^\s*(\d+)\s+(\d+)\s*$/', $raw, $m) === 1 && (int) $m[1] <= (int) $m[2]) {
+            return [(int) $m[1], (int) $m[2]];
+        }
+
+        return self::EPHEMERAL_DEFAULT;
     }
 
     /**
