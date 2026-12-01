@@ -252,6 +252,46 @@ it('deploys a git site automatically once it is provisioned', function () {
         ->and($deployment->trigger)->toBe(DeploymentTrigger::Initial);
 });
 
+/*
+ * Setup marked a git site active before its first deploy had run, so it offered "Visit
+ * application" for a site with no code (36 s on a test server), then flipped back to
+ * provisioning when the deploy started.
+ */
+it('keeps a git site provisioning until its first deploy, instead of active with no code', function () {
+    Queue::fake();
+    $app = firstDeployApp();
+    fakeFirstDeploy();
+
+    (new ProvisionApplication($app->id))->handle(app(ApplicationProvisioner::class), app(ActivityLogger::class));
+
+    expect($app->fresh()->status->value)->toBe('provisioning')
+        ->and(Deployment::sole()->trigger)->toBe(DeploymentTrigger::Initial);
+});
+
+it('marks a git site failed, not active, when its first deploy fails', function () {
+    Queue::fake();
+    $app = firstDeployApp();
+    fakeFirstDeploy();
+    (new ProvisionApplication($app->id))->handle(app(ApplicationProvisioner::class), app(ActivityLogger::class));
+
+    Process::fake(fn ($process) => in_array('fetch', $process->command, true)
+        ? Process::result(errorOutput: "fatal: couldn't find remote ref main\n", exitCode: 128)
+        : Process::result(exitCode: 0));
+    runFirstDeploy($app->fresh());
+
+    expect($app->fresh()->status->value)->toBe('failed');
+});
+
+it('still makes a site without a repository active when setup finishes', function () {
+    Queue::fake();
+    $app = firstDeployApp(['site_type' => 'php', 'repository_url' => null, 'branch' => null]);
+    fakeFirstDeploy();
+
+    (new ProvisionApplication($app->id))->handle(app(ApplicationProvisioner::class), app(ActivityLogger::class));
+
+    expect($app->fresh()->status->value)->toBe('active');
+});
+
 it('does not deploy a site that has no repository', function () {
     Queue::fake();
 

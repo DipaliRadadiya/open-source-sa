@@ -190,7 +190,11 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
             $steps = $provisioner->provision($application);
 
             $application->update([
-                'status' => ApplicationStatus::Active,
+                // A git site has no code until its first deploy: marked active here it offered
+                // "Visit application" for a site that did not exist yet, then flipped back to
+                // provisioning when that deploy started. It stays provisioning, and the deploy
+                // (DeployApplication) makes it active, or failed.
+                'status' => $application->site_type === 'git' ? ApplicationStatus::Provisioning : ApplicationStatus::Active,
                 'steps' => $steps,
                 'reference' => null,
                 // The admin password has been handed to the installer; kept on failure for Retry.

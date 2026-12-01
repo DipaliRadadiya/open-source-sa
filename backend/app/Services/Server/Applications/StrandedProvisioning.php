@@ -3,9 +3,12 @@
 namespace App\Services\Server\Applications;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\DeploymentStatus;
+use App\Jobs\DeployApplication;
 use App\Jobs\ProvisionApplication;
 use App\Models\Application;
 use App\Models\ApplicationRun;
+use App\Models\Deployment;
 use App\Services\ActivityLogger;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -44,9 +47,29 @@ class StrandedProvisioning
             return true;
         }
 
+        // A deploy also holds the site in `provisioning` (a git site's first one from the end of
+        // setup), and `provisioning_started_at` is setup's, so the time budget below would call a
+        // long build or a long queue a dead install. A deploy still within its own lifetime is
+        // not: a dead one is closed by DeployApplication::failed() or DeployQueue.
+        if ($this->deployInFlight($application)) {
+            return false;
+        }
+
         $deadline = $this->budget->forSiteType($application->site_type) + ProvisionApplication::UNIQUE_LOCK_GRACE;
 
         return $application->provisioning_started_at->lt(now()->subSeconds($deadline));
+    }
+
+    /** A deploy of this site queued or running, and younger than a deploy's own lifetime. */
+    private function deployInFlight(Application $application): bool
+    {
+        $lifetime = (new DeployApplication($application->id))->uniqueFor();
+
+        return Deployment::query()
+            ->where('application_id', $application->id)
+            ->whereIn('status', [DeploymentStatus::Queued->value, DeploymentStatus::Running->value])
+            ->where('created_at', '>=', now()->subSeconds($lifetime))
+            ->exists();
     }
 
     /**
