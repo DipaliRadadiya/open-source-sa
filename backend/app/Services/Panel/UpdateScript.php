@@ -46,6 +46,7 @@ class UpdateScript
         'configure_frontend_unit',
         'configure_ols_webadmin',
         'configure_panel_access_log',
+        'configure_idle_php_fpm',
         'restart_services',
         'maintenance_off',
         'health_check',
@@ -501,6 +502,11 @@ class UpdateScript
         # config and puts the snippets back if nginx refuses. Nothing to do on Apache or OLS. Never fatal.
         note configure_panel_access_log
         {$run}{$php} {$backend}/artisan panel:nginx-access-log || echo "WARNING: the panel still logs to nginx's access.log; run 'artisan panel:nginx-access-log' as root"
+
+        # A stack that hosts no PHP sites (MERN, Docker) left the distro PHP-FPM running for nothing on
+        # servers installed before install.sh stopped it. Root; nothing to do elsewhere. Never fatal.
+        note configure_idle_php_fpm
+        {$run}{$php} {$backend}/artisan panel:idle-php-fpm || echo "WARNING: the unused PHP-FPM is still running; run 'artisan panel:idle-php-fpm' as root"
 
         note restart_services
         # The checkout keeps the same backend path. A graceful reload can keep

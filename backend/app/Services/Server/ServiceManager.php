@@ -433,6 +433,12 @@ class ServiceManager
      */
     private function phpFpmServices(): array
     {
+        // A stack that hosts no PHP sites (MERN, Docker) keeps the distro PHP-FPM stopped; listed,
+        // it read as an "Always on" service that nothing uses. The panel's own FPM is not one of these.
+        if (! $this->capabilities->hosts('php')) {
+            return [];
+        }
+
         $pending = app(InstallTracker::class)
             ->versions('php')
             ->reject(fn ($install) => $install->status === InstallStatus::Ready)

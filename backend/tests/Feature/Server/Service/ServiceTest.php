@@ -4,6 +4,7 @@ use App\Actions\Server\Service\RunServiceAction;
 use App\Models\ActivityLog;
 use App\Models\ServerCapability;
 use App\Models\User;
+use App\Services\Server\Capabilities\ServerCapabilities;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -625,3 +626,23 @@ describe('restarting what the panel itself runs on', function () {
         Process::assertNotRan(fn ($p) => $p->command === ['systemctl', 'restart', 'nginx']);
     });
 });
+
+/*
+ * RC-44: on MERN (and Docker) the distro PHP-FPM ran for nothing and showed here as an
+ * "Always on" service; no site there can use it.
+ */
+it('does not list the distro PHP-FPM on a stack that hosts no PHP sites', function (string $stack, bool $listed) {
+    File::ensureDirectoryExists($this->phpDir.'/8.4/fpm');
+    ServerCapability::query()->delete();
+    app(ServerCapabilities::class)->recordStack($stack);
+    fakeServices(['php8.4-fpm' => ['load' => 'loaded', 'active' => 'active', 'file' => 'enabled']]);
+
+    $keys = collect($this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson('/api/services')->assertOk()->json('services'))->pluck('key');
+
+    expect($keys->contains('php8.4-fpm'))->toBe($listed);
+})->with([
+    'MERN' => ['mern', false],
+    'Docker' => ['docker', false],
+    'LEMP' => ['lemp', true],
+]);

@@ -7,6 +7,7 @@ use App\Exceptions\Server\Log\LogOperationException;
 use App\Models\Cronjob;
 use App\Models\Worker;
 use App\Services\Server\Applications\WorkerSupervisor;
+use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Support\ListSort;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -552,6 +553,11 @@ class LogManager
      */
     private function phpFpmLogs(): array
     {
+        // Not on a stack that hosts no PHP sites: its distro PHP-FPM is kept stopped (see ServiceManager).
+        if (! app(ServerCapabilities::class)->hosts('php')) {
+            return [];
+        }
+
         $logs = [];
 
         foreach ($this->stack->versions() as $version) {
