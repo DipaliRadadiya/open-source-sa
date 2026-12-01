@@ -1441,6 +1441,7 @@ was not validated at all, so a typo silently meant "keep".
 - worker units *(otherwise left enabled and restarting on boot)*
 - the fail2ban jail
 - the Let's Encrypt renewal *(otherwise it renews forever, spends rate limit, and mails the user about a site they removed)*
+- every cron job linked to the site *(2026-12-01: the panel's own background job and every job made from the site's Cron Jobs screen; until then only the panel's own went, and a user's job went on running the deleted site's command every tick)*. Server-level jobs not linked to the site are left alone.
 
 **Removed only with `remove_files: true`:**
 

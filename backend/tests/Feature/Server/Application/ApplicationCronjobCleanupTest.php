@@ -10,9 +10,10 @@ use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Process;
 
 /*
- * Deleting a site keeps the cron jobs the user added, and removes the one the
- * panel created for it — Nextcloud's and Moodle's background job, which runs
- * the site's own cron.php and fails every tick once the site is gone.
+ * Deleting a site removes every cron job linked to it: the one the panel created
+ * (Nextcloud's and Moodle's background job) and the ones made from the site's own
+ * Cron Jobs screen. Left behind, they run the deleted site's command and fail
+ * every tick. Server-level jobs, not linked to a site, stay.
  */
 
 beforeEach(function () {
@@ -48,17 +49,38 @@ it('removes the panel\'s own job for the site: file, log and row', function () {
         ->and(ActivityLog::where('type', 'cronjob')->where('action', 'deleted')->exists())->toBeTrue();
 });
 
-it('keeps a job the user added to the same site, even one running cron.php', function () {
-    // Not marked as the panel's, so the panel cannot be sure it may go.
+it('removes a job the user added to the site too: it would only fail once the site is gone', function () {
     Process::fake();
     $mine = ($this->job)(['name' => 'My sync', 'slug' => 'my-sync',
         'command' => '/usr/bin/php8.4 -f /home/ncuser/files/public_html/cron.php']);
 
     app(ApplicationArtifacts::class)->remove($this->site);
 
-    Process::assertNotRan(fn ($p) => in_array('/etc/cron.d/my-sync', $p->command, true));
-    expect(Cronjob::find($mine->id))->not->toBeNull();
+    Process::assertRan(fn ($p) => $p->command === ['rm', '-f', '/etc/cron.d/my-sync']);
+    expect(Cronjob::find($mine->id))->toBeNull();
 });
+
+it('leaves a server-level job alone, even one naming the site\'s files', function () {
+    Process::fake();
+    $server = ($this->job)(['name' => 'Server task', 'slug' => 'server-task', 'application_id' => null,
+        'command' => '/usr/bin/php8.4 -f /home/ncuser/files/public_html/cron.php']);
+
+    app(ApplicationArtifacts::class)->remove($this->site);
+
+    Process::assertNotRan(fn ($p) => in_array('/etc/cron.d/server-task', $p->command, true));
+    expect(Cronjob::find($server->id))->not->toBeNull();
+});
+
+it('removes the site\'s jobs whether or not its files are deleted', function (bool $removeFiles) {
+    Process::fake();
+    $mine = ($this->job)(['name' => 'My sync', 'slug' => 'my-sync', 'command' => 'echo hi']);
+
+    $this->actingAs($this->admin)
+        ->deleteJson("/api/applications/{$this->site->id}", ['remove_files' => $removeFiles])
+        ->assertSuccessful();
+
+    expect(Cronjob::find($mine->id))->toBeNull();
+})->with([false, true]);
 
 it('leaves another site\'s own job alone', function () {
     Process::fake();

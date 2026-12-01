@@ -101,12 +101,14 @@ class ApplicationArtifacts
         });
 
         $this->attempt($application, 'cronjobs', function () use ($application) {
-            // Only panel-created jobs (an installer's background job); a user-added job is kept
-            // (`cronjobs.application_id` is nullOnDelete). Uses the Cronjobs screen's own delete so
-            // file, log and row go in order. Resolved lazily like WorkerSupervisor.
+            // Every job linked to this site: the installer's background job and the ones made from
+            // the site's own Cron Jobs screen. Kept, a job named the deleted site's files and failed
+            // every tick (seen live on OpenLiteSpeed). A server-level job, not linked to a site, is
+            // not touched. Uses the Cronjobs screen's own delete so file, log and row go in order.
+            // Resolved lazily like WorkerSupervisor.
             $delete = app(DeleteCronjob::class);
 
-            foreach (Cronjob::where('application_id', $application->id)->where('application_owned', true)->get() as $cronjob) {
+            foreach (Cronjob::where('application_id', $application->id)->get() as $cronjob) {
                 $delete->execute($cronjob);
             }
         });
