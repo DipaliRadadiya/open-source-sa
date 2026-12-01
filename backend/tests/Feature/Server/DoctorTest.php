@@ -4,6 +4,7 @@ use App\Models\Application;
 use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Services\Server\Doctor\Checks\AccountLocksCheck;
 use App\Services\Server\Doctor\Checks\BinariesCheck;
 use App\Services\Server\Doctor\Checks\DatabaseCheck;
@@ -284,6 +285,36 @@ describe('the checks added for "routes error after setup"', function () {
             // A panel without psql still runs every other feature.
             ->and($report['healthy'])->toBeTrue();
     });
+
+    /*
+     * On MERN with Ubuntu 26.04 the report said wp (WordPress) and mongosh (MongoDB) were missing
+     * and to "install them from the setup page", where neither can ever be offered.
+     */
+    it('does not report a tool whose feature cannot exist on this server', function (string $stack, string $codename, array $listed, array $notListed) {
+        $osRelease = sys_get_temp_dir().'/os-release-'.uniqid();
+        file_put_contents($osRelease, "NAME=\"Ubuntu\"\nVERSION_CODENAME={$codename}\n");
+        config()->set('server.os_release', $osRelease);
+        // As install.sh records it (`server:record-stack`), so the stack's real serving profiles apply.
+        ServerCapability::query()->delete();
+        app(ServerCapabilities::class)->recordStack($stack);
+        // Every optional tool missing, every required one present.
+        Process::fake(fn ($process) => preg_match('/\b(ufw|fail2ban-client|mysql|mongosh|psql|redis-cli|wp|phpenmod)\b/', implode(' ', $process->command)) === 1
+            ? Process::result(exitCode: 1)
+            : Process::result(output: '/usr/bin/thing', exitCode: 0));
+
+        config()->set('server.doctor.checks', [BinariesCheck::class]);
+        $detail = app(Doctor::class)->run()['checks'][0]['detail'];
+
+        foreach ($listed as $tool) {
+            expect($detail)->toContain($tool.' (');
+        }
+        foreach ($notListed as $tool) {
+            expect($detail)->not->toContain($tool.' (');
+        }
+    })->with([
+        'MERN on 26.04' => ['mern', 'resolute', ['fail2ban-client', 'mysql', 'psql'], ['wp', 'mongosh']],
+        'LEMP on 24.04' => ['lemp', 'noble', ['wp', 'mongosh', 'psql', 'mysql'], []],
+    ]);
 
     it('fails when a required tool is missing', function () {
         Process::fake(function ($process) {
