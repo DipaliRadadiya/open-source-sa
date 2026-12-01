@@ -3,6 +3,9 @@
 namespace App\Services\Server\Doctor\Checks;
 
 use App\Contracts\DoctorCheck;
+use App\Services\Applications\SiteTypeManager;
+use App\Services\Server\Capabilities\ServerCapabilities;
+use App\Services\Server\Databases\Installers\EngineInstallerManager;
 use App\Services\Server\ServerOps;
 
 /**
@@ -45,7 +48,12 @@ class BinariesCheck implements DoctorCheck
         'g++' => 'building native Node modules (n8n, NodeBB)',
     ];
 
-    public function __construct(private ServerOps $serverOps) {}
+    public function __construct(
+        private ServerOps $serverOps,
+        private EngineInstallerManager $engines,
+        private SiteTypeManager $siteTypes,
+        private ServerCapabilities $capabilities,
+    ) {}
 
     public function key(): string
     {
@@ -70,7 +78,7 @@ class BinariesCheck implements DoctorCheck
         $missingOptional = [];
 
         foreach (self::OPTIONAL as $binary => $feature) {
-            if (! $this->exists($binary)) {
+            if (! $this->exists($binary) && $this->featurePossible($binary)) {
                 $missingOptional[] = $binary.' ('.$feature.')';
             }
         }
@@ -88,6 +96,35 @@ class BinariesCheck implements DoctorCheck
             'detail' => __('doctor.details.binaries_ok', ['count' => count(self::REQUIRED) + count(self::OPTIONAL)]),
             'fix' => null,
         ];
+    }
+
+    /**
+     * Whether the feature a missing tool costs can exist on this server at all.
+     *
+     * Asked of the same sources the Setup page and the site type list answer from, so the report
+     * never says "install it from the setup page" about something that page refuses: MongoDB on an
+     * Ubuntu release MongoDB has no packages for, WordPress on a stack with no PHP sites (MERN).
+     * A tool whose feature cannot exist here is not missing.
+     */
+    private function featurePossible(string $binary): bool
+    {
+        return match ($binary) {
+            'mysql' => $this->engines->canInstall('mysql') || $this->engines->canInstall('mariadb'),
+            'mongosh' => $this->engines->canInstall('mongodb'),
+            'psql' => $this->engines->canInstall('postgresql'),
+            'wp' => $this->siteTypeOffered('wordpress'),
+            'phpenmod' => $this->capabilities->supports('php'),
+            default => true,
+        };
+    }
+
+    /** A type this server's stack can never host is not offered at all (MERN and WordPress). */
+    private function siteTypeOffered(string $name): bool
+    {
+        $type = $this->siteTypes->find($name);
+
+        return $type !== null
+            && ($this->siteTypes->unavailable($type)['code'] ?? null) !== SiteTypeManager::BLOCKED_STACK;
     }
 
     /**
