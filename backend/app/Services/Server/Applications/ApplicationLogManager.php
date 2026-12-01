@@ -365,10 +365,14 @@ class ApplicationLogManager
             }
         }
 
-        // PHP's own errors (a fatal error behind a 500) go to the site's php-error.log, written by its
-        // PHP-FPM pool or, on OpenLiteSpeed, by LSPHP through the site's ini. The web server's
-        // error log never sees them, so without this source a broken page shows no reason at all.
-        if ($application->serving_profile === 'php') {
+        // On OpenLiteSpeed PHP's own errors (a fatal error behind a 500) go only to the site's
+        // php-error.log, written by LSPHP through the site's ini ({@see SitePhpIni}); the web
+        // server's error log never sees them, so without this source a broken page shows no
+        // reason at all. Not on nginx/Apache: there a PHP-FPM worker cannot create that file in
+        // the root-owned logs directory, so PHP sends its errors to the web server, and they are
+        // already in `error` (measured on a fresh nginx server). Listing it there would show a
+        // log that is never written.
+        if ($application->serving_profile === 'php' && $this->webServers->driver()->name() === 'openlitespeed') {
             $catalog[] = ['key' => 'php_error', 'kind' => 'file', 'path' => $this->pools->errorLogPath($application)];
         }
 

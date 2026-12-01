@@ -2,6 +2,7 @@
 
 use App\Models\ActivityLog;
 use App\Models\Application;
+use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
 use App\Services\Server\CommandPipe;
@@ -85,7 +86,7 @@ it('lists the sources this application has, with localized labels', function () 
     $logs = collect($response->json('logs'));
 
     // Plus the HTTPS block's own files, v7's `-ssl` names.
-    expect($logs->pluck('key')->all())->toBe(['access', 'error', 'access_ssl', 'error_ssl', 'php_error'])
+    expect($logs->pluck('key')->all())->toBe(['access', 'error', 'access_ssl', 'error_ssl'])
         ->and($logs->firstWhere('key', 'access_ssl')['label'])->toBe('Access log (HTTPS)')
         ->and($logs->firstWhere('key', 'error')['label'])->toBe('Error log')
         ->and($logs->firstWhere('key', 'access')['exists'])->toBeTrue();
@@ -128,7 +129,15 @@ it('says unknown rather than zero when the size cannot be read', function () {
     expect($access)->toMatchArray(['exists' => true, 'size' => null, 'modified' => null]);
 });
 
-it('shows PHP\'s own errors, which the web server\'s error log never sees', function () {
+function onOpenLiteSpeed(): void
+{
+    ServerCapability::query()->delete();
+    ServerCapability::create(['stack' => 'ols', 'web_server' => 'openlitespeed', 'capabilities' => ['php' => true],
+        'source' => 'installer', 'verified_at' => now()]);
+}
+
+it('shows PHP\'s own errors on OpenLiteSpeed, where the web server\'s error log never sees them', function () {
+    onOpenLiteSpeed();
     fakeLogs();
     $this->files['/home/logowner/logged-site/logs/php-error.log'] = "PHP Fatal error:  Uncaught Error: Call to undefined function undefined_fn()\n";
 
@@ -142,6 +151,7 @@ it('shows PHP\'s own errors, which the web server\'s error log never sees', func
 });
 
 it('offers PHP errors only for a site that runs PHP', function () {
+    onOpenLiteSpeed();
     fakeLogs();
 
     foreach (['static', 'node', 'docker'] as $profile) {
@@ -151,6 +161,17 @@ it('offers PHP errors only for a site that runs PHP', function () {
             ->not->toContain('php_error');
     }
 });
+
+it('does not offer PHP errors on nginx or Apache, where PHP-FPM sends them to the error log', function (string $stack, string $web) {
+    ServerCapability::query()->delete();
+    ServerCapability::create(['stack' => $stack, 'web_server' => $web, 'capabilities' => ['php' => true],
+        'source' => 'installer', 'verified_at' => now()]);
+    fakeLogs();
+
+    expect(collect($this->actingAs($this->admin)->getJson(logUrl())->json('logs'))->pluck('key'))
+        ->not->toContain('php_error')
+        ->toContain('error');
+})->with([['lemp', 'nginx'], ['lamp', 'apache']]);
 
 it('labels PHP errors in every language', function () {
     foreach (glob(lang_path('*/app_log.php')) as $file) {
