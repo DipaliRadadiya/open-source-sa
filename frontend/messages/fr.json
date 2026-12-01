@@ -1504,7 +1504,10 @@
       "php": "PHP",
       "system": "Système",
       "security": "Sécurité",
-      "daemon": "Démon"
+      "daemon": "Démon",
+      "cache": "Cache",
+      "cronjob": "Tâches cron",
+      "worker": "Workers"
     },
     "lockedShort": "Nécessite un accès élevé",
     "live": "En direct",
@@ -5716,6 +5719,7 @@
         "invalidName": "Non ajouté, ce n'est pas un nom de fonction : {names}. Utilisez uniquement des lettres, des chiffres et _."
       },
       "saveNote": "L'enregistrement réécrit le pool PHP de l'application et le recharge. Les requêtes en cours se terminent d'abord.",
+      "saveNoteNoPool": "L'enregistrement applique ces réglages et recharge le PHP de l'application. Les requêtes en cours se terminent d'abord.",
       "tabs": {
         "basic": "Paramètres de base",
         "security": "Sécurité",

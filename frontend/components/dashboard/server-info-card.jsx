@@ -44,7 +44,7 @@ function Fact({ label, value, mono }) {
 
 function SoftwareChip({ mark, name, version, title }) {
   return (
-    <HoverHint content={title}><li className={cn(CELL, "flex items-center gap-3 px-4 py-3")}>
+    <HoverHint content={title}><li className={cn(CELL, "flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4")}>
       <span
         aria-hidden
         className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-[2px] border bg-muted/40 px-1 font-mono text-xs font-semibold tracking-[0.04em] text-[var(--primary-700,var(--primary))] dark:text-primary"
@@ -52,7 +52,7 @@ function SoftwareChip({ mark, name, version, title }) {
         {mark ?? name.slice(0, 3).toUpperCase()}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium">{name}</span>
+        <span className="block break-words text-sm font-medium">{name}</span>
         {version ? (
           <span className="block truncate font-mono text-xs text-muted-foreground">{version}</span>
         ) : null}

@@ -337,6 +337,8 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
   const settings = php.settings;
   const locked = !canManage || saving;
   const [resetKey, setResetKey] = useState(0);
+  // OpenLiteSpeed has no PHP-FPM pools: the pm.* worker settings save but nothing applies them.
+  const pools = php.isolation_supported;
 
   const defaults = {
     php_version: php.php_version ?? "",
@@ -559,19 +561,21 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                   />
                 </Stack>
 
-                <Stack label={t("fields.children")} explain={t("hints.children")} name="pm_max_children" directive="pm.max_children">
-                  <ValueSelect
-                    form={form}
-                    name="pm_max_children"
-                    placeholder={t("pmMaxChildrenPlaceholder")}
-                    disabled={locked}
-                    options={WORKERS}
-                    numeric
-                    customLabel={t("custom")}
-                  />
-                </Stack>
+                {pools ? (
+                  <Stack label={t("fields.children")} explain={t("hints.children")} name="pm_max_children" directive="pm.max_children">
+                    <ValueSelect
+                      form={form}
+                      name="pm_max_children"
+                      placeholder={t("pmMaxChildrenPlaceholder")}
+                      disabled={locked}
+                      options={WORKERS}
+                      numeric
+                      customLabel={t("custom")}
+                    />
+                  </Stack>
+                ) : null}
 
-                {php.presets.length > 0 ? (
+                {pools && php.presets.length > 0 ? (
                   <div className="self-start">
                     <Label label={t("presetsLabel")} explain={t("presetsLabelHint")} />
                     <div className="mt-1.5 flex flex-wrap gap-2">
@@ -600,7 +604,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                 ) : null}
               </div>
 
-              <MemoryBudget budget={budget} workers={maxChildren} limit={memoryLimit} />
+              {pools ? <MemoryBudget budget={budget} workers={maxChildren} limit={memoryLimit} /> : null}
 
               <div className="border-t pt-5">
                 <SectionTitle icon={FileUp} title={t("sections.limits")} />
@@ -684,102 +688,106 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
               </p>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="pm_type"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label label={t("fields.pmType")} directive="pm" explain={t("hints.pmType")} />
-                      <FormControl>
-                        <Combobox
-                          options={["ondemand", "dynamic", "static"].map((value) => ({
-                            value,
-                            label: t(`pmTypes.${value}`),
-                          }))}
-                          value={field.value}
-                          onChange={field.onChange}
-                          disabled={locked}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <NumberField
-                  form={form}
-                  name="pm_max_requests"
-                  placeholder={t("pmMaxRequestsPlaceholder")}
-                  label={t("fields.maxRequests")}
-                  directive="pm.max_requests"
-                  explain={t("hints.maxRequests")}
-                  disabled={locked}
-                  min={0}
-                  max={100000}
-                />
-
-                {pmType === "dynamic" || errors.pm_start_servers ? (
+                {pools ? (
                   <>
+                    <FormField
+                      control={form.control}
+                      name="pm_type"
+                      render={({ field }) => (
+                        <FormItem>
+                          <Label label={t("fields.pmType")} directive="pm" explain={t("hints.pmType")} />
+                          <FormControl>
+                            <Combobox
+                              options={["ondemand", "dynamic", "static"].map((value) => ({
+                                value,
+                                label: t(`pmTypes.${value}`),
+                              }))}
+                              value={field.value}
+                              onChange={field.onChange}
+                              disabled={locked}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+    
                     <NumberField
                       form={form}
-                      name="pm_start_servers"
-                      placeholder={t("autoValue", { value: derived.pm_start_servers })}
-                      label={t("fields.startServers")}
-                      directive="pm.start_servers"
-                      explain={t("hints.startServers")}
+                      name="pm_max_requests"
+                      placeholder={t("pmMaxRequestsPlaceholder")}
+                      label={t("fields.maxRequests")}
+                      directive="pm.max_requests"
+                      explain={t("hints.maxRequests")}
                       disabled={locked}
-                      min={1}
-                      max={MAX_CHILDREN}
+                      min={0}
+                      max={100000}
                     />
-                    <NumberField
-                      form={form}
-                      name="pm_min_spare_servers"
-                      placeholder={t("autoValue", { value: derived.pm_min_spare_servers })}
-                      label={t("fields.minSpare")}
-                      directive="pm.min_spare_servers"
-                      explain={t("hints.minSpare")}
-                      disabled={locked}
-                      min={1}
-                      max={MAX_CHILDREN}
-                    />
-                    <NumberField
-                      form={form}
-                      name="pm_max_spare_servers"
-                      placeholder={t("autoValue", { value: derived.pm_max_spare_servers })}
-                      label={t("fields.maxSpare")}
-                      directive="pm.max_spare_servers"
-                      explain={t("hints.maxSpare")}
-                      disabled={locked}
-                      min={1}
-                      max={MAX_CHILDREN}
-                    />
-                    {version && compareVersions(version, "8.1") >= 0 ? (
+    
+                    {pmType === "dynamic" || errors.pm_start_servers ? (
+                      <>
+                        <NumberField
+                          form={form}
+                          name="pm_start_servers"
+                          placeholder={t("autoValue", { value: derived.pm_start_servers })}
+                          label={t("fields.startServers")}
+                          directive="pm.start_servers"
+                          explain={t("hints.startServers")}
+                          disabled={locked}
+                          min={1}
+                          max={MAX_CHILDREN}
+                        />
+                        <NumberField
+                          form={form}
+                          name="pm_min_spare_servers"
+                          placeholder={t("autoValue", { value: derived.pm_min_spare_servers })}
+                          label={t("fields.minSpare")}
+                          directive="pm.min_spare_servers"
+                          explain={t("hints.minSpare")}
+                          disabled={locked}
+                          min={1}
+                          max={MAX_CHILDREN}
+                        />
+                        <NumberField
+                          form={form}
+                          name="pm_max_spare_servers"
+                          placeholder={t("autoValue", { value: derived.pm_max_spare_servers })}
+                          label={t("fields.maxSpare")}
+                          directive="pm.max_spare_servers"
+                          explain={t("hints.maxSpare")}
+                          disabled={locked}
+                          min={1}
+                          max={MAX_CHILDREN}
+                        />
+                        {version && compareVersions(version, "8.1") >= 0 ? (
+                          <NumberField
+                            form={form}
+                            name="pm_max_spawn_rate"
+                            placeholder={t("autoValue", { value: 32 })}
+                            label={t("fields.spawnRate")}
+                            directive="pm.max_spawn_rate"
+                            explain={t("hints.spawnRate")}
+                            disabled={locked}
+                            min={1}
+                            max={1024}
+                          />
+                        ) : null}
+                      </>
+                    ) : null}
+                    {pmType === "ondemand" ? (
                       <NumberField
                         form={form}
-                        name="pm_max_spawn_rate"
-                        placeholder={t("autoValue", { value: 32 })}
-                        label={t("fields.spawnRate")}
-                        directive="pm.max_spawn_rate"
-                        explain={t("hints.spawnRate")}
+                        name="pm_process_idle_timeout"
+                        placeholder={t("autoValue", { value: 30 })}
+                        label={t("fields.idleTimeout")}
+                        directive="pm.process_idle_timeout"
+                        explain={t("hints.idleTimeout")}
                         disabled={locked}
                         min={1}
-                        max={1024}
+                        max={86400}
                       />
                     ) : null}
                   </>
-                ) : null}
-                {pmType === "ondemand" ? (
-                  <NumberField
-                    form={form}
-                    name="pm_process_idle_timeout"
-                    placeholder={t("autoValue", { value: 30 })}
-                    label={t("fields.idleTimeout")}
-                    directive="pm.process_idle_timeout"
-                    explain={t("hints.idleTimeout")}
-                    disabled={locked}
-                    min={1}
-                    max={86400}
-                  />
                 ) : null}
                 <NumberField
                   form={form}
@@ -902,7 +910,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
               setResetKey((key) => key + 1);
             }}
             saveLabel={t("saveAction")}
-            note={t("saveNote")}
+            note={t(pools ? "saveNote" : "saveNoteNoPool")}
             showReason
             savingNote={t("savingNote")}
           />
@@ -1403,7 +1411,8 @@ function OpenBasedir({ form, php, disabled }) {
 
       {enabled ? (
         <div className="space-y-3">
-          {unknown ? (
+          {/* Only a pool file can be read back; OpenLiteSpeed has none, so there is nothing missing to report. */}
+          {unknown && php.isolation_supported ? (
             <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
               {tb("unknown")}
             </p>

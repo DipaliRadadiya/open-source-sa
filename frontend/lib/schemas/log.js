@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const LOG_GROUPS = ["web", "database", "php", "system", "security", "daemon"];
+export const LOG_GROUPS = ["web", "database", "php", "cache", "system", "security", "daemon", "cronjob", "worker"];
 
 export const LINE_OPTIONS = [100, 200, 500, 1000, 5000];
 

@@ -1504,7 +1504,10 @@
       "php": "PHP",
       "system": "Sistema",
       "security": "Segurança",
-      "daemon": "Daemon"
+      "daemon": "Daemon",
+      "cache": "Cache",
+      "cronjob": "Tarefas cron",
+      "worker": "Workers"
     },
     "lockedShort": "Precisa de acesso elevado",
     "live": "Ao vivo",
@@ -5716,6 +5719,7 @@
         "invalidName": "Não adicionado, não é um nome de função: {names}. Use apenas letras, números e _."
       },
       "saveNote": "Salvar reescreve o pool PHP desta aplicação e o recarrega. As requisições em andamento terminam primeiro.",
+      "saveNoteNoPool": "Salvar aplica estas configurações e recarrega o PHP desta aplicação. As requisições em andamento terminam primeiro.",
       "tabs": {
         "basic": "Configurações básicas",
         "security": "Segurança",

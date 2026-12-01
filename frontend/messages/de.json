@@ -1504,7 +1504,10 @@
       "php": "PHP",
       "system": "System",
       "security": "Sicherheit",
-      "daemon": "Daemon"
+      "daemon": "Daemon",
+      "cache": "Cache",
+      "cronjob": "Cronjobs",
+      "worker": "Worker"
     },
     "lockedShort": "Erweiterter Zugriff nötig",
     "live": "Live",
@@ -5716,6 +5719,7 @@
         "invalidName": "Nicht hinzugefügt, kein Funktionsname: {names}. Nur Buchstaben, Ziffern und _ verwenden."
       },
       "saveNote": "Beim Speichern wird der PHP-Pool dieser Anwendung neu geschrieben und neu geladen. Laufende Anfragen werden vorher beendet.",
+      "saveNoteNoPool": "Beim Speichern werden diese Einstellungen übernommen und das PHP dieser Anwendung neu geladen. Laufende Anfragen werden vorher beendet.",
       "tabs": {
         "basic": "Grundeinstellungen",
         "security": "Sicherheit",

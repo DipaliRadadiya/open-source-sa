@@ -147,7 +147,7 @@ function SourceButton({ source, selected, onSelect, size, modified, active, form
           <span className="relative inline-flex size-1.5 rounded-full bg-success" />
         </span>
       ) : null}
-      <span className="min-w-0 flex-1 truncate">{source.label}</span>
+      <span className="min-w-0 flex-1 break-words">{source.label}</span>
       {size ? (
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{size}</span>
       ) : null}

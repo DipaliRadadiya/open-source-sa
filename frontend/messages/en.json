@@ -1504,7 +1504,10 @@
       "php": "PHP",
       "system": "System",
       "security": "Security",
-      "daemon": "Daemon"
+      "daemon": "Daemon",
+      "cache": "Cache",
+      "cronjob": "Cron jobs",
+      "worker": "Workers"
     },
     "lockedShort": "Needs elevated access",
     "live": "Live",
@@ -5716,6 +5719,7 @@
         "invalidName": "Not added, not a function name: {names}. Use letters, numbers and _ only."
       },
       "saveNote": "Saving rewrites this application's PHP pool and reloads it. Requests already running finish first.",
+      "saveNoteNoPool": "Saving applies these settings and reloads this application's PHP. Requests already running finish first.",
       "tabs": {
         "basic": "Basic settings",
         "security": "Security",
