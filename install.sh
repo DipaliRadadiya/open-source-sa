@@ -611,6 +611,111 @@ try_apt() {
     return "$rc"
 }
 
+# The install log's size in bytes, so apt's output from one call can be read on its own. 0 when the
+# log is not a regular file (a dry run, or a test writing to /dev/null).
+log_size() {
+    [[ -f "$LOG_FILE" ]] || { echo 0; return 0; }
+    stat -c %s "$LOG_FILE" 2>/dev/null || echo 0
+}
+
+# Which packages apt said it could not install, and why, from its output in the log after byte $1:
+# "lsphp83 (corrupt download), lsphp83-imap (not found)". Empty when apt named nothing we know.
+# A warning that names the package is the difference between "retry later" and "this server cannot
+# have it"; the old one blamed "the optional packages" whatever had failed.
+apt_failure_reason() {
+    local from="${1:-0}" line pkg why reasons=() seen=" "
+    [[ -f "$LOG_FILE" ]] || return 0
+
+    while IFS= read -r line; do
+        pkg="" why=""
+        case "$line" in
+            "E: Failed to fetch "*)
+                # E: Failed to fetch http://host/pool/main/lsphp83/lsphp83_8.3.30-1_amd64.deb  Hash Sum mismatch
+                pkg=${line#E: Failed to fetch }
+                pkg=${pkg%% *}
+                pkg=${pkg##*/}
+                pkg=${pkg%%_*}
+                if [[ "$line" == *"Hash Sum mismatch"* || "$line" == *"unexpected size"* || "$line" == *"Size mismatch"* ]]; then
+                    why="corrupt download"
+                else
+                    why="download failed"
+                fi
+                ;;
+            "E: Unable to locate package "*)
+                pkg=${line#E: Unable to locate package }
+                why="not found"
+                ;;
+            "E: Package '"*"' has no installation candidate"*)
+                pkg=${line#E: Package \'}
+                pkg=${pkg%%\'*}
+                why="no installable version"
+                ;;
+            "dpkg: error processing package "*)
+                pkg=${line#dpkg: error processing package }
+                pkg=${pkg%% *}
+                pkg=${pkg%%:*}
+                why="failed to install"
+                ;;
+            "dpkg: error processing archive "*)
+                pkg=${line#dpkg: error processing archive }
+                pkg=${pkg%% *}
+                pkg=${pkg##*/}
+                pkg=${pkg%%_*}
+                why="failed to unpack"
+                ;;
+        esac
+        [[ -n "$pkg" && "$seen" != *" ${pkg} "* ]] || continue
+        seen+="${pkg} "
+        reasons+=("${pkg} (${why})")
+    done < <(tail -c +"$((from + 1))" "$LOG_FILE" 2>/dev/null || true)
+
+    local out="" reason
+    for reason in "${reasons[@]}"; do
+        out+="${out:+, }${reason}"
+    done
+    [[ -z "$out" ]] || printf '%s\n' "$out"
+}
+
+# Whether apt's output after byte $1 shows a download that failed: a corrupt file, a dropped
+# connection, a mirror mid-sync. Worth one more try; a missing package is not.
+apt_download_failed() {
+    [[ -f "$LOG_FILE" ]] || return 1
+    tail -c +"$(( ${1:-0} + 1 ))" "$LOG_FILE" 2>/dev/null | grep -qE '^E: Failed to fetch |Hash Sum mismatch'
+}
+
+# try_apt, once more when the first attempt failed on a download (apt deletes a corrupt file, so
+# the second fetches it afresh). On failure APT_FAILURE names the packages and why.
+try_apt_retry() {
+    local label="$1" from
+    shift
+    APT_FAILURE=""
+    from=$(log_size)
+    try_apt "$label" "$@" && return 0
+    if apt_download_failed "$from"; then
+        warn "a download failed ($(apt_failure_reason "$from")) — trying once more"
+        from=$(log_size)
+        try_apt "$label" "$@" && return 0
+    fi
+    APT_FAILURE=$(apt_failure_reason "$from")
+    return 1
+}
+
+# `apt-get install -y` into the log, the same retry as try_apt_retry, for calls with no ticker
+# of their own (install_ols_packages).
+apt_install_retry() {
+    local from
+    APT_FAILURE=""
+    from=$(log_size)
+    apt-get install -y "$@" >>"$LOG_FILE" 2>&1 && return 0
+    if apt_download_failed "$from"; then
+        warn "a download failed ($(apt_failure_reason "$from")) — trying once more"
+        from=$(log_size)
+        apt-get install -y "$@" >>"$LOG_FILE" 2>&1 && return 0
+    fi
+    APT_FAILURE=$(apt_failure_reason "$from")
+    return 1
+}
+
 # The EXIT trap: no ticker outlives the install, the run directory goes, and needrestart gets this
 # unit back. Runs on failure too, not only on success. release_needrestart is safe to run twice.
 on_exit() {
@@ -2439,13 +2544,15 @@ install_packages() {
     if (( DRY_RUN )) || [[ -z "$RUN_DIR" ]]; then
         run_apt "Installing packages" apt-get install -y "${pkgs[@]}" "${optional[@]}"
         install_postfix
-    elif try_apt "Installing packages" apt-get install -y "${pkgs[@]}" "${optional[@]}"; then
+    elif try_apt_retry "Installing packages" apt-get install -y "${pkgs[@]}" "${optional[@]}"; then
         install_postfix
         if [[ "$PANEL_PHP_SAPI" == "lsapi" ]]; then
             OLS_PACKAGES_DONE=1
         fi
     else
-        warn "one of the optional packages (local mail, or a PHP extension) could not be installed with the rest — installing the rest on its own"
+        # Named, not guessed: this list also carries the panel's own lsphp, so "an optional
+        # package" was wrong whenever that was the one that failed.
+        warn "the packages could not all be installed together${APT_FAILURE:+: ${APT_FAILURE}} — installing the server's own ones first, then each of the others on its own"
         run_apt "Installing packages" apt-get install -y "${pkgs[@]}"
         install_postfix
     fi
@@ -3697,6 +3804,8 @@ ensure_ols_dynamic_response_limit() {
 # repository on the box. Use one keyring scoped to this source with signed-by instead (as for
 # MongoDB).
 OLS_PACKAGES_DONE=0
+# What apt said went wrong in the last failed install (try_apt_retry, apt_install_retry).
+APT_FAILURE=""
 
 # The LiteSpeed source only; install_packages refreshes it with the others and
 # installs openlitespeed in its one list.
@@ -3810,21 +3919,21 @@ install_ols_packages() {
     #   * imagick/imap warn, in a call of their own (below).
     say "     → Installing ${lsphp} and its extensions..."
     progress_start "installing ${lsphp}" apt_install
-    if ! apt-get install -y "${core[@]}" >>"$LOG_FILE" 2>&1; then
-        die "could not install ${lsphp} and the extensions the panel runs on (${core[*]#"${lsphp}-"}).
+    if ! apt_install_retry "${core[@]}"; then
+        die "could not install ${lsphp} and the extensions the panel runs on (${core[*]#"${lsphp}-"})${APT_FAILURE:+: ${APT_FAILURE}}.
      Check what LiteSpeed's repository offers with: apt-cache search ${lsphp}
      The apt output is in $LOG_FILE."
     fi
 
-    if ! apt-get install -y "${sites[@]}" >>"$LOG_FILE" 2>&1; then
-        warn "could not install ${sites[*]} — PHP sites on ${lsphp} may not reach MySQL or PostgreSQL"
+    if ! apt_install_retry "${sites[@]}"; then
+        warn "could not install ${sites[*]}${APT_FAILURE:+ (${APT_FAILURE})} — PHP sites on ${lsphp} may not reach MySQL or PostgreSQL"
         warn "check with: apt-cache search ${lsphp}"
     fi
 
     # A call of their own: in the call above one missing name would take the
     # panel's own PHP down with it.
-    if ! apt-get install -y "${extras[@]}" >>"$LOG_FILE" 2>&1; then
-        warn "${lsphp} has no imagick/imap package — sites on it run without them"
+    if ! apt_install_retry "${extras[@]}"; then
+        warn "${lsphp} has no imagick/imap package${APT_FAILURE:+ (${APT_FAILURE})} — sites on it run without them"
     fi
     progress_stop
     ok "Installing ${lsphp} and its extensions ($((SECONDS - started))s)"

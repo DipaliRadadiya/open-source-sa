@@ -209,7 +209,7 @@ describe('the package step', function () {
             systemctl() { rec "systemctl $*"; }; docker() { echo "Docker 1"; }; ln() { rec "ln $*"; }
             composer() { :; }
             '.$extra.'
-            install_packages', 'install_packages', 'run_apt', 'try_apt', 'panel_packages', 'panel_php_packages', 'install_postfix', 'preseed_postfix', 'install_ols_packages', 'ensure_composer');
+            install_packages', 'install_packages', 'run_apt', 'try_apt', 'try_apt_retry', 'apt_install_retry', 'log_size', 'apt_failure_reason', 'apt_download_failed', 'panel_packages', 'panel_php_packages', 'install_postfix', 'preseed_postfix', 'install_ols_packages', 'ensure_composer');
     }
 
     it('writes every source, refreshes once, then installs everything at once', function () {
@@ -264,7 +264,7 @@ describe('the package step', function () {
         preg_match_all('/^REC (apt-get install.*)$/m', $run['out'], $m);
 
         expect($run['code'])->toBe(0, $run['out'])
-            ->and($run['out'])->toContain('warn: one of the optional packages')
+            ->and($run['out'])->toContain('warn: the packages could not all be installed together')
             // The panel's own lsphp core is required (fatal), the sites' database drivers are not,
             // so they are two separate calls.
             ->and($m[1])->toHaveCount(6)

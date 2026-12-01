@@ -769,7 +769,7 @@ describe('R7: OpenLiteSpeed stops at once if the panel\'s own PHP cannot be inst
      */
     function olsPackagesRun(string $missing): array
     {
-        return reviewBash(installerFn('install_ols_packages').'
+        return reviewBash(installerFunctions('install_ols_packages', 'apt_install_retry', 'log_size', 'apt_failure_reason', 'apt_download_failed').'
             progress_start() { :; }; progress_stop() { :; }
             die() { echo "DIE: $*"; exit 1; }
             apt-get() { for a in "$@"; do [[ "$a" == '.escapeshellarg($missing).' ]] && { echo "E: Unable to locate package $a"; return 100; }; done; echo "apt-get $*"; }
