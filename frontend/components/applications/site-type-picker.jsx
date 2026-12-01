@@ -335,9 +335,10 @@ export function SiteTypePicker({ types = [], value, onChange, searchPlaceholder,
                       </TruncatedText>
                     </span>
                   ) : type.tagline ? (
-                    <TruncatedText className="mt-0.5 text-xs leading-4 text-muted-foreground">
+                    // Two lines: one cut every tagline mid-word ("fair-code li…") at every width.
+                    <span className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground">
                       {type.tagline}
-                    </TruncatedText>
+                    </span>
                   ) : null}
                   {type.recipe ? (
                     <span className="mt-0.5 block text-xs text-muted-foreground">

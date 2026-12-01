@@ -143,7 +143,8 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
         <dt className="font-mono text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{label}</dt>
         <dd className="flex min-h-7 min-w-0 items-center gap-2">
           <HoverHint content={typeof value === "string" ? value : undefined}><span
-            className={`min-w-0 truncate text-sm font-medium ${mono ? "font-mono text-[13px] tabular-nums" : ""}`}
+            // A touch screen can't open the hint, so the value wraps there instead of being cut.
+            className={`min-w-0 truncate text-sm font-medium pointer-coarse:whitespace-normal pointer-coarse:break-words ${mono ? "font-mono text-[13px] tabular-nums" : ""}`}
           >
             {value}
           </span></HoverHint>
