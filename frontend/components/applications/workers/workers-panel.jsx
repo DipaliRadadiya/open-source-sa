@@ -16,6 +16,7 @@ import { WorkersTable } from "@/components/applications/workers/workers-table";
 import { WorkersCards } from "@/components/applications/workers/workers-cards";
 import { CreateWorkerDialog } from "@/components/applications/workers/create-worker-dialog";
 import { WorkerSiteProvider } from "@/components/applications/workers/worker-site-context";
+import { workerStarters } from "@/lib/applications/worker-kind";
 
 const POLL_MS = 15000;
 
@@ -103,7 +104,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
       .map((state) => ({ state, count: counts[state] }));
   }
 
-  const starters = presets.filter((p) => !(p.kind === "custom" && !p.command));
+  const starters = workerStarters(presets);
 
   const toolbar = (
     <div className="flex items-center justify-between gap-3">

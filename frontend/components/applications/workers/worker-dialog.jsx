@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/form";
 import { WorkerCommandField } from "@/components/applications/workers/worker-command-field";
 import { WorkerKindField } from "@/components/applications/workers/worker-kind-field";
+import { workerKinds, workerStarters } from "@/lib/applications/worker-kind";
 import { useWorkerSite } from "@/components/applications/workers/worker-site-context";
 
 function valuesFrom(worker) {
@@ -60,6 +61,7 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
   const [installing, setInstalling] = useState(null);
   const editing = Boolean(worker);
   const mode = editing ? "edit" : "create";
+  const hasStarters = workerStarters(presets).length > 0;
   const emptyValues = () => (editing ? valuesFrom(worker) : WORKER_FORM_DEFAULTS);
 
   const { appRoot } = useWorkerSite();
@@ -168,7 +170,7 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
         onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}
         icon={editing ? Pencil : Cog}
         title={t(`${mode}.title`)}
-        description={t(`${mode}.subtitle`)}
+        description={t(editing || hasStarters ? `${mode}.subtitle` : "create.subtitleCustom")}
         footer={
           <>
             <Button
@@ -236,9 +238,12 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
           />
         </div>
 
-        <WorkerKindField form={form} presets={presets} workers={others} />
+        {/* Only "Custom" to choose from (a Node app): nothing to pick, so no Type field. */}
+        {workerKinds(presets, form.getValues("kind")).length > 1 ? (
+          <WorkerKindField form={form} presets={presets} workers={others} />
+        ) : null}
 
-        <WorkerCommandField form={form} presets={presets} workers={others} onPick={onPickPreset} />
+        <WorkerCommandField form={form} presets={hasStarters ? presets : []} workers={others} onPick={onPickPreset} />
 
         <FormField
           control={form.control}

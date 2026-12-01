@@ -30,6 +30,17 @@ export function cloneBlockedReason(application, siteType) {
 
 export const CLONE_DROPS = ["ssl", "backups", "cronJobs", "workers", "passwordProtection", "deploys"];
 
+/**
+ * Will the copy have a "Cloning the database" step? Mirrors CloneManager: a type that needs a
+ * database copies it, a git site copies the databases linked to it, nothing else does. An
+ * unanswered database read keeps the step rather than guess it away.
+ */
+export function cloneCopiesDatabase(siteType, application, linkedDatabases) {
+  if (siteType?.needs_database) return true;
+  if (application?.site_type !== "git") return false;
+  return linkedDatabases === null || linkedDatabases > 0;
+}
+
 export function cloneCarries(siteType, application = null) {
   const git = Boolean(application?.repository);
   return [

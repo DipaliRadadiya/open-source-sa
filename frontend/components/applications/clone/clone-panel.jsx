@@ -63,6 +63,7 @@ export function CloneApplicationPanel({
   takenDomains = [],
   takenNames = [],
   canManage,
+  copiesDatabase = true,
 }) {
   const t = useTranslations("applications.clone");
   const router = useRouter();
@@ -190,6 +191,7 @@ export function CloneApplicationPanel({
         >
           <CloneProgress
             clone={clone}
+            copiesDatabase={copiesDatabase}
             sourceApplication={application}
             onDone={settled}
             onAgain={reset}

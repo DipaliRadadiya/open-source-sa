@@ -17,10 +17,17 @@ export function rangeUnsatisfied(versions, range) {
 export function rangeLabel(range, { upTo } = {}) {
   const min = range?.min ?? null;
   const max = range?.max ?? null;
+  // n8n's range comes as 24.0.0 – 24: one whole major line, which reads as just "24".
+  if (min !== null && max !== null && wholeLine(min, max)) return max;
   if (min !== null && max !== null) return `${min} – ${max}`;
   if (min !== null) return `${min}+`;
   if (max !== null) return upTo ? `${upTo} ${max}` : `≤ ${max}`;
   return "";
+}
+
+function wholeLine(min, max) {
+  const [major, ...rest] = String(min).split(".");
+  return !String(max).includes(".") && major === String(max) && rest.every((part) => Number(part) === 0);
 }
 
 export function versionWithin(version, range) {

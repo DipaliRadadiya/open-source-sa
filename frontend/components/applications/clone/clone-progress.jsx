@@ -23,7 +23,7 @@ const POLL_LIMIT_MS = 20 * 60 * 1000;
 // The queue can drop a duplicate clone, so give up waiting after this.
 const NOT_STARTING_MS = 2 * 60 * 1000;
 
-export function CloneProgress({ clone: initial, sourceApplication, onDone, onAgain, onRetry }) {
+export function CloneProgress({ clone: initial, sourceApplication, copiesDatabase = true, onDone, onAgain, onRetry }) {
   const t = useTranslations("applications.clone.progress");
   const { refresh, pending: refreshing } = useRefresh();
   const router = useRouter();
@@ -110,8 +110,11 @@ export function CloneProgress({ clone: initial, sourceApplication, onDone, onAga
 
         {stepsMatch ? (
         <ol className="space-y-2.5">
-          {STEP_KEYS.map((key, index) => {
-            const position = index + 1;
+          {STEP_KEYS.map((key, index) => ({ key, position: index + 1 }))
+            // The backend numbers steps against the full list and skips this one without a database.
+            .filter(({ key }) => copiesDatabase || key !== "cloning_database")
+            .filter(({ key }) => key !== "starting_process" || sourceApplication?.has_process !== false)
+            .map(({ key, position }, shown) => {
             const done = step > position;
             const current = step === position;
             return (
@@ -129,7 +132,7 @@ export function CloneProgress({ clone: initial, sourceApplication, onDone, onAga
                   ) : current ? (
                     <Loader2 className="size-3 animate-spin" />
                   ) : (
-                    <span className="text-[0.625rem] tabular-nums">{position}</span>
+                    <span className="text-[0.625rem] tabular-nums">{shown + 1}</span>
                   )}
                 </span>
                 <span className={cn(current && "font-medium", !done && !current && "text-muted-foreground")}>

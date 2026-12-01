@@ -5165,6 +5165,7 @@
       "create": {
         "title": "Ajouter un worker",
         "subtitle": "Choisissez un modèle pour commencer, ou écrivez votre propre commande.",
+        "subtitleCustom": "Ajoutez une commande qui doit tourner en arrière-plan. Elle est relancée si elle s’arrête.",
         "submit": "Ajouter un worker",
         "failed": "Le worker n'a pas démarré, il n'a donc pas été ajouté. Vérifiez que la commande fonctionne pour cette application, puis réessayez."
       },
@@ -5450,7 +5451,7 @@
           "ssl": "Certificat SSL (la copie reçoit le sien)",
           "backups": "Sauvegardes",
           "cronJobs": "Tâches cron",
-          "workers": "Workers de file",
+          "workers": "Workers",
           "passwordProtection": "Protection par mot de passe",
           "deploys": "Déployer au push"
         }

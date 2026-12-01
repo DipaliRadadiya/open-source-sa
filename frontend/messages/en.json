@@ -5165,6 +5165,7 @@
       "create": {
         "title": "Add a worker",
         "subtitle": "Pick a template to start, or write your own command.",
+        "subtitleCustom": "Add a command that should keep running in the background. It is restarted if it stops.",
         "submit": "Add worker",
         "failed": "The worker did not start, so it was not added. Check that the command runs for this application, then try again."
       },
@@ -5450,7 +5451,7 @@
           "ssl": "SSL certificate (the copy gets its own)",
           "backups": "Backups",
           "cronJobs": "Cron jobs",
-          "workers": "Queue workers",
+          "workers": "Workers",
           "passwordProtection": "Password protection",
           "deploys": "Deploy on push"
         }

@@ -17,6 +17,7 @@ import {
   branchOptions,
 } from "@/lib/applications/branch-picker";
 import { apiMessage } from "@/lib/api/error-message";
+import { deployTokens } from "@/lib/applications/deploy-tokens";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { Button } from "@/components/ui/button";
 import { Row, Section, SectionActions } from "@/components/settings/setting-row";
@@ -106,6 +107,7 @@ export function DeploySettingsCard({ applicationId, application, settings, canMa
     });
   }
 
+  const tokens = deployTokens(settings.placeholders, application);
   const placeholderValues = {
     ...settings.placeholder_values,
     "{branch}": branchNow || settings.placeholder_values?.["{branch}"] || "main",
@@ -219,10 +221,10 @@ export function DeploySettingsCard({ applicationId, application, settings, canMa
                     disabled={!canManage || saving}
                     className="font-mono text-xs leading-relaxed"
                   />
-                  {settings.placeholders?.length ? (
+                  {tokens.length ? (
                     <TokenList
                       label={t("placeholders")}
-                      tokens={settings.placeholders}
+                      tokens={tokens}
                       values={placeholderValues}
                       onInsert={canManage && !saving ? insertToken : null}
                     />

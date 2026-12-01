@@ -5165,6 +5165,7 @@
       "create": {
         "title": "Añadir un worker",
         "subtitle": "Elige una plantilla para empezar o escribe tu propio comando.",
+        "subtitleCustom": "Añade un comando que deba seguir ejecutándose en segundo plano. Se reinicia si se detiene.",
         "submit": "Añadir worker",
         "failed": "El worker no arrancó, así que no se añadió. Comprueba que el comando funciona en esta aplicación y vuelve a intentarlo."
       },
@@ -5450,7 +5451,7 @@
           "ssl": "Certificado SSL (la copia recibe el suyo)",
           "backups": "Copias de seguridad",
           "cronJobs": "Tareas cron",
-          "workers": "Workers de cola",
+          "workers": "Workers",
           "passwordProtection": "Protección con contraseña",
           "deploys": "Desplegar al hacer push"
         }

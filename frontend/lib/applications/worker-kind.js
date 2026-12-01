@@ -14,3 +14,9 @@ export function conflictingKind(kind, workers = []) {
   if (!other) return null;
   return workers.some((worker) => worker.kind === other) ? other : null;
 }
+
+// A preset worth offering as a starting point: the bare "custom" entry only clears the form, so a
+// server whose only preset is that one (a Node app) has no template to pick.
+export function workerStarters(presets = []) {
+  return presets.filter((preset) => !(preset?.kind === "custom" && !preset?.command));
+}

@@ -73,7 +73,8 @@ test("14 Oct: banned addresses say how long ago, without trusting the browser's 
 test("14 Oct: empty Workers shows no bare toolbar and no template that repeats Add worker", () => {
   const s = read("components/applications/workers/workers-panel.jsx");
   assert.match(s, /workers\.length === 0 \? \([\s\S]{0,160}<ListCard>/);
-  assert.match(s, /presets\.filter\(\(p\) => !\(p\.kind === "custom" && !p\.command\)\)/);
+  assert.match(s, /const starters = workerStarters\(presets\)/);
+  assert.match(read("lib/applications/worker-kind.js"), /presets\.filter\(\(preset\) => !\(preset\?\.kind === "custom" && !preset\?\.command\)\)/);
   assert.match(s, /starters\.map\(\(p\) =>/);
 });
 
