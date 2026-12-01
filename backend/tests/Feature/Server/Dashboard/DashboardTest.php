@@ -2,6 +2,7 @@
 
 use App\Models\ServerMetric;
 use App\Models\User;
+use App\Services\Server\Runtimes\PhpRuntime;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
@@ -72,6 +73,34 @@ it('returns server facts', function () {
         // share with the CLI. Asking PHP itself cannot depend on PATH.
         ->assertJsonPath('facts.runtimes.php', PHP_VERSION)
         ->assertJsonPath('facts.runtimes.node', '20.11.0');
+});
+
+it('returns the PHP CLI version and the SSH port with the facts', function () {
+    fakeDashboard();
+    File::ensureDirectoryExists($this->proc.'/sshd_config.d');
+    File::put($this->proc.'/sshd_config.d/50-panel.conf', "Port 2222\n");
+    File::put($this->proc.'/sshd_config', "Port 22\n");
+    config([
+        'server.sshd_config_dir' => $this->proc.'/sshd_config.d',
+        'server.sshd_config_file' => $this->proc.'/sshd_config',
+    ]);
+    $this->mock(PhpRuntime::class, fn ($mock) => $mock->shouldReceive('default')->andReturn('8.3'));
+
+    $this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson('/api/server/facts')->assertOk()
+        ->assertJsonPath('facts.php_cli', '8.3')
+        ->assertJsonPath('facts.ssh_port', 2222)
+        // The panel's own interpreter stays where it was.
+        ->assertJsonPath('facts.runtimes.php', PHP_VERSION);
+});
+
+it('reports no PHP CLI version when none is set', function () {
+    fakeDashboard();
+    $this->mock(PhpRuntime::class, fn ($mock) => $mock->shouldReceive('default')->andReturn(null));
+
+    $this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson('/api/server/facts')->assertOk()
+        ->assertJsonPath('facts.php_cli', null);
 });
 
 it('returns a live metric breakdown (total/used/free/percent) from /proc', function () {

@@ -8,11 +8,13 @@ use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\HostCpus;
 use App\Services\Server\ProcessKiller;
+use App\Services\Server\Runtimes\PhpRuntime;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerPublicIp;
 use App\Services\Server\SystemUsers\HomeDirectoryAccess;
 use App\Support\Bytes;
 use App\Support\CommandRedactor;
+use App\Support\SshPort;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -39,6 +41,7 @@ class ServerMetrics
         private DatabaseManager $databases,
         private ProcessKiller $killer,
         private HomeDirectoryAccess $homeAccess,
+        private PhpRuntime $php,
     ) {}
 
     /**
@@ -159,6 +162,11 @@ class ServerMetrics
             'timezone' => $this->cmd(['timedatectl', 'show', '--property=Timezone', '--value']) ?: null,
             'reboot_required' => is_file((string) config('server.reboot_required_file', '/var/run/reboot-required')),
             'runtimes' => $this->runtimes(),
+            // What support asks first (Central's admin server page, 2026-12-01): the version bare
+            // `php` runs on the command line (null when none is set, or not a PHP stack), not
+            // `runtimes.php`, which is the panel's own interpreter; and the port SSH listens on.
+            'php_cli' => $this->php->default(),
+            'ssh_port' => SshPort::current(),
         ];
     }
 
