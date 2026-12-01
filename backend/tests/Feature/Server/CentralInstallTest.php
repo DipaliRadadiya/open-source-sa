@@ -361,3 +361,85 @@ it('sets the guard before the first apt run and lifts it once installed', functi
     expect(strpos($main, 'protect_from_needrestart'))->toBeLessThan(strpos($main, 'install_packages'))
         ->and(strpos($finish, 'release_needrestart'))->toBeGreaterThan(strpos($finish, 'save_install_state installed'));
 });
+
+/*
+ * A customer watching an install in Central saw about 20 steps. Central is now sent 8 phases; the
+ * terminal and the log keep every step.
+ */
+describe('phases reported to Central', function () {
+    /** Run $body after the installer's reporting functions; returns what Central received. */
+    function phaseReports(string $body): array
+    {
+        $dir = sys_get_temp_dir().'/central-phase-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents($dir.'/router.php', '<?php file_put_contents(__DIR__."/got.jsonl", file_get_contents("php://input")."\n", FILE_APPEND); http_response_code(204);');
+        ['port' => $port, 'process' => $server] = startReportServer($dir.'/router.php');
+
+        $script = installerFunctions('json_str', 'json_text', 'one_line', 'redact_log', 'report_log_tail', 'send_progress').'
+            PROGRESS_READY=1; DRY_RUN=0; CENTRAL_TOKEN="t"; PROGRESS_URL="http://127.0.0.1:'.$port.'/p"
+            INSTALL_STARTED=1700000000; LOG_FILE=/nonexistent; STEP_NO=0; STEP_TOTAL=20; CURRENT_STEP="starting up"
+            PHASE_NO=0; PHASE_TITLE=""; PHASE_TOTAL=8; PHASE_SENT=0
+            phase() { PHASE_NO="$1"; PHASE_TITLE="$2"; }
+            step() { STEP_NO=$((STEP_NO + 1)); CURRENT_STEP="$*"; send_progress installing; sleep 0.2; }
+            '.$body.'
+            sleep 1';
+        exec('bash -c '.escapeshellarg($script).' 2>&1', $out, $code);
+        proc_terminate($server);
+
+        // Reports go out in the background, so they can arrive out of order: sorted by `seq`, as
+        // Central does.
+        $got = array_values(array_filter(array_map(fn ($l) => json_decode($l, true), file($dir.'/got.jsonl', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [])));
+        usort($got, fn ($a, $b) => $a['seq'] <=> $b['seq']);
+        exec('rm -rf '.escapeshellarg($dir));
+        expect($code)->toBe(0, implode("\n", $out));
+
+        return $got;
+    }
+
+    it('sends one report per phase, numbered 1 to 8 of 8, for the twenty steps of a real run', function () {
+        $got = phaseReports('
+            phase 1 "Checking the server"; step "Checking this server"; step "Choosing the stack"; step "Working out the address"; step "Checking requirements"; step "Checking memory"
+            phase 2 "Installing system packages"; step "Creating the panel account"; step "Installing packages"
+            phase 3 "Installing Node.js"; step "Installing Node 26 (fnm)"
+            phase 4 "Downloading the panel"; step "Fetching the panel"
+            phase 5 "Setting up services"; step "Securing Redis"; step "Setting up local mail (Postfix)"; step "Configuring PHP-FPM"; step "Configuring nginx"
+            phase 6 "Setting up HTTPS"; step "Setting up HTTPS"
+            phase 7 "Setting up the panel"; step "Setting up the API"; step "Building the panel"; step "Installing services"
+            phase 8 "Securing and checking"; step "Granting the panel its privileges"; step "Checking the firewall"; step "Finishing up"; step "Checking the installation"');
+
+        expect(array_column($got, 'step'))->toBe([1, 2, 3, 4, 5, 6, 7, 8])
+            ->and(array_unique(array_column($got, 'total')))->toBe([8])
+            ->and(array_column($got, 'title'))->toBe(['Checking the server', 'Installing system packages', 'Installing Node.js', 'Downloading the panel', 'Setting up services', 'Setting up HTTPS', 'Setting up the panel', 'Securing and checking'])
+            // The step that opened the phase travels with it.
+            ->and($got[4]['detail'])->toBe('Securing Redis');
+    });
+
+    it('names the exact step that failed inside its phase', function () {
+        $got = phaseReports('
+            phase 5 "Setting up services"; step "Securing Redis"
+            send_progress failed "Redis did not start"');
+
+        expect(end($got))->toMatchArray(['state' => 'failed', 'step' => 5, 'total' => 8, 'title' => 'Setting up services: Securing Redis', 'reason' => 'Redis did not start']);
+    });
+
+    it('still sends the live line of a long command inside a phase', function () {
+        $got = phaseReports('
+            PROGRESS_ACTIVITY=1
+            phase 2 "Installing system packages"; step "Installing packages"
+            ACTIVITY_CODE=apt_install ACTIVITY_TEXT="downloading 40%" ACTIVITY_ELAPSED=12 send_progress installing');
+
+        expect($got)->toHaveCount(2)
+            ->and($got[1])->toMatchArray(['step' => 2, 'activity_code' => 'apt_install']);
+    });
+});
+
+it('sets the 8 phases in main(), in order, around the steps they cover', function () {
+    $main = installerFn('main');
+
+    preg_match_all('/^\s*phase (\d) "([^"]+)"$/m', $main, $phases);
+
+    expect(array_map('intval', $phases[1]))->toBe([1, 2, 3, 4, 5, 6, 7, 8])
+        ->and(strpos($main, 'phase 1 '))->toBeLessThan(strpos($main, 'preflight'))
+        ->and(strpos($main, 'phase 5 '))->toBeLessThan(strpos($main, 'configure_redis'))
+        ->and(strpos($main, 'phase 8 '))->toBeLessThan(strpos($main, 'configure_sudoers'));
+});

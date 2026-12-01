@@ -107,7 +107,7 @@ CENTRAL_TOKEN="${CENTRAL_TOKEN:-}"
 #   PANEL_ADMIN_USERNAME / PANEL_ADMIN_PASSWORD — the first administrator, created before the panel
 #     is reachable. Otherwise the first visitor to a fresh panel becomes its administrator. The
 #     password is environment-only, never a flag (readable in `ps`).
-#   PROGRESS_URL — where each step is reported, signed with CENTRAL_TOKEN.
+#   PROGRESS_URL — where each of the 8 phases is reported, signed with CENTRAL_TOKEN.
 PANEL_ADMIN_USERNAME="${PANEL_ADMIN_USERNAME:-}"
 PANEL_ADMIN_PASSWORD="${PANEL_ADMIN_PASSWORD:-}"
 PROGRESS_URL="${PROGRESS_URL:-}"
@@ -177,6 +177,17 @@ INSTALL_STARTED="$(date +%s)"
 # apt runs inherit it.
 export NEEDRESTART_SUSPEND=1
 say()  { printf '%s\n' "$*"; }
+
+# What Central and the SSH login screen are shown: 8 phases, each spanning one or more of the
+# steps below. The terminal and the log keep every step; a customer watching an install was shown
+# about 20 of them. PHASE_NO 0 (nothing set a phase) reports the steps themselves, as before.
+PHASE_NO=0
+PHASE_TITLE=""
+PHASE_TOTAL=8
+# The phase last sent to Central: a phase is reported once, when it starts, not once per step.
+PHASE_SENT=0
+phase() { PHASE_NO="$1"; PHASE_TITLE="$2"; }
+
 step() {
     STEP_NO=$((STEP_NO + 1)); CURRENT_STEP="$*"
     printf '\n%s[%02d]%s %s%s%s\n' "$DIM" "$STEP_NO" "$RESET" "$BOLD" "$*" "$RESET"
@@ -5532,6 +5543,24 @@ send_progress() {
     (( DRY_RUN )) && return 0
 
     local state="$1" reason="${2:-}"
+
+    # A phase is reported when it starts. The steps inside it are not, but the live sub-line of a
+    # long command (ACTIVITY_CODE, the ticker) still is: it is what moves on screen meanwhile.
+    if [[ "$state" == "installing" && -z "${ACTIVITY_CODE:-}" ]] && (( ${PHASE_NO:-0} > 0 )); then
+        (( PHASE_NO == ${PHASE_SENT:-0} )) && return 0
+        PHASE_SENT="$PHASE_NO"
+    fi
+
+    # What this report says it is: the phase when one is set (with the step inside it named on a
+    # failure, so Central shows what exactly broke), else the step, as before phases existed.
+    local report_no="${STEP_NO:-0}" report_total="${STEP_TOTAL:-0}" report_title="${CURRENT_STEP:-}"
+    if (( ${PHASE_NO:-0} > 0 )); then
+        report_no="$PHASE_NO"; report_total="${PHASE_TOTAL:-8}"; report_title="$PHASE_TITLE"
+        if [[ "$state" == "failed" && -n "${CURRENT_STEP:-}" && "$CURRENT_STEP" != "$PHASE_TITLE" ]]; then
+            report_title="${PHASE_TITLE}: ${CURRENT_STEP}"
+        fi
+    fi
+
     local dir
     dir="$(mktemp -d "${TMPDIR:-/tmp}/panel-progress.XXXXXX" 2>/dev/null)" || return 0  # 0700
 
@@ -5545,8 +5574,12 @@ send_progress() {
             # Milliseconds by arithmetic, not `%3N`: Ubuntu 26.04's date (uutils) ignores the width
             # and prints all nine digits, too large for a JavaScript client to hold exactly.
             printf ',"seq":%s' "$(( $(date +%s%N) / 1000000 ))"
-            printf ',"step":%s,"total":%s' "${STEP_NO:-0}" "${STEP_TOTAL:-0}"
-            printf ',"title":%s' "$(json_str "$(one_line "$CURRENT_STEP")")"
+            printf ',"step":%s,"total":%s' "$report_no" "$report_total"
+            printf ',"title":%s' "$(json_str "$(one_line "$report_title")")"
+            # The step inside the phase, for whoever wants it; the title stays the phase.
+            if (( ${PHASE_NO:-0} > 0 )); then
+                printf ',"detail":%s' "$(json_str "$(one_line "${CURRENT_STEP:-}")")"
+            fi
             printf ',"started_at":%s,"updated_at":%s' "${INSTALL_STARTED:-0}" "$(date +%s)"
             # What the long command of this step is doing right now (the
             # ticker's line), only when Central asked: PROGRESS_ACTIVITY=1.
@@ -5643,9 +5676,17 @@ save_install_state() {
 
         {
             printf 'STATE=%s\n' "$state"
-            printf 'STEP_NO=%s\n' "$STEP_NO"
-            printf 'STEP_TOTAL=%s\n' "$STEP_TOTAL"
-            printf 'STEP_TITLE=%s\n' "$(one_line "$CURRENT_STEP")"
+            # The same position Central is sent (send_progress), so the two cannot disagree.
+            no="${STEP_NO:-0}"; total="${STEP_TOTAL:-0}"; title="${CURRENT_STEP:-}"
+            if (( ${PHASE_NO:-0} > 0 )); then
+                no="$PHASE_NO"; total="${PHASE_TOTAL:-8}"; title="$PHASE_TITLE"
+                if [[ "$state" == "failed" && -n "${CURRENT_STEP:-}" && "$CURRENT_STEP" != "$PHASE_TITLE" ]]; then
+                    title="${PHASE_TITLE}: ${CURRENT_STEP}"
+                fi
+            fi
+            printf 'STEP_NO=%s\n' "$no"
+            printf 'STEP_TOTAL=%s\n' "$total"
+            printf 'STEP_TITLE=%s\n' "$(one_line "$title")"
             printf 'STARTED_AT=%s\n' "$INSTALL_STARTED"
             printf 'UPDATED_AT=%s\n' "$(date +%s)"
             # $$ is the installer itself even in this subshell. With the boot id
@@ -6010,6 +6051,7 @@ main() {
     printf '%sControl panel installer%s\n' "$BOLD" "$RESET"
     (( DRY_RUN )) && printf '%s(dry run — nothing will be changed)%s\n' "$DIM" "$RESET"
 
+    phase 1 "Checking the server"
     preflight
     resolve_stack
     resolve_hostnames
@@ -6031,13 +6073,17 @@ main() {
     # Before the packages: install_node() hands fnm's tree to this account, and install_packages may
     # run it early, while waiting for the package lock. Run before apt, useradd also never contends
     # with a postinst for /etc/passwd's lock.
+    phase 2 "Installing system packages"
     create_user
     # Every apt operation of the install, in one block (see install_packages). Nothing after it may
     # use apt: Ubuntu's first-boot updates start right behind it and hold the lock for minutes.
     # InstallerAptPhaseTest holds that line.
     install_packages
+    phase 3 "Installing Node.js"
     install_node
+    phase 4 "Downloading the panel"
     fetch_source
+    phase 5 "Setting up services"
     configure_redis
     configure_mail
     configure_fpm
@@ -6045,10 +6091,13 @@ main() {
     # frontend's build: Next inlines NEXT_PUBLIC_* at build time, so building first ships a panel
     # calling https on a server answering http.
     configure_web_server
+    phase 6 "Setting up HTTPS"
     configure_tls
+    phase 7 "Setting up the panel"
     setup_backend
     build_frontend
     install_services
+    phase 8 "Securing and checking"
     configure_sudoers
     configure_firewall
     finish
