@@ -15,6 +15,7 @@ return [
         'error' => 'Error log',
         'access_ssl' => 'Access log (HTTPS)',
         'error_ssl' => 'Error log (HTTPS)',
+        'php_error' => 'PHP errors',
         'application' => 'Application output',
         'application_error' => 'Application errors',
         'waf_detect' => 'Firewall detections',

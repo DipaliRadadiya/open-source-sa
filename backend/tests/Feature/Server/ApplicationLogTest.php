@@ -85,7 +85,7 @@ it('lists the sources this application has, with localized labels', function () 
     $logs = collect($response->json('logs'));
 
     // Plus the HTTPS block's own files, v7's `-ssl` names.
-    expect($logs->pluck('key')->all())->toBe(['access', 'error', 'access_ssl', 'error_ssl'])
+    expect($logs->pluck('key')->all())->toBe(['access', 'error', 'access_ssl', 'error_ssl', 'php_error'])
         ->and($logs->firstWhere('key', 'access_ssl')['label'])->toBe('Access log (HTTPS)')
         ->and($logs->firstWhere('key', 'error')['label'])->toBe('Error log')
         ->and($logs->firstWhere('key', 'access')['exists'])->toBeTrue();
@@ -126,6 +126,36 @@ it('says unknown rather than zero when the size cannot be read', function () {
     $access = collect($this->actingAs($this->admin)->getJson(logUrl())->assertOk()->json('logs'))->firstWhere('key', 'access');
 
     expect($access)->toMatchArray(['exists' => true, 'size' => null, 'modified' => null]);
+});
+
+it('shows PHP\'s own errors, which the web server\'s error log never sees', function () {
+    fakeLogs();
+    $this->files['/home/logowner/logged-site/logs/php-error.log'] = "PHP Fatal error:  Uncaught Error: Call to undefined function undefined_fn()\n";
+
+    $logs = collect($this->actingAs($this->admin)->getJson(logUrl())->assertOk()->json('logs'));
+
+    expect($logs->firstWhere('key', 'php_error'))->toMatchArray(['label' => 'PHP errors', 'kind' => 'file', 'exists' => true]);
+
+    $this->actingAs($this->admin)->getJson(logUrl('/php_error'))
+        ->assertOk()
+        ->assertJsonPath('log.lines.0', 'PHP Fatal error:  Uncaught Error: Call to undefined function undefined_fn()');
+});
+
+it('offers PHP errors only for a site that runs PHP', function () {
+    fakeLogs();
+
+    foreach (['static', 'node', 'docker'] as $profile) {
+        $this->application->update(['serving_profile' => $profile]);
+
+        expect(collect($this->actingAs($this->admin)->getJson(logUrl())->json('logs'))->pluck('key'))
+            ->not->toContain('php_error');
+    }
+});
+
+it('labels PHP errors in every language', function () {
+    foreach (glob(lang_path('*/app_log.php')) as $file) {
+        expect((require $file)['sources'])->toHaveKey('php_error');
+    }
 });
 
 it('offers the process output only for an application that runs one', function () {

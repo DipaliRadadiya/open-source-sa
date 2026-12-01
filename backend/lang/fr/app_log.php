@@ -7,6 +7,7 @@ return [
         'error' => 'Journal d\'erreurs',
         'access_ssl' => 'Journal d’accès (HTTPS)',
         'error_ssl' => 'Journal d’erreurs (HTTPS)',
+        'php_error' => 'Erreurs PHP',
         'application' => 'Sortie de l\'application',
         'application_error' => 'Erreurs de l\'application',
         'waf_detect' => 'Détections du pare-feu',

@@ -4,6 +4,7 @@ namespace App\Services\Server\Applications;
 
 use App\Exceptions\Server\Log\LogOperationException;
 use App\Models\Application;
+use App\Services\Server\Php\PoolManager;
 use App\Services\Server\ServerOps;
 use App\Services\Server\WebServers\WebServerManager;
 
@@ -29,6 +30,7 @@ class ApplicationLogManager
         private ProcessSupervisor $processes,
         private ApplicationProvisioner $provisioner,
         private ContainerSupervisor $containers,
+        private PoolManager $pools,
     ) {}
 
     /**
@@ -361,6 +363,13 @@ class ApplicationLogManager
             if (isset($paths[$key])) {
                 $catalog[] = ['key' => $key, 'kind' => 'file', 'path' => $paths[$key]];
             }
+        }
+
+        // PHP's own errors (a fatal error behind a 500) go to the site's php-error.log, written by its
+        // PHP-FPM pool or, on OpenLiteSpeed, by LSPHP through the site's ini. The web server's
+        // error log never sees them, so without this source a broken page shows no reason at all.
+        if ($application->serving_profile === 'php') {
+            $catalog[] = ['key' => 'php_error', 'kind' => 'file', 'path' => $this->pools->errorLogPath($application)];
         }
 
         // For a Node application the web-server logs only describe the *proxy* (a healthy 502

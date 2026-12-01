@@ -7,6 +7,7 @@ return [
         'error' => 'Registo de erros',
         'access_ssl' => 'Registo de acessos (HTTPS)',
         'error_ssl' => 'Registo de erros (HTTPS)',
+        'php_error' => 'Erros de PHP',
         'application' => 'Saída da aplicação',
         'application_error' => 'Erros da aplicação',
         'waf_detect' => 'Deteções da firewall',

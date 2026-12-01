@@ -7,6 +7,7 @@ return [
         'error' => 'エラーログ',
         'access_ssl' => 'アクセスログ (HTTPS)',
         'error_ssl' => 'エラーログ (HTTPS)',
+        'php_error' => 'PHP エラー',
         'application' => 'アプリケーションの出力',
         'application_error' => 'アプリケーションのエラー',
         'waf_detect' => 'ファイアウォール検出',

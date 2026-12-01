@@ -7,6 +7,7 @@ return [
         'error' => 'Fehlerprotokoll',
         'access_ssl' => 'Zugriffsprotokoll (HTTPS)',
         'error_ssl' => 'Fehlerprotokoll (HTTPS)',
+        'php_error' => 'PHP-Fehler',
         'application' => 'Anwendungsausgabe',
         'application_error' => 'Anwendungsfehler',
         'waf_detect' => 'Firewall-Erkennungen',

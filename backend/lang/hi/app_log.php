@@ -7,6 +7,7 @@ return [
         'error' => 'त्रुटि लॉग',
         'access_ssl' => 'एक्सेस लॉग (HTTPS)',
         'error_ssl' => 'त्रुटि लॉग (HTTPS)',
+        'php_error' => 'PHP त्रुटियाँ',
         'application' => 'ऐप्लिकेशन आउटपुट',
         'application_error' => 'ऐप्लिकेशन त्रुटियाँ',
         'waf_detect' => 'फ़ायरवॉल पहचान',

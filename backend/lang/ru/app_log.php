@@ -7,6 +7,7 @@ return [
         'error' => 'Журнал ошибок',
         'access_ssl' => 'Журнал доступа (HTTPS)',
         'error_ssl' => 'Журнал ошибок (HTTPS)',
+        'php_error' => 'Ошибки PHP',
         'application' => 'Вывод приложения',
         'application_error' => 'Ошибки приложения',
         'waf_detect' => 'Обнаружения брандмауэра',
