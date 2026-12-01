@@ -5,6 +5,7 @@ use App\Jobs\ProvisionApplication;
 use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Models\ApplicationPhpSettings;
+use App\Models\Deployment;
 use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
@@ -895,6 +896,27 @@ describe('a site whose install job died without finishing', function () {
         expect($app->fresh()->status->value)->toBe($status)
             ->and(app(StrandedProvisioning::class)->isStranded($app->fresh()))->toBeFalse();
     })->with(['active', 'failed']);
+
+    // A deploy holds the site in provisioning too, with setup's old start time: a long build or
+    // queue read as a dead install, and the site was marked failed mid-deploy.
+    it('is left alone while a deploy of it is queued or running', function (string $status) {
+        $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subSeconds(provisionDeadline() + 60)]);
+        Deployment::create(['application_id' => $app->id, 'trigger' => 'initial', 'status' => $status]);
+
+        $this->artisan('applications:close-stranded')->assertSuccessful();
+
+        expect($app->fresh()->status->value)->toBe('provisioning');
+    })->with(['queued', 'running']);
+
+    it('is closed when the only deploy is older than a deploy can live', function () {
+        $app = makeApp(['status' => 'provisioning', 'provisioning_started_at' => now()->subDay()]);
+        $deployment = Deployment::create(['application_id' => $app->id, 'trigger' => 'initial', 'status' => 'running']);
+        $deployment->forceFill(['created_at' => now()->subDay()])->save();
+
+        $this->artisan('applications:close-stranded')->assertSuccessful();
+
+        expect($app->fresh()->status->value)->toBe('failed');
+    });
 
     it('is scheduled', function () {
         $this->artisan('schedule:list')->expectsOutputToContain('applications:close-stranded')->assertSuccessful();
