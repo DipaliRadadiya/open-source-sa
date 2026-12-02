@@ -8,6 +8,7 @@ use App\Services\ActivityLogger;
 use App\Services\Server\Databases\DatabaseFirewall;
 use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\Databases\DatabasePassword;
+use App\Services\Server\Databases\LocalTwin;
 use App\Services\Server\Databases\RemoteAccessPreparer;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -20,6 +21,7 @@ class CreateDatabaseUser
         private DatabaseFirewall $firewall,
         private RemoteAccessPreparer $remoteAccess,
         private ActivityLogger $activityLogger,
+        private LocalTwin $twin,
     ) {}
 
     /**
@@ -38,7 +40,13 @@ class CreateDatabaseUser
     {
         $host = $this->resolveHost($data['connection_preference'] ?? 'localhost', $data['host'] ?? null);
 
-        if ($this->manager->engine($engine)->userExists($data['username'], $host, $database)) {
+        // A user opened to one address also gets a local account (LocalTwin), so that name has
+        // to be free on this server too.
+        $twin = $this->twin->needed($engine, $host);
+
+        if ($this->manager->engine($engine)->userExists($data['username'], $host, $database)
+            || ($twin && $this->manager->engine($engine)->userExists($data['username'], LocalTwin::HOST, $database))
+            || ($twin && $this->twin->claimedElsewhere($engine, $data['username']))) {
             throw ValidationException::withMessages([
                 $field => [__('errors/database.user_exists', ['username' => $data['username']])],
             ]);
@@ -61,12 +69,18 @@ class CreateDatabaseUser
 
         $engine = $this->manager->engine($database->engine);
         $engineUserCreated = false;
+        $twinCreated = false;
 
         $this->ensureUsernameFree($database->engine, $database->name, $data);
 
         try {
             $engine->createUser($data['username'], $host, $password, $database->name);
             $engineUserCreated = true;
+
+            if ($this->twin->needed($database->engine, $host)) {
+                $engine->createUser($data['username'], LocalTwin::HOST, $password, $database->name);
+                $twinCreated = true;
+            }
 
             $this->firewall->sync($database->engine, $preference, $host);
 
@@ -87,6 +101,9 @@ class CreateDatabaseUser
             if ($engineUserCreated) {
                 try {
                     $engine->dropUser($data['username'], $host, $database->name);
+                    if ($twinCreated) {
+                        $engine->dropUser($data['username'], LocalTwin::HOST, $database->name);
+                    }
                 } catch (Throwable $cleanupException) {
                     Log::warning('database user cleanup after failed create also failed', [
                         'database' => $database->name,

@@ -11,6 +11,7 @@ use App\Models\Restore;
 use App\Services\ActivityLogger;
 use App\Services\Server\Databases\DatabaseFirewall;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Databases\LocalTwin;
 use Illuminate\Validation\ValidationException;
 
 class DeleteDatabase
@@ -19,6 +20,7 @@ class DeleteDatabase
         private DatabaseManager $manager,
         private ActivityLogger $activityLogger,
         private DatabaseFirewall $firewall,
+        private LocalTwin $twin,
     ) {}
 
     public function execute(Database $database): void
@@ -40,7 +42,7 @@ class DeleteDatabase
 
         // The engine owns teardown order and statements, so there is no `if` on the engine name.
         // A failed cleanup deliberately leaves the panel record intact, so the delete can be retried.
-        $engine->teardownDatabase($database->name, $this->ownUsers($database, $engine));
+        $engine->teardownDatabase($database->name, $this->withTwins($database, $this->ownUsers($database, $engine)));
 
         $this->activityLogger->log('database.deleted', null, ['name' => $database->name, 'engine' => $database->engine]);
 
@@ -71,6 +73,27 @@ class DeleteDatabase
      *
      * @return array<int, array{username: string, host: string}>
      */
+    /**
+     * A "from one address" user's local twin goes with it (LocalTwin), asked before anything is
+     * dropped.
+     *
+     * @param  array<int, array{username: string, host: string}>  $users
+     * @return array<int, array{username: string, host: string}>
+     */
+    private function withTwins(Database $database, array $users): array
+    {
+        $rows = $database->users->keyBy(fn (DatabaseUser $user) => $user->username.'@'.$user->host);
+
+        foreach ($users as $user) {
+            if ($this->twin->needed($database->engine, $user['host'])
+                && $this->twin->present($database->engine, $user['username'], $database->name, $rows->get($user['username'].'@'.$user['host'])?->id)) {
+                $users[] = ['username' => $user['username'], 'host' => LocalTwin::HOST];
+            }
+        }
+
+        return $users;
+    }
+
     private function ownUsers(Database $database, DatabaseEngine $engine): array
     {
         if ($database->users->isEmpty()) {

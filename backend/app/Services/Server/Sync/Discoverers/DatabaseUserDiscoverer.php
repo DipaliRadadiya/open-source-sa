@@ -70,6 +70,18 @@ class DatabaseUserDiscoverer implements Discoverable
                         continue;
                     }
 
+                    // The local twin of a "from one address" user the panel already tracks
+                    // (LocalTwin): part of that user, not a second one to import.
+                    $isTwin = $user['host'] === 'localhost' && DatabaseUser::query()
+                        ->where('database_id', $databaseId)
+                        ->where('username', $user['username'])
+                        ->where('connection_preference', 'remote')
+                        ->exists();
+
+                    if ($isTwin) {
+                        continue;
+                    }
+
                     $found[] = [
                         'key' => $engineName.':'.$user['username'].'@'.$user['host'].':'.$databaseName,
                         'label' => $user['username'].'@'.$user['host'],

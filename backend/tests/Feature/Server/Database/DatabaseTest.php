@@ -585,7 +585,9 @@ it('renames a database user and can change host + password in one call', functio
         ->assertJsonPath('user.username', 'new_u')
         ->assertJsonPath('user.host', '10.0.0.9');
 
-    Process::assertRan(fn ($p) => str_contains((string) ($p->input ?? ''), "RENAME USER 'old_u'@'localhost' TO 'new_u'@'10.0.0.9'"));
+    // The local account is renamed and kept; the remote one is added beside it.
+    Process::assertRan(fn ($p) => str_contains((string) ($p->input ?? ''), "RENAME USER 'old_u'@'localhost' TO 'new_u'@'localhost'"));
+    Process::assertRan(fn ($p) => str_contains((string) ($p->input ?? ''), "CREATE USER 'new_u'@'10.0.0.9'"));
     $fresh = $user->fresh();
     expect($fresh->connection_preference)->toBe('remote');
     expect($fresh->password)->toBe('BrandNewPass55');
@@ -1270,7 +1272,8 @@ describe('database usernames', function () {
 
     it('does not ask about the name when only the host changes', function () {
         // A PostgreSQL role has no host, so asking would find the user itself.
-        Process::fake(fn () => Process::result(output: 'user_exists'));
+        // Only the user itself exists: the remote account it gains is still free.
+        Process::fake(fn ($process) => Process::result(output: str_contains((string) ($process->input ?? ''), "host = 'localhost'") ? 'user_exists' : 'user_free'));
         $db = Database::create(['name' => 'shop', 'engine' => 'mysql']);
         $user = $db->users()->create(['username' => 'same_u', 'password' => 'pw', 'connection_preference' => 'localhost', 'host' => 'localhost']);
 

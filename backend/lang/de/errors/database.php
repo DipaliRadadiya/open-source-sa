@@ -17,6 +17,7 @@ return [
     'remote_users_unsupported' => 'Fernzugriff ist für :engine nicht verfügbar – seine Konten sind nicht an einen Host gebunden. Verwende localhost.',
     // 409, not 422: the request is fine, the cluster is not ready. The
     // client re-sends with restart_cluster as explicit consent.
+    'remote_needs_password' => 'Um diesen Benutzer für eine Adresse zu öffnen, legt das Panel ein zweites Konto mit demselben Passwort an, damit die Websites dieses Servers weiter funktionieren. Für diesen Benutzer ist kein Passwort gespeichert: Gib auch ein neues Passwort ein.',
     'remote_access_restart_required' => 'Für Remote-Verbindungen muss :engine neu gestartet werden, weil die Adresse, auf der es lauscht, nur beim Start geändert werden kann. Anwendungen, die diese Datenbank nutzen, verlieren kurz ihre Verbindung. Bestätigen Sie, um neu zu starten und fortzufahren.',
     'remote_access_close_busy' => 'Eine andere Änderung am Fernzugriff von :engine läuft noch. Versuchen Sie es gleich noch einmal.',
     'remote_access_close_users_left' => 'Diese Remote-Benutzer brauchen noch Verbindungen von außen zu :engine: :users. Löschen Sie sie oder stellen Sie sie zuerst auf Lokal um.',
@@ -35,6 +36,7 @@ return [
     'adminer_not_selectable' => 'Die ausgewählte Anwendung ist keine aktive Adminer-Installation.',
     'adminer_user_not_found' => 'Der angegebene Datenbankbenutzer gehört nicht zu dieser Datenbank.',
     'adminer_not_isolated' => 'Diese Adminer-Anwendung nutzt den serverweiten PHP-Pool, daher wäre ein Anmeldelink für jede andere Anwendung lesbar. Geben Sie ihr einen eigenen PHP-Pool oder öffnen Sie Adminer und melden Sie sich mit den Datenbankzugangsdaten an.',
+    'adminer_https_pending' => 'Das SSL-Zertifikat für diese Adminer-Anwendung wird noch ausgestellt. Versuche es in einer Minute erneut.',
     'adminer_requires_https' => 'Diese Adminer-Anwendung hat kein HTTPS, daher würden Anmeldelink und Datenbanksitzung unverschlüsselt übertragen. Stellen Sie zuerst ein SSL-Zertifikat dafür aus.',
     'adminer_sso_unavailable' => 'Der Anmeldelink konnte auf der Adminer-Anwendung nicht vorbereitet werden.',
     'adminer_password_unknown' => 'Das Panel kennt das Passwort des Datenbankbenutzers „:username“ nicht, da er außerhalb des Panels angelegt wurde. Legen Sie ein neues Passwort fest und öffnen Sie Adminer dann erneut.',

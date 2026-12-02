@@ -145,6 +145,28 @@ describe('POST /databases/{database}/adminer-sso', function () {
         expect($this->ranCommands)->toBe([]);
     });
 
+    it('says the certificate is still being issued, rather than to issue one', function (string $status) {
+        canManageDatabases($this->user);
+        DatabaseUser::factory()->create(['database_id' => $this->database->id]);
+        $this->adminer->certificate()->update(['status' => $status]);
+
+        $this->postJson("/api/databases/{$this->database->id}/adminer-sso")
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => __('errors/database.adminer_https_pending')]);
+
+        expect($this->ranCommands)->toBe([]);
+    })->with(['pending', 'issuing']);
+
+    it('still says to issue one when the certificate failed', function () {
+        canManageDatabases($this->user);
+        DatabaseUser::factory()->create(['database_id' => $this->database->id]);
+        $this->adminer->certificate()->update(['status' => 'failed']);
+
+        $this->postJson("/api/databases/{$this->database->id}/adminer-sso")
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => __('errors/database.adminer_requires_https')]);
+    });
+
     it('refuses a site sharing the server-wide PHP pool, before writing anything', function () {
         canManageDatabases($this->user);
         DatabaseUser::factory()->create(['database_id' => $this->database->id]);

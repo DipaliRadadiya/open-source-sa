@@ -17,6 +17,7 @@ return [
     'remote_users_unsupported' => 'L\'accès distant n\'est pas disponible pour :engine — ses comptes ne sont pas liés à un hôte. Utilisez localhost.',
     // 409, not 422: the request is fine, the cluster is not ready. The
     // client re-sends with restart_cluster as explicit consent.
+    'remote_needs_password' => 'Pour ouvrir cet utilisateur à une adresse, le panneau ajoute un second compte avec le même mot de passe afin que les sites de ce serveur continuent de fonctionner. Aucun mot de passe n\'est enregistré pour cet utilisateur : saisissez aussi un nouveau mot de passe.',
     'remote_access_restart_required' => 'Autoriser les connexions distantes nécessite de redémarrer :engine, car l’adresse d’écoute ne peut être changée qu’au démarrage. Les applications qui utilisent cette base de données perdent leur connexion un instant. Confirmez pour le redémarrer et continuer.',
     'remote_access_close_busy' => 'Une autre modification de l’accès distant de :engine est encore en cours. Réessayez dans un instant.',
     'remote_access_close_users_left' => 'Ces utilisateurs distants ont encore besoin que :engine accepte les connexions externes : :users. Supprimez-les ou passez-les d’abord en Local.',
@@ -35,6 +36,7 @@ return [
     'adminer_not_selectable' => 'L’application sélectionnée n’est pas une installation active d’Adminer.',
     'adminer_user_not_found' => 'L’utilisateur de base de données indiqué n’appartient pas à cette base de données.',
     'adminer_not_isolated' => 'Cette application Adminer partage le pool PHP global du serveur : un lien de connexion serait donc lisible par toutes les autres applications. Donnez-lui son propre pool PHP, ou ouvrez Adminer et connectez-vous avec les identifiants de la base de données.',
+    'adminer_https_pending' => 'Le certificat SSL de cette application Adminer est encore en cours d\'émission. Réessayez dans une minute.',
     'adminer_requires_https' => 'Cette application Adminer n’a pas de HTTPS : le lien de connexion et la session de base de données circuleraient en clair. Émettez d’abord un certificat SSL pour elle.',
     'adminer_sso_unavailable' => 'Le lien de connexion n’a pas pu être préparé sur l’application Adminer.',
     'adminer_password_unknown' => 'Le panneau ne connaît pas le mot de passe de l’utilisateur de base de données « :username », car il a été créé en dehors du panneau. Définissez-lui un nouveau mot de passe, puis rouvrez Adminer.',

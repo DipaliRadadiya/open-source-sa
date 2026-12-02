@@ -3,6 +3,7 @@
 namespace App\Actions\Server\Database;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\CertificateStatus;
 use App\Exceptions\Server\Database\AdminerSsoException;
 use App\Models\Application;
 use App\Models\Database;
@@ -56,8 +57,12 @@ class IssueAdminerSsoToken
         // then sent with every request; over plain HTTP both cross the network
         // in clear text.
         if ($adminer->scheme() !== 'https') {
+            // A new Adminer issues its own certificate a minute or so after it is created; telling
+            // the user to issue one then sent them to do what was already happening.
+            $issuing = in_array($adminer->certificate?->status, [CertificateStatus::Pending, CertificateStatus::Issuing], true);
+
             throw new AdminerSsoException(
-                message: __('errors/database.adminer_requires_https'),
+                message: __($issuing ? 'errors/database.adminer_https_pending' : 'errors/database.adminer_requires_https'),
                 feature: 'database',
             );
         }

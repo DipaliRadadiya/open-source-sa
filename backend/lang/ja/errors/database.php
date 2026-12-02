@@ -17,6 +17,7 @@ return [
     'remote_users_unsupported' => ':engine ではリモートアクセスを利用できません。アカウントがホストに紐づかないためです。localhost を使用してください。',
     // 409, not 422: the request is fine, the cluster is not ready. The
     // client re-sends with restart_cluster as explicit consent.
+    'remote_needs_password' => 'このユーザーを1つのアドレスに開放するため、パネルはこのサーバーのサイトが動き続けるよう同じパスワードで2つ目のアカウントを追加します。このユーザーのパスワードは保存されていません。新しいパスワードも入力してください。',
     'remote_access_restart_required' => 'リモート接続を許可するには :engine の再起動が必要です。待ち受けアドレスは起動時にしか変更できないためです。このデータベースを使うアプリケーションは一瞬接続が切れます。再起動して続行するには確認してください。',
     'remote_access_close_busy' => ':engine のリモートアクセスに対する別の変更がまだ実行中です。しばらくしてからもう一度お試しください。',
     'remote_access_close_users_left' => '次のリモートユーザーはまだ :engine への外部接続を必要としています: :users。先に削除するか、ローカルに変更してください。',
@@ -35,6 +36,7 @@ return [
     'adminer_not_selectable' => '選択したアプリケーションは有効な Adminer のインストールではありません。',
     'adminer_user_not_found' => '指定されたデータベースユーザーはこのデータベースに属していません。',
     'adminer_not_isolated' => 'この Adminer アプリケーションはサーバー全体の PHP プールを共有しているため、サインインリンクが他のすべてのアプリケーションから読み取れてしまいます。専用の PHP プールを割り当てるか、Adminer を開いてデータベースの認証情報でサインインしてください。',
+    'adminer_https_pending' => 'このAdminerアプリケーションのSSL証明書はまだ発行中です。1分ほどしてからもう一度お試しください。',
     'adminer_requires_https' => 'この Adminer アプリケーションには HTTPS がないため、サインインリンクとデータベースセッションが暗号化されずに送信されます。先に SSL 証明書を発行してください。',
     'adminer_sso_unavailable' => 'Adminer アプリケーションでサインインリンクを準備できませんでした。',
     'adminer_password_unknown' => 'データベースユーザー「:username」はパネル外で作成されたため、パネルはそのパスワードを知りません。新しいパスワードを設定してから、もう一度 Adminer を開いてください。',

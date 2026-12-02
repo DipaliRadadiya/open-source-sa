@@ -17,6 +17,7 @@ return [
     'remote_users_unsupported' => 'Remote access is not available for :engine — its accounts are not tied to a host. Use localhost.',
     // 409, not 422: the request is fine, the cluster is not ready. The
     // client re-sends with restart_cluster as explicit consent.
+    'remote_needs_password' => 'To open this user to one address, the panel adds a second account with the same password so this server\'s sites keep working. It has no password stored for this user: enter a new password too.',
     'remote_access_restart_required' => 'Allowing remote connections needs :engine restarted, because the address it listens on can only be changed at start-up. Applications using this database lose their connections for a moment. Confirm to restart it and continue.',
     'remote_access_close_busy' => 'Another change to :engine\'s remote access is still running. Try again in a moment.',
     'remote_access_close_users_left' => 'Remote users still need :engine to accept outside connections: :users. Delete them or set them to Local first.',
@@ -35,6 +36,7 @@ return [
     'adminer_not_selectable' => 'The selected application is not an active Adminer installation.',
     'adminer_user_not_found' => 'The specified database user does not belong to this database.',
     'adminer_not_isolated' => 'This Adminer application shares the server-wide PHP pool, so a sign-in link would be readable by every other application. Give it its own PHP pool, or open Adminer and sign in with the database credentials.',
+    'adminer_https_pending' => 'The SSL certificate for this Adminer application is still being issued. Try again in a minute.',
     'adminer_requires_https' => 'This Adminer application has no HTTPS, so the sign-in link and the database session would travel unencrypted. Issue an SSL certificate for it first.',
     'adminer_sso_unavailable' => 'The sign-in link could not be prepared on the Adminer application.',
     'adminer_password_unknown' => 'The panel does not know the password of the database user “:username”, because it was created outside the panel. Set a new password for it, then open Adminer again.',

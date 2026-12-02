@@ -1313,6 +1313,16 @@ describe('discovering database users', function () {
             ->toBeFalse();
     });
 
+    it('does not offer the local twin of a remote user the panel already tracks', function () {
+        fakeEngineUsers([
+            ['username' => 'shop_user', 'host' => '10.0.0.9', 'databases' => ['shop_db']],
+            ['username' => 'shop_user', 'host' => 'localhost', 'databases' => ['shop_db']],
+        ]);
+        $this->database->users()->create(['username' => 'shop_user', 'password' => 'pw', 'connection_preference' => 'remote', 'host' => '10.0.0.9']);
+
+        expect(runSync()->items()->where('resource_type', 'database_user')->count())->toBe(0);
+    });
+
     it('ignores an account on a database the panel has not adopted', function () {
         fakeEngineUsers([
             ['username' => 'other_user', 'host' => 'localhost', 'databases' => ['some_other_db']],

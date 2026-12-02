@@ -17,6 +17,7 @@ return [
     'remote_users_unsupported' => 'El acceso remoto no está disponible para :engine: sus cuentas no están vinculadas a un host. Usa localhost.',
     // 409, not 422: the request is fine, the cluster is not ready. The
     // client re-sends with restart_cluster as explicit consent.
+    'remote_needs_password' => 'Para abrir este usuario a una dirección, el panel crea una segunda cuenta con la misma contraseña para que los sitios de este servidor sigan funcionando. No tiene guardada ninguna contraseña de este usuario: introduce también una contraseña nueva.',
     'remote_access_restart_required' => 'Permitir conexiones remotas requiere reiniciar :engine, porque la dirección en la que escucha solo puede cambiarse al iniciar. Las aplicaciones que usan esta base de datos pierden la conexión un momento. Confirme para reiniciarlo y continuar.',
     'remote_access_close_busy' => 'Otro cambio en el acceso remoto de :engine sigue en curso. Inténtelo de nuevo en un momento.',
     'remote_access_close_users_left' => 'Estos usuarios remotos aún necesitan que :engine acepte conexiones externas: :users. Elimínelos o cámbielos a Local primero.',
@@ -35,6 +36,7 @@ return [
     'adminer_not_selectable' => 'La aplicación seleccionada no es una instalación activa de Adminer.',
     'adminer_user_not_found' => 'El usuario de base de datos indicado no pertenece a esta base de datos.',
     'adminer_not_isolated' => 'Esta aplicación Adminer comparte el pool PHP de todo el servidor, por lo que cualquier otra aplicación podría leer el enlace de inicio de sesión. Dale su propio pool PHP, o abre Adminer e inicia sesión con las credenciales de la base de datos.',
+    'adminer_https_pending' => 'El certificado SSL de esta aplicación Adminer todavía se está emitiendo. Inténtalo de nuevo en un minuto.',
     'adminer_requires_https' => 'Esta aplicación Adminer no tiene HTTPS, así que el enlace de inicio de sesión y la sesión de la base de datos viajarían sin cifrar. Emite primero un certificado SSL para ella.',
     'adminer_sso_unavailable' => 'No se pudo preparar el enlace de inicio de sesión en la aplicación Adminer.',
     'adminer_password_unknown' => 'El panel no conoce la contraseña del usuario de base de datos «:username» porque se creó fuera del panel. Establece una contraseña nueva y vuelve a abrir Adminer.',
