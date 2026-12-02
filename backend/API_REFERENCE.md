@@ -1622,7 +1622,7 @@ The transition is atomic from the caller's point of view. If URL synchronization
   "missing_domains": [],
   "stale_domains": [],
   "force_https": true,
-  "auto_renew": true, "renewable": true,
+  "auto_renew": true, "renewable": true, "trusted": true,
   "issued_at": "25-07-2026 14:31:00", "issued_at_human": "2 weeks ago",
   "expires_at": "01-09-2026 00:00:00", "expires_at_human": "in 3 weeks",
   "served_expires_at": "01-09-2026 00:00:00", "served_checked_at": "15-08-2026 03:00:00",
@@ -1646,6 +1646,8 @@ So the two read differently in the UI. `missing_domains` is "this name has no HT
 **`serving_stale`** is the answer in one field: `true` means the site is serving something older than the file, `false` means they match, and **`null` means nobody has managed to look** — nothing listening on 443, or TLS refused. Null must not render as a tick; "we did not check" and "it is fine" are different statements. `served_checked_at` is stamped even when the read fails, so the two are distinguishable.
 
 Read over loopback with SNI, once a day, so it costs nothing and works on a server behind NAT. A site behind Cloudflare reports *this server's* certificate rather than Cloudflare's, which is the one being asked about.
+
+`trusted` says whether visitors' browsers accept the certificate: `true` for Let's Encrypt, `false` for a self-signed one (generated or uploaded) and for an upload no public authority signed, `null` when not known (uploads made before 2026-12-02, certificates adopted from the server). A `false` certificate is still served; show it as a warning, not as "secured".
 
 `renewable` is a property of the type — nothing can renew an uploaded or self-signed certificate — while `auto_renew` is the user's setting. Show a renewal date only when `renewable` is true.
 
@@ -4612,6 +4614,8 @@ Paged. `?search=` case-insensitively matches the database name; `?filter[engine]
 `create_user` is **optional** — send it to create the database and its first user in one call instead of a second round trip. Omit it entirely for a bare database; if present, `create_user.username` is required.
 
 Field limits differ and the difference is not arbitrary: `name` allows up to **63** characters, `create_user.username` only **32**, which is MySQL 8's hard limit on a user name. Both are `[A-Za-z0-9_]` only — identifiers cannot be parameterised in DDL, so the regex *is* the injection guard, and anything outside it is rejected rather than escaped. `password` may be omitted and one is generated.
+
+**MySQL/MariaDB `remote` users keep a local account.** The engine ties an account to a host, so a `remote` user is two accounts with the same name, password and rights: `name@'<host>'` and `name@localhost` (the one this server's sites connect with). Moving a user from `localhost` to `remote` adds the remote account and leaves the local one alone, so a site using it keeps working. A user with no stored password (adopted from the server) gets a `422` on `password` for that move: send a new password with it. `anywhere` (`%`) already covers this server and has no second account; PostgreSQL and MongoDB never do.
 
 `connection_preference` is `localhost` | `remote` | `anywhere`. **`host` is required when it is `remote`** and must be a real IPv4 address or range (`203.0.113.5`, `203.0.113.0/24`); `0.0.0.0`, a `/0` and `127.x` are refused there — use `anywhere` or `localhost`.
 
