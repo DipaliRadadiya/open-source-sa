@@ -26,6 +26,8 @@
         <env name="APP_KEY" value="base64:oJWd0mTT0XuR0Wvpr1QBpOauWIc3ZvDL0VVjBpMYDvk="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <!-- No real waiting between looks at the served certificate (CertificateExpiry::recheckServed). -->
+        <env name="SV_CERT_SERVED_RECHECK_DELAY_MS" value="0"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite" force="true"/>

@@ -1145,6 +1145,11 @@ return [
     'certificates' => [
         'certbot' => env('SV_CERTBOT_BIN', 'certbot'),
 
+        // After issuing or uploading, how often to look at what the web server serves until it hands
+        // out the new file (a graceful reload keeps the old workers answering for a moment).
+        'served_recheck_attempts' => (int) env('SV_CERT_SERVED_RECHECK_ATTEMPTS', 8),
+        'served_recheck_delay_ms' => (int) env('SV_CERT_SERVED_RECHECK_DELAY_MS', 1000),
+
         // One challenge directory shared by every site, aliased into all the vhost templates; per-site
         // roots would not work for node and proxy profiles, which serve nothing from disk. It is v7's
         // webroot: a v7 certificate renews with `webroot_path = /var/www/html`, so a challenge

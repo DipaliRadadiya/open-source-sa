@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Models\Certificate;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Services\Server\Certificates\CertificateExpiry;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Process;
 
@@ -227,6 +228,50 @@ describe('what the site actually serves', function () {
             ->and($fresh->served_expires_at)->toBeNull()
             // Stamped even on failure: "looked and could not see" differs from "never looked".
             ->and($fresh->served_checked_at)->not->toBeNull();
+    });
+
+    it('looks again after an issue until the reloaded server hands out the new certificate', function () {
+        // A graceful reload: the first looks still reach the old workers and the replaced certificate.
+        $looks = 0;
+        Process::fake(function ($process) use (&$looks) {
+            $cmd = $process->command[0] === 'sudo' ? array_slice($process->command, 2) : $process->command;
+
+            return ($cmd[1] ?? '') === 's_client'
+                ? Process::result(output: '   NotAfter: '.(++$looks < 3 ? 'Feb  1 12:00:00 2027 GMT' : 'Nov 29 12:00:00 2036 GMT')."\n")
+                : Process::result(exitCode: 0);
+        });
+
+        $certificate = activeServedCertificate();
+        $certificate->update(['expires_at' => '2036-11-29 12:00:00']);
+
+        app(CertificateExpiry::class)->recheckServed($certificate->fresh());
+
+        expect($looks)->toBe(3)
+            ->and($certificate->fresh()->servingStale())->toBeFalse();
+    });
+
+    it('gives up after a few looks, recording what it saw', function () {
+        config(['server.certificates.served_recheck_attempts' => 4]);
+        fakeCertDates('Nov 29 12:00:00 2036 GMT', 'Feb  1 12:00:00 2027 GMT');
+
+        $certificate = activeServedCertificate();
+        $certificate->update(['expires_at' => '2036-11-29 12:00:00']);
+
+        app(CertificateExpiry::class)->recheckServed($certificate->fresh());
+
+        Process::assertRanTimes(fn ($p) => in_array('s_client', $p->command, true), 4);
+        expect($certificate->fresh()->servingStale())->toBeTrue();
+    });
+
+    it('can read a certificate browsers do not trust', function () {
+        // Which certificate is served is one question, whether browsers trust it another: with
+        // -verify_return_error a self-signed certificate aborted the handshake and was never read.
+        fakeCertDates('Nov 20 12:00:00 2026 GMT', 'Nov 20 12:00:00 2026 GMT');
+
+        activeServedCertificate();
+        $this->artisan('certificates:refresh-expiry')->assertSuccessful();
+
+        Process::assertNotRan(fn ($p) => in_array('-verify_return_error', $p->command, true));
     });
 
     it('asks for the right site by name', function () {

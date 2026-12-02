@@ -1647,6 +1647,8 @@ So the two read differently in the UI. `missing_domains` is "this name has no HT
 
 Read over loopback with SNI, once a day, so it costs nothing and works on a server behind NAT. A site behind Cloudflare reports *this server's* certificate rather than Cloudflare's, which is the one being asked about.
 
+The application resource carries the same value as `certificate_trusted` (null when the site is not served over HTTPS), for lists that only load the site.
+
 `trusted` says whether visitors' browsers accept the certificate: `true` for Let's Encrypt, `false` for a self-signed one (generated or uploaded) and for an upload no public authority signed, `null` when not known (uploads made before 2026-12-02, certificates adopted from the server). A `false` certificate is still served; show it as a warning, not as "secured".
 
 `renewable` is a property of the type — nothing can renew an uploaded or self-signed certificate — while `auto_renew` is the user's setting. Show a renewal date only when `renewable` is true.

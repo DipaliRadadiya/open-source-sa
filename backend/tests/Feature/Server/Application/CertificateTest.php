@@ -1221,6 +1221,20 @@ describe('whether browsers trust an upload', function () {
         expect(app(CertificateFiles::class)->trustedByBrowsers($pem))->toBeNull();
     });
 
+    it('puts the same answer on the application, for lists that only have the site', function () {
+        $this->actingAs($this->admin)->getJson("/api/applications/{$this->application->id}")
+            ->assertJsonPath('application.certificate_trusted', null);
+
+        Certificate::updateOrCreate(['application_id' => $this->application->id], [
+            'type' => CertificateType::SelfSigned, 'status' => CertificateStatus::Active,
+            'domains' => [$this->application->domain],
+            'certificate_path' => '/etc/ssl/certs/x.crt', 'private_key_path' => '/etc/ssl/private/x.key',
+        ]);
+
+        $this->actingAs($this->admin)->getJson("/api/applications/{$this->application->id}")
+            ->assertJsonPath('application.certificate_trusted', false);
+    });
+
     it('reports the panel\'s own kinds by type', function () {
         $certificate = new Certificate(['type' => CertificateType::LetsEncrypt]);
         expect($certificate->trustedByBrowsers())->toBeTrue();

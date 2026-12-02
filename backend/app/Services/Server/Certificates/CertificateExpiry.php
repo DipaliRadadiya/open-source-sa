@@ -88,8 +88,23 @@ class CertificateExpiry
      */
     public function recheckServed(Certificate $certificate): void
     {
+        // A reload is graceful: for a moment the old workers keep answering, so a look straight
+        // after it read nothing (first certificate) or the replaced one (a swap), and the screen
+        // said "still serving an older certificate" until the nightly check. So it looks again,
+        // briefly, until the server hands out the file it was just given.
+        $attempts = max(1, (int) config('server.certificates.served_recheck_attempts', 8));
+        $delayMs = max(0, (int) config('server.certificates.served_recheck_delay_ms', 1000));
+
         try {
-            $this->refreshServed($certificate);
+            for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+                $this->refreshServed($certificate);
+
+                if ($certificate->servingStale() === false || $attempt === $attempts) {
+                    return;
+                }
+
+                usleep($delayMs * 1000);
+            }
         } catch (Throwable) {
             // The certificate is serving; a failed look is not a failed issue.
         }

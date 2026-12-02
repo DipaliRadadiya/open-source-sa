@@ -42,6 +42,12 @@ class ApplicationResource extends JsonResource
                 [CertificateStatus::Pending, CertificateStatus::Issuing],
                 true,
             ),
+            // Same meaning as the certificate's own `trusted`, for lists that only have the site:
+            // false = served over HTTPS but browsers warn (self-signed, untrusted upload), null = no
+            // certificate serving, or not known.
+            'certificate_trusted' => $this->resource->scheme() === 'https'
+                ? $this->resource->certificate?->trustedByBrowsers()
+                : null,
             // Where the site is on disk. Two fields: on Craft and Statamic they are different directories.
             // `document_root` is what the web server serves; `path` is where the app's own CLI runs (the
             // `{path}` placeholder in cron commands and deploy scripts). Null when the system user is

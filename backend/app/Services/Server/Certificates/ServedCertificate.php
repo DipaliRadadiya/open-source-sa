@@ -31,8 +31,10 @@ class ServedCertificate
                 // SNI decides which vhost answers; without it the default site's certificate comes back.
                 '-servername', $domain,
                 '-connect', '127.0.0.1:443',
-                // Without this it waits for input and hangs until the timeout.
-                '-verify_return_error',
+                // No `-verify_return_error`: this reads which certificate is served, not whether
+                // browsers trust it (Certificate::trustedByBrowsers()). With it, a self-signed or
+                // private-CA certificate aborted the handshake and could never be read. The empty
+                // stdin below is what ends the session.
             ],
             ['feature' => 'certificate', 'op' => 'read_served', 'domain' => $domain],
             timeout: 15,
