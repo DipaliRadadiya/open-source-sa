@@ -33,6 +33,8 @@ export const certificateSchema = z.object({
   force_https: z.boolean().default(false),
   auto_renew: z.boolean().default(false),
   renewable: z.boolean().default(false),
+  // false: browsers warn visitors (self-signed). null: not known, shown as trusted.
+  trusted: z.boolean().nullish(),
   issued_at: z.string().nullish(),
   expires_at: z.string().nullish(),
   expires_at_human: z.string().nullish(),

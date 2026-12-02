@@ -4360,7 +4360,8 @@
         "ssl": "SSL",
         "secured": "Protegido por HTTPS",
         "notSecured": "Não protegido",
-        "sslUnknown": "Estado do certificado desconhecido"
+        "sslUnknown": "Estado do certificado desconhecido",
+        "untrusted": "O HTTPS funciona, mas os navegadores avisam os visitantes"
       },
       "provisioning": "Os domínios e o SSL aparecem quando a aplicação terminar de ser configurada.",
       "sectionTitle": "Domínios",
@@ -4371,7 +4372,8 @@
         "secured": "Protegido",
         "coveredNotPointing": "Está no certificado, mas este nome não aponta para cá",
         "notCovered": "Não está no certificado",
-        "none": "Sem certificado SSL"
+        "none": "Sem certificado SSL",
+        "untrusted": "Aviso do navegador"
       },
       "rowActions": "Ações",
       "makePrimary": "Tornar principal",
@@ -4470,6 +4472,7 @@
         "active": "HTTPS está ativo",
         "namesTitle": "Domínios neste certificado",
         "namesCount": "{secured} de {total} protegidos",
+        "namesCountUntrusted": "{secured} de {total} no certificado",
         "nameMissing": "não está neste certificado",
         "nameStale": "já não está nesta aplicação",
         "coverageGap": "Enquanto os nomes não coincidirem, este certificado deixará de se renovar automaticamente — incluindo para os que estão bem. Reemita-o para os alinhar.",
@@ -4529,7 +4532,8 @@
         "removedAlready": "O certificado já tinha sido removido.",
         "rateLimitedMethod": "A Let's Encrypt limitou este domínio por cerca de uma semana. Enquanto isso, escolha Autoassinado ou envie o seu próprio.",
         "dryRunPartial": "Pronto para {ready} de {total} domínios. {count, plural, one {{names} ficará fora do certificado.} other {{names} ficarão fora do certificado.}}",
-        "dryRunStalled": "A simulação ainda não terminou após 10 minutos, então paramos de verificar. Nada foi emitido. Execute-a novamente ou configure o SSL sem ela."
+        "dryRunStalled": "A simulação ainda não terminou após 10 minutos, então paramos de verificar. Nada foi emitido. Execute-a novamente ou configure o SSL sem ela.",
+        "untrusted": "Os navegadores dos visitantes mostram um aviso de segurança para este certificado, porque nenhuma autoridade de confiança o assinou."
       },
       "issueCertificate": "Configurar SSL",
       "description": "Nomes que acessam esta aplicação e seu certificado.",

@@ -1,6 +1,6 @@
 import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Globe2, Loader2, Globe } from "lucide-react";
+import { ArrowRight, Globe2, Loader2, Globe, ShieldAlert } from "lucide-react";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ export function DomainsCard({ application, domains = [], certificate = null, fai
   const t = useTranslations("applications.domains");
 
   const secure = certificate?.status === "active";
+  const untrusted = secure && certificate.trusted === false;
   const issuing = certificate?.status === "pending" || certificate?.status === "issuing";
   const promptCertificate = !failed && !secure && !issuing;
 
@@ -67,6 +68,13 @@ export function DomainsCard({ application, domains = [], certificate = null, fai
             ) : null}
             {issuing ? (
               <li className="px-(--card-spacing) py-2.5 text-xs text-muted-foreground">{t("ssl.issuingBody")}</li>
+            ) : null}
+            {/* A line, not a header badge: a long translation beside the button pushed it out of the card. */}
+            {untrusted ? (
+              <li className="flex items-start gap-2 px-(--card-spacing) py-2.5 text-xs text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning">
+                <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+                {t("tabs.untrusted")}
+              </li>
             ) : null}
           </ul>
         )}

@@ -4360,7 +4360,8 @@
         "ssl": "SSL",
         "secured": "Sécurisé en HTTPS",
         "notSecured": "Non sécurisé",
-        "sslUnknown": "État du certificat inconnu"
+        "sslUnknown": "État du certificat inconnu",
+        "untrusted": "HTTPS fonctionne, mais les navigateurs avertissent les visiteurs"
       },
       "provisioning": "Les domaines et le SSL apparaissent dès que l'application a fini d'être préparée.",
       "sectionTitle": "Domaines",
@@ -4371,7 +4372,8 @@
         "secured": "Sécurisé",
         "coveredNotPointing": "Présent sur le certificat, mais ce nom ne pointe pas ici",
         "notCovered": "Absent du certificat",
-        "none": "Aucun certificat SSL"
+        "none": "Aucun certificat SSL",
+        "untrusted": "Avertissement du navigateur"
       },
       "rowActions": "Actions",
       "makePrimary": "Définir comme principal",
@@ -4470,6 +4472,7 @@
         "active": "HTTPS est actif",
         "namesTitle": "Domaines de ce certificat",
         "namesCount": "{secured} sur {total} sécurisés",
+        "namesCountUntrusted": "{secured} sur {total} dans le certificat",
         "nameMissing": "absent de ce certificat",
         "nameStale": "plus rattaché à cette application",
         "coverageGap": "Tant que tous les noms ne correspondent pas, ce certificat cessera de se renouveler automatiquement — y compris pour ceux qui vont bien. Réémettez-le pour les remettre en accord.",
@@ -4529,7 +4532,8 @@
         "removedAlready": "Le certificat avait déjà été supprimé.",
         "rateLimitedMethod": "Let's Encrypt a limité le débit pour ce domaine pendant environ une semaine. En attendant, choisissez Auto-signé ou téléversez le vôtre.",
         "dryRunPartial": "Domaines prêts : {ready} sur {total}. {count, plural, one {{names} ne figurera pas sur le certificat.} other {{names} ne figureront pas sur le certificat.}}",
-        "dryRunStalled": "La simulation n'est toujours pas terminée après 10 minutes, nous avons donc arrêté de vérifier. Rien n'a été émis. Relancez-la, ou configurez le SSL sans elle."
+        "dryRunStalled": "La simulation n'est toujours pas terminée après 10 minutes, nous avons donc arrêté de vérifier. Rien n'a été émis. Relancez-la, ou configurez le SSL sans elle.",
+        "untrusted": "Les navigateurs des visiteurs affichent un avertissement de sécurité pour ce certificat, car aucune autorité de confiance ne l'a signé."
       },
       "issueCertificate": "Configurer le SSL",
       "description": "Noms qui atteignent cette application, et son certificat.",

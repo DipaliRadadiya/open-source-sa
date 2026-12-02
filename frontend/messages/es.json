@@ -4360,7 +4360,8 @@
         "ssl": "SSL",
         "secured": "Protegido con HTTPS",
         "notSecured": "Sin proteger",
-        "sslUnknown": "Estado del certificado desconocido"
+        "sslUnknown": "Estado del certificado desconocido",
+        "untrusted": "HTTPS funciona, pero los navegadores avisan a los visitantes"
       },
       "provisioning": "Los dominios y el SSL aparecen cuando la aplicación termina de configurarse.",
       "sectionTitle": "Dominios",
@@ -4371,7 +4372,8 @@
         "secured": "Protegido",
         "coveredNotPointing": "Está en el certificado, pero este nombre no apunta aquí",
         "notCovered": "No está en el certificado",
-        "none": "Sin certificado SSL"
+        "none": "Sin certificado SSL",
+        "untrusted": "Aviso del navegador"
       },
       "rowActions": "Acciones",
       "makePrimary": "Hacer principal",
@@ -4470,6 +4472,7 @@
         "active": "HTTPS está activo",
         "namesTitle": "Dominios en este certificado",
         "namesCount": "{secured} de {total} protegidos",
+        "namesCountUntrusted": "{secured} de {total} en el certificado",
         "nameMissing": "no está en este certificado",
         "nameStale": "ya no está en esta aplicación",
         "coverageGap": "Hasta que todos los nombres coincidan, este certificado dejará de renovarse automáticamente, incluso para los que están bien. Reemítelo para alinearlos.",
@@ -4529,7 +4532,8 @@
         "removedAlready": "El certificado ya se había eliminado.",
         "rateLimitedMethod": "Let's Encrypt ha limitado este dominio durante alrededor de una semana. Mientras tanto, elige Autofirmado o sube el tuyo.",
         "dryRunPartial": "Listo para {ready} de {total} dominios. {count, plural, one {{names} quedará fuera del certificado.} other {{names} quedarán fuera del certificado.}}",
-        "dryRunStalled": "La simulación sigue sin terminar tras 10 minutos, así que dejamos de comprobarla. No se ha emitido nada. Vuelve a ejecutarla o configura el SSL sin ella."
+        "dryRunStalled": "La simulación sigue sin terminar tras 10 minutos, así que dejamos de comprobarla. No se ha emitido nada. Vuelve a ejecutarla o configura el SSL sin ella.",
+        "untrusted": "Los navegadores de los visitantes muestran una advertencia de seguridad con este certificado, porque no lo firmó ninguna autoridad de confianza."
       },
       "issueCertificate": "Configurar SSL",
       "description": "Nombres que llegan a esta aplicación y su certificado.",

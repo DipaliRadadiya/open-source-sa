@@ -4360,7 +4360,8 @@
         "ssl": "SSL",
         "secured": "HTTPS で保護中",
         "notSecured": "保護なし",
-        "sslUnknown": "証明書の状態が不明です"
+        "sslUnknown": "証明書の状態が不明です",
+        "untrusted": "HTTPS は有効ですが、ブラウザが訪問者に警告を表示します"
       },
       "provisioning": "アプリケーションのセットアップが終わると、ドメインと SSL が表示されます。",
       "sectionTitle": "ドメイン",
@@ -4371,7 +4372,8 @@
         "secured": "保護済み",
         "coveredNotPointing": "証明書に含まれていますが、この名前はこのサーバーを指していません",
         "notCovered": "証明書に含まれていません",
-        "none": "SSL 証明書なし"
+        "none": "SSL 証明書なし",
+        "untrusted": "ブラウザ警告"
       },
       "rowActions": "操作",
       "makePrimary": "プライマリにする",
@@ -4470,6 +4472,7 @@
         "active": "HTTPS は有効です",
         "namesTitle": "この証明書に含まれるドメイン",
         "namesCount": "{total} 件中 {secured} 件を保護",
+        "namesCountUntrusted": "{total} 件中 {secured} 件が証明書に含まれています",
         "nameMissing": "この証明書に含まれていません",
         "nameStale": "このアプリケーションにはもうありません",
         "coverageGap": "すべての名前が一致するまで、この証明書は自動更新されなくなります — 問題のない名前についても同様です。再発行して揃えてください。",
@@ -4529,7 +4532,8 @@
         "removedAlready": "証明書はすでに削除されています。",
         "rateLimitedMethod": "Let's Encrypt からこのドメインに約 1 週間のレート制限を受けています。その間は自己署名を選ぶか、自分の証明書をアップロードしてください。",
         "dryRunPartial": "{total} 件中 {ready} 件のドメインは準備できています。{count, plural, other {{names} は証明書に含まれません。}}",
-        "dryRunStalled": "10 分経ってもドライランが終わらないため、確認を停止しました。証明書は発行されていません。もう一度実行するか、ドライランなしで SSL を設定してください。"
+        "dryRunStalled": "10 分経ってもドライランが終わらないため、確認を停止しました。証明書は発行されていません。もう一度実行するか、ドライランなしで SSL を設定してください。",
+        "untrusted": "信頼された認証局が署名していないため、この証明書では訪問者のブラウザにセキュリティ警告が表示されます。"
       },
       "issueCertificate": "SSL を設定",
       "description": "このアプリケーションに到達する名前と証明書。",

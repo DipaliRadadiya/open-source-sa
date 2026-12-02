@@ -351,7 +351,7 @@ test("a coverage gap withdraws the green claim", () => {
    */
   // `healthy` is the single predicate: only a certificate with nothing wrong
   // with it gets the green tick. Everything else gets the alert shield.
-  assert.match(ssl, /const healthy = !expired && !servingStale && !hasCoverageGap;/);
+  assert.match(ssl, /const healthy = !expired && !servingStale && !hasCoverageGap && !untrusted;/);
   assert.match(ssl, /icon=\{healthy \? ShieldCheck : ShieldAlert\}/, "the tick is for healthy alone");
 
   /*

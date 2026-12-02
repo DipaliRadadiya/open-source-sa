@@ -4360,7 +4360,8 @@
         "ssl": "SSL",
         "secured": "Secured over HTTPS",
         "notSecured": "Not secured",
-        "sslUnknown": "Certificate status unknown"
+        "sslUnknown": "Certificate status unknown",
+        "untrusted": "HTTPS works, but browsers warn visitors"
       },
       "provisioning": "Domains and SSL appear once the application has finished setting up.",
       "sectionTitle": "Domains",
@@ -4371,7 +4372,8 @@
         "secured": "Secured",
         "coveredNotPointing": "On the certificate, but this name doesn't point here",
         "notCovered": "Not on the certificate",
-        "none": "No SSL certificate"
+        "none": "No SSL certificate",
+        "untrusted": "Browser warning"
       },
       "rowActions": "Actions",
       "makePrimary": "Make primary",
@@ -4470,6 +4472,7 @@
         "active": "HTTPS is active",
         "namesTitle": "Domains on this certificate",
         "namesCount": "{secured} of {total} secured",
+        "namesCountUntrusted": "{secured} of {total} on the certificate",
         "nameMissing": "not on this certificate",
         "nameStale": "no longer on this application",
         "coverageGap": "Until every name matches, this certificate will stop renewing itself — including for the names that are fine. Reissue to bring them back in line.",
@@ -4529,7 +4532,8 @@
         "removedAlready": "The certificate had already been removed.",
         "rateLimitedMethod": "Let's Encrypt has rate-limited this domain for about a week. Choose Self-signed or upload your own in the meantime.",
         "dryRunPartial": "Ready for {ready} of {total} domains. {count, plural, one {{names} will be left off the certificate.} other {{names} will be left off the certificate.}}",
-        "dryRunStalled": "The dry run is still not finished after 10 minutes, so we stopped checking. Nothing was issued. Run it again, or set up SSL without it."
+        "dryRunStalled": "The dry run is still not finished after 10 minutes, so we stopped checking. Nothing was issued. Run it again, or set up SSL without it.",
+        "untrusted": "Visitors' browsers show a security warning for this certificate, because no trusted authority signed it."
       },
       "issueCertificate": "Set up SSL",
       "description": "Names that reach this application, and its certificate.",

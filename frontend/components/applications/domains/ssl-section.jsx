@@ -274,7 +274,8 @@ export function SslSection({
     const hasCoverageGap = Boolean(cert.missing_domains?.length || cert.stale_domains?.length);
     const secured = names.filter((n) => n.state === "covered").length;
     const expiresOn = asDate(cert.expires_at);
-    const healthy = !expired && !servingStale && !hasCoverageGap;
+    const untrusted = cert.trusted === false;
+    const healthy = !expired && !servingStale && !hasCoverageGap && !untrusted;
     const tone = expired ? "destructive" : healthy ? "success" : "warning";
 
     return {
@@ -314,7 +315,7 @@ export function SslSection({
                   {t("ssl.namesTitle")}
                 </h4>
                 <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                  {t("ssl.namesCount", {
+                  {t(untrusted ? "ssl.namesCountUntrusted" : "ssl.namesCount", {
                     secured,
                     total: names.filter((n) => n.state !== "stale").length,
                   })}
@@ -411,6 +412,12 @@ export function SslSection({
                   })}
                 </p>
               ) : null}
+            </Note>
+          ) : null}
+
+          {untrusted && !expired ? (
+            <Note icon={ShieldAlert}>
+              <p>{t("ssl.untrusted")}</p>
             </Note>
           ) : null}
 

@@ -14,6 +14,7 @@ function SslIcon({ status, label }) {
   if (status === "unknown")
     return <ShieldQuestion className="size-4 text-muted-foreground" aria-label={label} />;
   if (status === "active") return <Lock className="size-4 text-success" aria-label={label} />;
+  if (status === "untrusted") return <ShieldAlert className="size-4 text-warning" aria-label={label} />;
   if (status === "issuing")
     return <Loader2 className="size-4 animate-spin text-primary" aria-label={label} />;
   if (status === "failed")
@@ -39,6 +40,8 @@ export function DomainsSslTabs({ domains, ssl, sslStatus = "none" }) {
       ? t("tabs.sslUnknown")
       : sslStatus === "active"
         ? t("tabs.secured")
+        : sslStatus === "untrusted"
+        ? t("tabs.untrusted")
         : t("tabs.notSecured");
 
   return (

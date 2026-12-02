@@ -58,7 +58,7 @@ test("the stale-certificate banner renders only on a definite yes", () => {
    * read as boxes inside boxes, and a wall of red says nothing because every
    * part of it shouts equally.
    */
-  assert.match(ssl, /const healthy = !expired && !servingStale && !hasCoverageGap;/);
+  assert.match(ssl, /const healthy = !expired && !servingStale && !hasCoverageGap && !untrusted;/);
   assert.match(ssl, /icon=\{healthy \? ShieldCheck : ShieldAlert\}/);
   // Layout classes only (7 Oct compact card); never a state class.
   assert.match(ssl, /<Card className="gap-0 py-0" aria-label=\{t\("ssl\.sectionTitle"\)\}>/, "the outer frame takes no state class in any state");

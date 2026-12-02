@@ -65,7 +65,9 @@ export default async function ApplicationDomainsPage({ params }) {
     : !cert
     ? "none"
     : cert.status === "active"
-      ? "active"
+      ? cert.trusted === false
+        ? "untrusted"
+        : "active"
       : cert.status === "pending" || cert.status === "issuing"
         ? "issuing"
         : cert.status === "failed"
@@ -91,7 +93,7 @@ export default async function ApplicationDomainsPage({ params }) {
               domains={domainList.domains}
               canManage={canManage}
               serverIp={serverIp}
-              secured={sslStatus === "active"}
+              secured={sslStatus === "active" || sslStatus === "untrusted"}
               siteType={application.site_type}
               certificate={cert}
             />

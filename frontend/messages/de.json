@@ -4360,7 +4360,8 @@
         "ssl": "SSL",
         "secured": "Über HTTPS gesichert",
         "notSecured": "Nicht gesichert",
-        "sslUnknown": "Zertifikatsstatus unbekannt"
+        "sslUnknown": "Zertifikatsstatus unbekannt",
+        "untrusted": "HTTPS funktioniert, aber Browser warnen Besucher"
       },
       "provisioning": "Domains und SSL erscheinen, sobald die Anwendung fertig eingerichtet ist.",
       "sectionTitle": "Domains",
@@ -4371,7 +4372,8 @@
         "secured": "Gesichert",
         "coveredNotPointing": "Auf dem Zertifikat, aber dieser Name zeigt nicht hierher",
         "notCovered": "Nicht auf dem Zertifikat",
-        "none": "Kein SSL-Zertifikat"
+        "none": "Kein SSL-Zertifikat",
+        "untrusted": "Browser-Warnung"
       },
       "rowActions": "Aktionen",
       "makePrimary": "Als primär setzen",
@@ -4470,6 +4472,7 @@
         "active": "HTTPS ist aktiv",
         "namesTitle": "Domains auf diesem Zertifikat",
         "namesCount": "{secured} von {total} gesichert",
+        "namesCountUntrusted": "{secured} von {total} auf dem Zertifikat",
         "nameMissing": "nicht auf diesem Zertifikat",
         "nameStale": "nicht mehr in dieser Anwendung",
         "coverageGap": "Solange nicht alle Namen übereinstimmen, erneuert sich dieses Zertifikat nicht mehr automatisch — auch nicht für die Namen, die in Ordnung sind. Stellen Sie es neu aus, um das zu beheben.",
@@ -4529,7 +4532,8 @@
         "removedAlready": "Das Zertifikat wurde bereits entfernt.",
         "rateLimitedMethod": "Let's Encrypt hat diese Domain für etwa eine Woche gedrosselt. Wählen Sie in der Zwischenzeit „Selbst signiert“ oder laden Sie ein eigenes hoch.",
         "dryRunPartial": "Bereit für {ready} von {total} Domains. {count, plural, one {{names} wird nicht in das Zertifikat aufgenommen.} other {{names} werden nicht in das Zertifikat aufgenommen.}}",
-        "dryRunStalled": "Der Testlauf ist nach 10 Minuten noch nicht fertig, deshalb prüfen wir nicht weiter. Es wurde nichts ausgestellt. Starten Sie ihn erneut oder richten Sie SSL ohne ihn ein."
+        "dryRunStalled": "Der Testlauf ist nach 10 Minuten noch nicht fertig, deshalb prüfen wir nicht weiter. Es wurde nichts ausgestellt. Starten Sie ihn erneut oder richten Sie SSL ohne ihn ein.",
+        "untrusted": "Browser der Besucher zeigen bei diesem Zertifikat eine Sicherheitswarnung an, weil keine vertrauenswürdige Stelle es signiert hat."
       },
       "issueCertificate": "SSL einrichten",
       "description": "Namen, die diese Anwendung erreichen, und ihr Zertifikat.",

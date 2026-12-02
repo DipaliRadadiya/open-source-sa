@@ -75,6 +75,7 @@ function sslRowState(certificate, coverage, domain) {
   if (coverage === "covered" && !domain.dns_verified && !domain.behind_proxy) {
     return { key: "coveredNotPointing", tone: "text-muted-foreground", icon: ShieldCheck };
   }
+  if (coverage === "covered" && certificate.trusted === false) return { key: "untrusted", tone: "text-warning", icon: ShieldAlert };
   if (coverage === "covered") return { key: "secured", tone: "text-success", icon: ShieldCheck };
   if (coverage === "uncovered") return { key: "notCovered", tone: "text-warning", icon: ShieldAlert };
   return null;
@@ -303,7 +304,7 @@ export function DomainsSection({
                     className={cn(
                       "flex items-start gap-1.5 text-xs max-md:rounded-full max-md:px-2 max-md:py-0.5 md:pt-2",
                       ssl?.tone,
-                      { secured: "max-md:bg-success-soft", notCovered: "max-md:bg-warning-soft" }[ssl?.key] ?? "max-md:bg-muted",
+                      { secured: "max-md:bg-success-soft", notCovered: "max-md:bg-warning-soft", untrusted: "max-md:bg-warning-soft" }[ssl?.key] ?? "max-md:bg-muted",
                       !ssl && "max-md:hidden",
                     )}
                   >
