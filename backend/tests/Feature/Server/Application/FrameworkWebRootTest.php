@@ -100,3 +100,32 @@ it('leaves a plain PHP repository on /', function (array $files) {
     'no framework console' => [['public/index.php']],
     'no front controller' => [['artisan']],
 ]);
+
+it('seeds the .env where Laravel reads it on the deploy that moves the site to public/', function () {
+    // The site is still on `/` while the .env is seeded, and on `/` the .env is kept above the
+    // checkout. Seeded there, the first deploy wrote a file Laravel never reads, and the next
+    // deploy (web root now public/) seeded a second one with another APP_KEY.
+    $app = frameworkApp();
+    frameworkCheckout($app, ['public/index.php', 'artisan', 'composer.json', '.env.example']);
+    $code = rtrim($app->codePath(), '/');
+
+    dispatch_sync(new DeployApplication($app->id));
+
+    Process::assertRan(fn ($p) => in_array('runuser', $p->command, true)
+        && str_contains((string) end($p->command), "env='{$code}/.env'")
+        && str_contains((string) end($p->command), '.env.example'));
+    Process::assertNotRan(fn ($p) => in_array('runuser', $p->command, true)
+        && str_contains((string) end($p->command), "env='".dirname($code)."/.env'"));
+});
+
+it('keeps a plain PHP repository\'s .env above the checkout, out of the served tree', function () {
+    $app = frameworkApp();
+    frameworkCheckout($app, ['index.php', '.env.example']);
+    $code = rtrim($app->codePath(), '/');
+
+    dispatch_sync(new DeployApplication($app->id));
+
+    Process::assertRan(fn ($p) => in_array('runuser', $p->command, true)
+        && str_contains((string) end($p->command), "env='".$app->fresh()->envPath()."'")
+        && ! str_contains((string) end($p->command), "env='{$code}/.env'"));
+});
