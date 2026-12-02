@@ -15,7 +15,7 @@ class Certificate extends Model
     protected $fillable = [
         'application_id', 'type', 'status', 'domains',
         'certificate_path', 'private_key_path', 'chain_path', 'uploaded_private_key',
-        'force_https', 'auto_renew', 'issued_at', 'expires_at', 'served_expires_at', 'served_checked_at', 'reason', 'reference',
+        'force_https', 'auto_renew', 'trusted', 'issued_at', 'expires_at', 'served_expires_at', 'served_checked_at', 'reason', 'reference',
     ];
 
     protected $hidden = ['uploaded_private_key'];
@@ -30,6 +30,7 @@ class Certificate extends Model
             'uploaded_private_key' => 'encrypted',
             'force_https' => 'boolean',
             'auto_renew' => 'boolean',
+            'trusted' => 'boolean',
             'issued_at' => 'datetime',
             'served_expires_at' => 'datetime',
             'served_checked_at' => 'datetime',
@@ -64,6 +65,18 @@ class Certificate extends Model
      * Apache and OpenLiteSpeed), so the vhost has to name it. Uploads made here bundle the
      * chain into the `.crt`.
      */
+    /**
+     * Whether visitors' browsers accept this certificate without a warning. Null = not known.
+     */
+    public function trustedByBrowsers(): ?bool
+    {
+        return match ($this->type) {
+            CertificateType::LetsEncrypt => true,
+            CertificateType::SelfSigned => false,
+            CertificateType::Custom => $this->trusted,
+        };
+    }
+
     public function servesSeparateChain(): bool
     {
         // Matched by name: a row may still carry a stale Let's Encrypt `chain.pem`.

@@ -101,6 +101,7 @@ class UploadCertificate
                     'uploaded_private_key' => (string) $data['private_key'],
                     // Nothing can renew an uploaded certificate.
                     'auto_renew' => false,
+                    'trusted' => $this->files->trustedByBrowsers((string) $data['certificate'], $data['chain'] ?? null),
                     'issued_at' => now(),
                     // Read back off the file: an upload may already be expired.
                     'expires_at' => $this->files->expiresAt($paths['certificate']),

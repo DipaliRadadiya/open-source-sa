@@ -30,6 +30,10 @@ class CertificateResource extends JsonResource
 
             'force_https' => $this->force_https,
 
+            // False: served, but browsers warn (self-signed, or an upload no public authority
+            // signed). Null: not known (an upload made before this was checked).
+            'trusted' => $this->trustedByBrowsers(),
+
             // Nothing renews an uploaded or self-signed certificate; don't show a renewal date.
             'auto_renew' => $this->auto_renew,
             'renewable' => $this->type->renewable(),

@@ -486,7 +486,9 @@ it('installs an uploaded certificate synchronously and stops claiming it renews'
         // Nothing can renew an uploaded certificate; saying otherwise would be
         // a promise the panel cannot keep.
         ->assertJsonPath('certificate.renewable', false)
-        ->assertJsonPath('certificate.auto_renew', false);
+        ->assertJsonPath('certificate.auto_renew', false)
+        // Self-signed: served, but every browser warns, so it is not "secured".
+        ->assertJsonPath('certificate.trusted', false);
 
     // The key goes over stdin, never in a command — otherwise it is readable in
     // `ps` and lands in the server-ops log.
@@ -1173,6 +1175,60 @@ function generateKeyPair(string $commonName, int $days = 365): array
 
     return [$pem, $privateKey];
 }
+
+describe('whether browsers trust an upload', function () {
+    /** A CA of our own, and a server certificate it signed: trusted only where the CA is. */
+    function caSignedPair(string $commonName): array
+    {
+        $caKey = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $caCert = openssl_csr_sign(openssl_csr_new(['commonName' => 'Test Root CA'], $caKey, ['digest_alg' => 'sha256']), null, $caKey, 365, ['digest_alg' => 'sha256', 'x509_extensions' => 'v3_ca']);
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $cert = openssl_csr_sign(openssl_csr_new(['commonName' => $commonName], $key, ['digest_alg' => 'sha256']), $caCert, $caKey, 90, ['digest_alg' => 'sha256'], random_int(1, PHP_INT_MAX));
+
+        openssl_x509_export($caCert, $caPem);
+        openssl_x509_export($cert, $pem);
+        openssl_pkey_export($key, $privateKey);
+
+        return [$pem, $privateKey, $caPem];
+    }
+
+    it('trusts a certificate an authority in the trust store signed', function () {
+        [$pem, $key, $caPem] = caSignedPair('shop.example.com');
+        $bundle = tempnam(sys_get_temp_dir(), 'ca-');
+        file_put_contents($bundle, $caPem);
+        config(['server.certificates.ca_bundle' => $bundle]);
+
+        expect(app(CertificateFiles::class)->trustedByBrowsers($pem))->toBeTrue();
+        @unlink($bundle);
+    });
+
+    it('does not trust one signed by an authority browsers do not know', function () {
+        [$pem] = caSignedPair('shop.example.com');
+
+        expect(app(CertificateFiles::class)->trustedByBrowsers($pem))->toBeFalse();
+    });
+
+    it('does not trust a self-signed one', function () {
+        [$pem] = generateKeyPair('shop.example.com');
+
+        expect(app(CertificateFiles::class)->trustedByBrowsers($pem))->toBeFalse();
+    });
+
+    it('says unknown, not untrusted, when the server has no trust store', function () {
+        config(['server.certificates.ca_bundle' => '/nonexistent/ca.crt']);
+        [$pem] = generateKeyPair('shop.example.com');
+
+        expect(app(CertificateFiles::class)->trustedByBrowsers($pem))->toBeNull();
+    });
+
+    it('reports the panel\'s own kinds by type', function () {
+        $certificate = new Certificate(['type' => CertificateType::LetsEncrypt]);
+        expect($certificate->trustedByBrowsers())->toBeTrue();
+
+        $certificate->type = CertificateType::SelfSigned;
+        expect($certificate->trustedByBrowsers())->toBeFalse();
+    });
+});
 
 /*
 |--------------------------------------------------------------------------

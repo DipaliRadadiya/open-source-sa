@@ -376,6 +376,53 @@ class CertificateFiles
     }
 
     /**
+     * Whether browsers would accept the uploaded certificate: it chains, through the PEMs that
+     * came with it, to an authority in this server's trust store (the same Mozilla list
+     * browsers ship). A self-signed or private-CA certificate is served fine and warned about
+     * by every visitor's browser, so "secured" would be wrong.
+     *
+     * Checked in PHP, on the text the user sent; nothing is written to the server. Null when
+     * the trust store is missing, which is "not known", not "untrusted".
+     */
+    public function trustedByBrowsers(string $certificate, ?string $chain = null): ?bool
+    {
+        $bundle = (string) config('server.certificates.ca_bundle', '/etc/ssl/certs/ca-certificates.crt');
+
+        if (! is_readable($bundle)) {
+            return null;
+        }
+
+        // The leaf is the first PEM; the rest of the upload (bundled chain + chain field) are
+        // intermediates, offered as untrusted helpers, never as roots.
+        preg_match_all('/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s', $certificate."\n".($chain ?? ''), $pems);
+        $pems = $pems[0];
+        $leaf = array_shift($pems);
+
+        if ($leaf === null) {
+            return false;
+        }
+
+        $untrusted = null;
+
+        try {
+            if ($pems !== []) {
+                $untrusted = tempnam(sys_get_temp_dir(), 'panel-chain-');
+                file_put_contents($untrusted, implode("\n", $pems)."\n");
+            }
+
+            $result = $untrusted === null
+                ? @openssl_x509_checkpurpose($leaf, X509_PURPOSE_SSL_SERVER, [$bundle])
+                : @openssl_x509_checkpurpose($leaf, X509_PURPOSE_SSL_SERVER, [$bundle], $untrusted);
+
+            return $result === true;
+        } finally {
+            if (is_string($untrusted)) {
+                @unlink($untrusted);
+            }
+        }
+    }
+
+    /**
      * Every name the uploaded certificate actually covers.
      *
      * Parsed so the panel can say "this domain is not on your certificate" before a visitor's
