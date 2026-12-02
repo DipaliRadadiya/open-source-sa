@@ -368,7 +368,8 @@ export default async function ApplicationDetailPage({ params }) {
                     {t("actions.visit")}
                   </a>
                 </Button>
-                {canMagicLogin ? <MagicLoginLauncher appId={id} variant="default" size="default" /> : null}
+                {/* A paused site answers 503 to everyone, so a sign-in link would land on that page. */}
+                {canMagicLogin && !application.is_disabled ? <MagicLoginLauncher appId={id} variant="default" size="default" /> : null}
               </div>
             ) : null}
             <div className="col-start-2 row-start-1 self-start @3xl/masthead:self-auto">

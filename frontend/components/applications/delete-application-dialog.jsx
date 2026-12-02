@@ -9,6 +9,8 @@ import { deleteApplication } from "@/lib/api/applications";
 import { getDatabasesForApplication } from "@/lib/api/databases";
 import { z } from "zod";
 import { databaseSchema } from "@/lib/schemas/database";
+import { getCronjobsForApplication } from "@/lib/api/cronjobs";
+import { cronjobSchema } from "@/lib/schemas/cronjob";
 import { apiMessage } from "@/lib/api/error-message";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -33,6 +35,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
   const [removeDockerImages, setRemoveDockerImages] = useState(true);
   const isDocker = application?.serving_profile === "docker";
   const [databases, setDatabases] = useState([]);
+  const [cronjobs, setCronjobs] = useState([]);
 
   const dockerResourceNames = [
     ...(application.volume_mounts ?? []).map((mount) => mount.volume),
@@ -68,6 +71,22 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
     return () => controller.abort();
   }, [open, application?.id]);
 
+  // The backend deletes every cron job linked to the site; name them so nothing goes unannounced.
+  // No permission to list cron jobs means no line, not an error.
+  useEffect(() => {
+    if (!open || !application?.id) return undefined;
+
+    const controller = new AbortController();
+    getCronjobsForApplication(application.id, { signal: controller.signal })
+      .then(({ data }) => {
+        const parsed = z.array(cronjobSchema.pick({ id: true, name: true })).safeParse(data?.cronjobs);
+        setCronjobs(parsed.success ? parsed.data : []);
+      })
+      .catch(() => setCronjobs([]));
+
+    return () => controller.abort();
+  }, [open, application?.id]);
+
   const domain = application?.domain ?? "";
   const matches = confirm.trim() === domain;
 
@@ -80,6 +99,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
       setRemoveDockerResources(true);
       setRemoveDockerImages(true);
       setDatabases([]);
+      setCronjobs([]);
     }
     onOpenChange?.(next);
   }
@@ -257,6 +277,15 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
               </p>
             </div>
           </div>
+        ) : null}
+
+        {cronjobs.length ? (
+          <p className="text-xs leading-5 text-muted-foreground">
+            {t("cronjobsGo", {
+              count: cronjobs.length,
+              names: cronjobs.map((job) => job.name).join(", "),
+            })}
+          </p>
         ) : null}
 
         {systemUsername && canRemoveSystemUser && othersOnUser > 0 ? (

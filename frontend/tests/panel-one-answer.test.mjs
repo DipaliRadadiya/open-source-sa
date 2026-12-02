@@ -111,7 +111,8 @@ test("a certificate that cannot renew itself offers Reissue before it lapses", (
 
   // The same flag the "renew this yourself" copy keys on — one source of truth
   // for whether this certificate looks after itself.
-  assert.match(ssl, /cert\.renewable \? "ssl\.expiresRenew" : "ssl\.expiresManual"/);
+  // Since 2 Dec a name out of line also means "won't renew" (certbot fails the whole renewal).
+  assert.match(ssl, /cert\.renewable && !hasCoverageGap \? "ssl\.expiresRenew" : "ssl\.expiresManual"/);
 
   // Krishna chose (2026-09-23) to show Reissue on a renewing certificate too,
   // the same button as everywhere else, rather than behind a menu.

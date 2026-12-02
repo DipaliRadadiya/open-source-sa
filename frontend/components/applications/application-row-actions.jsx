@@ -58,7 +58,8 @@ export function ApplicationRowActions({
   const showMagicLogin =
     canMagicLogin &&
     application.site_type === "wordpress" &&
-    application.status === "active";
+    application.status === "active" &&
+    !application.is_disabled;
 
   // Synced during render: an effect would paint the stale menu once first.
   const [seenStatus, setSeenStatus] = useState(application.status);

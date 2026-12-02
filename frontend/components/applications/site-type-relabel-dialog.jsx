@@ -16,7 +16,7 @@ function TypeSide({ name, title, iconDataUri, emphasis = false }) {
       <SiteTypeLogo name={name} iconDataUri={iconDataUri} size="h-6 w-8" />
       <HoverHint content={title}><span
         className={cn(
-          "truncate text-sm",
+          "break-words text-sm",
           emphasis ? "font-medium text-foreground" : "text-muted-foreground",
         )}
       >

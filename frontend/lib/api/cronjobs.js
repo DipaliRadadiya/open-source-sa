@@ -1,5 +1,12 @@
 import { api } from "@/lib/api/client";
 
+export function getCronjobsForApplication(applicationId, { signal } = {}) {
+  return api.get("/cronjobs", {
+    params: { "filter[application_id]": applicationId, per_page: 100 },
+    signal,
+  });
+}
+
 export function createCronjob(values) {
   return api.post("/cronjobs", values);
 }

@@ -295,7 +295,8 @@ export function SslSection({
               <p className="text-sm text-muted-foreground tabular-nums">
                 {expired
                   ? t("ssl.expired")
-                  : t(cert.renewable ? "ssl.expiresRenew" : "ssl.expiresManual", {
+                  : // A name the certificate can't validate fails the whole renewal, so don't promise one.
+                    t(cert.renewable && !hasCoverageGap ? "ssl.expiresRenew" : "ssl.expiresManual", {
                       when: expiresOn ?? cert.expires_at_human,
                       days: cert.days_remaining ?? 0,
                     })}
