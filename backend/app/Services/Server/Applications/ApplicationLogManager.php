@@ -51,9 +51,11 @@ class ApplicationLogManager
                     'label' => __('app_log.sources.'.$source['key']),
                     'kind' => $source['kind'],
                     'exists' => $exists,
-                ] + ($file && $exists
+                ] + ($file && $exists && ! isset($source['marker'])
                     ? $this->stat($application, $source['path'])
-                    // Null, not 0: 0 would read as an empty log.
+                    // Null, not 0: 0 would read as an empty log. A marked source (OpenLiteSpeed's
+                    // firewall detections) is a few lines of the access log, so the file's size
+                    // and time would be the access log's, not its own.
                     : ['size' => null, 'modified' => null]);
             },
             $this->catalog($application),

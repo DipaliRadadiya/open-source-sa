@@ -150,6 +150,18 @@ it('shows PHP\'s own errors on OpenLiteSpeed, where the web server\'s error log 
         ->assertJsonPath('log.lines.0', 'PHP Fatal error:  Uncaught Error: Call to undefined function undefined_fn()');
 });
 
+it('shows no size for OpenLiteSpeed\'s firewall detections, which are lines of the access log', function () {
+    onOpenLiteSpeed();
+    fakeLogs();
+    $this->application->forceFill(['waf_enabled' => true, 'waf_mode' => 'detect'])->save();
+
+    $logs = collect($this->actingAs($this->admin)->getJson(logUrl())->assertOk()->json('logs'));
+
+    // The access log's own size is still shown; the detections are a few of its lines.
+    expect($logs->firstWhere('key', 'access')['size'])->toBe(strlen("GET / 200\nGET /about 200\nGET /missing 404\n"))
+        ->and($logs->firstWhere('key', 'waf_detect'))->toMatchArray(['exists' => true, 'size' => null, 'modified' => null]);
+});
+
 it('offers PHP errors only for a site that runs PHP', function () {
     onOpenLiteSpeed();
     fakeLogs();
