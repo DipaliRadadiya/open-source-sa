@@ -111,7 +111,8 @@ test("sync calls them Applications, as the rest of the panel does", () => {
 });
 
 test("sync: an adopt in progress counts what it has handled, not what it 'found'", () => {
-  assert.match(read("components/sync/sync-summary.jsx"), /preview\s*\? t\("summary\.foundSoFar", \{ count: loaded \}\)\s*: t\("summary\.handledSoFar", \{ count: loaded \}\)/);
+  // Since 2 Dec a scan counts only addable finds (the skipped panel row was "1 thing found so far").
+  assert.match(read("components/sync/sync-summary.jsx"), /preview\s*\? \/\/[^\n]*\n\s*t\("summary\.foundSoFar", \{ count: addable \?\? loaded \}\)\s*: t\("summary\.handledSoFar", \{ count: loaded \}\)/);
 });
 
 test("sync adopt: PHP settings, workers and certificates still go with the applications", () => {

@@ -40,7 +40,8 @@ export function SyncSummary({ run, loaded, addable = null, running, actions = nu
             </p>
             <p className="text-sm text-muted-foreground">
               {preview
-                ? t("summary.foundSoFar", { count: loaded })
+                ? // Same count as the finished "Found N to add": a skipped row (the panel itself) is not a find.
+                  t("summary.foundSoFar", { count: addable ?? loaded })
                 : t("summary.handledSoFar", { count: loaded })}
             </p>
           </>

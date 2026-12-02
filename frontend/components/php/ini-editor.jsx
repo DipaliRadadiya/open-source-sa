@@ -143,7 +143,7 @@ export function IniEditor({ version, canManage }) {
         ) : (
           <div className="flex h-[28rem] flex-col overflow-hidden rounded-lg border border-console-border bg-console">
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-console-border px-3 py-1.5">
-              <span className="truncate font-mono text-xs text-console-muted">
+              <span className="min-w-0 font-mono text-xs [overflow-wrap:anywhere] text-console-muted">
                 {file?.path ?? t("phpIni.pathUnknown")}
               </span>
               <CopyButton

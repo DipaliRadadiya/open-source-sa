@@ -43,3 +43,11 @@ test("the change-type dialog never cuts a type name (de 390px showed 'Leere PHâ€
   assert.match(dialog, /"break-words text-sm",/);
   assert.doesNotMatch(dialog, /"truncate text-sm",/);
 });
+
+test("the php.ini path wraps on a phone instead of being cut", () => {
+  assert.match(read("components/php/ini-editor.jsx"), /min-w-0 font-mono text-xs \[overflow-wrap:anywhere\] text-console-muted">\s*\{file\?\.path/);
+});
+
+test("a running scan counts what can be added, like the finished summary", () => {
+  assert.match(read("components/sync/sync-summary.jsx"), /t\("summary\.foundSoFar", \{ count: addable \?\? loaded \}\)/);
+});
