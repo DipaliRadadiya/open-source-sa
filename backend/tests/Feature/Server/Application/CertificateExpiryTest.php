@@ -250,6 +250,30 @@ describe('what the site actually serves', function () {
             ->and($certificate->fresh()->servingStale())->toBeFalse();
     });
 
+    it('saves only the final look, so a screen never sees the replaced certificate', function () {
+        $saved = [];
+        Certificate::updated(function (Certificate $c) use (&$saved) {
+            if ($c->wasChanged('served_expires_at')) {
+                $saved[] = $c->served_expires_at?->toDateString();
+            }
+        });
+        $looks = 0;
+        Process::fake(function ($process) use (&$looks) {
+            $cmd = $process->command[0] === 'sudo' ? array_slice($process->command, 2) : $process->command;
+
+            return ($cmd[1] ?? '') === 's_client'
+                ? Process::result(output: '   NotAfter: '.(++$looks < 3 ? 'Feb  1 12:00:00 2027 GMT' : 'Nov 29 12:00:00 2036 GMT')."\n")
+                : Process::result(exitCode: 0);
+        });
+        $certificate = activeServedCertificate();
+        $certificate->update(['expires_at' => '2036-11-29 12:00:00']);
+        $saved = [];
+
+        app(CertificateExpiry::class)->recheckServed($certificate->fresh());
+
+        expect($saved)->toBe(['2036-11-29']);
+    });
+
     it('waits for the new certificate when the replaced one expires later', function () {
         // Self-signed (10 years) to Let's Encrypt (90 days): the old one is not "older", it is wrong.
         $looks = 0;

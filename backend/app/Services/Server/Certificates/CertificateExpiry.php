@@ -4,6 +4,7 @@ namespace App\Services\Server\Certificates;
 
 use App\Enums\CertificateStatus;
 use App\Models\Certificate;
+use Carbon\CarbonInterface;
 use Throwable;
 
 /**
@@ -95,29 +96,42 @@ class CertificateExpiry
         $attempts = max(1, (int) config('server.certificates.served_recheck_attempts', 8));
         $delayMs = max(0, (int) config('server.certificates.served_recheck_delay_ms', 1000));
 
+        $domain = $certificate->domains[0] ?? null;
+
+        if ($certificate->status !== CertificateStatus::Active || ! is_string($domain) || $domain === '') {
+            return;
+        }
+
         try {
+            // Only the last look is saved: a screen refreshing between looks would otherwise show
+            // the replaced certificate for a second.
             for ($attempt = 1; $attempt <= $attempts; $attempt++) {
-                $this->refreshServed($certificate);
+                $servedAt = $this->served->expiresAt($domain);
 
                 // Matching the file, not merely "not older": a swap to a shorter-lived certificate
                 // (self-signed to Let's Encrypt) first reads the old one, which expires later.
-                if ($this->servesFile($certificate) || $attempt === $attempts) {
-                    return;
+                if ($this->matchesFile($servedAt, $certificate) || $attempt === $attempts) {
+                    break;
                 }
 
                 usleep($delayMs * 1000);
             }
+
+            $certificate->update([
+                'served_expires_at' => $servedAt,
+                'served_checked_at' => now(),
+            ]);
         } catch (Throwable) {
             // The certificate is serving; a failed look is not a failed issue.
         }
     }
 
     /** The served certificate is the one on disk (a minute of slack, as in servingStale()). */
-    private function servesFile(Certificate $certificate): bool
+    private function matchesFile(?CarbonInterface $servedAt, Certificate $certificate): bool
     {
-        return $certificate->served_expires_at !== null
+        return $servedAt !== null
             && $certificate->expires_at !== null
-            && abs($certificate->served_expires_at->diffInSeconds($certificate->expires_at)) <= 60;
+            && abs($servedAt->diffInSeconds($certificate->expires_at)) <= 60;
     }
 
     /**
