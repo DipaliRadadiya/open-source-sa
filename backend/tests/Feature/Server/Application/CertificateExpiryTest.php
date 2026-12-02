@@ -250,6 +250,26 @@ describe('what the site actually serves', function () {
             ->and($certificate->fresh()->servingStale())->toBeFalse();
     });
 
+    it('waits for the new certificate when the replaced one expires later', function () {
+        // Self-signed (10 years) to Let's Encrypt (90 days): the old one is not "older", it is wrong.
+        $looks = 0;
+        Process::fake(function ($process) use (&$looks) {
+            $cmd = $process->command[0] === 'sudo' ? array_slice($process->command, 2) : $process->command;
+
+            return ($cmd[1] ?? '') === 's_client'
+                ? Process::result(output: '   NotAfter: '.(++$looks < 3 ? 'Nov 29 12:00:00 2036 GMT' : 'Mar  2 12:00:00 2027 GMT')."\n")
+                : Process::result(exitCode: 0);
+        });
+
+        $certificate = activeServedCertificate();
+        $certificate->update(['expires_at' => '2027-03-02 12:00:00']);
+
+        app(CertificateExpiry::class)->recheckServed($certificate->fresh());
+
+        expect($looks)->toBe(3)
+            ->and($certificate->fresh()->served_expires_at->toDateString())->toBe('2027-03-02');
+    });
+
     it('gives up after a few looks, recording what it saw', function () {
         config(['server.certificates.served_recheck_attempts' => 4]);
         fakeCertDates('Nov 29 12:00:00 2036 GMT', 'Feb  1 12:00:00 2027 GMT');

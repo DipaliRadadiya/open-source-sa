@@ -99,7 +99,9 @@ class CertificateExpiry
             for ($attempt = 1; $attempt <= $attempts; $attempt++) {
                 $this->refreshServed($certificate);
 
-                if ($certificate->servingStale() === false || $attempt === $attempts) {
+                // Matching the file, not merely "not older": a swap to a shorter-lived certificate
+                // (self-signed to Let's Encrypt) first reads the old one, which expires later.
+                if ($this->servesFile($certificate) || $attempt === $attempts) {
                     return;
                 }
 
@@ -108,6 +110,14 @@ class CertificateExpiry
         } catch (Throwable) {
             // The certificate is serving; a failed look is not a failed issue.
         }
+    }
+
+    /** The served certificate is the one on disk (a minute of slack, as in servingStale()). */
+    private function servesFile(Certificate $certificate): bool
+    {
+        return $certificate->served_expires_at !== null
+            && $certificate->expires_at !== null
+            && abs($certificate->served_expires_at->diffInSeconds($certificate->expires_at)) <= 60;
     }
 
     /**
