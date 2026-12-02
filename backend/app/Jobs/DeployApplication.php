@@ -16,7 +16,6 @@ use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\DeploymentRecorder;
 use App\Services\Server\Applications\GitDeployer;
 use App\Services\Server\Applications\ProvisioningBudget;
-use App\Services\Server\ServerOps;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -165,11 +164,8 @@ class DeployApplication implements ShouldBeUniqueUntilProcessing, ShouldQueue
             return;
         }
 
-        $ops = app(ServerOps::class);
-        $root = rtrim($application->codePath(), '/');
-        $exists = fn (string $path) => $ops->run(['test', '-f', "{$root}/{$path}"], ['feature' => 'application', 'op' => 'detect_framework', 'application' => $application->id])->ok;
-
-        if (! $exists('public/index.php') || $exists('index.php') || (! $exists('artisan') && ! $exists('bin/console'))) {
+        // The same test the deploy used to place the `.env` (GitDeployer::willServePublic()).
+        if (! app(GitDeployer::class)->willServePublic($application, $application->codePath())) {
             return;
         }
 

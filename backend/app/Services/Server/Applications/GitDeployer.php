@@ -552,15 +552,20 @@ class GitDeployer
     {
         $script = implode("\n", [
             'set -e',
-            'env='.escapeshellarg($application->envPath()),
+            'env='.escapeshellarg($this->willServePublic($application, $codeRoot) ? rtrim($codeRoot, '/').'/.env' : $application->envPath()),
             'root='.escapeshellarg($codeRoot),
             // `if`, not `[ … ] && exit 0`: under `set -e` a false test at the head of an && list aborts.
             'if [ -s "$env" ]; then exit 0; fi',
             'if [ ! -f "$root/.env.example" ]; then exit 0; fi',
             'cp "$root/.env.example" "$env"',
+            // Edited through a temporary file elsewhere, written back in place: `sed -i` makes its
+            // temporary file beside the target, and a site's `.env` can sit in the locked,
+            // root-owned site directory, where the site user may write the file but create
+            // nothing ("couldn't open temporary file … Operation not permitted", every deploy).
+            'edit_env() { tmp=$(mktemp) && sed "$1" "$env" > "$tmp" && cat "$tmp" > "$env"; rc=$?; rm -f "$tmp"; return $rc; }',
             // The example's APP_URL is a dev default: replaced, never appended (none = not Laravel-shaped).
             'if grep -q "^APP_URL=" "$env"; then',
-            '  sed -i '.escapeshellarg('s|^APP_URL=.*|APP_URL='.$application->url().'|').' "$env"',
+            '  edit_env '.escapeshellarg('s|^APP_URL=.*|APP_URL='.$application->url().'|'),
             'fi',
             // Not `artisan key:generate`: artisan needs `vendor/`, which the deploy script (a later
             // step) creates. 32 random base64 bytes is what key:generate writes.
@@ -568,7 +573,7 @@ class GitDeployer
             '  if key=$(openssl rand -base64 32 2>/dev/null); then',
             // `|` as the delimiter: base64 can carry `/` but never `|` or `&`.
             '    if grep -q "^APP_KEY=" "$env"; then',
-            '      sed -i "s|^APP_KEY=.*|APP_KEY=base64:$key|" "$env"',
+            '      edit_env "s|^APP_KEY=.*|APP_KEY=base64:$key|"',
             '    else',
             '      printf \'\\nAPP_KEY=base64:%s\\n\' "$key" >> "$env"',
             '    fi',
@@ -715,6 +720,31 @@ class GitDeployer
         return $manager !== null && isset($scripts[$manager])
             ? (string) $scripts[$manager]
             : (string) config('server.deployments.npm_install_without_lockfile', "npm install\nnpm run build --if-present\n");
+    }
+
+    /**
+     * Whether this deploy moves the site to `public/` once it finishes (DeployApplication's
+     * servePublicDirectory(), same test): a PHP site still on web root `/` whose checkout is a
+     * Laravel or Symfony application.
+     *
+     * Asked before the `.env` is seeded. Its place follows the web root (Application::envPath()):
+     * on `/` it is kept above the checkout, out of the served tree. Seeded there, the first deploy
+     * of a Laravel repository wrote a `.env` Laravel never reads (it reads the one beside
+     * `public/`), and the next deploy seeded another with a new APP_KEY.
+     */
+    public function willServePublic(Application $application, string $codeRoot): bool
+    {
+        if ($application->serving_profile !== 'php' || trim((string) $application->web_root, '/') !== '') {
+            return false;
+        }
+
+        $root = rtrim($codeRoot, '/');
+        $exists = fn (string $path): bool => $this->serverOps->run(
+            ['test', '-f', "{$root}/{$path}"],
+            ['feature' => 'application', 'op' => 'detect_framework', 'application' => $application->id],
+        )->ok;
+
+        return $exists('public/index.php') && ! $exists('index.php') && ($exists('artisan') || $exists('bin/console'));
     }
 
     /**

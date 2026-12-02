@@ -437,9 +437,45 @@ it('generates the app key without needing the dependencies it does not have yet'
         // 32 random bytes base64-encoded is what key:generate writes; openssl needs nothing to boot.
         ->toContain('openssl rand -base64 32')
         // `|` as the sed delimiter: base64 can carry a `/` and never a `|`.
-        ->toContain('sed -i "s|^APP_KEY=.*|APP_KEY=base64:$key|"')
+        ->toContain('edit_env "s|^APP_KEY=.*|APP_KEY=base64:$key|"')
         // Only when there is no real key: this runs on every deploy, and rotating it logs users out.
         ->toContain('! grep -q "^APP_KEY=base64:." "$env"');
+});
+
+it('edits a .env that sits in a directory the site user cannot write to', function () {
+    // Seen live: a git site's .env beside public_html is in the locked, root-owned site
+    // directory. `sed -i` makes its temporary file beside the target and failed there with
+    // "couldn't open temporary file ... Operation not permitted", so the first deploy of every
+    // Laravel repository stopped at seed_env. Run the real script against such a directory.
+    $app = firstDeployApp();
+    $ran = fakeFirstDeploy();
+
+    try {
+        app(GitDeployer::class)->deploy($app->load('systemUser'), $app->codePath());
+    } catch (ProvisioningFailedException) {
+        // The faked curl has no status code, so `verify` throws. Not this test.
+    }
+
+    $script = (string) collect($ran)->first(fn (array $args): bool => ($args[0] ?? '') === 'runuser'
+        && str_contains((string) ($args[6] ?? ''), '.env.example'))[6];
+
+    $dir = sys_get_temp_dir().'/sv-oss-seed-'.getmypid();
+    @mkdir($dir.'/code', 0755, true);
+    file_put_contents($dir.'/code/.env.example', "APP_NAME=Laravel\nAPP_KEY=\nAPP_URL=http://localhost\n");
+    // The .env exists (the panel creates it empty) and is writable; the directory is not.
+    file_put_contents($dir.'/.env', '');
+    chmod($dir, 0555);
+
+    $script = preg_replace(["/^env='[^']*'$/m", "/^root='[^']*'$/m"], ["env='{$dir}/.env'", "root='{$dir}/code'"], $script);
+    exec('sh -c '.escapeshellarg($script).' 2>&1', $out, $code);
+    $env = (string) file_get_contents($dir.'/.env');
+
+    chmod($dir, 0755);
+    exec('rm -rf '.escapeshellarg($dir));
+
+    expect($code)->toBe(0, implode("\n", $out))
+        ->and($env)->toContain('APP_URL='.$app->url())
+        ->and($env)->toContain('APP_NAME=Laravel');
 });
 
 describe('the page a new site serves', function () {
