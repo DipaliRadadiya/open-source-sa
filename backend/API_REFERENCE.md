@@ -1822,6 +1822,18 @@ deploy. A site with its own script or build command runs only that. The PHP
 `default_deploy_script` now ends with the same install, guarded by
 `if [ -f composer.json ]`.
 
+**A Laravel application** (2026-12-02): with no deploy script and no build
+command, a PHP site whose checkout has an `artisan` (and no Statamic `please` or
+Craft `craft`) runs the composer install, then `{php} artisan storage:link` when
+`public/storage` is missing, then `{php} artisan migrate --force`. **Not the
+migrations on the first deploy** (`last_deployed_at` still null): its `.env` was
+just copied from `.env.example`, so the database is the example's. The deploy log
+says so (`deployment.laravel_migrate_skipped`) and the next deploy runs them; a
+failed `migrate` fails the deploy at `script`. For a deployed Laravel checkout
+`default_deploy_script` shows these steps (with the migrations); a saved copy of
+the plain PHP default still counts as not customised. The web root already moves
+to `public` after a deploy of a Laravel or Symfony repository (since 2026-10-02).
+
 **The same for a Node application** (2026-10-20, RC-2): with no deploy script
 and no build command, an application served by Node whose `package.json` lists
 `dependencies` and has no `node_modules` runs the install + build of its

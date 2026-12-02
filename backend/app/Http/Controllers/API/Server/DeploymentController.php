@@ -138,7 +138,7 @@ class DeploymentController extends Controller
             // Whether the user wrote one. A saved copy of the default (ignoring line endings and
             // trailing space) does not count.
             'deploy_script_customised' => filled($application->deploy_script)
-                && $this->normalised($application->deploy_script) !== $this->normalised($this->defaultScript($application)),
+                && ! in_array($this->normalised($application->deploy_script), array_map($this->normalised(...), $this->defaultScripts($application)), true),
             'default_deploy_script' => $this->defaultScript($application),
 
             'auto_deploy' => (bool) $application->webhook_enabled,
@@ -161,8 +161,31 @@ class DeploymentController extends Controller
         return implode("\n", array_map('rtrim', preg_split('/\r\n|\r|\n/', trim($script)) ?: []));
     }
 
+    /**
+     * Every script that counts as "the default" for this site: today's, and the plain PHP one a
+     * Laravel site was offered before its steps were added (a saved copy of it is not the user's).
+     *
+     * @return array<int, string>
+     */
+    private function defaultScripts(Application $application): array
+    {
+        $scripts = (array) config('server.deployments.default_scripts', []);
+
+        return array_values(array_unique([$this->defaultScript($application), (string) ($scripts['php'] ?? '')]));
+    }
+
     private function defaultScript(Application $application): string
     {
+        // A Laravel checkout: what a deploy with no script of its own runs (see GitDeployer).
+        // Shown as from the second deploy on, with its migrations.
+        if ($application->serving_profile === 'php' && $application->last_commit !== null) {
+            $deployer = app(GitDeployer::class);
+
+            if ($deployer->isLaravel($application, $application->codePath())) {
+                return "cd {path}\n".$deployer->laravelScript($application, firstDeploy: false);
+            }
+        }
+
         // A Node app with a recorded package manager gets that tool's own install+build.
         if ($application->package_manager) {
             $perManager = (array) config('server.deployments.package_manager_scripts', []);
