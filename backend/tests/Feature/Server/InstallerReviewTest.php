@@ -691,7 +691,7 @@ describe('S3: what is run or trusted as root is checked first', function () {
         $sig = hash('sha384', $installer);
         file_put_contents($root.'/served', $tampered ? $installer."// and something else\n" : $installer);
 
-        $run = reviewBash(installerFunctions('download_tmp', 'install_composer_binary').$download.'
+        $run = reviewBash(installerFunctions('download_tmp', 'run_retry', 'install_composer_binary').$download.'
             curl() { local out url; while (( $# )); do case "$1" in -o) out="$2"; shift ;; https://*) url="$1" ;; esac; shift; done
                 case "$url" in *installer.sig) echo '.$sig.' >"$out" ;; *) cp '.escapeshellarg($root.'/served').' "$out" ;; esac; }
             PANEL_PHP_BIN=fakephp; fakephp() { echo "RAN THE INSTALLER $1"; }
@@ -728,7 +728,7 @@ describe('S3: what is run or trusted as root is checked first', function () {
         }
         mkdir($root.'/fnm-dir');
 
-        $run = reviewBash(installerFunctions('download_tmp', 'install_fnm_binary').$download.'
+        $run = reviewBash(installerFunctions('download_tmp', 'run_retry', 'install_fnm_binary').$download.'
             curl() { local out; while (( $# )); do case "$1" in -o) out="$2"; shift ;; esac; shift; done; cp '.escapeshellarg($zip).' "$out"; }
             uname() { echo x86_64; }
             FNM_VERSION=1.39.0; FNM_SHA256_X86_64='.$sha.'; FNM_SHA256_AARCH64=none

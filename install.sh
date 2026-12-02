@@ -289,6 +289,24 @@ run() {
     fi
 }
 
+# run, for a download: up to 3 tries, RETRY_DELAY (10) then 2x that seconds apart. A host that
+# does not answer for a moment (nodejs.org, GitHub) stopped whole installs that a second try
+# would have finished; the last try fails like run.
+run_retry() {
+    if (( DRY_RUN )); then
+        run "$@"
+        return 0
+    fi
+    local attempt wait
+    for attempt in 1 2; do
+        "$@" >>"$LOG_FILE" 2>&1 && return 0
+        wait=$(( attempt * ${RETRY_DELAY:-10} ))
+        warn "a download failed (try ${attempt} of 3), trying again in ${wait}s: $*"
+        sleep "$wait"
+    done
+    run "$@"
+}
+
 # Keep apt/network noise in the log, but make every long operation visible in the terminal so a
 # download is never mistaken for a stalled installer.
 run_progress() {
@@ -2650,8 +2668,8 @@ install_composer_binary() {
     setup="$(download_tmp)"
     sig="$(download_tmp)"
 
-    run curl -fsSL -o "$setup" https://getcomposer.org/installer
-    run curl -fsSL -o "$sig" https://composer.github.io/installer.sig
+    run_retry curl -fsSL -o "$setup" https://getcomposer.org/installer
+    run_retry curl -fsSL -o "$sig" https://composer.github.io/installer.sig
     expected="$(tr -d '[:space:]' <"$sig")"
     actual="$(sha384sum "$setup" | cut -d' ' -f1)"
 
@@ -2682,7 +2700,7 @@ install_fnm_binary() {
     esac
 
     zip="$(download_tmp)"
-    run curl -fsSL -o "$zip" "https://github.com/Schniz/fnm/releases/download/v${FNM_VERSION}/${asset}.zip"
+    run_retry curl -fsSL -o "$zip" "https://github.com/Schniz/fnm/releases/download/v${FNM_VERSION}/${asset}.zip"
 
     if [[ "$(sha256sum "$zip" | cut -d' ' -f1)" != "$want" ]]; then
         rm -f "$zip"
@@ -2751,7 +2769,7 @@ install_node_body() {
     export FNM_DIR
     if ! "$FNM_BIN" list 2>/dev/null | grep -q "v${NODE_VERSION}\."; then
         progress_start "downloading Node ${NODE_VERSION}"
-        run "$FNM_BIN" install "$NODE_VERSION"
+        run_retry "$FNM_BIN" install "$NODE_VERSION"
         progress_stop
         run "$FNM_BIN" alias "$NODE_VERSION" default
         ok "Node ${NODE_VERSION}"
