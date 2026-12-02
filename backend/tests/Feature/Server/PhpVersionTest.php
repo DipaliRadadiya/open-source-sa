@@ -142,6 +142,49 @@ it('does not refuse an ini over a php warning that is not a parse error', functi
     Process::assertRan(fn ($p) => $p->command === ['systemctl', 'reload', 'php8.4-fpm']);
 });
 
+it('refuses an ini that adds a warning, such as an extension PHP cannot load', function () {
+    // Before the write PHP is clean; after it, it warns on every request.
+    $tests = 0;
+    Process::fake(function ($process) use (&$tests) {
+        if (! in_array('-t', $process->command, true)) {
+            return Process::result(exitCode: 0);
+        }
+
+        return ++$tests === 1
+            ? Process::result(exitCode: 0)
+            : Process::result(errorOutput: "PHP Warning:  PHP Startup: Unable to load dynamic library 'nosuch' (tried: /usr/lib/php/20240924/nosuch.so) in Unknown on line 0\n");
+    });
+
+    $this->withHeaders(phpHeaders())->putJson('/api/php/versions/8.4/ini', [
+        'contents' => "extension=nosuch\n",
+        'acknowledged' => true,
+    ])->assertStatus(422)
+        ->assertJsonPath('php_errors', ["PHP Warning:  PHP Startup: Unable to load dynamic library 'nosuch' (tried: /usr/lib/php/20240924/nosuch.so) in Unknown"]);
+
+    $ini = "{$this->phpDir}/8.4/fpm/php.ini";
+
+    Process::assertRan(fn ($p) => $p->command === ['cp', '-f', $ini.'.panel-bak', $ini]);
+    Process::assertNotRan(fn ($p) => $p->command[0] === 'systemctl');
+});
+
+it('does not hold a warning the server already had against a save, even when its line moves', function () {
+    $tests = 0;
+    Process::fake(function ($process) use (&$tests) {
+        if (! in_array('-t', $process->command, true)) {
+            return Process::result(exitCode: 0);
+        }
+
+        return Process::result(errorOutput: '[02-Dec-2026 12:00:0'.(++$tests)."] NOTICE: x\nPHP Warning:  Unknown: bad value in /etc/php/8.4/fpm/php.ini on line ".(900 + $tests)."\n");
+    });
+
+    $this->withHeaders(phpHeaders())->putJson('/api/php/versions/8.4/ini', [
+        'contents' => "memory_limit = 512M\n",
+        'acknowledged' => true,
+    ])->assertOk();
+
+    Process::assertRan(fn ($p) => $p->command === ['systemctl', 'reload', 'php8.4-fpm']);
+});
+
 it('writes the ini exactly as sent, final newline and indentation included', function () {
     // The global TrimStrings middleware must not drop the last newline: the file comes back byte-identical.
     Process::fake(['*' => Process::result(exitCode: 0)]);

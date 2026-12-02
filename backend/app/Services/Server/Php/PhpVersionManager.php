@@ -83,6 +83,9 @@ class PhpVersionManager
         $backup = $path.'.panel-bak';
         $original = null;
 
+        // What PHP already warns about, so only what this save adds is held against it.
+        $warningsBefore = $this->warnings($this->test($version));
+
         if ($keepCopy) {
             $this->must('backup', $this->serverOps->run(
                 ['cp', '-f', $path, $backup],
@@ -100,7 +103,12 @@ class PhpVersionManager
 
         $test = $this->test($version);
 
-        if ($test->failed()) {
+        // PHP starts with an extension it cannot load and then warns on every request, so a
+        // passing test is not enough. Only new warnings count: one the server already had would
+        // otherwise refuse every unrelated save.
+        $added = $test->failed() ? [] : array_values(array_diff($this->warnings($test), $warningsBefore));
+
+        if ($test->failed() || $added !== []) {
             // Restore before any later reload can pick up the broken file.
             $this->serverOps->run(
                 $original === null ? ['cp', '-f', $backup, $path] : ['tee', $path],
@@ -108,7 +116,7 @@ class PhpVersionManager
                 input: $original,
             );
 
-            throw PhpConfigException::invalid($version, $this->complaints($test));
+            throw PhpConfigException::invalid($version, $added !== [] ? array_slice($added, 0, 10) : $this->complaints($test));
         }
 
         $this->must('reload', $this->stack->reload($version), $version);
@@ -205,6 +213,26 @@ class PhpVersionManager
             fn (string $line): bool => preg_match('/(syntax error|Error parsing|error|warning|unable|unknown)/i', $line) === 1
                 && ! str_contains($line, 'test is successful'),
         ))), 0, 10);
+    }
+
+    /**
+     * PHP's own warning lines (a module it cannot load, a bad value), without the line number,
+     * which moves when the file gains a line above it.
+     *
+     * @return array<int, string>
+     */
+    private function warnings(ServerOpsResult $test): array
+    {
+        $lines = preg_split('/\r?\n/', $test->output()."\n".$test->errorOutput()) ?: [];
+        $warnings = [];
+
+        foreach ($lines as $line) {
+            if (preg_match('/PHP Warning:.*$/', $line, $m) === 1) {
+                $warnings[] = trim(preg_replace('/ on line \d+$/', '', $m[0]) ?? $m[0]);
+            }
+        }
+
+        return array_values(array_unique($warnings));
     }
 
     private function must(string $step, ServerOpsResult $result, string $version): void
