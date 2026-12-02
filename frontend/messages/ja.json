@@ -2407,6 +2407,20 @@
       },
       "summary": {
         "pendingYes": "再起動が必要"
+      },
+      "tiles": {
+        "updatesLabel": "セキュリティ更新",
+        "restartLabel": "サーバーの再起動",
+        "installing": "セキュリティ更新をインストール中…",
+        "failed": "前回のインストールに失敗しました",
+        "unreadable": "更新の状態が不明です",
+        "notChecked": "未確認",
+        "lastInstall": "前回のインストール: {when}",
+        "restartBooked": "再起動が予約されています",
+        "restartNeeded": "更新を完了するには再起動が必要です",
+        "restartUnknown": "予約された再起動を確認できませんでした",
+        "noRestart": "再起動は不要です",
+        "upToDate": "最新です"
       }
     },
     "unsavedTitle": "保存せずに離れますか？",

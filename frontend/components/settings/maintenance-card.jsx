@@ -6,24 +6,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useRefresh } from "@/hooks/use-refresh";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { parseApiDate } from "@/lib/format/api-date";
 import {
   DisabledReasonProvider,
   ReasonTooltip,
 } from "@/components/ui/reason-tooltip";
-import { cn } from "@/lib/utils";
 import {
   CalendarClock,
   ChevronDown,
-  CircleAlert,
-  CircleCheck,
   Download,
   Loader2,
   Power,
   RotateCcw,
   ShieldCheck,
   SquareTerminal,
-  TriangleAlert,
   WifiOff,
 } from "lucide-react";
 import {
@@ -47,6 +45,8 @@ import { apiMessage } from "@/lib/api/error-message";
 import { useServerRestart } from "@/components/sections/server-restart-overlay";
 import { RebootCountdown } from "@/components/settings/reboot-countdown";
 import { Badge } from "@/components/ui/badge";
+import { updateHeadline, restartHeadline } from "@/lib/settings/update-headline";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -59,7 +59,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Form, FormField, FormControl } from "@/components/ui/form";
 import {
   Row,
-  InfoRow,
   Section,
   SectionActions,
 } from "@/components/settings/setting-row";
@@ -83,140 +82,48 @@ export function MaintenanceCard({
   pendingReboot,
   pendingRebootFailed,
 }) {
+  // One card per topic: what it looks like now and its action in the header, its settings below.
   return (
     <DisabledReasonProvider denied={!canManage}>
       <div className="space-y-4">
         <UpdatesSection updates={updates} canManage={canManage} />
-
-        <ScheduleSection
+        <RestartSection
           schedule={schedule}
           presets={presets}
           presetsFailed={presetsFailed}
-          canManage={canManage}
-        />
-
-        <ManualSection
-          canManage={canManage}
           rebootRequired={rebootRequired}
           pendingReboot={pendingReboot}
           pendingRebootFailed={pendingRebootFailed}
+          canManage={canManage}
         />
       </div>
     </DisabledReasonProvider>
   );
 }
 
-function UpdateStatus({ updates, action = null, meta = null, details = null }) {
-  const t = useTranslations("settings.maintenance");
+const BADGE = { success: "success", warning: "warning", destructive: "destructive", info: "default", neutral: "muted" };
 
-  const security = updates?.security_updates_available ?? null;
-
-  const failed = updates?.unattended_last_result === "failed";
-  const unreadable = updates?.unattended_log_readable === false;
-  const neverRun =
-    updates?.security_updates_enabled && !updates?.unattended_last_run_at;
-
-  if (security == null && !failed && !unreadable && !neverRun) {
-    return (
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          {action}
-          {meta}
-        </div>
-        {details}
-      </div>
-    );
-  }
-
-  const tone = failed
-    ? "border-destructive/30 bg-destructive/5 text-destructive"
-    : unreadable || security == null
-      ?
-        "border-warning/40 bg-warning/10"
-      : security > 0
-        ? "border-warning/40 bg-warning/10"
-        : "border-success/30 bg-success/5";
-
+function OutputLog({ label, text, truncatedNote = null, defaultOpen = false }) {
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3.5 py-2.5 text-sm",
-        tone,
-      )}
-    >
-      {failed ? (
-        <CircleAlert className="size-4 shrink-0" />
-      ) : unreadable || security == null || security > 0 ? (
-        <TriangleAlert className="size-4 shrink-0 text-warning" />
-      ) : (
-        <CircleCheck className="size-4 shrink-0 text-success" />
-      )}
-
-      {security == null ? null : (
-        <span className="font-medium">
-          {security > 0
-            ? t("updates.pending", { count: security })
-            : t("updates.upToDate")}
-        </span>
-      )}
-
-      <span className="text-xs text-muted-foreground">
-        {updates?.lists_refreshed_at_human
-          ? t("updates.checked", { when: updates.lists_refreshed_at_human })
-          : t("updates.neverChecked")}
-      </span>
-
-      {failed ? (
-        <span className="text-xs">{t("updates.lastFailed")}</span>
-      ) : unreadable ? (
-        <span className="text-xs">{t("updates.logUnreadable")}</span>
-      ) : neverRun ? (
-        <span className="text-xs text-muted-foreground">
-          {t("updates.neverRun")}
-        </span>
-      ) : updates?.unattended_last_run_at_human ? (
-        <span className="text-xs text-muted-foreground">
-          {t("updates.lastRun", { when: updates.unattended_last_run_at_human })}
-        </span>
-      ) : null}
-
-      {meta}
-      {action ? <span className="ms-auto">{action}</span> : null}
-
-      {failed && updates?.unattended_last_error ? (
-        <p className="w-full font-mono text-xs wrap-anywhere opacity-90">
-          {updates.unattended_last_error}
-        </p>
-      ) : null}
-
-      {failed && updates?.unattended_last_log ? (
-        <Collapsible className="group/log w-full">
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="-ml-2 h-8 gap-2 px-2">
-              <SquareTerminal className="size-4" />
-              {t("updates.viewLog")}
-              <ChevronDown className="size-4 transition-transform group-data-[state=open]/log:rotate-180" />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="pt-2">
-            {updates.unattended_last_log_truncated ? (
-              <p className="mb-1 text-xs text-muted-foreground">
-                {t("updates.logTruncated")}
-              </p>
-            ) : null}
-            <pre className="max-h-80 overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">
-              {updates.unattended_last_log}
-            </pre>
-          </CollapsibleContent>
-        </Collapsible>
-      ) : null}
-
-      {details ? <div className="w-full space-y-3 pt-1.5">{details}</div> : null}
-    </div>
+    <Collapsible defaultOpen={defaultOpen} className="group/log">
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" size="sm" className="-ml-2 h-8 gap-2 px-2">
+          <SquareTerminal className="size-4" />
+          {label}
+          <ChevronDown className="size-4 transition-transform group-data-[state=open]/log:rotate-180" />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-2">
+        {truncatedNote ? <p className="mb-1 text-xs text-muted-foreground">{truncatedNote}</p> : null}
+        <pre className="max-h-80 overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">
+          {text}
+        </pre>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
-function RunSecurityUpdates({ run, canManage, frame }) {
+function useSecurityUpdateRun(run) {
   const t = useTranslations("settings.maintenance");
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -285,124 +192,37 @@ function RunSecurityUpdates({ run, canManage, frame }) {
     }
   }
 
-  const reason = !canManage
-    ? null
-    : running
-      ? t("updates.runInProgress")
-      : null;
-
-  const action = (
-        <ReasonTooltip reason={reason}>
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            className="h-auto min-h-8 py-1.5 text-left whitespace-normal"
-            disabled={!canManage || running || starting}
-            onClick={() => setConfirming(true)}
-          >
-            {running || starting ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Download className="size-4" />
-            )}
-            {running ? t("updates.running") : t("updates.runNow")}
-          </Button>
-        </ReasonTooltip>
+  const dialog = (
+    <ConfirmDialog
+      open={confirming}
+      onOpenChange={setConfirming}
+      icon={Download}
+      title={t("updates.runConfirmTitle")}
+      description={t("updates.runConfirmBody")}
+      cancelLabel={t("updates.runConfirmCancel")}
+      confirmLabel={t("updates.runConfirmSubmit")}
+      pending={starting}
+      onConfirm={start}
+    />
   );
-  const meta = (
-    <>
-        {running && reconnecting ? (
-          <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <WifiOff className="size-3.5 shrink-0" />
-            {t("updates.runReconnecting")}
-          </span>
-        ) : null}
 
-        {current && !running ? (
-          <span className="text-xs text-muted-foreground">
-            {current.status === "succeeded"
-              ? current.packages_upgraded
-                ? t("updates.runInstalled", {
-                    count: current.packages_upgraded,
-                    when: current.finished_at_human ?? "",
-                  })
-                : t("updates.runNothing")
-              : t("updates.runFailedAt", {
-                  when: current.finished_at_human ?? "",
-                })}
-          </span>
-        ) : null}
-    </>
-  );
-  const hasDetails = Boolean((current?.reboot_required_after && !running) || current?.status === "failed" || current?.output);
-  const details = hasDetails ? (
-    <>
-      {current?.reboot_required_after && !running ? (
-        <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-          <RotateCcw className="mt-0.5 size-4 shrink-0 text-warning" />
-          {t("updates.runRebootRequired")}
-        </p>
-      ) : null}
-
-      {current?.status === "failed" ? (
-        <p className="text-sm text-destructive">
-          {t(`updates.runReasons.${current.reason ?? "unknown"}`)}
-        </p>
-      ) : null}
-
-      {current?.output ? (
-        <Collapsible defaultOpen={running} className="group/run">
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="-ml-2 h-8 gap-2 px-2">
-              <SquareTerminal className="size-4" />
-              {t("updates.runOutput")}
-              <ChevronDown className="size-4 transition-transform group-data-[state=open]/run:rotate-180" />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent className="pt-2">
-            <pre className="max-h-80 overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">
-              {current.output}
-            </pre>
-          </CollapsibleContent>
-        </Collapsible>
-      ) : null}
-
-    </>
-  ) : null;
-
-  return (
-    <>
-      {frame ? (
-        frame({ action, meta, details })
-      ) : (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            {action}
-            {meta}
-          </div>
-          {details}
-        </div>
-      )}
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        icon={Download}
-        title={t("updates.runConfirmTitle")}
-        description={t("updates.runConfirmBody")}
-        cancelLabel={t("updates.runConfirmCancel")}
-        confirmLabel={t("updates.runConfirmSubmit")}
-        pending={starting}
-        onConfirm={start}
-      />
-    </>
-  );
+  return { current, running, starting, reconnecting, open: () => setConfirming(true), dialog };
 }
+
+const UPDATE_VALUE = {
+  installing: "tiles.installing",
+  failed: "tiles.failed",
+  upToDate: "tiles.upToDate",
+  unreadable: "tiles.unreadable",
+  notChecked: "tiles.notChecked",
+};
 
 function UpdatesSection({ updates, canManage }) {
   const t = useTranslations("settings.maintenance");
-  const tv = useTranslations("settings.validation");
   const { refreshAndWait } = useRefresh();
+  const run = useSecurityUpdateRun(updates?.security_update ?? null);
+  const head = updateHeadline(updates, run.current);
+  const manual = run.current && run.current.status !== "running" ? run.current : null;
 
   const defaults = {
     security_updates_enabled: updates?.security_updates_enabled ?? false,
@@ -419,6 +239,7 @@ function UpdatesSection({ updates, canManage }) {
     mode: "onBlur",
     defaultValues: defaults,
   });
+  const tv = useTranslations("settings.validation");
 
   const autoReboot = useWatch({ control: form.control, name: "auto_reboot" });
 
@@ -433,12 +254,47 @@ function UpdatesSection({ updates, canManage }) {
     }
   }
 
+  const status =
+    head.kind === "waiting" ? t("updates.pending", { count: head.count }) : t(UPDATE_VALUE[head.kind]);
+  const lastInstallWhen =
+    head.source === "manual" ? manual?.finished_at_human : updates?.unattended_last_run_at_human;
+  const detail = [
+    updates?.lists_refreshed_at_human
+      ? t("updates.checked", { when: updates.lists_refreshed_at_human })
+      : t("updates.neverChecked"),
+    lastInstallWhen ? t("tiles.lastInstall", { when: lastInstallWhen }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const install = canManage ? (
+    <ReasonTooltip reason={run.running ? t("updates.runInProgress") : null}>
+      <Button
+        type="button"
+        size="sm"
+        variant={head.kind === "waiting" ? "default" : "outline"}
+        disabled={run.running || run.starting}
+        onClick={run.open}
+      >
+        {run.running || run.starting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+        {run.running ? t("updates.running") : t("updates.runConfirmSubmit")}
+      </Button>
+    </ReasonTooltip>
+  ) : null;
+
+  // The log that explains the status: the manual run's output, or the automatic run's log.
+  const showManualOutput = Boolean(run.current?.output) && (run.running || head.source === "manual");
+  const showAutoLog = !showManualOutput && head.source === "auto" && Boolean(updates?.unattended_last_log);
+
   return (
     <Form {...form}>
       <form noValidate onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}>
         <Section
           icon={ShieldCheck}
-          title={t("updates.title")}
+          title={t("tiles.updatesLabel")}
+          badge={<Badge variant={BADGE[head.tone]} className="h-auto font-normal whitespace-normal">{status}</Badge>}
+          description={detail}
+          headerAction={install}
           actions={
             <SectionActions
               label={t("updates.save")}
@@ -449,11 +305,32 @@ function UpdatesSection({ updates, canManage }) {
             />
           }
         >
-          <RunSecurityUpdates
-            run={updates?.security_update ?? null}
-            canManage={canManage}
-            frame={(parts) => <UpdateStatus updates={updates} {...parts} />}
-          />
+          {run.running && run.reconnecting ? (
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <WifiOff className="size-3.5 shrink-0" />
+              {t("updates.runReconnecting")}
+            </p>
+          ) : null}
+
+          {head.kind === "failed" ? (
+            head.source === "manual" ? (
+              <p className="text-sm text-destructive">{t(`updates.runReasons.${manual?.reason ?? "unknown"}`)}</p>
+            ) : updates?.unattended_last_error ? (
+              <p className="font-mono text-xs wrap-anywhere text-destructive">{updates.unattended_last_error}</p>
+            ) : (
+              <p className="text-sm text-destructive">{t("updates.lastFailed")}</p>
+            )
+          ) : null}
+
+          {showManualOutput ? (
+            <OutputLog key={run.running ? "live" : "done"} label={t("updates.runOutput")} text={run.current.output} defaultOpen={run.running} />
+          ) : showAutoLog ? (
+            <OutputLog
+              label={t("updates.viewLog")}
+              text={updates.unattended_last_log}
+              truncatedNote={updates.unattended_last_log_truncated ? t("updates.logTruncated") : null}
+            />
+          ) : null}
 
           <FormField
             control={form.control}
@@ -503,7 +380,7 @@ function UpdatesSection({ updates, canManage }) {
                 render={({ field }) => (
                   <Row
                     label={t("updates.rebootTime")}
-                    hint={t("updates.rebootTimeHint")}
+                    info={t("updates.rebootTimeHint")}
                     required
                     error={validationMessage(
                       tv,
@@ -546,13 +423,31 @@ function UpdatesSection({ updates, canManage }) {
           ) : null}
         </Section>
       </form>
+      {run.dialog}
     </Form>
   );
 }
 
-function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
+const RESTART_VALUE = {
+  booked: "tiles.restartBooked",
+  needed: "summary.pendingYes",
+  unknown: "tiles.restartUnknown",
+  notNeeded: "tiles.noRestart",
+};
+
+function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pendingReboot, pendingRebootFailed, canManage }) {
   const t = useTranslations("settings.maintenance");
+  const format = useFormatter();
   const { refreshAndWait } = useRefresh();
+  const { start } = useServerRestart();
+  const [delay, setDelay] = useState("0");
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const head = restartHeadline({ pendingReboot, pendingRebootFailed, rebootRequired });
+  // The API sends DD-MM-YYYY; show it the way the rest of the panel shows a time.
+  const bookedAt = parseApiDate(pendingReboot?.at);
+  const bookedAtText = bookedAt ? format.dateTime(bookedAt, { dateStyle: "medium", timeStyle: "short" }) : pendingReboot?.at;
 
   const defaults = {
     enabled: schedule?.enabled ?? false,
@@ -576,20 +471,83 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
       await updateRebootSchedule(values.enabled ? values : { enabled: false });
       form.reset(values);
       await refreshAndWait();
-      toast.success(
-        values.enabled ? t("schedule.saved") : t("schedule.turnedOff"),
-      );
+      toast.success(values.enabled ? t("schedule.saved") : t("schedule.turnedOff"));
     } catch (error) {
       handleValidationError(error, form, { fallback: t("schedule.saveFailed") });
     }
   }
 
+  async function cancelPending() {
+    setCancelling(true);
+    try {
+      await cancelReboot();
+      await refreshAndWait();
+      toast.success(t("reboot.cancelled"));
+    } catch (error) {
+      toast.error(apiMessage(error, t("reboot.cancelFailed")));
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  async function confirm() {
+    setPending(true);
+    try {
+      const minutes = Number(delay);
+      const { data } = await rebootServer(minutes);
+      setConfirming(false);
+
+      if (minutes === 0) {
+        start();
+      } else {
+        const at = parseApiDate(data?.reboot?.at);
+        await refreshAndWait();
+        toast.success(
+          at
+            ? t("reboot.scheduledAt", { at: format.dateTime(at, { dateStyle: "medium", timeStyle: "short" }) })
+            : t("reboot.scheduled", { minutes }),
+        );
+      }
+    } catch (error) {
+      toast.error(apiMessage(error, t("reboot.failed")));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  // The badge stays short so it fits beside the button on a phone; the reason goes in the line below,
+  // and otherwise that line says what the button costs.
+  const detail =
+    head.kind === "needed"
+      ? t("tiles.restartNeeded")
+      : head.kind === "unknown"
+        ? t("tiles.restartUnknown")
+        : t("reboot.description");
+
+  const restartNow = canManage ? (
+    <Button
+      type="button"
+      size="sm"
+      variant="destructive"
+      onClick={() => {
+        setDelay("0");
+        setConfirming(true);
+      }}
+    >
+      <Power className="size-4" />
+      {t("reboot.action")}
+    </Button>
+  ) : null;
+
   return (
     <Form {...form}>
       <form noValidate onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}>
         <Section
-          icon={CalendarClock}
-          title={t("schedule.title")}
+          icon={RotateCcw}
+          title={t("tiles.restartLabel")}
+          badge={<Badge variant={BADGE[head.tone]} className="h-auto font-normal whitespace-normal">{t(RESTART_VALUE[head.kind])}</Badge>}
+          description={detail}
+          headerAction={restartNow}
           actions={
             <SectionActions
               label={t("schedule.save")}
@@ -600,13 +558,41 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
             />
           }
         >
+          {/* Read from systemd, so a restart booked from a shell shows too. */}
+          {pendingReboot?.scheduled ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+              <span className="flex items-start gap-2">
+                <CalendarClock className="mt-0.5 size-4 shrink-0 text-warning" />
+                {pendingReboot.at ? (
+                  <span className="flex flex-col gap-0.5">
+                    {typeof pendingReboot.seconds_remaining === "number" ? (
+                      <RebootCountdown
+                        key={pendingReboot.seconds_remaining}
+                        secondsRemaining={pendingReboot.seconds_remaining}
+                        onElapsed={start}
+                      />
+                    ) : null}
+                    <span className="text-muted-foreground">{t("reboot.pendingAt", { at: bookedAtText })}</span>
+                  </span>
+                ) : (
+                  t("reboot.pendingUnknownTime")
+                )}
+              </span>
+              {canManage ? (
+                <Button type="button" variant="outline" size="sm" disabled={cancelling} onClick={cancelPending}>
+                  {cancelling ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {t("reboot.cancel")}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
           <FormField
             control={form.control}
             name="enabled"
             render={({ field }) => (
               <Row
                 toggle
-                wide={!enabled}
                 label={t("schedule.enable")}
                 hint={
                   presetsFailed
@@ -625,8 +611,20 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
             )}
           />
 
+          {/* Beside the switch, so the first row is two equal tiles like the updates card. */}
+          <div data-setting-row="" className="flex items-start gap-3 rounded-xl border bg-muted/20 p-4 dark:bg-input/20">
+            <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <div className="min-w-0 space-y-1">
+              <p className="text-sm font-medium">{t("schedule.nextLabel")}</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {schedule?.enabled && schedule?.next_run_human ? schedule.next_run_human : t("schedule.notScheduled")}
+              </p>
+            </div>
+          </div>
+
           {enabled && !presetsFailed ? (
-            <>
+            // One row that always fills the width: two fields daily, three weekly or monthly.
+            <div className={cn("grid gap-x-6 gap-y-5", frequency === "daily" ? "@3xl/section:grid-cols-2" : "@3xl/section:grid-cols-3")}>
               <FormField
                 control={form.control}
                 name="frequency"
@@ -659,7 +657,7 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
                   control={form.control}
                   name="day_of_week"
                   render={({ field }) => (
-                    <Row label={t("schedule.dayOfWeek")} hint={t("schedule.dayOfWeekHint")}>
+                    <Row label={t("schedule.dayOfWeek")} info={t("schedule.dayOfWeekHint")}>
                       <Select
                         value={String(field.value)}
                         onValueChange={(value) => field.onChange(Number(value))}
@@ -691,7 +689,7 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
                   control={form.control}
                   name="day_of_month"
                   render={({ field }) => (
-                    <Row label={t("schedule.dayOfMonth")} hint={t("schedule.dayOfMonthHint")}>
+                    <Row label={t("schedule.dayOfMonth")} info={t("schedule.dayOfMonthHint")}>
                       <Select
                         value={String(field.value)}
                         onValueChange={(value) => field.onChange(Number(value))}
@@ -721,7 +719,7 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
                 render={({ field }) => (
                   <Row
                     label={t("schedule.hour")}
-                    hint={t("schedule.whenHint", {
+                    info={t("schedule.whenHint", {
                       timezone: schedule?.timezone ?? t("schedule.serverTime"),
                     })}
                   >
@@ -749,167 +747,11 @@ function ScheduleSection({ schedule, presets, presetsFailed, canManage }) {
                   </Row>
                 )}
               />
-            </>
+            </div>
           ) : null}
 
-          {enabled ? (
-            <InfoRow label={t("schedule.nextLabel")}>
-              <span className="text-sm tabular-nums">
-                {schedule?.next_run_human ?? t("schedule.notScheduled")}
-              </span>
-            </InfoRow>
-          ) : null}
         </Section>
       </form>
-    </Form>
-  );
-}
-
-function ManualSection({
-  canManage,
-  rebootRequired,
-  pendingReboot,
-  pendingRebootFailed,
-}) {
-  const t = useTranslations("settings.maintenance");
-  const { refreshAndWait } = useRefresh();
-  const { start } = useServerRestart();
-  const [delay, setDelay] = useState("0");
-  const [confirming, setConfirming] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-
-  async function cancelPending() {
-    setCancelling(true);
-    try {
-      await cancelReboot();
-      await refreshAndWait();
-      toast.success(t("reboot.cancelled"));
-    } catch (error) {
-      toast.error(apiMessage(error, t("reboot.cancelFailed")));
-    } finally {
-      setCancelling(false);
-    }
-  }
-
-  async function confirm() {
-    setPending(true);
-    try {
-      const minutes = Number(delay);
-      const { data } = await rebootServer(minutes);
-      setConfirming(false);
-
-      if (minutes === 0) {
-        start();
-      } else {
-        const at = data?.reboot?.at;
-        await refreshAndWait();
-        toast.success(
-          at
-            ? t("reboot.scheduledAt", { at })
-            : t("reboot.scheduled", { minutes }),
-        );
-      }
-    } catch (error) {
-      toast.error(apiMessage(error, t("reboot.failed")));
-    } finally {
-      setPending(false);
-    }
-  }
-
-  if (!canManage && !rebootRequired && !pendingReboot?.scheduled && !pendingRebootFailed) return null;
-
-  return (
-    <Section
-      icon={TriangleAlert}
-      title={t("reboot.title")}
-      tone="destructive"
-      badge={
-        rebootRequired ? (
-          <Badge variant="warning" className="font-normal">
-            {t("summary.pendingYes")}
-          </Badge>
-        ) : null
-      }
-      actions={
-        canManage ? (
-          <Button type="button" variant="destructive" onClick={() => setConfirming(true)}>
-            {t("reboot.action")}
-          </Button>
-        ) : null
-      }
-    >
-      {/* Read from systemd, so a reboot scheduled from a shell shows too. */}
-      {pendingReboot?.scheduled ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-          <span className="flex items-start gap-2">
-            <CalendarClock className="mt-0.5 size-4 shrink-0 text-warning" />
-            {pendingReboot.at ? (
-              <span className="flex flex-col gap-0.5">
-                {typeof pendingReboot.seconds_remaining === "number" ? (
-                  <RebootCountdown
-                    key={pendingReboot.seconds_remaining}
-                    secondsRemaining={pendingReboot.seconds_remaining}
-                    onElapsed={start}
-                  />
-                ) : null}
-                <span className="text-muted-foreground">
-                  {t("reboot.pendingAt", { at: pendingReboot.at })}
-                </span>
-              </span>
-            ) : (
-              t("reboot.pendingUnknownTime")
-            )}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!canManage || cancelling}
-            onClick={cancelPending}
-          >
-            {cancelling ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t("reboot.cancel")}
-          </Button>
-        </div>
-      ) : pendingRebootFailed ? (
-        <p className="flex items-start gap-2 rounded-lg border p-3 text-sm text-muted-foreground">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" />
-          {t("reboot.pendingUnknown")}
-        </p>
-      ) : null}
-
-      {rebootRequired ? (
-        <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-          <RotateCcw className="mt-0.5 size-4 shrink-0 text-warning" />
-          {t("rebootRequired.title")}
-        </p>
-      ) : null}
-
-      {canManage ? (
-      <>
-      <p className="text-sm text-muted-foreground">
-        {t("reboot.description")}
-      </p>
-
-      <InfoRow label={t("reboot.when")}>
-        <Select value={delay} onValueChange={setDelay} disabled={!canManage}>
-          <SelectTrigger id="reboot-delay" aria-label={t("reboot.when")} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {REBOOT_DELAY_OPTIONS.map((minutes) => (
-              <SelectItem key={minutes} value={String(minutes)}>
-                {minutes === 0
-                  ? t("reboot.now")
-                  : t("reboot.inMinutes", { minutes })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </InfoRow>
-      </>
-      ) : null}
 
       <ConfirmDialog
         open={confirming}
@@ -926,7 +768,25 @@ function ManualSection({
         confirmLabel={t("reboot.confirmSubmit")}
         pending={pending}
         onConfirm={confirm}
-      />
-    </Section>
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="reboot-delay" className="text-sm font-medium">
+            {t("reboot.when")}
+          </Label>
+          <Select value={delay} onValueChange={setDelay}>
+            <SelectTrigger id="reboot-delay" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {REBOOT_DELAY_OPTIONS.map((minutes) => (
+                <SelectItem key={minutes} value={String(minutes)}>
+                  {minutes === 0 ? t("reboot.now") : t("reboot.inMinutes", { minutes })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </ConfirmDialog>
+    </Form>
   );
 }

@@ -2,6 +2,11 @@
 
 // English string → why it may be translated differently. locales omitted: the English has several meanings. Listed: only those languages need to inflect it.
 export const MANY_MEANINGS = {
+  "Up to date": {
+    locales: ["ru"],
+    reason:
+      "The panel's own version (Актуальная версия) and a server with no security updates waiting (Всё обновлено) — Russian says one about a version, the other about packages.",
+  },
   "Last run": {
     locales: ["es"],
     reason:

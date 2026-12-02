@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const SOURCE = fs.readFileSync("components/settings/maintenance-card.jsx", "utf8");
+// Since 2 Dec the card's status comes from one helper (newest of check and install wins).
+const HEADLINE = fs.readFileSync("lib/settings/update-headline.js", "utf8");
 const LOCALES = ["en", "es", "de", "fr", "pt", "hi", "ja", "ru"];
 
 const messages = Object.fromEntries(
@@ -22,10 +24,11 @@ const updates = (l) => messages[l].settings.maintenance.updates;
 
 test("the card reports the security count, not the total", () => {
   assert.match(
-    SOURCE,
-    /const security = updates\?\.security_updates_available \?\? null/,
+    HEADLINE,
+    /const waiting = updates\?\.security_updates_available \?\? null;/,
     "the displayed count must come from the security field",
   );
+  assert.doesNotMatch(HEADLINE, /updates\?\.updates_available/, "the helper must not read the total either");
 
   // `updates_available` must not drive anything in this component any more.
   // Matched on use, not on the word: the comment above explains why the total
@@ -38,10 +41,10 @@ test("the card reports the security count, not the total", () => {
 });
 
 test("the state and the icon key off the security count", () => {
-  // 12 Oct: with no note to show, the install control still renders on its own.
-  assert.match(SOURCE, /if \(security == null && !failed && !unreadable && !neverRun\) \{/);
-  assert.match(SOURCE, /: unreadable \|\| security == null/, "unknown-count branch uses security");
-  assert.match(SOURCE, /unreadable \|\| security == null \|\| security > 0 \?/, "icon branch uses security");
+  assert.match(HEADLINE, /if \(waiting === null\) \{/, "unknown-count branch uses security");
+  assert.match(HEADLINE, /if \(waiting > 0\) return \{ kind: "waiting", tone: "warning", count: waiting/, "waiting branch uses security");
+  // The install control renders whatever the state, in the card header.
+  assert.match(SOURCE, /headerAction=\{install\}/);
 });
 
 test("the reconciling note is gone, along with its string", () => {
@@ -53,7 +56,7 @@ test("the reconciling note is gone, along with its string", () => {
 });
 
 test("the run button no longer needs either count", () => {
-  assert.match(SOURCE, /function RunSecurityUpdates\(\{ run, canManage, frame \}\)/);
+  assert.match(SOURCE, /function useSecurityUpdateRun\(run\) \{/);
   assert.doesNotMatch(SOURCE, /total=\{updates\?\.updates_available\}/);
 });
 

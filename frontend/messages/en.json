@@ -2407,6 +2407,20 @@
       },
       "summary": {
         "pendingYes": "Restart needed"
+      },
+      "tiles": {
+        "updatesLabel": "Security updates",
+        "restartLabel": "Server restart",
+        "installing": "Installing security updates…",
+        "failed": "The last install failed",
+        "unreadable": "Update status unknown",
+        "notChecked": "Not checked yet",
+        "lastInstall": "Last install {when}",
+        "restartBooked": "Restart booked",
+        "restartNeeded": "Restart needed to finish updates",
+        "restartUnknown": "Couldn't check for a booked restart",
+        "noRestart": "No restart needed",
+        "upToDate": "Up to date"
       }
     },
     "unsavedTitle": "Leave without saving?",

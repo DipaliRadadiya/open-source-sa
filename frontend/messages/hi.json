@@ -2407,6 +2407,20 @@
       },
       "summary": {
         "pendingYes": "रीस्टार्ट ज़रूरी"
+      },
+      "tiles": {
+        "updatesLabel": "सुरक्षा अपडेट",
+        "restartLabel": "सर्वर रीस्टार्ट",
+        "installing": "सुरक्षा अपडेट इंस्टॉल हो रहे हैं…",
+        "failed": "पिछला इंस्टॉल विफल रहा",
+        "unreadable": "अपडेट की स्थिति अज्ञात",
+        "notChecked": "अभी तक जाँचा नहीं गया",
+        "lastInstall": "पिछला इंस्टॉल {when}",
+        "restartBooked": "रीस्टार्ट तय है",
+        "restartNeeded": "अपडेट पूरे करने के लिए रीस्टार्ट ज़रूरी",
+        "restartUnknown": "तय रीस्टार्ट की जाँच नहीं हो सकी",
+        "noRestart": "रीस्टार्ट ज़रूरी नहीं",
+        "upToDate": "अद्यतित"
       }
     },
     "unsavedTitle": "बिना सहेजे बाहर जाएँ?",

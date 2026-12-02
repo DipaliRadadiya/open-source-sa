@@ -59,14 +59,12 @@ test("swap and Redis usage carry a bar", () => {
   assert.match(read("components/settings/redis-form.jsx"), /value=\{Math\.min\(100, \(redis\.memory_used \/ limitBytes\) \* 100\)\}/);
 });
 
-test("Install security updates sits on the right of the note it answers, filled; Next restart only when scheduled", () => {
+test("Install sits in the header of the card it acts on, filled when updates wait; Next restart says when it isn't scheduled", () => {
+  // 2 Dec redesign: one card per topic, the action in its header.
   const card = read("components/settings/maintenance-card.jsx");
-  assert.match(card, /frame=\{\(parts\) => <UpdateStatus updates=\{updates\} \{\.\.\.parts\} \/>\}/);
-  assert.match(card, /\{action \? <span className="ms-auto">\{action\}<\/span> : null\}/);
-  const action = card.slice(card.indexOf("const action = ("), card.indexOf("const meta = ("));
-  assert.match(action, /variant="default"/, "the main action is filled, not outlined on the tinted note");
-  assert.match(card, /wide=\{!enabled\}/);
-  assert.match(card, /\{enabled \? \(\s*<InfoRow label=\{t\("schedule\.nextLabel"\)\}>/);
+  assert.match(card, /headerAction=\{install\}/);
+  assert.match(card, /variant=\{head\.kind === "waiting" \? "default" : "outline"\}/, "filled only when there is something to install");
+  assert.match(card, /\{schedule\?\.enabled && schedule\?\.next_run_human \? schedule\.next_run_human : t\("schedule\.notScheduled"\)\}/);
 });
 
 test("the Redis password's buttons sit beside the field", () => {

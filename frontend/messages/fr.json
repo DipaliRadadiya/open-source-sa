@@ -2407,6 +2407,20 @@
       },
       "summary": {
         "pendingYes": "Redémarrage nécessaire"
+      },
+      "tiles": {
+        "updatesLabel": "Mises à jour de sécurité",
+        "restartLabel": "Redémarrage du serveur",
+        "installing": "Installation des mises à jour de sécurité…",
+        "failed": "La dernière installation a échoué",
+        "unreadable": "État des mises à jour inconnu",
+        "notChecked": "Pas encore vérifié",
+        "lastInstall": "Dernière installation {when}",
+        "restartBooked": "Redémarrage prévu",
+        "restartNeeded": "Redémarrage nécessaire pour terminer les mises à jour",
+        "restartUnknown": "Impossible de vérifier si un redémarrage est prévu",
+        "noRestart": "Aucun redémarrage nécessaire",
+        "upToDate": "À jour"
       }
     },
     "unsavedTitle": "Quitter sans enregistrer ?",

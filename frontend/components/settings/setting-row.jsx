@@ -13,10 +13,11 @@ const ROW = "py-0";
 const TOGGLE =
   "flex items-start justify-between gap-4 rounded-xl border bg-muted/20 p-4 dark:bg-input/20";
 
-function RowLabel({ as: As, label, hint, required }) {
+// `hint` is a line under the label; `info` sits behind the label's (i) icon instead.
+function RowLabel({ as: As, label, hint, info, required }) {
   return (
     <div className="min-w-0 space-y-1">
-      <As className="text-sm font-medium" required={required}>
+      <As className="text-sm font-medium" required={required} hint={info}>
         {label}
       </As>
       {hint ? (
@@ -26,11 +27,11 @@ function RowLabel({ as: As, label, hint, required }) {
   );
 }
 
-export function Row({ label, hint, error, children, className, wide = false, toggle = false, required = false }) {
+export function Row({ label, hint, info, error, children, className, wide = false, toggle = false, required = false }) {
   if (toggle) {
     return (
       <FormItem data-setting-row="" className={cn(TOGGLE, wide && "col-span-full", className)}>
-        <RowLabel as={FormLabel} label={label} hint={hint} required={required} />
+        <RowLabel as={FormLabel} label={label} hint={hint} info={info} required={required} />
         <div className="shrink-0 pt-0.5">
           {children}
           <FormMessage>{error}</FormMessage>
@@ -40,7 +41,7 @@ export function Row({ label, hint, error, children, className, wide = false, tog
   }
   return (
     <FormItem data-setting-row="" className={cn(ROW, wide && "col-span-full", className)}>
-      <RowLabel as={FormLabel} label={label} hint={hint} required={required} />
+      <RowLabel as={FormLabel} label={label} hint={hint} info={info} required={required} />
       <div className="space-y-1.5">
         {children}
         <FormMessage>{error}</FormMessage>
@@ -77,7 +78,7 @@ export function Section({
   return (
     <Card className="@container/section gap-0 overflow-hidden py-0">
       {title ? (
-        <div className={cn("flex min-w-0 gap-3 border-b bg-[var(--card-head)] px-5 py-4", description ? "items-start" : "items-center")}>
+        <div className={cn("flex min-w-0 flex-wrap gap-3 border-b bg-[var(--card-head)] px-5 py-4", description ? "items-start" : "items-center")}>
           <HeadIcon icon={Icon} tone={destructive ? "destructive" : "default"} />
           <div className="min-w-0 flex-1">
             <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tracking-tight">
@@ -88,7 +89,10 @@ export function Section({
               <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          {headerAction ? <div className="shrink-0 self-center">{headerAction}</div> : null}
+          {/* On a narrow card the action takes its own line under the title, or it squeezes the status text. */}
+          {headerAction ? (
+            <div className="shrink-0 self-center @max-md/section:basis-full @max-md/section:pl-12">{headerAction}</div>
+          ) : null}
         </div>
       ) : null}
 

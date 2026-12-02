@@ -2407,6 +2407,20 @@
       },
       "summary": {
         "pendingYes": "Reinício necessário"
+      },
+      "tiles": {
+        "updatesLabel": "Atualizações de segurança",
+        "restartLabel": "Reinício do servidor",
+        "installing": "Instalando atualizações de segurança…",
+        "failed": "A última instalação falhou",
+        "unreadable": "Status das atualizações desconhecido",
+        "notChecked": "Ainda não verificado",
+        "lastInstall": "Última instalação {when}",
+        "restartBooked": "Reinício agendado",
+        "restartNeeded": "Reinício necessário para concluir as atualizações",
+        "restartUnknown": "Não foi possível verificar se há um reinício agendado",
+        "noRestart": "Nenhum reinício necessário",
+        "upToDate": "Atualizado"
       }
     },
     "unsavedTitle": "Sair sem salvar?",

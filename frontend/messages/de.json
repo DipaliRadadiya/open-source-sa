@@ -2407,6 +2407,20 @@
       },
       "summary": {
         "pendingYes": "Neustart erforderlich"
+      },
+      "tiles": {
+        "updatesLabel": "Sicherheitsupdates",
+        "restartLabel": "Server-Neustart",
+        "installing": "Sicherheitsupdates werden installiert…",
+        "failed": "Die letzte Installation ist fehlgeschlagen",
+        "unreadable": "Update-Status unbekannt",
+        "notChecked": "Noch nicht geprüft",
+        "lastInstall": "Letzte Installation {when}",
+        "restartBooked": "Neustart geplant",
+        "restartNeeded": "Neustart nötig, um Updates abzuschließen",
+        "restartUnknown": "Geplanter Neustart konnte nicht geprüft werden",
+        "noRestart": "Kein Neustart nötig",
+        "upToDate": "Aktuell"
       }
     },
     "unsavedTitle": "Ohne Speichern verlassen?",

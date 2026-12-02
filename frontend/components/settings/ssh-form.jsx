@@ -131,7 +131,7 @@ export function SshForm({
                 <Row
                   wide
                   label={t("signIn.label")}
-                  hint={t("signIn.hint")}
+                  info={t("signIn.hint")}
                   error={validationMessage(
                     tv,
                     form.formState.errors.password_authentication?.message,
@@ -172,7 +172,7 @@ export function SshForm({
                 <Row
                   wide
                   label={t("rootLogin.label")}
-                  hint={t("rootLogin.hint")}
+                  info={t("rootLogin.hint")}
                 >
                   <ChoiceField
                     variant="card"
@@ -200,7 +200,7 @@ export function SshForm({
                 <Row
                   label={t("port.label")}
                   required
-                  hint={t("port.hint")}
+                  info={t("port.hint")}
                   error={validationMessage(
                     tv,
                     form.formState.errors.port?.message,
