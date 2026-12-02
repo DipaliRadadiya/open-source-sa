@@ -1112,6 +1112,15 @@ return [
         // otherwise fail as composer_dependencies_missing.
         'composer_install' => "composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader\n",
 
+        // Added after composer_install on a deploy with no user script, when the checkout is a
+        // Laravel application (an `artisan`, and neither Statamic's `please` nor Craft's `craft`).
+        // `migrate` is left out of the first deploy: its `.env` was just copied from the example,
+        // so the database settings are the example's. {php} is the site's own PHP.
+        'laravel' => [
+            'storage_link' => "if [ ! -e public/storage ]; then\n    {php} artisan storage:link\nfi\n",
+            'migrate' => "{php} artisan migrate --force\n",
+        ],
+
         // Install + build for each package manager a Node application can record. Used as-is for the
         // create-form's build_command, and prefixed with the `cd` above for the deploy-script
         // default once an application has a package_manager on record.

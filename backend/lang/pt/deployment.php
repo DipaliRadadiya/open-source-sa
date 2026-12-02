@@ -21,4 +21,6 @@ return [
 
     'script_php_missing' => 'O seu script de deploy usa :variables, mas o PHP :versions não está instalado neste servidor. Instale-o na tela de PHP ou use {php} para a versão da própria aplicação.',
 
+    'laravel_migrate_skipped' => 'As migrações não foram executadas nesta primeira implementação: o .env acabou de ser criado a partir do .env.example. Defina a sua base de dados no ecrã Ambiente e volte a implementar para as executar.',
+
 ];

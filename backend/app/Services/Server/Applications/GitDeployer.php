@@ -136,6 +136,10 @@ class GitDeployer
 
             if (filled($this->script($application))) {
                 $this->runScript($application, $documentRoot);
+            } elseif ($application->serving_profile === 'php' && $this->isLaravel($application, $documentRoot)) {
+                // No script, and a Laravel application: its packages, the public storage link and
+                // its migrations (from the second deploy on, see laravelScript()).
+                $this->runScript($application, $documentRoot, $this->laravelScript($application, firstDeploy: $application->last_deployed_at === null));
             } elseif ($this->requiresComposerPackages($documentRoot, $application)) {
                 // No script, and a composer project that needs its packages: install them.
                 $this->runScript($application, $documentRoot, (string) config('server.deployments.composer_install'));
@@ -711,6 +715,42 @@ class GitDeployer
         return $manager !== null && isset($scripts[$manager])
             ? (string) $scripts[$manager]
             : (string) config('server.deployments.npm_install_without_lockfile', "npm install\nnpm run build --if-present\n");
+    }
+
+    /**
+     * Whether the checkout is a Laravel application: an `artisan`, and not Statamic (`please`) or
+     * Craft (`craft`), which ship one too and have their own steps. Asked of the checkout itself,
+     * so a repository that stops being Laravel stops getting the steps.
+     */
+    public function isLaravel(Application $application, string $codeRoot): bool
+    {
+        $root = rtrim($codeRoot, '/');
+        $exists = fn (string $file): bool => $this->serverOps->probe(
+            ['test', '-f', $root.'/'.$file],
+            ['feature' => 'application', 'op' => 'detect_framework', 'application' => $application->id],
+            timeout: 15,
+        )->ok;
+
+        return $exists('artisan') && ! $exists('please') && ! $exists('craft');
+    }
+
+    /**
+     * The deploy a Laravel application gets when its owner wrote no script: composer, the public
+     * storage link, then migrations.
+     *
+     * Not on the first deploy: the `.env` it runs with was copied from `.env.example` moments
+     * earlier, so the database is the example's and `migrate` would fail the deploy before the
+     * user had a chance to set one. The deploy log says so instead.
+     */
+    public function laravelScript(Application $application, bool $firstDeploy): string
+    {
+        $steps = (array) config('server.deployments.laravel', []);
+
+        return (string) config('server.deployments.composer_install')
+            .(string) ($steps['storage_link'] ?? '')
+            .($firstDeploy
+                ? 'echo '.escapeshellarg(__('deployment.laravel_migrate_skipped'))."\n"
+                : (string) ($steps['migrate'] ?? ''));
     }
 
     private function requiresComposerPackages(string $codeRoot, Application $application): bool
