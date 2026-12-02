@@ -4789,6 +4789,14 @@ ${api_block}
         ProxyPass !
     </Location>
 
+    # Laravel's .htaccess rewrites /api/... to /index.php, and Apache then matches the
+    # rewritten path against the proxy again: /index.php is not under /api, so it went to Next,
+    # which calls /api back through Apache, and every request looped until it timed out (the
+    # panel never loaded on a single-name Apache install).
+    <Location /index.php>
+        ProxyPass !
+    </Location>
+
 ${panel_block}
 </VirtualHost>
 CONF
