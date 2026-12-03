@@ -65,10 +65,10 @@ class WebConfigPublisher
      * @throws ValidationException when the test refuses it (nothing changed)
      * @throws ProvisioningFailedException when the reload failed (the previous text is back)
      */
-    public function save(Application $application, array $files, ?int $userId, string $source = WebConfigurationRevision::SOURCE_USER, ?int $restoredFrom = null): WebConfigurationRevision
+    public function save(Application $application, array $files, ?int $userId, string $source = WebConfigurationRevision::SOURCE_USER, ?int $restoredFrom = null, array $trusted = []): WebConfigurationRevision
     {
-        return $this->locked(function () use ($application, $files, $userId, $source, $restoredFrom) {
-            $previous = $this->prepare($application, $files);
+        return $this->locked(function () use ($application, $files, $userId, $source, $restoredFrom, $trusted) {
+            $previous = $this->prepare($application, $files, $trusted);
             $driver = $this->webServers->driver();
 
             $this->write($application, $files);
@@ -119,7 +119,13 @@ class WebConfigPublisher
             throw ValidationException::withMessages(['revision' => [__('web_config.errors.revision_files_gone')]]);
         }
 
-        return $this->save($application, $files, $userId, WebConfigurationRevision::SOURCE_RESTORE, $revision->id);
+        // A version the panel itself wrote (from an earlier certificate, domain or setting) is the
+        // panel's text: the guard checks only what a person added.
+        $trusted = in_array($revision->source, [WebConfigurationRevision::SOURCE_PANEL, WebConfigurationRevision::SOURCE_RESET], true)
+            ? array_values($revision->files)
+            : [];
+
+        return $this->save($application, $files, $userId, WebConfigurationRevision::SOURCE_RESTORE, $revision->id, $trusted);
     }
 
     /**
@@ -159,7 +165,7 @@ class WebConfigPublisher
      * @param  array<string, string>  $files
      * @return array<string, string>
      */
-    private function prepare(Application $application, array $files): array
+    private function prepare(Application $application, array $files, array $trusted = []): array
     {
         $current = $this->files->current($application);
 
@@ -180,7 +186,7 @@ class WebConfigPublisher
             }
         }
 
-        $refusals = $this->guard->refusals($application, $files, $this->files->generated($application));
+        $refusals = $this->guard->refusals($application, $files, [...array_values($this->files->generated($application)), ...$trusted]);
 
         if ($refusals !== []) {
             throw ValidationException::withMessages([
