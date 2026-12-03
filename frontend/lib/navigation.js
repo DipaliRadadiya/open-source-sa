@@ -35,6 +35,7 @@ const BUILT_APPLICATION_URLS = new Set([
   "/php",
   "/fail2ban",
   "/staging",
+  "/web-config",
 ]);
 
 export function isApplicationNavBuilt(url) {
@@ -124,6 +125,7 @@ const GROUP_OF = {
   app_php: "configuration",
   app_environment: "configuration",
   app_worker: "configuration",
+  app_web_config: "configuration",
 };
 
 export const COLLAPSED_GROUPS = new Set(["software"]);

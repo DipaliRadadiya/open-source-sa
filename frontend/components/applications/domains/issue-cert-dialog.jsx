@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const DRY_RUN_POLL_MS = 3000;
 const DRY_RUN_POLL_LIMIT = (10 * 60 * 1000) / DRY_RUN_POLL_MS;
@@ -42,6 +43,7 @@ export function IssueCertDialog({
   rateLimited = false,
 }) {
   const t = useTranslations("applications.domains");
+  const confirmVhost = useVhostGuard();
   const types = (availableTypes.length ? availableTypes : FALLBACK_TYPES).map((entry) =>
     rateLimited && entry.type === "letsencrypt"
       ? { ...entry, available: false, reason: t("ssl.rateLimitedMethod") }
@@ -124,6 +126,7 @@ export function IssueCertDialog({
   }
 
   async function submit(force = false) {
+    if (!(await confirmVhost())) return;
     setSubmitting(true);
     setRefusals([]);
     setPemErrors({});

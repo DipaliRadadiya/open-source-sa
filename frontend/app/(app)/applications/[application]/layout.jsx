@@ -9,6 +9,7 @@ import { ReloadPendingNotice } from "@/components/applications/reload-pending-no
 import { can } from "@/lib/permissions/can";
 import { getGitAccounts } from "@/lib/git/get-git";
 import { gitProviderFor, providersByAccountId } from "@/lib/applications/git-provider";
+import { VhostGuardProvider } from "@/components/applications/web-config/vhost-guard";
 
 // The (app) sidebar never gets the [application] param, so this layout adds the site menu.
 export default async function ApplicationLayout({ children, params }) {
@@ -46,7 +47,7 @@ export default async function ApplicationLayout({ children, params }) {
           canDelete={can(permissions, "application", "manage")}
         />
       ) : (
-        children
+        <VhostGuardProvider custom={result?.application?.web_config_mode === "custom"}>{children}</VhostGuardProvider>
       )}
     </>
   );

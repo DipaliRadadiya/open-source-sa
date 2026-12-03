@@ -17,6 +17,7 @@ import LogsSkeleton from "@/app/(app)/applications/[application]/logs/loading";
 import PhpSkeleton from "@/app/(app)/applications/[application]/php/loading";
 import SecuritySkeleton from "@/app/(app)/applications/[application]/security/loading";
 import StagingSkeleton from "@/app/(app)/applications/[application]/staging/loading";
+import WebConfigSkeleton from "@/app/(app)/applications/[application]/web-config/loading";
 import WorkersSkeleton from "@/app/(app)/applications/[application]/workers/loading";
 
 const BY_SECTION = {
@@ -35,6 +36,7 @@ const BY_SECTION = {
   "php": PhpSkeleton,
   "security": SecuritySkeleton,
   "staging": StagingSkeleton,
+  "web-config": WebConfigSkeleton,
   "workers": WorkersSkeleton,
 };
 

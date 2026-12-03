@@ -15,9 +15,11 @@ import { FormModal } from "@/components/ui/form-modal";
 import { WrappedDomain } from "@/components/ui/domain-text";
 import { Form, FormLabel } from "@/components/ui/form";
 import { DomainTypeFields } from "@/components/applications/domains/domain-type-fields";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 export function EditDomainDialog({ appId, domain, open, onOpenChange }) {
   const t = useTranslations("applications.domains");
+  const confirmVhost = useVhostGuard();
   const { pending: refreshing, refreshThen } = useRefresh();
 
   const form = useForm({
@@ -38,6 +40,7 @@ export function EditDomainDialog({ appId, domain, open, onOpenChange }) {
   const dropsTarget = domain?.type === "redirect" && type === "alias" && Boolean(domain?.redirect_to);
 
   async function onSubmit(values) {
+    if (!(await confirmVhost())) return;
     const body =
       values.type === "redirect"
         ? values

@@ -24,9 +24,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { DomainTypeFields } from "@/components/applications/domains/domain-type-fields";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 export function AddDomainDialog({ appId, open, onOpenChange, serverIp = null, certificate = null }) {
   const t = useTranslations("applications.domains");
+  const confirmVhost = useVhostGuard();
   const tForm = useTranslations("applications.form");
   const { pending: refreshing, refreshThen } = useRefresh();
 
@@ -42,6 +44,7 @@ export function AddDomainDialog({ appId, open, onOpenChange, serverIp = null, ce
   const suggestedDomain = isValidApplicationDomain(typedDomain) ? null : suggestApplicationDomain(typedDomain);
 
   async function onSubmit(values) {
+    if (!(await confirmVhost())) return;
     const body =
       values.type === "redirect"
         ? values

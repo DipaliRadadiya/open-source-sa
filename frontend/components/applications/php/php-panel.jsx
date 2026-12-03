@@ -68,6 +68,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { HoverHint } from "@/components/ui/hover-hint";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const UPLOAD_SIZES = ["8M", "32M", "64M", "128M", "256M", "512M"];
 const MEMORY_SIZES = ["128M", "256M", "512M", "1G"];
@@ -180,6 +181,7 @@ export function PhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", appl
 
 function SharedPhpState({ php, phpRange = null, siteTypeTitle = "", canManage, canManageCron, busy, onIsolate }) {
   const t = useTranslations("applications.php");
+  const confirmVhost = useVhostGuard();
   const tShared = useTranslations("applications.php.shared");
   const tIsolation = useTranslations("applications.php.isolation");
   const { refreshAndWait } = useRefresh();
@@ -197,6 +199,7 @@ function SharedPhpState({ php, phpRange = null, siteTypeTitle = "", canManage, c
     Boolean(phpRange) && Boolean(version) && !versionWithin(version, phpRange);
 
   async function saveVersion() {
+    if (!(await confirmVhost())) return;
     setSavingVersion(true);
     try {
       const saved = version;
@@ -328,6 +331,7 @@ function SharedPhpState({ php, phpRange = null, siteTypeTitle = "", canManage, c
 
 function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", applicationPath = "", timezones, canManage, canManageCron, saving, setSaving }) {
   const t = useTranslations("applications.php");
+  const confirmVhost = useVhostGuard();
   const tCommon = useTranslations("common");
   const router = useRouter();
   const { refreshAndWait } = useRefresh();
@@ -427,6 +431,8 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
   }
 
   async function save(values) {
+    // Only a version change rewrites the vhost; pool settings don't.
+    if (values.php_version && values.php_version !== php.php_version && !(await confirmVhost())) return;
     setSaving(true);
     setRejected(null);
     try {

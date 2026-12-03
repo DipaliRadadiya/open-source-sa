@@ -28,6 +28,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const ORDER = ["allow_all", "block_training", "block_agents", "block_all"];
 
@@ -295,6 +296,7 @@ export function BotBlockerSection({
   canManage,
 }) {
   const t = useTranslations("applications.botBlocker");
+  const confirmVhost = useVhostGuard();
   const tPending = useTranslations("applications.reloadPending");
   const { refreshAndWait } = useRefresh();
   const pending = useReloadPending(appId);
@@ -383,6 +385,7 @@ export function BotBlockerSection({
   }
 
   async function save() {
+    if (!(await confirmVhost())) return;
     setSaving(true);
     setRefused({ blocked: {}, allowed: {} });
     try {

@@ -30,9 +30,11 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 export function SecuritySection({ appId, application, domain, canManage }) {
   const t = useTranslations("applications.security");
+  const confirmVhost = useVhostGuard();
   const tPending = useTranslations("applications.reloadPending");
   const { name: brand } = useBranding();
   const { refreshAndWait } = useRefresh();
@@ -73,6 +75,7 @@ export function SecuritySection({ appId, application, domain, canManage }) {
   }
 
   async function onSubmit(values) {
+    if (!(await confirmVhost())) return;
     try {
       const payload = values.enabled
         ? { enabled: true, username: values.username.trim(), password: values.password }

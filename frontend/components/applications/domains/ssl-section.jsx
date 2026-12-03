@@ -37,6 +37,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { WrappedDomain } from "@/components/ui/domain-text";
 import { IssueCertDialog } from "@/components/applications/domains/issue-cert-dialog";
 import { VisitSiteLink } from "@/components/applications/visit-site-link";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const POLL_MS = 3000;
 const POLL_LIMIT = (10 * 60 * 1000) / POLL_MS;
@@ -82,6 +83,7 @@ export function SslSection({
   webServer = null,
 }) {
   const t = useTranslations("applications.domains");
+  const confirmVhost = useVhostGuard();
   const format = useFormatter();
   const asDate = (value) => {
     const when = parseApiDate(value);
@@ -143,6 +145,7 @@ export function SslSection({
   }, [polling, appId, router]);
 
   async function onToggleForceHttps(next) {
+    if (!(await confirmVhost())) return;
     setBusy(true);
     setSavingHttps(true);
     try {
@@ -158,6 +161,7 @@ export function SslSection({
   }
 
   async function confirmDelete() {
+    if (!(await confirmVhost())) return;
     setBusy(true);
     try {
       await deleteCertificate(appId);

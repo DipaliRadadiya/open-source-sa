@@ -24,6 +24,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const schema = z.object({
   web_root: z
@@ -36,6 +37,7 @@ const schema = z.object({
 
 export function WebRootDialog({ application, open, onOpenChange }) {
   const t = useTranslations("applications.webRoot");
+  const confirmVhost = useVhostGuard();
   const tPending = useTranslations("applications.reloadPending");
   const { refreshAndWait } = useRefresh();
   const [saving, setSaving] = useState(false);
@@ -67,6 +69,7 @@ export function WebRootDialog({ application, open, onOpenChange }) {
           return;
         }
       }
+      if (!(await confirmVhost())) return;
       await updateWebRoot(application.id, values.web_root);
       await refreshAndWait();
       if (stillPending(application.id)) toast.warning(tPending("stillPendingToast"));

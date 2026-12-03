@@ -139,6 +139,8 @@ export const applicationSchema = z.object({
   url: z.string().nullish(),
   // false: served over HTTPS but browsers warn (self-signed). null: not HTTPS or not known.
   certificate_trusted: z.boolean().nullish(),
+  // custom: the vhost was edited on Web Configuration; screens that rewrite it ask first.
+  web_config_mode: z.enum(["managed", "custom"]).catch("managed").nullish(),
   site_type: z.string(),
   site_type_title: z.string().nullish(),
   origin: z.object({

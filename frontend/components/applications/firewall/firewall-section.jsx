@@ -22,6 +22,7 @@ import { ChoiceField } from "@/components/ui/choice-field";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { RuleList } from "@/components/applications/firewall/rule-list";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const DESCRIBED_CATEGORIES = new Set([
   "query_string",
@@ -41,6 +42,7 @@ function sameList(a, b) {
 
 export function FirewallSection({ appId, application, categories: catalog, modes, canManage, detectCount = 0, detectFailed = false }) {
   const t = useTranslations("applications.firewall");
+  const confirmVhost = useVhostGuard();
   const tPending = useTranslations("applications.reloadPending");
   const { refreshAndWait } = useRefresh();
   const pending = useReloadPending(appId);
@@ -107,6 +109,7 @@ export function FirewallSection({ appId, application, categories: catalog, modes
   }
 
   async function save() {
+    if (!(await confirmVhost())) return;
     setSaving(true);
     // Never send []: the backend reads it as all six.
     const categories = active.length > 0 ? active : catalog.map((item) => item.value);

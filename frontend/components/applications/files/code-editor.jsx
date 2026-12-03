@@ -64,11 +64,11 @@ const consoleHighlight = HighlightStyle.define([
   { tag: tags.invalid, color: "var(--console-error)" },
 ]);
 
-export function CodeEditor({ filename, value, onChange, readOnly = false, className }) {
+export function CodeEditor({ filename, value, onChange, readOnly = false, className, extraExtensions = null, onCreateEditor }) {
   const language = useMemo(() => codeLanguageFor(filename), [filename]);
   const extensions = useMemo(
-    () => [consoleTheme, syntaxHighlighting(consoleHighlight), ...(language ? [language] : [])],
-    [language],
+    () => [consoleTheme, syntaxHighlighting(consoleHighlight), ...(language ? [language] : []), ...(extraExtensions ?? [])],
+    [language, extraExtensions],
   );
 
   return (
@@ -81,6 +81,7 @@ export function CodeEditor({ filename, value, onChange, readOnly = false, classN
       theme="none"
       basicSetup={{ highlightActiveLine: !readOnly, foldGutter: true }}
       className={className}
+      onCreateEditor={onCreateEditor}
     />
   );
 }

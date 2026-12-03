@@ -40,6 +40,7 @@ import {
 import { AddDomainDialog } from "@/components/applications/domains/add-domain-dialog";
 import { EditDomainDialog } from "@/components/applications/domains/edit-domain-dialog";
 import { FACT_LABEL } from "@/lib/theme/facts";
+import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
 
 const ADDRESS_SYNCED_TYPES = new Set([
   "wordpress", "akaunting", "craftcms", "mautic", "moodle",
@@ -93,6 +94,7 @@ export function DomainsSection({
   certificate = null,
 }) {
   const t = useTranslations("applications.domains");
+  const confirmVhost = useVhostGuard();
   const { pending: refreshing, refreshThen, refreshAndWait } = useRefresh();
 
   const [addOpen, setAddOpen] = useState(false);
@@ -135,6 +137,7 @@ export function DomainsSection({
   }
 
   async function confirmPromote() {
+    if (!(await confirmVhost())) return;
     setPending(true);
     try {
       await makePrimaryDomain(appId, promoteTarget.domain);
@@ -150,6 +153,7 @@ export function DomainsSection({
   }
 
   async function confirmDelete() {
+    if (!(await confirmVhost())) return;
     const target = deleteTarget.domain;
     setPending(true);
     try {
