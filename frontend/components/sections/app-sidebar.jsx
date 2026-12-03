@@ -5,12 +5,13 @@ import { useState } from "react";
 import { useLinkStatus } from "next/link";
 import { usePathname, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ChevronDown, ChevronsUpDown, Loader2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, ChevronsUpDown, Loader2 } from "lucide-react";
 import { SiteTypeLogo } from "@/components/applications/site-type-logo";
 import { cn } from "@/lib/utils";
 import {
   groupNavItems,
-  COLLAPSED_GROUPS,
+  OPEN_GROUP,
+  GROUP_ICONS,
   SIDEBAR_GROUPS_COOKIE,
   navTitle,
   isNavBuilt,
@@ -36,7 +37,6 @@ import {
   SidebarContent,
   SidebarHeader,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -96,6 +96,13 @@ function PendingNavIcon({ name }) {
   const { pending } = useLinkStatus();
 
   return pending ? <Loader2 className="size-4 animate-spin" /> : <NavIcon name={name} />;
+}
+
+// A nested link has no icon to swap for the spinner, so it shows one at the end while loading.
+function PendingDot() {
+  const { pending } = useLinkStatus();
+
+  return pending ? <Loader2 className="ms-auto size-3.5 animate-spin" /> : null;
 }
 
 export function AppSidebar({ items, initialGroups = {} }) {
@@ -223,55 +230,63 @@ export function AppSidebar({ items, initialGroups = {} }) {
         {pendingApplication ? <PendingMenu /> : null}
         {pendingApplication ? null : groups.map((group) => {
           const title = groupTitle(group);
+          const holdsActive = group.items.includes(activeItem);
           const open =
             iconOnly ||
             !title ||
-            (toggled[`${currentPanel}:${group.key}`] ??
-              (!COLLAPSED_GROUPS.has(group.key) || group.items.includes(activeItem)));
+            (toggled[`${currentPanel}:${group.key}`] ?? (OPEN_GROUP[currentPanel] === group.key || holdsActive));
+          // A titled group is a nav row of its own (icon, name, chevron) with its links indented under it.
+          const nested = Boolean(title) && !iconOnly;
+          const links = group.items.map((item) => {
+            const built = isNavBuilt(currentPanel, item.url);
+            const active = item === activeItem;
+            const icon = nested ? null : built ? <PendingNavIcon name={item.icon} /> : <NavIcon name={item.icon} />;
+
+            if (!built) {
+              return (
+                <SidebarMenuItem key={`${item.name}-${item.href}`}>
+                  <MobileNavLink item={item} built={false} active={active}>
+                    {icon}
+                    <span>{navTitle(item, t)}</span>
+                  </MobileNavLink>
+                </SidebarMenuItem>
+              )
+            }
+
+            return (
+              <SidebarMenuItem key={`${item.name}-${item.href}`}>
+                <MobileNavLink item={item} built active={active}>
+                  <Link href={item.href} prefetch={false}>
+                    {icon}
+                    <span>{navTitle(item, t)}</span>
+                    {nested ? <PendingDot /> : null}
+                  </Link>
+                </MobileNavLink>
+              </SidebarMenuItem>
+            );
+          });
           return (
-          <SidebarGroup key={group.key} className="py-1">
-            {title ? (
-              <SidebarGroupLabel asChild className="text-[13px] font-semibold text-muted-foreground hover:text-foreground">
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => toggle(`${currentPanel}:${group.key}`, !open)}
-                  className="w-full justify-between"
-                >
-                  {title}
-                  <ChevronDown className={cn("transition-transform", !open && "-rotate-90")} aria-hidden />
-                </button>
-              </SidebarGroupLabel>
+          <SidebarGroup key={group.key} className={nested ? "py-0.5" : "py-1"}>
+            {nested ? (
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggle(`${currentPanel}:${group.key}`, !open)}
+                    className={cn(NAV_ITEM_CLASS, holdsActive && !open && "text-sidebar-foreground")}
+                  >
+                    <NavIcon name={GROUP_ICONS[group.key] ?? (/integration/i.test(group.key) ? "plug-zap" : (group.items[0]?.icon ?? "folder"))} />
+                    <span className="flex-1">{title}</span>
+                    <ChevronRight className={cn("ms-auto size-4! transition-transform", open && "rotate-90")} aria-hidden />
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
             ) : null}
             {open ? (
-            <SidebarMenu className="gap-0.5">
-              {group.items.map((item) => {
-                const built = isNavBuilt(currentPanel, item.url);
-                const active = item === activeItem;
-
-                if (!built) {
-                  return (
-                    <SidebarMenuItem key={`${item.name}-${item.href}`}>
-                      <MobileNavLink item={item} built={false} active={active}>
-                        <NavIcon name={item.icon} />
-                        <span>{navTitle(item, t)}</span>
-                      </MobileNavLink>
-                    </SidebarMenuItem>
-                  )
-                }
-
-                return (
-                  <SidebarMenuItem key={`${item.name}-${item.href}`}>
-                    <MobileNavLink item={item} built active={active}>
-                      <Link href={item.href} prefetch={false}>
-                        <PendingNavIcon name={item.icon} />
-                        <span>{navTitle(item, t)}</span>
-                      </Link>
-                    </MobileNavLink>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
+              <SidebarMenu className={nested ? "ms-[1.15rem] mt-0.5 gap-0.5 border-l border-sidebar-border ps-2" : "gap-0.5"}>
+                {links}
+              </SidebarMenu>
             ) : null}
           </SidebarGroup>
           );

@@ -93,9 +93,9 @@ export function navTitle(item, t) {
 const GROUP_OF = {
   dashboard: "",
   application: "",
-  database: "data",
-  backup: "data",
-  cronjob: "data",
+  database: "",
+  backup: "",
+  cronjob: "",
   firewall: "security",
   fail2ban: "security",
   system_user: "security",
@@ -109,12 +109,12 @@ const GROUP_OF = {
   activity_log: "server",
   setting: "server",
   app_dashboard: "",
-  app_domain: "website",
-  app_deployment: "website",
-  app_container: "website",
-  app_compose: "website",
-  app_file: "website",
-  app_log: "website",
+  app_domain: "",
+  app_deployment: "",
+  app_container: "",
+  app_compose: "",
+  app_file: "",
+  app_log: "",
   app_backup: "copies",
   app_staging: "copies",
   app_clone: "copies",
@@ -128,7 +128,17 @@ const GROUP_OF = {
   app_web_config: "configuration",
 };
 
-export const COLLAPSED_GROUPS = new Set(["software"]);
+// One group opens by default per panel; the others stay closed until used (or holding the open page).
+export const OPEN_GROUP = { server: "security", application: "copies" };
+
+export const GROUP_ICONS = {
+  security: "shield-check",
+  software: "package",
+  server: "server-cog",
+  copies: "copy",
+  protection: "shield-check",
+  configuration: "sliders-horizontal",
+};
 
 export const SIDEBAR_GROUPS_COOKIE = "sidebar_groups";
 

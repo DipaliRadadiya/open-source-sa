@@ -29,11 +29,14 @@ import {
   LayoutDashboard,
   Lock,
   LogIn,
+  Package,
   PlugZap,
   RefreshCw,
   ScrollText,
   Settings,
   Settings2,
+  ServerCog,
+  SlidersHorizontal,
   Shield,
   ShieldCheck,
   Stethoscope,
@@ -42,6 +45,9 @@ import {
 } from "lucide-react";
 
 const ICONS = {
+  package: Package,
+  "server-cog": ServerCog,
+  "sliders-horizontal": SlidersHorizontal,
   "app-window": AppWindow,
   archive: Archive,
   "arrow-up-circle": ArrowUpCircle,
