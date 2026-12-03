@@ -3375,6 +3375,7 @@
       "takingLonger": "Está demorando mais que o normal. Bancos de dados grandes podem levar alguns minutos.",
       "loadFailed": "Não foi possível carregar as exportações.",
       "importSafety": "Backup automático antes da importação",
+      "by": "por {user}",
       "showAll": "Mostrar todas ({count})",
       "showLess": "Mostrar menos"
     },

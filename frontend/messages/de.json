@@ -3375,6 +3375,7 @@
       "takingLonger": "Das dauert länger als üblich. Große Datenbanken können einige Minuten brauchen.",
       "loadFailed": "Die Exporte konnten nicht geladen werden.",
       "importSafety": "Automatische Sicherung vor dem Import",
+      "by": "von {user}",
       "showAll": "Alle anzeigen ({count})",
       "showLess": "Weniger anzeigen"
     },

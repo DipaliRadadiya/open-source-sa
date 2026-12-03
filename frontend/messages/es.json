@@ -3375,6 +3375,7 @@
       "takingLonger": "Esto está tardando más de lo habitual. Las bases de datos grandes pueden tardar unos minutos.",
       "loadFailed": "No pudimos cargar las exportaciones.",
       "importSafety": "Copia automática antes de importar",
+      "by": "por {user}",
       "showAll": "Mostrar todas ({count})",
       "showLess": "Mostrar menos"
     },

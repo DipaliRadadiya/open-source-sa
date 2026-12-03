@@ -3375,6 +3375,7 @@
       "takingLonger": "Cela prend plus de temps que d'habitude. Les bases volumineuses peuvent prendre quelques minutes.",
       "loadFailed": "Impossible de charger les exports.",
       "importSafety": "Sauvegarde automatique avant importation",
+      "by": "par {user}",
       "showAll": "Tout afficher ({count})",
       "showLess": "Afficher moins"
     },

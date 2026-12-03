@@ -293,14 +293,9 @@ function ExportRow({ row, canManage, onDelete, slow = false }) {
             {running ? <Loader2 className="size-3 animate-spin" /> : null}
             {t(`status.${row.status}`)}
           </Badge>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help text-sm text-muted-foreground underline decoration-dotted underline-offset-4">
-                {row.finished_at_human ?? row.created_at_human}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{row.finished_at ?? row.created_at}</TooltipContent>
-          </Tooltip>
+          {row.file ? (
+            <span className="min-w-0 font-mono text-sm break-all">{row.file}</span>
+          ) : null}
           {row.size_human ? (
             <span className="text-sm tabular-nums text-muted-foreground">
               <SizeText value={row.size_human} />
@@ -312,6 +307,18 @@ function ExportRow({ row, canManage, onDelete, slow = false }) {
             </Badge>
           ) : null}
         </div>
+
+        <p className="text-xs text-muted-foreground">
+          {row.requested_by ? `${t("by", { user: row.requested_by.username })} · ` : null}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help underline decoration-dotted underline-offset-4">
+                {row.finished_at_human ?? row.created_at_human}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{row.finished_at ?? row.created_at}</TooltipContent>
+          </Tooltip>
+        </p>
 
         {running && slow ? (
           <p className="text-xs text-muted-foreground">{t("takingLonger")}</p>
