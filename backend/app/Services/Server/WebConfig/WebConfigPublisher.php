@@ -186,7 +186,14 @@ class WebConfigPublisher
             }
         }
 
-        $refusals = $this->guard->refusals($application, $files, [...array_values($this->files->generated($application)), ...$trusted]);
+        // Only what a person adds is checked: lines the panel would write, lines already live on this
+        // server (a v7 vhost's older lines; refusing them would block every small edit and protect
+        // nothing, they already run), and on restore a panel-written version's own lines.
+        $refusals = $this->guard->refusals($application, $files, [
+            ...array_values($this->files->generated($application)),
+            ...array_values($current),
+            ...$trusted,
+        ]);
 
         if ($refusals !== []) {
             throw ValidationException::withMessages([

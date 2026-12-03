@@ -233,6 +233,15 @@ describe('the directive guard', function () {
         'scripting' => ['content_by_lua_block { os.execute("id") }', 'scripting'],
     ]);
 
+    it('does not refuse a line that is already live (a v7 vhost\'s older lines)', function () {
+        // On disk before the editor ever saw it, e.g. from v7: editing something else must not
+        // demand it be removed first.
+        $this->disk[$this->main] = "server {\n    listen 80;\n    include /etc/nginx/v7-extra.conf;\n}\n";
+
+        $this->actingAs($this->admin)->putJson(wcUrl(), wcFiles("server {\n    listen 80;\n    include /etc/nginx/v7-extra.conf;\n    client_max_body_size 64M;\n}\n"))
+            ->assertOk();
+    });
+
     it('allows ordinary rules and paths inside the site', function (string $line) {
         $this->actingAs($this->admin)->putJson(wcUrl(), wcFiles("server {\n    listen 80;\n    {$line}\n}\n"))->assertOk();
     })->with([
