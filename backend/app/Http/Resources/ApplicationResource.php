@@ -45,6 +45,10 @@ class ApplicationResource extends JsonResource
             // Same meaning as the certificate's own `trusted`, for lists that only have the site:
             // false = served over HTTPS but browsers warn (self-signed, untrusted upload), null = no
             // certificate serving, or not known.
+            // Web Configuration: `custom` once a user edited the vhost by hand. A change on another
+            // screen that rewrites the vhost (domain, SSL, web root, PHP) replaces it with the panel's
+            // version, so the screen asks first; the custom version stays in History.
+            'web_config_mode' => $this->resource->webConfiguration?->mode ?? 'managed',
             'certificate_trusted' => $this->resource->scheme() === 'https'
                 ? $this->resource->certificate?->trustedByBrowsers()
                 : null,

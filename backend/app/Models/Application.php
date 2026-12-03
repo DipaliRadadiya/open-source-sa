@@ -442,6 +442,17 @@ class Application extends Model
         return $this->hasMany(Database::class);
     }
 
+    /** Whether the vhost is the panel's or a user's edit (Web Configuration). No row = managed. */
+    public function webConfiguration(): HasOne
+    {
+        return $this->hasOne(WebConfiguration::class);
+    }
+
+    public function hasCustomVhost(): bool
+    {
+        return $this->webConfiguration?->mode === WebConfiguration::CUSTOM;
+    }
+
     public function certificate(): HasOne
     {
         return $this->hasOne(Certificate::class);

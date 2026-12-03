@@ -45,6 +45,8 @@ abstract class AbstractSiteType implements SiteType
             'app_firewall',
             'app_bot_blocker',
             'app_fail2ban',
+            // Every site has a vhost of its own (a container site's is the proxy in front of it).
+            'app_web_config',
         ];
 
         // Cloning copies the served files; a database-backed type needs its own recipe on

@@ -39,6 +39,7 @@ return [
     'app_security' => 'Password Protection',
     'app_firewall' => 'Web Firewall',
     'app_bot_blocker' => 'AI Bot Blocker',
+    'app_web_config' => 'Web Configuration',
     'app_fail2ban' => 'Fail2ban',
     'app_staging' => 'Staging Area',
     'app_clone' => 'Application Clone',

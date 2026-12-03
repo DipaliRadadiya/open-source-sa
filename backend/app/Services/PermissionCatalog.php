@@ -106,6 +106,10 @@ class PermissionCatalog
             // NAME would revoke this screen from every existing role.
             ['name' => 'app_firewall', 'title' => 'Web Firewall', 'icon' => 'shield', 'url' => '/firewall'],
             ['name' => 'app_bot_blocker', 'title' => 'AI Bot Blocker', 'icon' => 'bot', 'url' => '/bot-blocker'],
+            // The site's own vhost, edited by hand, with every version kept. Its own permission and
+            // not granted to any role but Administrator by default: web server config runs as root,
+            // so editing it is server-administrator power (DirectiveGuard is a seatbelt, not a sandbox).
+            ['name' => 'app_web_config', 'title' => 'Web Configuration', 'icon' => 'file-cog', 'url' => '/web-config'],
             ['name' => 'app_fail2ban', 'title' => 'Fail2ban', 'icon' => 'ban', 'url' => '/fail2ban'],
             ['name' => 'app_staging', 'title' => 'Staging Area', 'icon' => 'flask-conical', 'url' => '/staging'],
             ['name' => 'app_clone', 'title' => 'Application Clone', 'icon' => 'copy', 'url' => '/clone'],

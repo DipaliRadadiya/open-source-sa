@@ -14,7 +14,7 @@ it('creates the Administrator system role with every permission, idempotently', 
     expect($admin)->toHaveCount(1);
     expect($admin->first()->is_system)->toBeTrue();
     // holds every permission at both levels, view+manage
-    expect($admin->first()->permissions()->count())->toBe(38);
+    expect($admin->first()->permissions()->count())->toBe(39);
     foreach ($admin->first()->permissions as $permission) {
         expect((bool) $permission->pivot->view)->toBeTrue();
         expect((bool) $permission->pivot->manage)->toBeTrue();
@@ -24,9 +24,9 @@ it('creates the Administrator system role with every permission, idempotently', 
 it('seeds the server and application permission items in order', function () {
     $this->seed(PermissionSeeder::class);
 
-    expect(Permission::count())->toBe(38);
+    expect(Permission::count())->toBe(39);
     expect(Permission::where('level', 'server')->count())->toBe(20);
-    expect(Permission::where('level', 'application')->count())->toBe(18);
+    expect(Permission::where('level', 'application')->count())->toBe(19);
 
     $server = Permission::where('level', 'server')->orderBy('order');
     expect($server->pluck('name')->first())->toBe('dashboard');
@@ -179,7 +179,7 @@ it('filters the check endpoint by level', function () {
     $this->withHeader('Authorization', "Bearer {$token}")
         ->getJson('/api/permissions/check?level=application')
         ->assertOk()
-        ->assertJsonCount(18, 'permissions')
+        ->assertJsonCount(19, 'permissions')
         ->assertJsonPath('permissions.0.name', 'app_dashboard');
 });
 

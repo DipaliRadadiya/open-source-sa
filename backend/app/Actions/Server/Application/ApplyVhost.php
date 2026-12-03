@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\ManagedFile;
 use App\Services\Server\ServerOpsResult;
+use App\Services\Server\WebConfig\WebConfigHistory;
 use App\Services\Server\WebServers\WebServerManager;
 
 /**
@@ -44,7 +45,12 @@ class ApplyVhost
             $previous[$path] = $this->files->get($path, $context);
         }
 
-        $written = $driver->apply($application->load('domains'), $documentRoot);
+        // Web Configuration: an SSH edit of a custom vhost is kept before it is replaced, and the
+        // panel's version is recorded only once it is live (not when a refused one was written).
+        $history = app(WebConfigHistory::class);
+        $history->beforePanelWrite($application);
+
+        $written = $history->quietly(fn () => $driver->apply($application->load('domains'), $documentRoot));
 
         if ($written->failed()) {
             throw new ProvisioningFailedException('write_config', $written->reference);
@@ -63,6 +69,8 @@ class ApplyVhost
         if ($reload->failed()) {
             throw new ProvisioningFailedException('reload', $reload->reference);
         }
+
+        $history->recordPanelWrite($application);
     }
 
     /**

@@ -39,6 +39,7 @@ return [
     'app_security' => 'Protection par mot de passe',
     'app_firewall' => 'Pare-feu web',
     'app_bot_blocker' => 'Bloqueur de robots IA',
+    'app_web_config' => 'Configuration web',
     'app_fail2ban' => 'Fail2ban',
     'app_staging' => 'Zone de préproduction',
     'app_clone' => 'Cloner l\'application',

@@ -1740,6 +1740,30 @@ If URL/vhost transition fails, the previous certificate status, canonical URL, a
 
 ---
 
+## Application — Web Configuration (vhost editor)
+**Permission:** `app_web_config` (view to read, manage to change). Added 2026-12-03. **No role but Administrator has it by default**: web server configuration is read as root, so editing it is server-administrator power. Not offered on Docker (container) sites in this first version.
+
+The application's own vhost files only, never a shared server file: nginx/Apache `{site}.conf` plus the HTTPS file that exists (`{site}-le-ssl.conf` or `{site}-ssl.conf`); OpenLiteSpeed the site's `vhconf.conf`. The rule files in the site's `conf` folder (bot blocker, 8G, Force HTTPS) are not part of it. A `path` in a request is only compared with that set; anything else is a `422` on `files`.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/applications/{id}/web-config` | The files on disk now + `default_files` (what Reset would write). Opening it records the first version, or a version `outside` when the files changed since the last one (an SSH edit). `409` when the files cannot be read. |
+| POST | `/applications/{id}/web-config/test` | Body `{"files": [{"path", "contents"}]}`. Puts the text in place, runs the web server's config test, puts the old text back. Nothing is reloaded. `{"test": {"ok": bool, "output": "…the test's own lines…"}}` |
+| PUT | `/applications/{id}/web-config` | Same body. Test, then save and reload. The site becomes `custom`. Refused test: `422` with `errors.files` and `errors.test_output` (nothing changed). Failed reload: the previous text is put back and reloaded, `500` with a reference. |
+| POST | `/applications/{id}/web-config/reset` | Back to the panel's vhost from the current settings (same test first). The site becomes `managed`; the custom version stays in History. |
+| GET | `/applications/{id}/web-config/revisions` | Every version, newest first: `id`, `source`, `source_title`, `mode`, `current`, `restored_from_id`, `user`, `file_names`, `created_at`. |
+| GET | `/applications/{id}/web-config/revisions/{rev}` | One version with its `files`. |
+| POST | `/applications/{id}/web-config/revisions/{rev}/restore` | Tests and applies that version again, recorded as a new version (`source: restore`). Only files the site still has (a version from before a certificate change keeps only its main file); none left → `422`. |
+| DELETE | `/applications/{id}/web-config/revisions/{rev}` | Deletes a saved version, never the live file. The current version: `422`. |
+
+`source`: `user` (saved in the editor) · `restore` · `reset` · `panel` (another screen rewrote the vhost: domain, SSL, web root, PHP, …) · `outside` (changed without the panel) · `initial`. Newest 50 kept per application (`SERVER_WEB_CONFIG_HISTORY_LIMIT`).
+
+**Refused lines** (`422` on `files`, one sentence per line with file and line number). Only lines that differ from what the panel itself would write are checked, so the default vhost always passes: loading modules (`load_module`, `LoadModule`), including other files, embedded scripting (Lua/Perl/njs), piped logs, log files outside the site's log folder or home, `root`/`alias`/`DocumentRoot`/`Directory`/`vhRoot`/`docRoot` outside the site's home, the web server's temp paths, FastCGI/proxy sockets (`unix:`), `PHP_VALUE`/`PHP_ADMIN_VALUE`/`php_admin_*`, certificates outside `/etc/letsencrypt` and `/etc/ssl`, and on OpenLiteSpeed `path`/`cmd`/`extUser`/`setUIDMode` and similar. A seatbelt, not a sandbox.
+
+**Custom vs managed.** `custom` sites are left as edited by `sites:resync` and both panel updaters (their conf-folder rules are still kept current). A change on another screen that rewrites the vhost (domain, SSL, web root, PHP, password protection, …) **replaces** a custom vhost with the panel's version and makes the site `managed` again; the custom version stays in History. The application resource carries `web_config_mode` (`managed` | `custom`) so those screens can ask first.
+
+---
+
 ## Application — Deployment
 
 ### GET `/applications/{application}/deployments`

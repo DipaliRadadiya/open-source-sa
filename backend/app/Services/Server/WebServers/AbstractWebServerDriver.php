@@ -21,6 +21,7 @@ use App\Services\Server\Php\PoolManager;
 use App\Services\Server\ServerAddresses;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
+use App\Services\Server\WebConfig\WebConfigHistory;
 use Illuminate\Support\Facades\View;
 
 abstract class AbstractWebServerDriver implements WebServerDriver
@@ -42,6 +43,21 @@ abstract class AbstractWebServerDriver implements WebServerDriver
      * exist is removed, link first, so the web server never reads a link to nothing.
      */
     public function apply(Application $application, string $documentRoot): ServerOpsResult
+    {
+        // Web Configuration: keep an SSH edit of a custom vhost before the panel writes over it.
+        app(WebConfigHistory::class)->beforePanelWrite($application);
+
+        $result = $this->writeConfigFiles($application, $documentRoot);
+
+        // And record what the panel wrote, as a version of its own.
+        if ($result->ok) {
+            app(WebConfigHistory::class)->recordPanelWrite($application);
+        }
+
+        return $result;
+    }
+
+    protected function writeConfigFiles(Application $application, string $documentRoot): ServerOpsResult
     {
         $fallback = $this->ensureTlsFallback($application);
 
