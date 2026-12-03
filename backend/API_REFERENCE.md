@@ -541,9 +541,14 @@ Backups, restores, clones, staging runs, deployments, application installs, cont
    "subject": {"type": "application", "id": 3, "name": "Shop"},
    "step": "swap_files", "reference": "8c1f…", "user_id": 1,
    "created_at": "20-10-2026 14:02:11", "started_at": "20-10-2026 14:02:12",
-   "finished_at": null, "finished_at_human": null}
+   "finished_at": null, "finished_at_human": null,
+   "queue_position": null, "waiting_for": null},
+  {"kind": "application_install", "id": 41, "state": "waiting", "status": "queued",
+   "subject": {"type": "application", "id": 9, "name": "phpMyAdmin"}, "…": "…",
+   "queue_position": 2,
+   "waiting_for": {"kind": "restore", "subject": {"type": "application", "id": 3, "name": "Shop"}, "started_at": "20-10-2026 14:02:12"}}
  ],
- "meta": {"running": 1, "hours": 24}}
+ "meta": {"running": 2, "hours": 24}}
 ```
 
 - **`state`** is one word for every kind: `waiting` | `running` | `done` | `failed`. **`status`** is the kind's own word (`verified`, `completed`, `succeeded`, `ready`, …) for display. A staging run or a container redeploy whose worker died reads `failed`.
@@ -554,6 +559,7 @@ Backups, restores, clones, staging runs, deployments, application installs, cont
 - **`step`**: the current step where the kind records one (restore, clone, import, install, panel update), the failed step for a deployment, `push`/`pull` for a staging run; else `null`.
 - **Who sees what:** each kind needs the permission its own screen needs — `backup` (backups, restores), `app_clone`, `app_staging`, `app_deployment`, `application` (application installs), `app_container` (container redeploys), `database` (imports, exports), `php` / `node` (installs), `sync`, `setting` (security updates); panel updates are administrators only.
 - `meta.running` counts the `waiting` + `running` rows in the answer.
+- **`queue_position`** and **`waiting_for`** (2026-12-03): the panel has one queue worker on purpose, so a job waits for everything asked for before it. On a row waiting for the worker, `queue_position` is its place in line (1 = next), counted over every kind, including ones this user cannot see, and `waiting_for` is what the worker is busy with: `{"kind", "subject", "started_at"}`, with `subject: null` when the user's role cannot see that kind, or `null` when nothing the list knows of is running. Both are `null` on every other row, and the panel update never stands in line (it runs in its own unit). The place follows the order jobs were asked for and is approximate: a certificate goes to the priority queue and can pass, and work this list does not show (a database engine install) can hold the worker without being named. A PHP/Node install now reads `waiting` until the worker picks it up (it read `running` from the moment it was asked for).
 
 ---
 

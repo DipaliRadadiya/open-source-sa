@@ -49,7 +49,8 @@ it('lists every kind of job with one state word for all of them', function () {
     Deployment::create(['application_id' => $this->site->id, 'trigger' => 'manual', 'status' => 'queued', 'branch' => 'main']);
     $db = Database::create(['name' => 'ledger', 'engine' => 'mysql']);
     DatabaseExport::create(['database_id' => $db->id, 'database_name' => 'ledger', 'engine' => 'mysql', 'status' => 'failed']);
-    RuntimeInstall::create(['runtime' => 'php', 'version' => '8.3', 'extension' => '', 'status' => 'installing', 'started_at' => now()]);
+    // Picked up by the worker: until then an install is waiting in line (OperationsQueueLineTest).
+    RuntimeInstall::create(['runtime' => 'php', 'version' => '8.3', 'extension' => '', 'status' => 'installing', 'started_at' => now(), 'picked_up_at' => now()]);
     PanelUpdate::create(['status' => 'succeeded', 'rolled_back' => false, 'dry_run' => false]);
 
     $ops = collect(operations($this->admin)['operations'])->keyBy('kind');

@@ -40,6 +40,15 @@ class OperationFeed
 
     public const LIMIT = 100;
 
+    /**
+     * Statuses that mean "in the queue, not started". `uploading` also reads as waiting, but it is
+     * the user's own upload, not a place in line.
+     */
+    private const IN_LINE = ['pending', 'queued'];
+
+    /** Kinds the panel's queue worker does not run (the panel update runs in its own unit). */
+    private const OFF_WORKER = ['panel_update'];
+
     private const STATE = [
         'pending' => 'waiting', 'queued' => 'waiting', 'uploading' => 'waiting',
         'running' => 'running', 'verifying' => 'running', 'installing' => 'running', 'removing' => 'running',
@@ -79,8 +88,77 @@ class OperationFeed
             })
             ->sortByDesc('created_at_sort')
             ->take(self::LIMIT)
-            ->map(fn (array $row) => collect($row)->except('created_at_sort')->all())
+            ->pipe(fn (Collection $rows) => $this->withPlaceInLine($user, $rows))
+            ->map(fn (array $row) => collect($row)->except(['created_at_sort', 'started_at_sort', 'line_key'])->all())
             ->values();
+    }
+
+    /**
+     * Where each waiting job is in line, and what the worker is busy with.
+     *
+     * There is one queue worker on purpose (QueueWorker), so a job waits for everything queued
+     * before it. The list said only "waiting"; a 6-minute n8n install left a phpMyAdmin install
+     * looking stuck. Counted over every kind, including ones this user cannot see, since those
+     * hold the line too; but a job the user cannot see is never named.
+     *
+     * The place is by the order jobs were asked for. It is approximate: a certificate goes to the
+     * priority queue and can pass, and work outside this list (a database engine install) can
+     * hold the worker without being named.
+     *
+     * @param  Collection<int, array<string, mixed>>  $rows
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function withPlaceInLine(User $user, Collection $rows): Collection
+    {
+        $blank = ['queue_position' => null, 'waiting_for' => null];
+
+        if (! $rows->contains(fn (array $row) => $row['line_key'] !== null)) {
+            return $rows->map(fn (array $row) => $row + $blank);
+        }
+
+        $line = collect();
+        $busy = collect();
+
+        foreach ($this->kinds() as $kind) {
+            if (in_array($kind['kind'], self::OFF_WORKER, true)) {
+                continue;
+            }
+
+            $query = $kind['model']::query()->with($kind['with'] ?? []);
+
+            if (isset($kind['scope'])) {
+                $kind['scope']($query);
+            }
+
+            $running = array_keys(array_filter(self::STATE, fn ($state) => $state === 'running'));
+
+            foreach ($query->whereIn('status', [...self::IN_LINE, ...$running])->get() as $model) {
+                $row = $this->row($kind, $model);
+
+                if ($row['line_key'] !== null) {
+                    $line->push($row);
+                } elseif ($row['state'] === 'running') {
+                    $busy->push($row + ['allowed' => $this->allowed($user, $kind['permission'])]);
+                }
+            }
+        }
+
+        $place = $line->sortBy([['created_at_sort', 'asc'], ['line_key', 'asc']])
+            ->values()
+            ->mapWithKeys(fn (array $row, int $index) => [$row['line_key'] => $index + 1]);
+
+        // The longest-running one is what the worker is on; any others are leftovers of a stopped worker.
+        $current = $busy->sortBy(fn (array $row) => $row['started_at_sort'] ?? PHP_INT_MAX)->first();
+        $waitingFor = $current === null ? null : [
+            'kind' => $current['kind'],
+            'subject' => $current['allowed'] ? $current['subject'] : null,
+            'started_at' => $current['started_at'],
+        ];
+
+        return $rows->map(fn (array $row) => $row['line_key'] === null ? $row + $blank : $row + [
+            'queue_position' => $place[$row['line_key']] ?? null,
+            'waiting_for' => $waitingFor,
+        ]);
     }
 
     /** @param array<string, mixed> $kind */
@@ -93,6 +171,15 @@ class OperationFeed
         // install's is closed with its site by StrandedProvisioning.
         if (($row instanceof StagingRun || $row instanceof ApplicationRun) && $row->isStranded()) {
             $state = 'failed';
+        }
+
+        // A PHP or Node install is `installing` from the moment it is asked for; only
+        // `picked_up_at` says the worker has started it. Until then it is waiting in line.
+        $queued = in_array($status, self::IN_LINE, true)
+            || ($row instanceof RuntimeInstall && $row->isQueued());
+
+        if ($row instanceof RuntimeInstall && $row->isQueued()) {
+            $state = 'waiting';
         }
 
         return [
@@ -109,6 +196,11 @@ class OperationFeed
             'finished_at' => $row->finished_at?->format('d-m-Y H:i:s'),
             'finished_at_human' => $row->finished_at?->diffForHumans(),
             'created_at_sort' => $row->created_at?->getTimestamp() ?? 0,
+            'started_at_sort' => $row->started_at?->getTimestamp(),
+            // Set for a job waiting for the queue worker; see withPlaceInLine().
+            'line_key' => $state === 'waiting' && $queued && ! in_array($kind['kind'], self::OFF_WORKER, true)
+                ? $row::class.':'.$row->getKey()
+                : null,
         ];
     }
 
