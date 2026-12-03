@@ -1546,6 +1546,8 @@
     "tailReconnecting": "Переподключение",
     "tailResume": "Остановлено — продолжить",
     "lastWritten": "Последняя запись {time}",
+    "lastWrittenActive": "Активен: запись {ago}",
+    "activeLegend": "Запись за последние 5 минут",
     "railSummary": "{total} источников",
     "railSummaryLocked": "{total} источников · {locked} требуют повышенных прав",
     "severity": {

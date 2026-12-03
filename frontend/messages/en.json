@@ -1546,6 +1546,8 @@
     "tailReconnecting": "Reconnecting",
     "tailResume": "Tail stopped — resume",
     "lastWritten": "Last written {time}",
+    "lastWrittenActive": "Active: written {ago}",
+    "activeLegend": "Written in the last 5 minutes",
     "railSummary": "{total} sources",
     "railSummaryLocked": "{total} sources · {locked} need elevated access",
     "severity": {

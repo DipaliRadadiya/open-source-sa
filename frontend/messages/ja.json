@@ -1546,6 +1546,8 @@
     "tailReconnecting": "再接続中",
     "tailResume": " tail が停止しました — 再開",
     "lastWritten": "最終更新 {time}",
+    "lastWrittenActive": "アクティブ: {ago}に書き込み",
+    "activeLegend": "直近 5 分以内に書き込みあり",
     "railSummary": "{total} ソース",
     "railSummaryLocked": "{total} ソース · {locked} 件は高い権限が必要",
     "severity": {

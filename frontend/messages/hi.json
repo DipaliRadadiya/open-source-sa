@@ -1546,6 +1546,8 @@
     "tailReconnecting": "पुनः कनेक्ट हो रहा है",
     "tailResume": "टेल रुक गया — फिर शुरू करें",
     "lastWritten": "अंतिम लेखन {time}",
+    "lastWrittenActive": "सक्रिय: {ago} लिखा गया",
+    "activeLegend": "पिछले 5 मिनट में लिखा गया",
     "railSummary": "{total} स्रोत",
     "railSummaryLocked": "{total} स्रोत · {locked} को उच्च अनुमति चाहिए",
     "severity": {

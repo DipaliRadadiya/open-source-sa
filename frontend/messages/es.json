@@ -1546,6 +1546,8 @@
     "tailReconnecting": "Reconectando",
     "tailResume": "Seguimiento detenido: reanudar",
     "lastWritten": "Última escritura {time}",
+    "lastWrittenActive": "Activo: escrito {ago}",
+    "activeLegend": "Escrito en los últimos 5 minutos",
     "railSummary": "{total} orígenes",
     "railSummaryLocked": "{total} orígenes · {locked} necesitan acceso elevado",
     "severity": {

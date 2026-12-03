@@ -99,6 +99,7 @@ export function LogSourceList({ sources, selected, onSelect, now }) {
                       size={formatBytes(source.size, format)}
                       modified={parseModified(source.modified)}
                       active={isRecentlyActive(source.modified, now)}
+                      now={now}
                       format={format}
                       t={t}
                     />
@@ -110,19 +111,30 @@ export function LogSourceList({ sources, selected, onSelect, now }) {
         })}
         </div>
 
-        <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">
-          {lockedCount > 0
-            ? t("railSummaryLocked", { total: sources.length, locked: lockedCount })
-            : t("railSummary", { total: sources.length })}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-4 py-2.5 text-xs text-muted-foreground">
+          <span>
+            {lockedCount > 0
+              ? t("railSummaryLocked", { total: sources.length, locked: lockedCount })
+              : t("railSummary", { total: sources.length })}
+          </span>
+          {/* The dot is only explained when one is on screen. */}
+          {sources.some((source) => source.readable && isRecentlyActive(source.modified, now)) ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
+              {t("activeLegend")}
+            </span>
+          ) : null}
         </div>
       </nav>
     </>
   );
 }
 
-function SourceButton({ source, selected, onSelect, size, modified, active, format, t }) {
+function SourceButton({ source, selected, onSelect, size, modified, active, now, format, t }) {
   const writtenAt = modified
-    ? format.dateTime(modified, { dateStyle: "medium", timeStyle: "short" })
+    ? active
+      ? t("lastWrittenActive", { ago: format.relativeTime(modified, now) })
+      : t("lastWritten", { time: format.dateTime(modified, { dateStyle: "medium", timeStyle: "short" }) })
     : null;
 
   const button = (
@@ -162,7 +174,7 @@ function SourceButton({ source, selected, onSelect, size, modified, active, form
     return (
       <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
-        <TooltipContent>{t("lastWritten", { time: writtenAt })}</TooltipContent>
+        <TooltipContent>{writtenAt}</TooltipContent>
       </Tooltip>
     );
   }

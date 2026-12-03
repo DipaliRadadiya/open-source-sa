@@ -1546,6 +1546,8 @@
     "tailReconnecting": "Verbindet erneut",
     "tailResume": "Tail gestoppt – fortsetzen",
     "lastWritten": "Zuletzt geschrieben {time}",
+    "lastWrittenActive": "Aktiv: geschrieben {ago}",
+    "activeLegend": "In den letzten 5 Minuten geschrieben",
     "railSummary": "{total} Quellen",
     "railSummaryLocked": "{total} Quellen · {locked} benötigen erweiterten Zugriff",
     "severity": {
