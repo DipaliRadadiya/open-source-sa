@@ -43,11 +43,13 @@ class ResyncSiteConfigs extends Command
 
         // The grant is reported separately: it can be the only reason the web server reloaded.
         $this->info(sprintf(
-            '%d site(s): %d updated, %d already current, %d failed.%s%s',
+            '%d site(s): %d updated, %d already current, %d failed.%s%s%s',
             $result['total'],
             $result['updated'],
             $result['unchanged'],
             count($result['failed']),
+            // Web Configuration: a vhost edited by hand is left as it is.
+            ($result['custom'] ?? 0) > 0 ? sprintf(' %d custom vhost(s) left as edited.', $result['custom']) : '',
             $result['granted'] > 0
                 ? sprintf(' Log access granted for %d site(s).', $result['granted'])
                 : '',

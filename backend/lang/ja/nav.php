@@ -39,6 +39,7 @@ return [
     'app_security' => 'パスワード保護',
     'app_firewall' => 'Web ファイアウォール',
     'app_bot_blocker' => 'AIボットブロッカー',
+    'app_web_config' => 'Web設定',
     'app_fail2ban' => 'Fail2ban',
     'app_staging' => 'ステージング',
     'app_clone' => 'アプリケーションの複製',

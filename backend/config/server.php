@@ -600,6 +600,11 @@ return [
 
     'site_rules_root' => env('SERVER_SITE_RULES_ROOT', '/etc/panel-site-rules'),
 
+    // Web Configuration (an application's own vhost, edited by hand): versions kept per site.
+    'web_config' => [
+        'history_limit' => (int) env('SERVER_WEB_CONFIG_HISTORY_LIMIT', 50),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Addon command-line tools

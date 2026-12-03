@@ -143,8 +143,10 @@ it('still returns every application permission for the role form', function () {
             ->json('permissions')
     )->pluck('name');
 
-    expect($all)->toHaveCount(18)
+    expect($all)->toHaveCount(19)
         ->and($all)->toContain('app_deployment')
+        // Web Configuration (2026-12-03): every site has a vhost of its own.
+        ->and($all)->toContain('app_web_config')
         ->and($all)->toContain('app_staging')
         // Container sites only, filtered per site type, but grantable here.
         ->and($all)->toContain('app_compose')

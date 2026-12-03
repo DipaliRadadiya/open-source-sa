@@ -39,6 +39,7 @@ return [
     'app_security' => 'Passwortschutz',
     'app_firewall' => 'Web-Firewall',
     'app_bot_blocker' => 'KI-Bot-Blocker',
+    'app_web_config' => 'Webkonfiguration',
     'app_fail2ban' => 'Fail2ban',
     'app_staging' => 'Staging-Bereich',
     'app_clone' => 'Anwendung klonen',

@@ -62,7 +62,7 @@ class ApplicationController extends Controller
         $applications = Application::query()
             // Eager: `ApplicationResource` reads `botRules` per row. Loaded here and in `show()` so
             // the two cannot disagree about whether the field exists.
-            ->with('systemUser', 'botRules', 'latestContainerRedeploy')
+            ->with('systemUser', 'botRules', 'latestContainerRedeploy', 'webConfiguration')
             // Exact matches on indexed columns (validated in the request). A paused site is
             // `active` in the column, so Running excludes it and Paused finds it by `disabled_at`.
             ->when($filter['status'] ?? null, fn ($query, $status) => match ($status) {

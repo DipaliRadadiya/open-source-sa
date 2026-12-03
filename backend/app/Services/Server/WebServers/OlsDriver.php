@@ -259,7 +259,7 @@ class OlsDriver extends AbstractWebServerDriver
      * per-site config it points at is on disk (a `virtualHost` naming a missing file fails the config
      * test for the whole server).
      */
-    public function apply(Application $application, string $documentRoot): ServerOpsResult
+    protected function writeConfigFiles(Application $application, string $documentRoot): ServerOpsResult
     {
         $this->assertHasSystemUser($application);
 

@@ -39,6 +39,7 @@ return [
     'app_security' => 'Защита паролем',
     'app_firewall' => 'Веб-брандмауэр',
     'app_bot_blocker' => 'Блокировка ИИ-ботов',
+    'app_web_config' => 'Веб-конфигурация',
     'app_fail2ban' => 'Fail2ban',
     'app_staging' => 'Тестовая площадка',
     'app_clone' => 'Копирование приложения',

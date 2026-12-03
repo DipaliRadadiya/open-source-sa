@@ -64,7 +64,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Whole files, saved by an editor: php.ini (`contents`) and the file
         // manager (`content`). Trimming them dropped the final newline on
         // every save, and the file manager also lost leading indentation.
-        $middleware->trimStrings(except: ['contents', 'content']);
+        // Web Configuration sends each vhost file as `files.N.contents`.
+        $middleware->trimStrings(except: ['contents', 'content', 'files.*.contents']);
 
         // A terminal CPU newline must fail validation, not disappear into a
         // valid decimal before the FormRequest sees it (RC-F02).

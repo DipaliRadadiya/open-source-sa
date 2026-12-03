@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Services\Server\ManagedFile;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
+use App\Services\Server\WebConfig\WebConfigHistory;
 use App\Services\Server\WebServers\AbstractWebServerDriver;
 use App\Services\Server\WebServers\OlsVhostLayout;
 use App\Services\Server\WebServers\WebServerManager;
@@ -39,7 +40,7 @@ class SiteConfigResyncer
     ) {}
 
     /**
-     * @return array{total: int, updated: int, unchanged: int, granted: int, failed: array<int, array{id: int, name: string, reference: ?string}>, reloaded: bool}
+     * @return array{total: int, updated: int, unchanged: int, granted: int, custom: int, failed: array<int, array{id: int, name: string, reference: ?string}>, reloaded: bool}
      */
     public function run(): array
     {
@@ -55,12 +56,13 @@ class SiteConfigResyncer
             ->where('status', ApplicationStatus::Active)
             // A disabled site's vhost points at the disabled page; re-rendering would bring it back online.
             ->whereNull('disabled_at')
-            ->with(['systemUser', 'certificate', 'botRules', 'wafRules'])
+            ->with(['systemUser', 'certificate', 'botRules', 'wafRules', 'webConfiguration'])
             ->get();
 
         $updated = 0;
         $unchanged = 0;
         $granted = 0;
+        $custom = 0;
         $failed = [];
 
         foreach ($applications as $application) {
@@ -111,6 +113,18 @@ class SiteConfigResyncer
                 }
             }
 
+            // A vhost a user edited by hand (Web Configuration) is theirs: only its conf-folder rules
+            // (bot blocker, 8G, Force HTTPS) are kept current. Their screens still work.
+            if ($application->hasCustomVhost()) {
+                $custom++;
+
+                foreach (array_keys($files) as $path) {
+                    if (! $driver->isSiteConfPath($application, $path)) {
+                        unset($files[$path], $previous[$path]);
+                    }
+                }
+            }
+
             $changed = array_filter(
                 $files,
                 fn (?string $contents, string $path) => $contents === null
@@ -146,6 +160,10 @@ class SiteConfigResyncer
             }
 
             $updated++;
+
+            if (! $application->hasCustomVhost()) {
+                app(WebConfigHistory::class)->recordPanelWrite($application);
+            }
         }
 
         // One reload for the whole batch; each site was already tested.
@@ -162,6 +180,7 @@ class SiteConfigResyncer
             'updated' => $updated,
             'unchanged' => $unchanged,
             'granted' => $granted,
+            'custom' => $custom,
             'failed' => $failed,
             'reloaded' => $reloaded,
         ];
