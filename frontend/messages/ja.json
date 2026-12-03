@@ -6842,9 +6842,10 @@
       "outputShowAll": "出力をすべて表示",
       "save": "保存",
       "saving": "テスト、保存、Web サーバーの再読み込みを実行中…",
-      "saveNote": "保存時はまずテストします。Web サーバーが拒否した場合は何も変わりません。",
+      "saveNote": "保存時（または Ctrl+S）はまずテストします。Web サーバーが拒否した場合は何も変わりません。",
       "saved": "保存しました。Web サーバーはあなたのバージョンを使用しています。",
       "saveFailed": "設定を保存できませんでした。",
+      "reloadFailed": "あなたのバージョンでは Web サーバーを再読み込みできなかったため、以前のバージョンに戻しました。以前のバージョンが引き続き使用されています。",
       "nothingToSave": "変更はありません",
       "discard": "変更を破棄",
       "history": {
@@ -6857,6 +6858,7 @@
         "actions": "このバージョンの操作",
         "view": "閲覧",
         "compare": "使用中のバージョンと比較",
+        "compareShort": "比較",
         "restore": "復元",
         "delete": "削除",
         "viewTitle": "バージョン: {source}",
@@ -6874,7 +6876,9 @@
         "deleteBody": "履歴から削除されます。使用中の設定は変わりません。",
         "deleteConfirm": "削除",
         "deleted": "バージョンを削除しました。",
-        "deleteFailed": "このバージョンを削除できませんでした。"
+        "deleteFailed": "このバージョンを削除できませんでした。",
+        "restoredFrom": "復元元: {version}",
+        "restoredFromGone": "復元元のバージョンは削除されています"
       },
       "guard": {
         "title": "カスタムの Web 設定を置き換えますか？",

@@ -14,6 +14,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HoverHint } from "@/components/ui/hover-hint";
 import { ConfigDiff } from "@/components/applications/web-config/web-config-editor";
 
 const CodeEditor = dynamic(() => import("@/components/applications/files/code-editor").then((m) => m.CodeEditor), { ssr: false });
@@ -65,6 +66,15 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
   const shown = files.find((file) => file.path === activeTab);
   const live = liveFiles.find((file) => file.path === shown?.path);
   const who = (revision) => revision.user?.name ?? t("system");
+  const inUse = revisions.find((revision) => revision.current);
+  const sameFiles = (revision) => [...revision.file_names].sort().join() === [...(inUse?.file_names ?? [])].sort().join();
+  function restoredFrom(revision) {
+    if (!revision.restored_from_id) return null;
+    const source = revisions.find((other) => other.id === revision.restored_from_id);
+    return source
+      ? t("restoredFrom", { version: [source.source_title ?? source.source, source.created_at_human].filter(Boolean).join(" · ") })
+      : t("restoredFromGone");
+  }
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
@@ -85,40 +95,79 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
                   {revision.current ? <Badge variant="success" className="font-normal">{t("live")}</Badge> : null}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {[who(revision), revision.created_at_human, revision.file_names.join(", ")].filter(Boolean).join(" · ")}
+                  {/* File names only when they differ from the version in use, e.g. one from before SSL. */}
+                  {[who(revision), revision.created_at_human, sameFiles(revision) ? null : revision.file_names.join(", ")].filter(Boolean).join(" · ")}
                 </p>
+                {restoredFrom(revision) ? <p className="mt-0.5 text-xs text-muted-foreground">{restoredFrom(revision)}</p> : null}
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon" aria-label={t("actions")}>
-                    <MoreHorizontal className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => show(revision, "view")}>
-                    <Eye className="size-4" />
-                    {t("view")}
-                  </DropdownMenuItem>
-                  {revision.current ? null : (
-                    <DropdownMenuItem onSelect={() => show(revision, "compare")}>
-                      <GitCompare className="size-4" />
-                      {t("compare")}
-                    </DropdownMenuItem>
-                  )}
-                  {canManage && !revision.current ? (
-                    <>
-                      <DropdownMenuItem onSelect={() => setConfirm({ action: "restore", revision })}>
-                        <RotateCcw className="size-4" />
-                        {t("restore")}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ action: "delete", revision })}>
+              {/* Wide enough: the actions sit on the row. A phone keeps them in the ⋯ menu. */}
+              <div className="hidden shrink-0 items-center gap-1 sm:flex">
+                <Button type="button" variant="ghost" size="sm" onClick={() => show(revision, "view")}>
+                  <Eye className="size-3.5" />
+                  {t("view")}
+                </Button>
+                {revision.current ? null : (
+                  <HoverHint content={t("compare")}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => show(revision, "compare")}>
+                      <GitCompare className="size-3.5" />
+                      {t("compareShort")}
+                    </Button>
+                  </HoverHint>
+                )}
+                {canManage && !revision.current ? (
+                  <>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setConfirm({ action: "restore", revision })}>
+                      <RotateCcw className="size-3.5" />
+                      {t("restore")}
+                    </Button>
+                    <HoverHint content={t("delete")}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t("delete")}
+                        onClick={() => setConfirm({ action: "delete", revision })}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      >
                         <Trash2 className="size-4" />
-                        {t("delete")}
+                      </Button>
+                    </HoverHint>
+                  </>
+                ) : null}
+              </div>
+              <div className="sm:hidden">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" variant="ghost" size="icon" aria-label={t("actions")}>
+                      <MoreHorizontal className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => show(revision, "view")}>
+                      <Eye className="size-4" />
+                      {t("view")}
+                    </DropdownMenuItem>
+                    {revision.current ? null : (
+                      <DropdownMenuItem onSelect={() => show(revision, "compare")}>
+                        <GitCompare className="size-4" />
+                        {t("compare")}
                       </DropdownMenuItem>
-                    </>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    )}
+                    {canManage && !revision.current ? (
+                      <>
+                        <DropdownMenuItem onSelect={() => setConfirm({ action: "restore", revision })}>
+                          <RotateCcw className="size-4" />
+                          {t("restore")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ action: "delete", revision })}>
+                          <Trash2 className="size-4" />
+                          {t("delete")}
+                        </DropdownMenuItem>
+                      </>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </li>
           ))}
         </ul>

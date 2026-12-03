@@ -110,3 +110,21 @@ test("the panel's own refusal sentence also gets a jump to its line", () => {
     { path: files[0].path, name: "shop.conf", line: 37 },
   ]);
 });
+
+test("History says where a restore came from, and names files only when they differ", () => {
+  const history = read("components/applications/web-config/web-config-history.jsx");
+  assert.match(history, /revisions\.find\(\(other\) => other\.id === revision\.restored_from_id\)/);
+  assert.match(history, /t\("restoredFromGone"\)/);
+  assert.match(history, /sameFiles\(revision\) \? null : revision\.file_names\.join\(", "\)/);
+  // The four actions sit on the row when there is room; a phone keeps the menu.
+  assert.match(history, /hidden shrink-0 items-center gap-1 sm:flex/);
+  assert.match(history, /<div className="sm:hidden">/);
+});
+
+test("a failed reload stays on screen, and Ctrl+S saves", () => {
+  const editor = read("components/applications/web-config/web-config-editor.jsx");
+  assert.match(editor, /error\.response\?\.status >= 500\) setResult\(\{ ok: false, reloadFailed: true/);
+  assert.match(editor, /result\.reloadFailed \? t\("reloadFailed"\) : t\("refused"\)/);
+  assert.match(editor, /\(event\.ctrlKey \|\| event\.metaKey\) && event\.key\.toLowerCase\(\) === "s" && canManage/);
+  assert.match(editor, /if \(dirty && !busy\) save\(\);/);
+});

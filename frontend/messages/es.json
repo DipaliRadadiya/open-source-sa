@@ -6842,9 +6842,10 @@
       "outputShowAll": "Mostrar toda la salida",
       "save": "Guardar",
       "saving": "Probando, guardando y recargando el servidor web…",
-      "saveNote": "Al guardar se prueba primero. Si el servidor web la rechaza, no cambia nada.",
+      "saveNote": "Al guardar (o Ctrl+S) se prueba primero. Si el servidor web la rechaza, no cambia nada.",
       "saved": "Guardado. El servidor web ya usa su versión.",
       "saveFailed": "No se pudo guardar la configuración.",
+      "reloadFailed": "El servidor web no pudo recargarse con su versión, así que se volvió a poner la versión anterior. Sigue en uso.",
       "nothingToSave": "No ha cambiado nada",
       "discard": "Descartar cambios",
       "history": {
@@ -6857,6 +6858,7 @@
         "actions": "Acciones de esta versión",
         "view": "Ver",
         "compare": "Comparar con la versión en uso",
+        "compareShort": "Comparar",
         "restore": "Restaurar",
         "delete": "Eliminar",
         "viewTitle": "Versión: {source}",
@@ -6874,7 +6876,9 @@
         "deleteBody": "Se quita del historial. La configuración en uso no cambia.",
         "deleteConfirm": "Eliminar",
         "deleted": "Versión eliminada.",
-        "deleteFailed": "No se pudo eliminar esta versión."
+        "deleteFailed": "No se pudo eliminar esta versión.",
+        "restoredFrom": "Desde: {version}",
+        "restoredFromGone": "Desde una versión que se eliminó después"
       },
       "guard": {
         "title": "¿Sustituir su configuración web personalizada?",

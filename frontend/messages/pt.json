@@ -6842,9 +6842,10 @@
       "outputShowAll": "Mostrar a saída completa",
       "save": "Salvar",
       "saving": "Testando, salvando e recarregando o servidor web…",
-      "saveNote": "Ao salvar, o teste vem primeiro. Se o servidor web recusar, nada muda.",
+      "saveNote": "Ao salvar (ou Ctrl+S), o teste vem primeiro. Se o servidor web recusar, nada muda.",
       "saved": "Salvo. O servidor web agora usa sua versão.",
       "saveFailed": "Não foi possível salvar a configuração.",
+      "reloadFailed": "O servidor web não conseguiu recarregar com sua versão, então a versão anterior foi recolocada. Ela continua em uso.",
       "nothingToSave": "Nada foi alterado",
       "discard": "Descartar alterações",
       "history": {
@@ -6857,6 +6858,7 @@
         "actions": "Ações desta versão",
         "view": "Visualizar",
         "compare": "Comparar com a versão em uso",
+        "compareShort": "Comparar",
         "restore": "Restaurar",
         "delete": "Excluir",
         "viewTitle": "Versão: {source}",
@@ -6874,7 +6876,9 @@
         "deleteBody": "Ela é removida do histórico. A configuração em uso não muda.",
         "deleteConfirm": "Excluir",
         "deleted": "Versão excluída.",
-        "deleteFailed": "Não foi possível excluir esta versão."
+        "deleteFailed": "Não foi possível excluir esta versão.",
+        "restoredFrom": "De: {version}",
+        "restoredFromGone": "De uma versão que foi excluída depois"
       },
       "guard": {
         "title": "Substituir sua configuração web personalizada?",

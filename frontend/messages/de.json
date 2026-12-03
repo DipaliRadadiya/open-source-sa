@@ -6842,9 +6842,10 @@
       "outputShowAll": "Gesamte Ausgabe anzeigen",
       "save": "Speichern",
       "saving": "Wird getestet, gespeichert und der Webserver neu geladen …",
-      "saveNote": "Beim Speichern wird zuerst getestet. Lehnt der Webserver ab, ändert sich nichts.",
+      "saveNote": "Beim Speichern (oder Strg+S) wird zuerst getestet. Lehnt der Webserver ab, ändert sich nichts.",
       "saved": "Gespeichert. Der Webserver verwendet jetzt Ihre Version.",
       "saveFailed": "Die Konfiguration konnte nicht gespeichert werden.",
+      "reloadFailed": "Der Webserver konnte mit Ihrer Version nicht neu laden, daher wurde die vorherige Version wiederhergestellt. Sie ist weiterhin aktiv.",
       "nothingToSave": "Nichts hat sich geändert",
       "discard": "Änderungen verwerfen",
       "history": {
@@ -6857,6 +6858,7 @@
         "actions": "Aktionen für diese Version",
         "view": "Ansehen",
         "compare": "Mit der aktiven Version vergleichen",
+        "compareShort": "Vergleichen",
         "restore": "Wiederherstellen",
         "delete": "Löschen",
         "viewTitle": "Version: {source}",
@@ -6874,7 +6876,9 @@
         "deleteBody": "Sie wird aus dem Verlauf entfernt. Die aktive Konfiguration ändert sich nicht.",
         "deleteConfirm": "Löschen",
         "deleted": "Version gelöscht.",
-        "deleteFailed": "Diese Version konnte nicht gelöscht werden."
+        "deleteFailed": "Diese Version konnte nicht gelöscht werden.",
+        "restoredFrom": "Von: {version}",
+        "restoredFromGone": "Von einer inzwischen gelöschten Version"
       },
       "guard": {
         "title": "Ihre eigene Webkonfiguration ersetzen?",

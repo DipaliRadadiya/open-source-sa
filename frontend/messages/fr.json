@@ -6842,9 +6842,10 @@
       "outputShowAll": "Afficher toute la sortie",
       "save": "Enregistrer",
       "saving": "Test, enregistrement et rechargement du serveur web…",
-      "saveNote": "L'enregistrement teste d'abord. Si le serveur web refuse, rien ne change.",
+      "saveNote": "L'enregistrement (ou Ctrl+S) teste d'abord. Si le serveur web refuse, rien ne change.",
       "saved": "Enregistré. Le serveur web utilise maintenant votre version.",
       "saveFailed": "Impossible d'enregistrer la configuration.",
+      "reloadFailed": "Le serveur web n'a pas pu se recharger avec votre version, la version précédente a donc été remise. Elle reste en service.",
       "nothingToSave": "Rien n'a changé",
       "discard": "Abandonner les modifications",
       "history": {
@@ -6857,6 +6858,7 @@
         "actions": "Actions pour cette version",
         "view": "Voir",
         "compare": "Comparer avec la version en service",
+        "compareShort": "Comparer",
         "restore": "Restaurer",
         "delete": "Supprimer",
         "viewTitle": "Version : {source}",
@@ -6874,7 +6876,9 @@
         "deleteBody": "Elle est retirée de l'historique. La configuration en service ne change pas.",
         "deleteConfirm": "Supprimer",
         "deleted": "Version supprimée.",
-        "deleteFailed": "Impossible de supprimer cette version."
+        "deleteFailed": "Impossible de supprimer cette version.",
+        "restoredFrom": "Depuis : {version}",
+        "restoredFromGone": "Depuis une version supprimée depuis"
       },
       "guard": {
         "title": "Remplacer votre configuration web personnalisée ?",

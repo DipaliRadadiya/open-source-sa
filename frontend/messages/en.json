@@ -6842,9 +6842,10 @@
       "outputShowAll": "Show the full output",
       "save": "Save",
       "saving": "Testing, saving and reloading the web server…",
-      "saveNote": "Saving tests first. If the web server refuses it, nothing changes.",
+      "saveNote": "Saving (or Ctrl+S) tests first. If the web server refuses it, nothing changes.",
       "saved": "Saved. The web server now uses your version.",
       "saveFailed": "Couldn't save the configuration.",
+      "reloadFailed": "The web server couldn't reload with your version, so the previous version was put back. It is still in use.",
       "nothingToSave": "Nothing has changed",
       "discard": "Discard changes",
       "history": {
@@ -6857,6 +6858,7 @@
         "actions": "Actions for this version",
         "view": "View",
         "compare": "Compare with the version in use",
+        "compareShort": "Compare",
         "restore": "Restore",
         "delete": "Delete",
         "viewTitle": "Version: {source}",
@@ -6874,7 +6876,9 @@
         "deleteBody": "It is removed from History. The configuration in use doesn't change.",
         "deleteConfirm": "Delete",
         "deleted": "Version deleted.",
-        "deleteFailed": "Couldn't delete this version."
+        "deleteFailed": "Couldn't delete this version.",
+        "restoredFrom": "From: {version}",
+        "restoredFromGone": "From a version that was deleted since"
       },
       "guard": {
         "title": "Replace your custom web configuration?",

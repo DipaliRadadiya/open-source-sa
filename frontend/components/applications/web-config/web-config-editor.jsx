@@ -120,7 +120,8 @@ export function WebConfigEditor({ appId, config, canManage }) {
       await refreshAndWait();
     } catch (error) {
       if (error.response?.status === 422) setResult(refusal(error));
-      // 500: the reload failed and the backend put the previous version back.
+      // 500: the reload failed and the backend put the previous version back; it stays on screen.
+      else if (error.response?.status >= 500) setResult({ ok: false, reloadFailed: true, output: "", problems: [], message: apiMessage(error, null) });
       else toast.error(apiMessage(error, t("saveFailed")));
     } finally {
       setSaving(false);
@@ -144,7 +145,16 @@ export function WebConfigEditor({ appId, config, canManage }) {
   }
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card
+      className="gap-0 overflow-hidden py-0"
+      onKeyDownCapture={(event) => {
+        // Ctrl/Cmd+S saves (tested first), as in any editor, instead of the browser's "save page".
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && canManage) {
+          event.preventDefault();
+          if (dirty && !busy) save();
+        }
+      }}
+    >
       {/* Flex with a basis, not the card grid: on a phone the buttons wrap under the text instead of squeezing it. */}
       <div className="flex flex-wrap items-start gap-x-4 gap-y-3 border-b px-5 py-4">
         <div className="min-w-0 flex-1 basis-72 space-y-1">
@@ -237,8 +247,9 @@ export function WebConfigEditor({ appId, config, canManage }) {
         <div role="alert" className="space-y-2 border-t border-destructive/30 bg-destructive/5 px-5 py-3.5">
           <p className="flex items-start gap-2.5 text-sm font-medium text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-            {t("refused")}
+            {result.reloadFailed ? t("reloadFailed") : t("refused")}
           </p>
+          {result.reloadFailed && result.message ? <p className="ms-6.5 text-sm">{result.message}</p> : null}
           {result.problems.length ? (
             <ul className="list-disc space-y-1 ps-11 text-sm">
               {result.problems.map((problem) => (
