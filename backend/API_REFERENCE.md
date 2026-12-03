@@ -3818,7 +3818,7 @@ Activity: `application.update_started`, `application.update_completed`, `applica
 ### GET `/backup-targets`
 **Permission:** `backup` (view)
 
-Every application and its backup configuration — the overview screen.
+Every application that can be backed up, and its backup configuration — the overview screen. **Types without backups (phpMyAdmin, Adminer) are not listed and not counted in `meta`** (2026-12-03); their per-application backup routes answer `404`, as every `app_` route does for a feature the site type lacks. Old settings for them are never run by the scheduler and can still be deleted.
 
 **Driven from applications, not from backup targets** — a list built from targets could only ever return the sites that are already protected, and the question this screen exists to answer is which ones are not.
 
