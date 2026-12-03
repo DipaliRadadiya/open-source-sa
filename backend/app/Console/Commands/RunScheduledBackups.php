@@ -32,6 +32,9 @@ class RunScheduledBackups extends Command
             ->where('frequency', '!=', 'manual')
             ->with(['application', 'database', 'storageDestination'])
             ->get()
+            // Settings saved for phpMyAdmin/Adminer through the API before their type was refused
+            // are never run. A database backup has no application and is not affected.
+            ->filter(fn (BackupTarget $target): bool => $target->application === null || $target->application->supports('app_backup'))
             ->filter(fn (BackupTarget $target): bool => $target->isDue($now));
 
         foreach ($due as $target) {

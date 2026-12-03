@@ -78,6 +78,20 @@ class SiteTypeManager
     }
 
     /**
+     * Site types whose own features() leave this one out (`app_backup`: phpMyAdmin and Adminer).
+     * Read from the types, so a new type that turns a feature off is covered automatically.
+     *
+     * @return array<int, string>
+     */
+    public function namesWithout(string $feature): array
+    {
+        return array_values(array_map(
+            fn (SiteType $type) => $type->name(),
+            array_filter($this->all(), fn (SiteType $type) => ! in_array($feature, $type->features(), true)),
+        ));
+    }
+
+    /**
      * @return array<int, string>
      */
     public function names(): array

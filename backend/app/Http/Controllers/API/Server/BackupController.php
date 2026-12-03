@@ -26,6 +26,7 @@ use App\Models\BackupTarget;
 use App\Models\Database;
 use App\Models\Restore;
 use App\Services\ActivityLogger;
+use App\Services\Applications\SiteTypeManager;
 use App\Services\Server\Backups\StaleBackupReaper;
 use App\Services\Server\Backups\Storage\DestinationDisk;
 use App\Services\Server\Backups\Storage\StorageDriverFactory;
@@ -160,7 +161,12 @@ class BackupController extends Controller
             return $this->indexDatabaseTargets($request, $search, $filter);
         }
 
-        $applications = Application::query()
+        // Only applications that can be backed up: phpMyAdmin and Adminer were listed and counted
+        // as "unprotected", though their type has no backups.
+        $withoutBackups = app(SiteTypeManager::class)->namesWithout('app_backup');
+        $backupable = fn () => Application::query()->whereNotIn('site_type', $withoutBackups);
+
+        $applications = $backupable()
             ->with(['backupTarget.storageDestination', 'backupTarget.latestKeptBackup', 'backupTarget.latestRun'])
             ->when($search !== '', fn ($query) => ListSearch::apply($query, $search, ['name', 'domain']));
 
@@ -174,9 +180,10 @@ class BackupController extends Controller
         )->paginate($request->validated('per_page', IndexBackupTargetsRequest::PER_PAGE));
 
         // One grouped query over every application: the four states add up to `total`.
-        $states = BackupCoverage::counts(Application::query(), 'application_id');
+        // The totals count the same set as the list.
+        $states = BackupCoverage::counts($backupable(), 'application_id');
         $total = array_sum($states);
-        $configured = Application::query()->whereHas('backupTarget')->count();
+        $configured = $backupable()->whereHas('backupTarget')->count();
 
         return response()->json([
             'backup_targets' => ApplicationBackupResource::collection($applications->items())->resolve(),
