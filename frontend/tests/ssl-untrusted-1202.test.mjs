@@ -55,3 +55,14 @@ test("the three new strings exist and are translated in every locale", () => {
     }
   }
 });
+
+test("the applications list warns too, from the list's own certificate_trusted", async () => {
+  const { applicationSchema } = await import("../lib/schemas/application.js");
+  const base = { id: 1, name: "a", site_type: "php", status: "active" };
+  // Not a passthrough schema: without the field declared it would be dropped silently.
+  assert.equal(applicationSchema.parse({ ...base, certificate_trusted: false }).certificate_trusted, false);
+
+  const mark = read("components/applications/tls-mark.jsx");
+  assert.match(mark, /isServedOverTls\(application\) && application\?\.certificate_trusted === false/);
+  assert.match(mark, /if \(browsersWarn\(application\)\) return "domains\.tabs\.untrusted";/);
+});

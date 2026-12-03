@@ -95,16 +95,16 @@ test("TLS is read from the scheme the server decided, not guessed", () => {
 test("the padlock reuses the detail page's icons and its non-alarming tone", () => {
   // A green shield on the detail page and a different mark in the list would
   // be two answers to one question.
-  assert.match(mark, /secure \? ShieldCheck : ShieldOff/);
+  assert.match(mark, /warn \? ShieldAlert : secure \? ShieldCheck : ShieldOff/);
   // `domains-card.jsx` uses secondary, NOT destructive, for "no certificate":
   // every site lacks one for its first few minutes.
-  assert.match(mark, /secure \? "text-success" : "text-muted-foreground"/);
+  assert.match(mark, /warn \? "text-warning" : secure \? "text-success" : "text-muted-foreground"/);
   assert.doesNotMatch(mark, /text-destructive/);
 });
 
 test("both surfaces label the padlock, reusing the existing strings", () => {
   for (const [name, code] of [["table", tableCode], ["cards", cardsCode]]) {
-    assert.match(code, /isServedOverTls\([a-zA-Z.]*\) \? t\("domains\.secured"\) : t\("domains\.noCertificate"\)/, name);
+    assert.match(code, /label=\{t\(tlsLabelKey\([a-zA-Z.]*\)\)\}/, name);
   }
   // Reused, not re-authored: one wording for HTTPS across the panel, and no
   // new translation work for eight locales.
@@ -112,6 +112,7 @@ test("both surfaces label the padlock, reusing the existing strings", () => {
     const m = JSON.parse(read(`messages/${locale}.json`));
     assert.ok(m.applications?.domains?.secured, `${locale} missing domains.secured`);
     assert.ok(m.applications?.domains?.noCertificate, `${locale} missing domains.noCertificate`);
+    assert.ok(m.applications?.domains?.tabs?.untrusted, `${locale} missing domains.tabs.untrusted`);
   }
 });
 

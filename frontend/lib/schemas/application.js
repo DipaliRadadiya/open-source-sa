@@ -137,6 +137,8 @@ export const applicationSchema = z.object({
   domain: z.string().nullish(),
   // Comes from the server (http until SSL works). Don't build https://{domain} yourself.
   url: z.string().nullish(),
+  // false: served over HTTPS but browsers warn (self-signed). null: not HTTPS or not known.
+  certificate_trusted: z.boolean().nullish(),
   site_type: z.string(),
   site_type_title: z.string().nullish(),
   origin: z.object({

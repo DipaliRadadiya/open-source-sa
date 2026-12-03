@@ -10,7 +10,7 @@ import { ApplicationRowActions } from "@/components/applications/application-row
 import { ApplicationStatusBadge, ApplicationStatusNotes } from "@/components/applications/application-status-badge";
 import { DomainText } from "@/components/ui/domain-text";
 import { SiteTypeLogo } from "@/components/applications/site-type-logo";
-import { TlsMark, isServedOverTls } from "@/components/applications/tls-mark";
+import { TlsMark, tlsLabelKey } from "@/components/applications/tls-mark";
 import { gitProviderFor } from "@/lib/applications/git-provider";
 import { applicationIconDataUri } from "@/lib/applications/application-icon";
 import { HoverHint } from "@/components/ui/hover-hint";
@@ -64,7 +64,7 @@ export function ApplicationsCards({
               <div className="flex min-w-0 items-center gap-1">
                 <TlsMark
                   application={application}
-                  label={isServedOverTls(application) ? t("domains.secured") : t("domains.noCertificate")}
+                  label={t(tlsLabelKey(application))}
                 />
                 <DomainText
                   domain={application.domain}
