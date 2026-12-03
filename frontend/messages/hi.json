@@ -8336,6 +8336,13 @@
       "done": "पूरा हुआ {time}",
       "failed": "विफल {time}"
     },
+    "queue": {
+      "next": "कतार में अगला",
+      "position": "कतार में नंबर {position}",
+      "behind": "इसके आगे: {job}, {when} शुरू हुआ",
+      "behindNoTime": "इसके आगे: {job}",
+      "behindHidden": "इसके आगे कोई दूसरा काम चल रहा है"
+    },
     "toast": {
       "done": "{job} पूरा हुआ",
       "failed": "{job} विफल हुआ"

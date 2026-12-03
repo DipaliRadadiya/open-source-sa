@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { CircleAlert, Loader2, RotateCw } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { CircleAlert, Clock, Loader2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { retryProvisioning } from "@/lib/api/applications";
@@ -14,6 +14,9 @@ import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { StepList } from "@/components/applications/step-list";
+import { listOperations } from "@/lib/api/operations";
+import { operationsResponseSchema } from "@/lib/schemas/operation";
+import { queueText } from "@/lib/operations/queue-line";
 
 const POLL_MS = 4000;
 
@@ -32,6 +35,36 @@ export function ProvisioningCard({ application, canManage = false }) {
   const steps = application.steps ?? [];
 
   const stepLabel = (step) => provisionStepLabel(step, t);
+
+  // Queued behind other work (one worker): say where it stands, so a long wait doesn't read as stuck.
+  const tOps = useTranslations("operations");
+  const format = useFormatter();
+  const queued = application.status === "pending";
+  const [queueRow, setQueueRow] = useState(null);
+  useEffect(() => {
+    if (!queued) return undefined;
+    let live = true;
+    const load = () =>
+      listOperations({ active: true })
+        .then(({ data }) => {
+          const parsed = operationsResponseSchema.safeParse(data);
+          if (!live || !parsed.success) return;
+          setQueueRow(
+            parsed.data.operations.find(
+              (row) => row.kind === "application_install" && row.state === "waiting" && String(row.subject?.id) === String(application.id),
+            ) ?? null,
+          );
+        })
+        .catch(() => {});
+    load();
+    const id = window.setInterval(load, POLL_MS);
+    return () => {
+      live = false;
+      window.clearInterval(id);
+    };
+  }, [queued, application.id]);
+  const queue = queued && queueRow ? queueText(tOps, format, queueRow) : null;
+  const queueLine = queue ? [queue.place, queue.behind].filter(Boolean).join(" · ") : null;
 
   useEffect(() => {
     if (!working) return undefined;
@@ -91,6 +124,8 @@ export function ProvisioningCard({ application, canManage = false }) {
         >
           {failed || stalled ? (
             <CircleAlert className="size-6 text-destructive" aria-hidden />
+          ) : queue ? (
+            <Clock className="size-6 text-primary" aria-hidden />
           ) : (
             <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
           )}
@@ -98,6 +133,7 @@ export function ProvisioningCard({ application, canManage = false }) {
         <div className="min-w-0 flex-1 space-y-1">
           <p className="font-medium">{headline}</p>
           <p className="text-sm text-muted-foreground">{body}</p>
+          {queueLine ? <p className="text-sm font-medium">{queueLine}</p> : null}
         </div>
       </div>
 

@@ -8336,6 +8336,13 @@
       "done": "Finished {time}",
       "failed": "Failed {time}"
     },
+    "queue": {
+      "next": "Next in line",
+      "position": "Number {position} in line",
+      "behind": "Behind: {job}, started {when}",
+      "behindNoTime": "Behind: {job}",
+      "behindHidden": "Behind another job"
+    },
     "toast": {
       "done": "{job} finished",
       "failed": "{job} failed"

@@ -8336,6 +8336,13 @@
       "done": "Завершена {time}",
       "failed": "Ошибка {time}"
     },
+    "queue": {
+      "next": "Следующая в очереди",
+      "position": "№ {position} в очереди",
+      "behind": "Сейчас выполняется: {job}, начато {when}",
+      "behindNoTime": "Сейчас выполняется: {job}",
+      "behindHidden": "Ждёт завершения другой задачи"
+    },
     "toast": {
       "done": "{job}: завершено",
       "failed": "{job}: ошибка"

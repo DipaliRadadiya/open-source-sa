@@ -8336,6 +8336,13 @@
       "done": "Beendet {time}",
       "failed": "Fehlgeschlagen {time}"
     },
+    "queue": {
+      "next": "Als Nächstes dran",
+      "position": "Platz {position} in der Warteschlange",
+      "behind": "Wartet auf: {job}, gestartet {when}",
+      "behindNoTime": "Wartet auf: {job}",
+      "behindHidden": "Wartet auf eine andere Aufgabe"
+    },
     "toast": {
       "done": "{job} beendet",
       "failed": "{job} fehlgeschlagen"

@@ -8336,6 +8336,13 @@
       "done": "Terminée {time}",
       "failed": "Échec {time}"
     },
+    "queue": {
+      "next": "Prochaine dans la file",
+      "position": "N° {position} dans la file",
+      "behind": "Après : {job}, lancée {when}",
+      "behindNoTime": "Après : {job}",
+      "behindHidden": "Après une autre tâche"
+    },
     "toast": {
       "done": "{job} terminée",
       "failed": "{job} a échoué"

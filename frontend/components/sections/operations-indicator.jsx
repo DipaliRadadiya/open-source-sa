@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/ui/app-link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   ArchiveRestore,
@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { jobLabel, queueText } from "@/lib/operations/queue-line";
 
 const POLL_MS = 5000;
 const CLOCK_MARGIN_MS = 15000;
@@ -58,13 +59,7 @@ export function OperationsIndicator({ canOpenApplications = false }) {
   const announced = useRef(new Set());
   const lastPoll = useRef(null);
 
-  const label = useCallback(
-    (operation) => {
-      const kind = t.has(`kinds.${operation.kind}`) ? t(`kinds.${operation.kind}`) : operation.kind;
-      return operation.subject?.name ? `${kind} · ${operation.subject.name}` : kind;
-    },
-    [t],
-  );
+  const label = useCallback((operation) => jobLabel(t, operation), [t]);
 
   const fetchList = useCallback(async (onlyActive, finishedAfter = null) => {
     const { data } = await listOperations({ active: onlyActive, finishedAfter });
@@ -155,7 +150,15 @@ export function OperationsIndicator({ canOpenApplications = false }) {
 
   const running = active.length;
   const rows = all ?? active;
-  const runningRows = rows.filter(isActive);
+  // What runs first, then the line in order: newest-first would put the last in line on top.
+  const runningRows = rows
+    .filter(isActive)
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => {
+      const rank = (row) => (row.state === "running" ? 0 : 1);
+      return rank(a.row) - rank(b.row) || (a.row.queue_position ?? Infinity) - (b.row.queue_position ?? Infinity) || a.index - b.index;
+    })
+    .map(({ row }) => row);
   const finishedRows = rows.filter((row) => !isActive(row));
 
   return (
@@ -226,17 +229,21 @@ function Group({ title, children }) {
 
 function Row({ operation, label, href, onNavigate }) {
   const t = useTranslations("operations");
+  const format = useFormatter();
   const Icon = ICONS[operation.kind] ?? Clock;
   const failed = operation.state === "failed";
+  const waiting = operation.state === "waiting";
+  const queue = waiting ? queueText(t, format, operation) : null;
   const status =
-    operation.state === "waiting"
-      ? t("state.waiting")
+    waiting
+      ? [t("state.waiting"), queue.place].filter(Boolean).join(" · ")
       : operation.state === "running"
         ? t("state.running")
         : failed
           ? t("state.failed", { time: operation.finished_at_human ?? "" })
           : t("state.done", { time: operation.finished_at_human ?? "" });
-  const StateIcon = isActive(operation) ? Loader2 : failed ? XCircle : CheckCircle2;
+  // A clock, not a spinner: a job in line is not being worked on yet.
+  const StateIcon = waiting ? Clock : isActive(operation) ? Loader2 : failed ? XCircle : CheckCircle2;
 
   const body = (
     <>
@@ -248,12 +255,13 @@ function Row({ operation, label, href, onNavigate }) {
         <span
           className={cn(
             "mt-0.5 flex items-center gap-1 text-xs",
-            failed ? "text-destructive" : isActive(operation) ? "text-primary" : "text-muted-foreground",
+            failed ? "text-destructive" : isActive(operation) && !waiting ? "text-primary" : "text-muted-foreground",
           )}
         >
-          <StateIcon className={cn("size-3 shrink-0", isActive(operation) && "animate-spin")} />
+          <StateIcon className={cn("size-3 shrink-0", isActive(operation) && !waiting && "animate-spin")} />
           {status}
         </span>
+        {queue?.behind ? <span className="mt-0.5 block text-xs text-muted-foreground">{queue.behind}</span> : null}
       </span>
     </>
   );

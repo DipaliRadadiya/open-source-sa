@@ -8336,6 +8336,13 @@
       "done": "完了 {time}",
       "failed": "失敗 {time}"
     },
+    "queue": {
+      "next": "次に実行",
+      "position": "待機順 {position} 番目",
+      "behind": "実行中: {job}（{when}に開始）",
+      "behindNoTime": "実行中: {job}",
+      "behindHidden": "別のジョブの完了待ち"
+    },
     "toast": {
       "done": "{job} が完了しました",
       "failed": "{job} が失敗しました"

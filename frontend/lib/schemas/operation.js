@@ -16,6 +16,17 @@ export const operationSchema = z.object({
   started_at: z.string().nullish(),
   finished_at: z.string().nullish(),
   finished_at_human: z.string().nullish(),
+  // Only on a job waiting for the queue worker: its place in line (1 = next) and what holds the worker.
+  queue_position: z.number().nullish(),
+  waiting_for: z
+    .object({
+      kind: z.string(),
+      subject: z
+        .object({ type: z.string().nullish(), id: z.union([z.number(), z.string()]).nullish(), name: z.string().nullish() })
+        .nullable(),
+      started_at: z.string().nullish(),
+    })
+    .nullish(),
 });
 
 export const operationsResponseSchema = z.object({

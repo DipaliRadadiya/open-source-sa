@@ -8336,6 +8336,13 @@
       "done": "Concluída {time}",
       "failed": "Falhou {time}"
     },
+    "queue": {
+      "next": "A seguir na fila",
+      "position": "Número {position} na fila",
+      "behind": "Atrás de: {job}, iniciada {when}",
+      "behindNoTime": "Atrás de: {job}",
+      "behindHidden": "Atrás de outra tarefa"
+    },
     "toast": {
       "done": "{job} concluída",
       "failed": "{job} falhou"
