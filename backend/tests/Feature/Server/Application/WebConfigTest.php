@@ -297,6 +297,30 @@ describe('history', function () {
         expect($this->disk[$this->main])->toBe($before);
     });
 
+    it('restores a version the panel wrote even when today\'s default reads differently', function () {
+        // Found live on OpenLiteSpeed: the version from before the certificate had lines today's
+        // default no longer has, and the guard refused the panel's own text.
+        $this->actingAs($this->admin)->getJson(wcUrl())->assertOk();
+        $panel = WebConfigurationRevision::create([
+            'application_id' => $this->application->id, 'source' => 'panel', 'mode' => 'managed',
+            'files' => [$this->main => "server {\n    listen 80;\n    root /var/www/from-an-older-template;\n}\n"], 'checksum' => 'p',
+        ]);
+        $this->actingAs($this->admin)->putJson(wcUrl(), wcFiles("server {\n    listen 81;\n}\n"))->assertOk();
+
+        $this->actingAs($this->admin)->postJson(wcUrl('/revisions/'.$panel->id.'/restore'))->assertOk();
+    });
+
+    it('still checks a version a person wrote when it is restored', function () {
+        $this->actingAs($this->admin)->getJson(wcUrl())->assertOk();
+        $mine = WebConfigurationRevision::create([
+            'application_id' => $this->application->id, 'source' => 'outside', 'mode' => 'custom',
+            'files' => [$this->main => "server {\n    listen 80;\n    root /etc;\n}\n"], 'checksum' => 'o',
+        ]);
+        $this->actingAs($this->admin)->putJson(wcUrl(), wcFiles("server {\n    listen 81;\n}\n"))->assertOk();
+
+        $this->actingAs($this->admin)->postJson(wcUrl('/revisions/'.$mine->id.'/restore'))->assertStatus(422);
+    });
+
     it('deletes a saved version but never the current one', function () {
         $this->actingAs($this->admin)->getJson(wcUrl())->assertOk();
         $first = WebConfigurationRevision::first();

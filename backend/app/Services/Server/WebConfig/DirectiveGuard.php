@@ -132,7 +132,8 @@ class DirectiveGuard
             str_starts_with($directive, 'php_admin') => 'php_value',
             in_array($directive, ['vhroot', 'docroot'], true) => $this->insideHome($value, $context),
             $directive === 'filename' => $this->logTarget($value, $context),
-            in_array($directive, ['keyfile', 'certfile', 'certchain', 'cacertfile'], true) => $this->certificatePath($value),
+            // `certChain` is a 0/1 switch, not a path.
+            in_array($directive, ['keyfile', 'certfile', 'cacertfile'], true) => $this->certificatePath($value),
             default => null,
         };
     }
