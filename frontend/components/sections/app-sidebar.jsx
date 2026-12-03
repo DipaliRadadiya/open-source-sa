@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/app-link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLinkStatus } from "next/link";
 import { usePathname, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -98,6 +98,8 @@ function PendingNavIcon({ name }) {
   return pending ? <Loader2 className="size-4 animate-spin" /> : <NavIcon name={name} />;
 }
 
+const serverOnly = (groups) => Object.fromEntries(Object.entries(groups).filter(([key]) => key.startsWith("server:")));
+
 // A nested link has no icon to swap for the spinner, so it shows one at the end while loading.
 function PendingDot() {
   const { pending } = useLinkStatus();
@@ -130,11 +132,21 @@ export function AppSidebar({ items, initialGroups = {} }) {
 
   const activeItem = findActiveNavItem(visible, pathname);
 
-  const [toggled, setToggled] = useState(initialGroups);
+  // Only the server panel's groups outlive a reload (the restart screen reloads the page); an
+  // application's groups start from their defaults every time someone arrives in it.
+  const [toggled, setToggled] = useState(() => serverOnly(initialGroups));
+  useEffect(() => {
+    document.cookie = `${SIDEBAR_GROUPS_COOKIE}=${encodeURIComponent(JSON.stringify(serverOnly(toggled)))}; path=/; max-age=31536000; samesite=lax`;
+  }, [toggled]);
   function toggle(key, open) {
-    const next = { ...toggled, [key]: open };
-    setToggled(next);
-    document.cookie = `${SIDEBAR_GROUPS_COOKIE}=${encodeURIComponent(JSON.stringify(next))}; path=/; max-age=31536000; samesite=lax`;
+    setToggled((current) => ({ ...current, [key]: open }));
+  }
+  // Moving to another application starts it from its defaults too.
+  const scope = insideApplication ? `application:${applicationId}` : "server";
+  const [lastScope, setLastScope] = useState(scope);
+  if (lastScope !== scope) {
+    setLastScope(scope);
+    setToggled(serverOnly(toggled));
   }
   const groupTitle = (group) =>
     group.named ? t(`navGroups.${group.key === "protection" ? "security" : group.key}`) : group.title;
