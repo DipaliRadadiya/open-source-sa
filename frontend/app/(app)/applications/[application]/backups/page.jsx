@@ -41,6 +41,8 @@ export default async function ApplicationBackupsPage({ params }) {
     return <LoadFailed description={t("loadFailed")} status={result.status} failure={result.failure} message={result.message} debug={result.debug} />;
 
   if (!can(appPermissions, "app_backup", "view", "application")) {
+    // phpMyAdmin and Adminer have no backups (backend 567dc1bdc): their backup routes answer 404.
+    if ((await getBackupTarget(id)).status === 404) return <PermissionDenied title={t("pageTitle")} notForType />;
     return <PermissionDenied title={t("pageTitle")} />;
   }
 

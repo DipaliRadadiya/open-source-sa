@@ -105,7 +105,8 @@
     "keepSettingsCopy": "Guardar una copia de la configuración actual",
     "keepSettingsCopyOff": "Sin una copia, la configuración anterior solo se guarda en memoria mientras se comprueba la nueva. Si el panel se detiene durante el guardado, no se podrá recuperar.",
     "on": "Activado",
-    "off": "Desactivado"
+    "off": "Desactivado",
+    "remoteNeedsPassword": "Este usuario necesita una contraseña nueva para acceder desde una dirección."
   },
   "systemUsers": {
     "title": "Usuarios del sistema",
@@ -3324,7 +3325,9 @@
       "passwordWithheld": "Contraseña oculta: tu rol no puede gestionar bases de datos.",
       "addFailed": "No se pudo añadir el usuario.",
       "passwordFailed": "No se pudo cambiar la contraseña.",
-      "saveFailed": "No se pudo guardar el usuario."
+      "saveFailed": "No se pudo guardar el usuario.",
+      "remotePasswordWarning": "Este usuario se encontró en el servidor, así que el panel no conoce su contraseña. Para acceder desde una dirección hace falta una contraseña nueva, y sustituye a la actual: actualice cada aplicación que use este usuario.",
+      "newPasswordForRemote": "Nueva contraseña (necesaria para el acceso desde una dirección)"
     },
     "detail": {
       "charset": "Juego de caracteres",

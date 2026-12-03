@@ -105,7 +105,8 @@
     "keepSettingsCopy": "Conserver une copie des réglages actuels",
     "keepSettingsCopyOff": "Sans copie, les anciens réglages ne sont gardés qu'en mémoire pendant la vérification des nouveaux. Si le panneau s'arrête pendant l'enregistrement, ils ne pourront pas être remis.",
     "on": "Activé",
-    "off": "Désactivé"
+    "off": "Désactivé",
+    "remoteNeedsPassword": "Cet utilisateur a besoin d'un nouveau mot de passe pour être joint depuis une adresse."
   },
   "systemUsers": {
     "title": "Utilisateurs système",
@@ -3324,7 +3325,9 @@
       "passwordWithheld": "Mot de passe masqué — votre rôle ne peut pas gérer les bases de données.",
       "addFailed": "L'utilisateur n'a pas pu être ajouté.",
       "passwordFailed": "Le mot de passe n'a pas pu être modifié.",
-      "saveFailed": "L'utilisateur n'a pas pu être enregistré."
+      "saveFailed": "L'utilisateur n'a pas pu être enregistré.",
+      "remotePasswordWarning": "Cet utilisateur a été trouvé sur le serveur, le panneau ne connaît donc pas son mot de passe. L'accès depuis une adresse demande un nouveau mot de passe, qui remplace l'actuel : mettez à jour chaque application qui utilise cet utilisateur.",
+      "newPasswordForRemote": "Nouveau mot de passe (requis pour l'accès depuis une adresse)"
     },
     "detail": {
       "charset": "Jeu de caractères",

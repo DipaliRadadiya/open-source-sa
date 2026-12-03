@@ -35,7 +35,8 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
     username: user?.username ?? "",
     password: "",
     connection_preference: user?.connection_preference ?? "localhost",
-    host: user?.host ?? "",
+    // A local user's host is "localhost", not an address to reach it from: start the field empty.
+    host: user?.connection_preference === "remote" ? (user?.host ?? "") : "",
   };
 
   const form = useForm({
@@ -81,7 +82,15 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
 
   const isSubmitting = form.formState.isSubmitting;
   const renaming = values.username !== defaults.username;
-  const needsPassword = isMongo && renaming && !values.password;
+  // MySQL/MariaDB keep a local account beside the remote one, both with the same password, and a
+  // user found on the server has no password the panel knows: that move needs a new one (422).
+  const remoteNeedsPassword =
+    database?.driver === "sql" &&
+    user?.password_known === false &&
+    defaults.connection_preference === "localhost" &&
+    values.connection_preference === "remote";
+  const askPassword = (isMongo && renaming) || remoteNeedsPassword;
+  const needsPassword = askPassword && !values.password;
 
   return (
     <Form {...form}>
@@ -108,7 +117,7 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
                 isSubmitting
                   ? null
                   : needsPassword
-                    ? tc("mongoRenameNeedsPassword")
+                    ? tc(remoteNeedsPassword ? "remoteNeedsPassword" : "mongoRenameNeedsPassword")
                     : !form.formState.isDirty
                       ? tc("nothingToSave")
                       : null
@@ -127,10 +136,10 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
       >
         <UserFields form={form} access={values.connection_preference} remoteUsers={remoteUsers} />
 
-        {isMongo && renaming ? (
+        {askPassword ? (
           <>
             <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed">
-              {t("mongoRenameWarning")}
+              {t(remoteNeedsPassword ? "remotePasswordWarning" : "mongoRenameWarning")}
             </p>
 
             {/* Mongo recreates the user on rename, so a password is required (422 otherwise). */}
@@ -139,7 +148,9 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required hint={t("newPasswordRequiredHint")}>{t("newPasswordRequired")}</FormLabel>
+                  <FormLabel required hint={remoteNeedsPassword ? undefined : t("newPasswordRequiredHint")}>
+                    {t(remoteNeedsPassword ? "newPasswordForRemote" : "newPasswordRequired")}
+                  </FormLabel>
                   <div className="flex items-start gap-2">
                     <FormControl>
                       <PasswordInput
@@ -169,7 +180,7 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
           </>
         ) : null}
 
-        <p className="text-xs text-muted-foreground">{t("editHint")}</p>
+        {askPassword ? null : <p className="text-xs text-muted-foreground">{t("editHint")}</p>}
       {restart.dialog}
       </FormModal>
     </Form>

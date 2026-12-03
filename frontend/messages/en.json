@@ -105,7 +105,8 @@
     "keepSettingsCopy": "Keep a copy of the current settings",
     "keepSettingsCopyOff": "Without a copy, the old settings are only kept in memory while the new ones are checked. If the panel stops during the save, they can't be put back.",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "remoteNeedsPassword": "This user needs a new password to be reached from one address."
   },
   "systemUsers": {
     "title": "System Users",
@@ -3324,7 +3325,9 @@
       "passwordWithheld": "Password hidden — your role can't manage databases.",
       "addFailed": "The user could not be added.",
       "passwordFailed": "The password could not be changed.",
-      "saveFailed": "The user could not be saved."
+      "saveFailed": "The user could not be saved.",
+      "remotePasswordWarning": "This user was found on the server, so the panel doesn't know its password. Reaching it from one address needs a new password, and the new one replaces the current password: update every application that uses this user.",
+      "newPasswordForRemote": "New password (required for access from one address)"
     },
     "detail": {
       "charset": "Character set",

@@ -105,7 +105,8 @@
     "keepSettingsCopy": "Eine Kopie der aktuellen Einstellungen behalten",
     "keepSettingsCopyOff": "Ohne Kopie werden die alten Einstellungen nur im Speicher gehalten, während die neuen geprüft werden. Stoppt das Panel während des Speicherns, können sie nicht zurückgespielt werden.",
     "on": "An",
-    "off": "Aus"
+    "off": "Aus",
+    "remoteNeedsPassword": "Dieser Benutzer braucht ein neues Passwort, um von einer Adresse erreichbar zu sein."
   },
   "systemUsers": {
     "title": "Systembenutzer",
@@ -3324,7 +3325,9 @@
       "passwordWithheld": "Passwort verborgen – Ihre Rolle darf keine Datenbanken verwalten.",
       "addFailed": "Der Benutzer konnte nicht hinzugefügt werden.",
       "passwordFailed": "Das Passwort konnte nicht geändert werden.",
-      "saveFailed": "Der Benutzer konnte nicht gespeichert werden."
+      "saveFailed": "Der Benutzer konnte nicht gespeichert werden.",
+      "remotePasswordWarning": "Dieser Benutzer wurde auf dem Server gefunden, daher kennt das Panel sein Passwort nicht. Für den Zugriff von einer Adresse ist ein neues Passwort nötig, und es ersetzt das bisherige: Passen Sie jede Anwendung an, die diesen Benutzer verwendet.",
+      "newPasswordForRemote": "Neues Passwort (erforderlich für den Zugriff von einer Adresse)"
     },
     "detail": {
       "charset": "Zeichensatz",

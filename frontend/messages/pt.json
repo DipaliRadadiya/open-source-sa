@@ -105,7 +105,8 @@
     "keepSettingsCopy": "Manter uma cópia das configurações atuais",
     "keepSettingsCopyOff": "Sem uma cópia, as configurações antigas ficam só na memória enquanto as novas são verificadas. Se o painel parar durante o salvamento, elas não poderão ser recuperadas.",
     "on": "Ligado",
-    "off": "Desligado"
+    "off": "Desligado",
+    "remoteNeedsPassword": "Este usuário precisa de uma nova senha para ser acessado a partir de um endereço."
   },
   "systemUsers": {
     "title": "Usuários do sistema",
@@ -3324,7 +3325,9 @@
       "passwordWithheld": "Senha oculta — seu papel não pode gerenciar bancos de dados.",
       "addFailed": "Não foi possível adicionar o usuário.",
       "passwordFailed": "Não foi possível alterar a senha.",
-      "saveFailed": "Não foi possível salvar o usuário."
+      "saveFailed": "Não foi possível salvar o usuário.",
+      "remotePasswordWarning": "Este usuário foi encontrado no servidor, então o painel não conhece a senha dele. O acesso a partir de um endereço precisa de uma nova senha, que substitui a atual: atualize cada aplicação que usa este usuário.",
+      "newPasswordForRemote": "Nova senha (obrigatória para acesso a partir de um endereço)"
     },
     "detail": {
       "charset": "Charset",
