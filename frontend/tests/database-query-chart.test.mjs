@@ -59,7 +59,9 @@ test("database chart uses the shared history and chart presentation contracts", 
   assert.match(chart, /timeSeriesOption\(\{/);
   assert.match(chart, /seriesDataTable\(\{/);
   assert.match(chart, /zoom: true/);
-  assert.match(chart, /axes: \[\{ formatter: axisNumber \}, \{ minInterval: 1 \}\]/);
+  // The count scale keeps headroom, so one connection isn't drawn as a line along the top edge.
+  assert.match(chart, /axes: \[\{ formatter: axisNumber \}, \{ minInterval: 1, max: \(\{ max \}\) => Math\.max\(4, Math\.ceil\(max \* 1\.25\)\) \}\]/);
+  assert.match(chart, /threads_running: othersRunning\(metricValue\(point\.threads_running\)\)/);
   assert.match(chart, /kind: "area", axis: 0/);
   assert.match(chart, /token: "chart-2", axis: 1/);
 

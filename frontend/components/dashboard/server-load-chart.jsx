@@ -31,8 +31,8 @@ export function ServerLoadChart({ history = [], metrics, timeZone }) {
   const latest = history.at(-1);
 
   const series = [
-    { key: "load_5", label: "5m", token: "chart-1", kind: "line" },
-    { key: "load_15", label: "15m", token: "chart-2", kind: "line" },
+    { key: "load_5", label: t("charts.loadShort", { minutes: 5 }), token: "chart-1", kind: "line" },
+    { key: "load_15", label: t("charts.loadShort", { minutes: 15 }), token: "chart-2", kind: "line" },
   ];
 
   const option = timeSeriesOption({
@@ -79,7 +79,7 @@ export function ServerLoadChart({ history = [], metrics, timeZone }) {
       emptyMessage={t("charts.noHistory")}
       summary={
         latest
-          ? `5m ${decimal(latest.load_5)} · 15m ${decimal(latest.load_15)}`
+          ? `${t("charts.loadShort", { minutes: 5 })} ${decimal(latest.load_5)} · ${t("charts.loadShort", { minutes: 15 })} ${decimal(latest.load_15)}`
           : null
       }
     >

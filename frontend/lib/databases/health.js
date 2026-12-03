@@ -59,6 +59,13 @@ export function isBackgroundWorker(process) {
   return !process?.db && !process?.query;
 }
 
+// MySQL/MariaDB's Threads_running and PostgreSQL's active count include the query that asked.
+export function othersRunning(threadsRunning) {
+  if (threadsRunning === null || threadsRunning === undefined || threadsRunning === "") return null;
+  const number = Number(threadsRunning);
+  return Number.isFinite(number) ? Math.max(0, number - 1) : null;
+}
+
 export function activeQueries(processes = []) {
   return processes
     .filter((p) => !isIdle(p) && !isBackgroundWorker(p))

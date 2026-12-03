@@ -1058,7 +1058,8 @@
         "iops": "{ops} IOPS"
       },
       "time": "Time",
-      "noHistoryTitle": "No 24h samples yet"
+      "noHistoryTitle": "No 24h samples yet",
+      "loadShort": "{minutes} min"
     },
     "processes": {
       "title": "Processes",
@@ -2128,7 +2129,8 @@
       "security": "Access & security",
       "performance": "Memory",
       "maintenance": "Updates & restart",
-      "needsAttention": "Needs attention"
+      "needsAttention": "Needs attention",
+      "rootLoginHint": "Root can sign in with a password"
     },
     "common": {
       "save": "Save changes",
@@ -3537,7 +3539,9 @@
       "backToList": "Back to databases",
       "queryShowLess": "Show less",
       "queryShowFull": "Show full query",
-      "avgShort": "avg"
+      "avgShort": "avg",
+      "axisQps": "Queries/s",
+      "axisCount": "Count"
     },
     "tables": {
       "title": "Tables",
@@ -6890,7 +6894,8 @@
         "body": "This application has its own web configuration. Continuing replaces it with the panel's version. Your version stays in Web Configuration → History.",
         "confirm": "Continue"
       }
-    }
+    },
+    "noSslBadge": "No SSL"
   },
   "panelUpdate": {
     "title": "Panel Update",

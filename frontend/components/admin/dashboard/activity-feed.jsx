@@ -3,9 +3,8 @@ import Link from "@/components/ui/app-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, CircleAlert, History } from "lucide-react";
 import { EmptyState } from "@/components/data-table/empty-state";
-import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
-import { actionDotClass, humanizeActivity } from "@/lib/activity-log/labels";
+import { humanizeActivity } from "@/lib/activity-log/labels";
 import { collapseRepeats } from "@/lib/activity-log/collapse-repeats";
 import { pickFeedRows, QUIET_ACTIONS } from "@/lib/activity-log/pick-feed-rows";
 import { isMachineActor, SIGN_IN_ACTIONS } from "@/lib/admin/sign-in-facts";
@@ -47,13 +46,6 @@ export async function ActivityFeed({ entries = [], todayCount = 0, failed = fals
             const who = actorName(newest);
             return (
               <li key={key} className="flex items-start gap-3 px-5 py-3">
-                <span
-                  className={cn(
-                    "mt-1.5 size-1.5 shrink-0 rounded-full",
-                    actionDotClass(newest.action),
-                  )}
-                  aria-hidden
-                />
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="text-sm">
                     {count > 1

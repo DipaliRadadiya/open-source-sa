@@ -1058,7 +1058,8 @@
         "iops": "{ops} IOPS"
       },
       "time": "समय",
-      "noHistoryTitle": "अभी तक 24 घंटे का कोई सैंपल नहीं"
+      "noHistoryTitle": "अभी तक 24 घंटे का कोई सैंपल नहीं",
+      "loadShort": "{minutes} मिनट"
     },
     "processes": {
       "title": "प्रोसेस",
@@ -2128,7 +2129,8 @@
       "security": "एक्सेस और सुरक्षा",
       "performance": "मेमोरी",
       "maintenance": "अपडेट और रीस्टार्ट",
-      "needsAttention": "ध्यान चाहिए"
+      "needsAttention": "ध्यान चाहिए",
+      "rootLoginHint": "root पासवर्ड से साइन इन कर सकता है"
     },
     "common": {
       "save": "बदलाव सहेजें",
@@ -3537,7 +3539,9 @@
       "backToList": "डेटाबेस पर वापस जाएँ",
       "queryShowLess": "कम दिखाएँ",
       "queryShowFull": "पूरी क्वेरी दिखाएँ",
-      "avgShort": "औसत"
+      "avgShort": "औसत",
+      "axisQps": "क्वेरी/से.",
+      "axisCount": "संख्या"
     },
     "tables": {
       "title": "टेबल",
@@ -6890,7 +6894,8 @@
         "body": "इस ऐप्लिकेशन का अपना वेब कॉन्फ़िगरेशन है। आगे बढ़ने पर इसे पैनल के वर्ज़न से बदल दिया जाएगा। आपका वर्ज़न वेब कॉन्फ़िगरेशन → इतिहास में रहता है।",
         "confirm": "आगे बढ़ें"
       }
-    }
+    },
+    "noSslBadge": "SSL नहीं"
   },
   "panelUpdate": {
     "title": "पैनल अपडेट",

@@ -9,6 +9,7 @@ import {
   slowQueryRate,
   activityTone,
   activeQueries,
+  othersRunning,
   STUCK_SECONDS,
 } from "@/lib/databases/health";
 
@@ -51,7 +52,7 @@ export function EngineStatusCards({ status, processes = [] }) {
       key: "threads",
       icon: Activity,
       label: t("runningQueries"),
-      value: format.number(status.threads_running ?? running.length),
+      value: format.number(othersRunning(status.threads_running) ?? running.length),
       sub: longRunning
         ? note(t("longRunningCount", { count: longRunning }))
         : verdict(activityTone(processes)),

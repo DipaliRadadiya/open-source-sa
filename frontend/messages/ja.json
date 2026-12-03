@@ -1058,7 +1058,8 @@
         "iops": "{ops} IOPS"
       },
       "time": "時間",
-      "noHistoryTitle": "24 時間分のサンプルはまだありません"
+      "noHistoryTitle": "24 時間分のサンプルはまだありません",
+      "loadShort": "{minutes}分"
     },
     "processes": {
       "title": "プロセス",
@@ -2128,7 +2129,8 @@
       "security": "アクセスとセキュリティ",
       "performance": "メモリ",
       "maintenance": "更新と再起動",
-      "needsAttention": "対応が必要"
+      "needsAttention": "対応が必要",
+      "rootLoginHint": "root がパスワードでサインインできます"
     },
     "common": {
       "save": "変更を保存",
@@ -3537,7 +3539,9 @@
       "backToList": "データベース一覧に戻る",
       "queryShowLess": "折りたたむ",
       "queryShowFull": "クエリ全体を表示",
-      "avgShort": "平均"
+      "avgShort": "平均",
+      "axisQps": "クエリ/秒",
+      "axisCount": "件数"
     },
     "tables": {
       "title": "テーブル",
@@ -6890,7 +6894,8 @@
         "body": "このアプリケーションには独自の Web 設定があります。続行するとパネルのバージョンに置き換わります。あなたのバージョンは Web 設定 → 履歴 に残ります。",
         "confirm": "続行"
       }
-    }
+    },
+    "noSslBadge": "SSL なし"
   },
   "panelUpdate": {
     "title": "パネルの更新",

@@ -1058,7 +1058,8 @@
         "iops": "{ops} IOPS"
       },
       "time": "Hora",
-      "noHistoryTitle": "Ainda sem amostras de 24 h"
+      "noHistoryTitle": "Ainda sem amostras de 24 h",
+      "loadShort": "{minutes} min"
     },
     "processes": {
       "title": "Processos",
@@ -2128,7 +2129,8 @@
       "security": "Acesso e segurança",
       "performance": "Memória",
       "maintenance": "Atualizações e reinício",
-      "needsAttention": "Precisa de atenção"
+      "needsAttention": "Precisa de atenção",
+      "rootLoginHint": "O root pode entrar com senha"
     },
     "common": {
       "save": "Salvar alterações",
@@ -3537,7 +3539,9 @@
       "backToList": "Voltar para bancos de dados",
       "queryShowLess": "Mostrar menos",
       "queryShowFull": "Mostrar a consulta completa",
-      "avgShort": "média"
+      "avgShort": "média",
+      "axisQps": "Consultas/s",
+      "axisCount": "Quantidade"
     },
     "tables": {
       "title": "Tabelas",
@@ -6890,7 +6894,8 @@
         "body": "Esta aplicação tem a própria configuração web. Se continuar, ela é substituída pela versão do painel. Sua versão fica em Configuração web → Histórico.",
         "confirm": "Continuar"
       }
-    }
+    },
+    "noSslBadge": "Sem SSL"
   },
   "panelUpdate": {
     "title": "Atualização do painel",

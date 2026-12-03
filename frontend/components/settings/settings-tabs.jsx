@@ -12,6 +12,10 @@ import {
 import { cn } from "@/lib/utils";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { useUnsaved } from "@/components/ui/unsaved-guard";
+import { HoverHint } from "@/components/ui/hover-hint";
+
+// Why a tab carries a dot; shown on hover, and read out instead of the dot.
+const BADGE_HINTS = { security: "tabs.rootLoginHint", maintenance: "maintenance.tiles.restartNeeded" };
 
 const SECTIONS = [
   { key: "server", href: "/settings/server", icon: Server },
@@ -39,7 +43,9 @@ export function SettingsTabs({ badges = {} }) {
         {SECTIONS.map(({ key, href, icon: Icon }) => {
           const active = pathname === href;
           const badge = badges[key];
+          const hint = badge ? t(BADGE_HINTS[key] ?? "tabs.needsAttention") : null;
           return (
+            <HoverHint key={key} content={hint}>
             <Link
               key={key}
               href={href}
@@ -60,10 +66,11 @@ export function SettingsTabs({ badges = {} }) {
                       badge === "warning" ? "bg-warning" : "bg-primary",
                     )}
                   />
-                  <span className="sr-only">{t(`tabs.needsAttention`)}</span>
+                  <span className="sr-only">{hint}</span>
                 </>
               ) : null}
             </Link>
+            </HoverHint>
           );
         })}
       </nav>

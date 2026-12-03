@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { clockFormatter } from "@/lib/format/time";
 import { historySeries } from "@/lib/server/history-series";
+import { othersRunning } from "@/lib/databases/health";
 import { FACT_LABEL } from "@/lib/theme/facts";
 
 const TOKENS = [
@@ -39,7 +40,7 @@ function querySeries(metrics) {
     t: point.t,
     qps: metricValue(point.qps),
     connections: metricValue(point.connections),
-    threads_running: metricValue(point.threads_running),
+    threads_running: othersRunning(metricValue(point.threads_running)),
   }));
 }
 
@@ -96,11 +97,16 @@ export function QueryChart({ metrics = [], timeZone }) {
         tokens,
         xLabel: clock,
         value: decimal,
-        axes: [{ formatter: axisNumber }, { minInterval: 1 }],
+        axes: [{ formatter: axisNumber }, { minInterval: 1, max: ({ max }) => Math.max(4, Math.ceil(max * 1.25)) }],
         zoom: true,
       });
       const muted = tokens["muted-foreground"];
       built.legend = { show: false };
+      built.yAxis = built.yAxis.map((axis, index) => ({
+        ...axis,
+        name: index === 0 ? t("axisQps") : t("axisCount"),
+        nameTextStyle: { color: muted, fontSize: 11, align: index === 0 ? "left" : "right" },
+      }));
       built.grid = { ...built.grid, top: 30, bottom: 56 };
       if (built.series[0] && peakQps !== null) {
         built.series[0].markPoint = {

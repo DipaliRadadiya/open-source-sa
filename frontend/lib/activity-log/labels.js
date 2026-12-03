@@ -31,14 +31,6 @@ export function actionBadgeVariant(action) {
   return "muted";
 }
 
-export function actionDotClass(action) {
-  const variant = actionBadgeVariant(action);
-  if (variant === "destructive") return "bg-destructive";
-  if (variant === "success") return "bg-success";
-  if (variant === "warning") return "bg-warning";
-  return "bg-muted-foreground/40";
-}
-
 // Full class names: Tailwind can't see classes built with template strings.
 const PEOPLE = "border-transparent bg-chart-5/12 text-[color-mix(in_oklch,var(--chart-5)_55%,var(--foreground))]";
 const SECURITY = "border-transparent bg-chart-4/12 text-[color-mix(in_oklch,var(--chart-4)_55%,var(--foreground))]";

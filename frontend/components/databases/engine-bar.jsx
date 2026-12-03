@@ -86,7 +86,7 @@ export function EngineBar({ engines = [], connections = [], remoteAccess = [], c
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-e1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         {running.map((engine) => (
-          <HoverHint key={engine.engine} content={engine.version ?? undefined}><span
+          <HoverHint key={engine.engine} content={[t("status.running"), engine.version].filter(Boolean).join(" · ")}><span
             className="flex items-center gap-2 rounded-lg border bg-muted/30 px-2.5 py-1.5"
           >
             <span

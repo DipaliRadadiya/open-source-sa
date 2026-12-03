@@ -1058,7 +1058,8 @@
         "iops": "{ops} IOPS"
       },
       "time": "Zeit",
-      "noHistoryTitle": "Noch keine 24-Stunden-Messwerte"
+      "noHistoryTitle": "Noch keine 24-Stunden-Messwerte",
+      "loadShort": "{minutes} Min."
     },
     "processes": {
       "title": "Prozesse",
@@ -2128,7 +2129,8 @@
       "security": "Zugang & Sicherheit",
       "performance": "RAM",
       "maintenance": "Updates & Neustart",
-      "needsAttention": "Handlungsbedarf"
+      "needsAttention": "Handlungsbedarf",
+      "rootLoginHint": "Root kann sich mit einem Passwort anmelden"
     },
     "common": {
       "save": "Änderungen speichern",
@@ -3537,7 +3539,9 @@
       "backToList": "Zurück zu Datenbanken",
       "queryShowLess": "Weniger anzeigen",
       "queryShowFull": "Ganze Abfrage anzeigen",
-      "avgShort": "Ø"
+      "avgShort": "Ø",
+      "axisQps": "Abfragen/s",
+      "axisCount": "Anzahl"
     },
     "tables": {
       "title": "Tabellen",
@@ -6890,7 +6894,8 @@
         "body": "Diese Anwendung hat eine eigene Webkonfiguration. Wenn Sie fortfahren, wird sie durch die Version des Panels ersetzt. Ihre Version bleibt unter Webkonfiguration → Verlauf.",
         "confirm": "Fortfahren"
       }
-    }
+    },
+    "noSslBadge": "Kein SSL"
   },
   "panelUpdate": {
     "title": "Panel-Update",

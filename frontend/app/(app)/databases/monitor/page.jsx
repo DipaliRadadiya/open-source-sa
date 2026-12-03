@@ -89,7 +89,6 @@ export default async function DatabaseMonitorPage({ searchParams }) {
               >
                 <Database className="size-4 text-muted-foreground" aria-hidden />
                 {tEngines(engine.engine)}
-                <span aria-hidden className="size-1.5 rounded-full bg-success" />
               </Link>
             ))}
           </div>

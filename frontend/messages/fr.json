@@ -1058,7 +1058,8 @@
         "iops": "{ops} IOPS"
       },
       "time": "Heure",
-      "noHistoryTitle": "Aucun relevé sur 24 h pour l’instant"
+      "noHistoryTitle": "Aucun relevé sur 24 h pour l’instant",
+      "loadShort": "{minutes} min"
     },
     "processes": {
       "title": "Processus",
@@ -2128,7 +2129,8 @@
       "security": "Accès et sécurité",
       "performance": "Mémoire",
       "maintenance": "Mises à jour et redémarrage",
-      "needsAttention": "À vérifier"
+      "needsAttention": "À vérifier",
+      "rootLoginHint": "Root peut se connecter avec un mot de passe"
     },
     "common": {
       "save": "Enregistrer les modifications",
@@ -3537,7 +3539,9 @@
       "backToList": "Retour aux bases de données",
       "queryShowLess": "Afficher moins",
       "queryShowFull": "Afficher la requête complète",
-      "avgShort": "moy."
+      "avgShort": "moy.",
+      "axisQps": "Requêtes/s",
+      "axisCount": "Nombre"
     },
     "tables": {
       "title": "Tables",
@@ -6890,7 +6894,8 @@
         "body": "Cette application a sa propre configuration web. Si vous continuez, elle est remplacée par celle du panneau. Votre version reste dans Configuration web → Historique.",
         "confirm": "Continuer"
       }
-    }
+    },
+    "noSslBadge": "Pas de SSL"
   },
   "panelUpdate": {
     "title": "Mise à jour du panneau",

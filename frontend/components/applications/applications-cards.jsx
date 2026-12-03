@@ -10,7 +10,7 @@ import { ApplicationRowActions } from "@/components/applications/application-row
 import { ApplicationStatusBadge, ApplicationStatusNotes } from "@/components/applications/application-status-badge";
 import { DomainText } from "@/components/ui/domain-text";
 import { SiteTypeLogo } from "@/components/applications/site-type-logo";
-import { TlsMark, tlsLabelKey } from "@/components/applications/tls-mark";
+import { TlsMark, isServedOverTls, tlsLabelKey } from "@/components/applications/tls-mark";
 import { gitProviderFor } from "@/lib/applications/git-provider";
 import { applicationIconDataUri } from "@/lib/applications/application-icon";
 import { HoverHint } from "@/components/ui/hover-hint";
@@ -58,6 +58,11 @@ export function ApplicationsCards({
                 {application.is_staging ? (
                   <Badge variant="warning" className="shrink-0 font-normal">
                     {t("stagingBadge")}
+                  </Badge>
+                ) : null}
+                {application.url && !isServedOverTls(application) ? (
+                  <Badge variant="warning" className="shrink-0 font-normal">
+                    {t("noSslBadge")}
                   </Badge>
                 ) : null}
               </div>
