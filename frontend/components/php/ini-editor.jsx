@@ -100,7 +100,11 @@ export function IniEditor({ version, canManage }) {
       window.dispatchEvent(new CustomEvent(PHP_INI_CHANGED, { detail: { version, source: "ini" } }));
     } catch (error) {
       if (error.response?.status === 422) {
-        setPhpError(apiMessage(error, t("phpIni.saveFailed")));
+        const details = error.response?.data?.php_errors;
+        setPhpError({
+          message: apiMessage(error, t("phpIni.saveFailed")),
+          details: Array.isArray(details) ? details.map((line) => String(line).replace(/^PHP:\s*/, "")) : [],
+        });
       } else {
         toast.error(apiMessage(error, t("phpIni.saveFailed")));
       }
@@ -187,7 +191,14 @@ export function IniEditor({ version, canManage }) {
             className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm"
           >
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
-            <span>{phpError}</span>
+            <span className="min-w-0 space-y-1.5">
+              <span className="block">{phpError.message}</span>
+              {phpError.details.map((line) => (
+                <span key={line} className="block font-mono text-xs break-all text-destructive">
+                  {line}
+                </span>
+              ))}
+            </span>
           </p>
         ) : null}
 
