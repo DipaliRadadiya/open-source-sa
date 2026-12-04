@@ -1,22 +1,11 @@
 import { z } from "zod";
+import { minusOne } from "../format/keep-integer.js";
 
 export const PHP_SIZE_PATTERN = /^(-1|\d+[KMG]?)$/i;
 
-// Typing filters: a field only takes characters that can make a valid value.
-// The only negative PHP takes here is -1 ("no limit"); a minus followed by any
-// other digit is dropped, so "-5" becomes 5 rather than a hidden -1.
-function minusOne(text) {
-  if (!text.startsWith("-")) return null;
-  const digits = text.slice(1).replace(/\D/g, "");
-  if (digits === "") return "-";
-  return digits.startsWith("1") ? "-1" : null;
-}
+export { keepInteger } from "../format/keep-integer.js";
 
-export function keepInteger(value, { negative = false } = {}) {
-  const text = String(value ?? "").trimStart();
-  return (negative && minusOne(text)) || text.replace(/\D/g, "");
-}
-
+// Size boxes: digits and one K/M/G unit at the end; with `unlimited`, also -1.
 export function keepPhpSize(value, { unlimited = false } = {}) {
   const text = String(value ?? "").trimStart();
   if (unlimited && minusOne(text)) return minusOne(text);

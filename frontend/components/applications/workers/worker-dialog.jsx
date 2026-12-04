@@ -33,6 +33,7 @@ import { WorkerCommandField } from "@/components/applications/workers/worker-com
 import { WorkerKindField } from "@/components/applications/workers/worker-kind-field";
 import { workerKinds, workerStarters } from "@/lib/applications/worker-kind";
 import { useWorkerSite } from "@/components/applications/workers/worker-site-context";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 function valuesFrom(worker) {
   return {
@@ -225,11 +226,9 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
                 <FormControl>
                   <Input
                     placeholder="1"
-                    type="number"
                     inputMode="numeric"
-                    min={1}
-                    max={16}
                     {...field}
+                    onChange={(event) => field.onChange(keepInteger(event.target.value))}
                   />
                 </FormControl>
                 <FormMessage />

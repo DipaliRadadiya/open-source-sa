@@ -243,7 +243,7 @@ test("manual discovery failure keeps the existing explicit-port fallback with no
   renderForm({ initialDockerSource: "manual" });
   fireEvent.change(manualInput(), { target: { value: "ghcr.io/acme/app:1.2.3" } });
   fireEvent.click(screen.getByRole("button", { name: mode.manualUse }));
-  const port = await screen.findByRole("spinbutton", { name: /Port/ });
+  const port = await screen.findByRole("textbox", { name: /Port/ });
   assert.equal(port.value, "");
   assert.ok(screen.getByText(messages.applications.dockerImage.inspectUnavailableTitle));
   fireEvent.change(port, { target: { value: "8080" } });

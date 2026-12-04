@@ -56,6 +56,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 const EXAMPLES = ["memos", "uptime-kuma", "nginx"];
 const WARNING_TEXT = "text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning";
@@ -634,12 +635,12 @@ export function DockerImageSetup({ form, registryOptions = [], mode = "search", 
                       <>
                         <FormControl>
                           <Input
-                            type="number"
                             inputMode="numeric"
                             className="w-full sm:w-40"
                             placeholder="8080"
                             {...field}
                             value={field.value ?? ""}
+                            onChange={(event) => field.onChange(keepInteger(event.target.value))}
                           />
                         </FormControl>
                         {portAsked ? (

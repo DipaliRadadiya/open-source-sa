@@ -20,6 +20,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { FormModal } from "@/components/ui/form-modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 function validPort(value) {
   const port = Number(value);
@@ -248,13 +249,10 @@ export function ContainerFailurePanel({
           <Label htmlFor="container-fix-port">{t("portDialog.label")}</Label>
           <Input
             id="container-fix-port"
-            type="number"
             inputMode="numeric"
-            min={1}
-            max={65535}
             value={portValue}
             onChange={(event) => {
-              setPortValue(event.target.value);
+              setPortValue(keepInteger(event.target.value));
               setPortError(null);
             }}
             aria-invalid={Boolean(portError)}

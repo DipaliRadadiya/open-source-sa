@@ -173,24 +173,24 @@ test("a declared port is shown as a fact; Change opens an input and Use puts it 
   await screen.findByText("detected from the image");
   const portField = within(document.querySelector('[data-field-name="container_port"]'));
   const change = portField.getByRole("button", { name: "Change" });
-  assert.equal(screen.queryAllByRole("spinbutton").length, 0);
+  assert.equal(screen.queryAllByRole("textbox", { name: /Port/ }).length, 0);
   assert.equal(form().getValues("container_port"), "3000");
 
   fireEvent.click(change);
-  const input = screen.getByRole("spinbutton", { name: /Port/ });
+  const input = screen.getByRole("textbox", { name: /Port/ });
   assert.equal(input.value, "3000");
   fireEvent.change(input, { target: { value: "8082" } });
   assert.equal(form().getValues("container_port"), "8082");
 
   fireEvent.click(screen.getByRole("button", { name: "Use 3000" }));
   assert.equal(form().getValues("container_port"), "3000");
-  assert.equal(screen.queryAllByRole("spinbutton").length, 0);
+  assert.equal(screen.queryAllByRole("textbox", { name: /Port/ }).length, 0);
 });
 
 test("an image that declares no port asks for one, with no Change link", async () => {
   stubApi({ inspect: { found: true, suggested_port: null, port_confidence: "none" } });
   const form = await renderPicker({ image: "example/app:1.0" });
-  const input = await screen.findByRole("spinbutton", { name: /Port/ });
+  const input = await screen.findByRole("textbox", { name: /Port/ });
   assert.equal(input.value, "");
   const portField = within(document.querySelector('[data-field-name="container_port"]'));
   assert.equal(Boolean(portField.queryByRole("button", { name: "Change" })), false);
@@ -204,7 +204,7 @@ test("a failed inspect is 'we could not ask', never 'the image declares nothing'
   };
   const form = await renderPicker({ image: "example/app:1.0", container_port: "80" });
   assert.ok(await screen.findByText(messages.applications.dockerImage.inspectUnavailableTitle));
-  const input = screen.getByRole("spinbutton", { name: /Port/ });
+  const input = screen.getByRole("textbox", { name: /Port/ });
   assert.equal(input.value, "");
   assert.equal(form().getValues("docker_image_state"), "unknown");
   assert.deepEqual(form().getValues("docker_required_env"), []);

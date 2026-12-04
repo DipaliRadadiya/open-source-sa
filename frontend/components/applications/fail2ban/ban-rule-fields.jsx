@@ -5,6 +5,7 @@ import { humanDuration } from "@/lib/fail2ban/duration";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 export function BanRuleFields({
   jail,
@@ -73,13 +74,11 @@ export function BanRuleFields({
             <Label htmlFor="fail2ban-maxretry">{ts("settings.maxretry")}</Label>
             <Input
               id="fail2ban-maxretry"
-              type="number"
-              min={1}
-              max={100}
+              inputMode="numeric"
               value={maxretry}
               disabled={disabled}
               aria-invalid={numberProblem === "maxretry" ? true : undefined}
-              onChange={(event) => onJailChange(writeJailValue(jail, "maxretry", event.target.value))}
+              onChange={(event) => onJailChange(writeJailValue(jail, "maxretry", keepInteger(event.target.value)))}
             />
             {numberProblem === "maxretry" ? (
               <p className="text-xs text-destructive">{t("rules.errors.maxretry")}</p>
@@ -89,13 +88,11 @@ export function BanRuleFields({
             <Label htmlFor="fail2ban-findtime">{ts("settings.findtime")}</Label>
             <Input
               id="fail2ban-findtime"
-              type="number"
-              min={30}
-              max={86400}
+              inputMode="numeric"
               value={findtime}
               disabled={disabled}
               aria-invalid={numberProblem === "findtime" ? true : undefined}
-              onChange={(event) => onJailChange(writeJailValue(jail, "findtime", event.target.value))}
+              onChange={(event) => onJailChange(writeJailValue(jail, "findtime", keepInteger(event.target.value)))}
             />
             <p className={numberProblem === "findtime" ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
               {numberProblem === "findtime" ? t("rules.errors.findtime") : humanDuration(ts, findtime)}

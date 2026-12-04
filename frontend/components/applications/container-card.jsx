@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Form, FormControl, FormField } from "@/components/ui/form";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 // Radix throws on an empty SelectItem value, so the default network needs its own value.
 const DEFAULT_NETWORK = "__default__";
@@ -453,7 +454,7 @@ export function ContainerCard({
                       return (
                         <Row label={t("containerPort")} hint={t("containerPortHint")} className={PAIRED}>
                           <FormControl>
-                            <Input type="number" inputMode="numeric" disabled={!canManage} {...field} />
+                            <Input inputMode="numeric" disabled={!canManage} {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
                           </FormControl>
                           {detectedPort && !matches ? (
                             <p className="flex flex-wrap items-center gap-x-2 text-xs text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning">

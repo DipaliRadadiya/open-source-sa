@@ -106,6 +106,7 @@ import {
 } from "@/lib/docker/create-request";
 import { fallbackSystemUsername, suggestSystemUsername } from "@/lib/applications/system-username";
 import { breaksDockerLimit, dockerLimitRule } from "@/lib/applications/docker-limit-rules";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 const COMMON_FIELD_NAMES = new Set([
   "site_type",
@@ -232,11 +233,11 @@ function PortField({ field, config, placeholder }) {
     <>
       <FormControl>
         <Input
-          type="number"
           inputMode="numeric"
           placeholder={placeholder}
           {...field}
           value={field.value ?? ""}
+          onChange={(event) => field.onChange(keepInteger(event.target.value))}
         />
       </FormControl>
       {check?.state === "checking" ? (

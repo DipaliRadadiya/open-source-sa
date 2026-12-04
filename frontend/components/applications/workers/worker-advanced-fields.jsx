@@ -19,6 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 const LOG_LEVELS = ["critical", "error", "warn", "info", "debug", "trace", "blather"];
 
@@ -114,12 +115,10 @@ export function WorkerAdvancedFields({ form, runsAs = null, disabled = false }) 
             <FormControl>
               <Input
                 placeholder="10"
-                type="number"
                 inputMode="numeric"
-                min={1}
-                max={600}
                 disabled={disabled}
                 {...field}
+                onChange={(event) => field.onChange(keepInteger(event.target.value))}
               />
             </FormControl>
             <FormMessage />

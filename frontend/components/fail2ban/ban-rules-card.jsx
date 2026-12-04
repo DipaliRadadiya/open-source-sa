@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiMessage } from "@/lib/api/error-message";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 export function BanRulesCard({ settings, presets, canManage }) {
   const t = useTranslations("fail2ban");
@@ -98,13 +99,11 @@ export function BanRulesCard({ settings, presets, canManage }) {
               <Input
                 id="f2b-maxretry"
                 placeholder="5"
-                type="number"
-                min={2}
-                max={100}
+                inputMode="numeric"
                 value={maxretry}
                 aria-invalid={maxretryError ? true : undefined}
                 aria-describedby={maxretryError ? "f2b-maxretry-hint f2b-maxretry-error" : "f2b-maxretry-hint"}
-                onChange={(e) => setMaxretry(e.target.value)}
+                onChange={(e) => setMaxretry(keepInteger(e.target.value))}
                 disabled={!canManage || pending}
               />
               <p id="f2b-maxretry-hint" className="text-xs leading-relaxed text-muted-foreground">{t("settings.maxretryHint")}</p>
@@ -118,13 +117,11 @@ export function BanRulesCard({ settings, presets, canManage }) {
               <Input
                 id="f2b-findtime"
                 placeholder="600"
-                type="number"
-                min={30}
-                max={86400}
+                inputMode="numeric"
                 value={findtime}
                 aria-invalid={findtimeError ? true : undefined}
                 aria-describedby={findtimeError ? "f2b-findtime-hint f2b-findtime-error" : "f2b-findtime-hint"}
-                onChange={(e) => setFindtime(e.target.value)}
+                onChange={(e) => setFindtime(keepInteger(e.target.value))}
                 disabled={!canManage || pending}
               />
               {findtimeError ? (

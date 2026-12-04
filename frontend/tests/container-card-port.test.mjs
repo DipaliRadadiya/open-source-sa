@@ -47,7 +47,7 @@ const portField = () => within(screen.getByText("Container port").closest("[data
 // 18 Nov (Krishna): the port is an input like the other fields, not a fact with a Change link.
 test("a saved port that matches the image is a plain input with no warning", async () => {
   renderCard({ port: 5230, detected: 5230 });
-  const input = await portField().findByRole("spinbutton");
+  const input = await portField().findByRole("textbox");
   assert.equal(input.value, "5230");
   assert.equal(Boolean(portField().queryByRole("button", { name: "Change" })), false);
   assert.equal(Boolean(portField().queryByText(/The image uses port/)), false);
@@ -55,24 +55,24 @@ test("a saved port that matches the image is a plain input with no warning", asy
 
 test("without manage permission the port input is disabled", async () => {
   renderCard({ port: 5230, detected: 5230, canManage: false });
-  assert.equal((await portField().findByRole("spinbutton")).disabled, true);
+  assert.equal((await portField().findByRole("textbox")).disabled, true);
 });
 
 test("a saved port the image does not declare stays editable, with a fix to the declared one", async () => {
   renderCard({ port: 8082, detected: 5230 });
   const fix = await portField().findByRole("button", { name: "Use 5230" });
   assert.ok(portField().getByText(/The image uses port 5230/));
-  assert.equal(portField().getByRole("spinbutton").value, "8082");
+  assert.equal(portField().getByRole("textbox").value, "8082");
 
   fireEvent.click(fix);
   // Back to the declared port: the warning goes, the input stays.
   await waitFor(() => assert.equal(Boolean(portField().queryByText(/The image uses port/)), false));
-  assert.equal(portField().getByRole("spinbutton").value, "5230");
+  assert.equal(portField().getByRole("textbox").value, "5230");
 });
 
 test("an image that declares no port leaves a plain input and no warning", async () => {
   renderCard({ port: 8080, detected: null });
-  const input = await portField().findByRole("spinbutton");
+  const input = await portField().findByRole("textbox");
   assert.equal(input.value, "8080");
   assert.equal(Boolean(portField().queryByText(/The image uses port/)), false);
   assert.ok(portField().getByText(messages.applications.container.containerPortHint));

@@ -47,6 +47,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { timezoneLabel } from "@/lib/format/timezone";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 // Suggested only: excluding vendor breaks apps that need it at runtime.
 const SUGGESTED_FILE_EXCLUDES = ["node_modules", ".git", "vendor", "storage/logs", "*.log"];
@@ -326,17 +327,14 @@ export function BackupSettingsFields({
                       <FormLabel required hint={t("scheduleMinuteHint")}>{t("scheduleMinute")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
                           inputMode="numeric"
-                          min={0}
-                          max={59}
                           disabled={disabled}
                           className="w-full tabular-nums"
                           name={field.name}
                           ref={field.ref}
                           onBlur={field.onBlur}
                           value={Number(minuteOf(field.value))}
-                          onChange={(event) => field.onChange(withMinute(field.value, event.target.value))}
+                          onChange={(event) => field.onChange(withMinute(field.value, keepInteger(event.target.value)))}
                         />
                       </FormControl>
                     </>
@@ -374,12 +372,10 @@ export function BackupSettingsFields({
                   <FormLabel required>{t("retention")}</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
                       inputMode="numeric"
-                      min={options.retention.min}
-                      max={options.retention.max}
                       disabled={disabled}
                       {...field}
+                      onChange={(event) => field.onChange(keepInteger(event.target.value))}
                     />
                   </FormControl>
                   {form.formState.errors.retention_count || !retentionInRange ? null : (

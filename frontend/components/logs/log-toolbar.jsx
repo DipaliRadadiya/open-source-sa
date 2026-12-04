@@ -33,9 +33,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { LINE_OPTIONS, MAX_LINES, MIN_LINES, normalizeLineCount } from "@/lib/schemas/log";
+import { LINE_OPTIONS, MAX_LINES, normalizeLineCount } from "@/lib/schemas/log";
 import { SEVERITY_FILTERS } from "@/lib/logs/severity";
 import { toast } from "sonner";
+import { keepInteger } from "@/lib/format/keep-integer";
 
 const CUSTOM_LINES = "custom";
 
@@ -228,11 +229,11 @@ export function LogToolbar({
           {customLines ? (
             <div className="flex items-center gap-1.5">
               <Input
-                type="number"
                 inputMode="numeric"
-                min={MIN_LINES}
-                max={MAX_LINES}
                 defaultValue={lines}
+                onInput={(event) => {
+                  event.currentTarget.value = keepInteger(event.currentTarget.value);
+                }}
                 aria-label={t("linesLabel")}
                 autoFocus
                 disabled={disabled}

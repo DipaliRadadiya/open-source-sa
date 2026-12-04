@@ -96,7 +96,7 @@ test("an image that declares no port leaves the port empty and asked for", async
   stubApi({ found: true, suggested_port: null, port_confidence: "none" });
   renderForm("memos");
   await fillDetailsAndImage("memos", "usememos/memos:1.0");
-  const port = await screen.findByRole("spinbutton", { name: /Port/ });
+  const port = await screen.findByRole("textbox", { name: /Port/ });
   assert.equal(port.value, "");
   assert.ok(screen.getAllByRole("button", { name: "Missing: Container port" }).length > 0);
 });
