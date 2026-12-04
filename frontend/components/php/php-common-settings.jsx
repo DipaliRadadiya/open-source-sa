@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { SlidersHorizontal } from "lucide-react";
 import { readPhpSettings, savePhpSettings } from "@/lib/api/php";
 import { phpCommonSettingsFormSchema, phpCommonSettingsSchema } from "@/lib/schemas/php";
-import { phpSizeToBytes } from "@/lib/schemas/php-settings";
+import { keepInteger, keepPhpSize, phpSizeToBytes } from "@/lib/schemas/php-settings";
 import { apiMessage } from "@/lib/api/error-message";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { Form, FormControl, FormField } from "@/components/ui/form";
@@ -171,7 +171,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.memory", "memory_limit", tApp("hints.memory"))}>
                 <FormControl>
-                  <Input placeholder={notSet} disabled={!canManage} className="font-mono" {...field} />
+                  <Input placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepPhpSize(event.target.value, { unlimited: true }))} />
                 </FormControl>
               </Row>
             )}
@@ -185,7 +185,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
                 hint={raisesPost ? t("uploadRaisesPost", { size: upload }) : null}
               >
                 <FormControl>
-                  <Input placeholder={notSet} disabled={!canManage} className="font-mono" {...field} />
+                  <Input placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepPhpSize(event.target.value, { unlimited: true }))} />
                 </FormControl>
               </Row>
             )}
@@ -196,7 +196,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.executionTime", "max_execution_time", tApp("hints.executionTime"))}>
                 <FormControl>
-                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} />
+                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
                 </FormControl>
               </Row>
             )}
@@ -207,7 +207,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.inputTime", "max_input_time", tApp("hints.inputTime"))}>
                 <FormControl>
-                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} />
+                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value, { negative: true }))} />
                 </FormControl>
               </Row>
             )}
@@ -218,7 +218,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.inputVars", "max_input_vars", tApp("hints.inputVars"))}>
                 <FormControl>
-                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} />
+                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
                 </FormControl>
               </Row>
             )}

@@ -46,15 +46,23 @@ const errors = () => [...document.querySelectorAll("[data-slot=form-message]")].
 
 test("a wrong size is refused with the rule", async () => {
   await mount();
-  type("abc");
+  type("-");
   save();
   await waitFor(() => assert.deepEqual(errors(), [messages.validation.phpSize]));
   assert.deepEqual(saves, []);
 });
 
-test("after a wrong size, correcting it clears the error and Save sends it", async () => {
+test("letters typed into a size never reach the form", async () => {
   await mount();
   type("abc");
+  assert.equal(memory().value, "");
+  type("e-.512 MB");
+  assert.equal(memory().value, "512M");
+});
+
+test("after a wrong size, correcting it clears the error and Save sends it", async () => {
+  await mount();
+  type("-");
   save();
   await waitFor(() => assert.equal(errors().length, 1));
   type("256M");

@@ -26,7 +26,14 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCronPhpReview } from "@/components/applications/php/cron-php-review";
-import { budgetWith, derivedSpareServers, MAX_CHILDREN, phpSettingsFormSchemaFor, phpSizeToBytes } from "@/lib/schemas/php-settings";
+import {
+  budgetWith,
+  derivedSpareServers,
+  keepInteger,
+  keepPhpSize,
+  phpSettingsFormSchemaFor,
+  phpSizeToBytes,
+} from "@/lib/schemas/php-settings";
 import {
   isolateApplicationPhp,
   resetApplicationPhpFields,
@@ -727,7 +734,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                       explain={t("hints.maxRequests")}
                       disabled={locked}
                       min={0}
-                      max={100000}
                     />
     
                     {pmType === "dynamic" || errors.pm_start_servers ? (
@@ -741,7 +747,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                           explain={t("hints.startServers")}
                           disabled={locked}
                           min={1}
-                          max={MAX_CHILDREN}
                         />
                         <NumberField
                           form={form}
@@ -752,7 +757,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                           explain={t("hints.minSpare")}
                           disabled={locked}
                           min={1}
-                          max={MAX_CHILDREN}
                         />
                         <NumberField
                           form={form}
@@ -763,7 +767,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                           explain={t("hints.maxSpare")}
                           disabled={locked}
                           min={1}
-                          max={MAX_CHILDREN}
                         />
                         {version && compareVersions(version, "8.1") >= 0 ? (
                           <NumberField
@@ -775,7 +778,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                             explain={t("hints.spawnRate")}
                             disabled={locked}
                             min={1}
-                            max={1024}
                           />
                         ) : null}
                       </>
@@ -790,7 +792,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                         explain={t("hints.idleTimeout")}
                         disabled={locked}
                         min={1}
-                        max={86400}
                       />
                     ) : null}
                   </>
@@ -804,7 +805,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                   explain={t("hints.inputTime")}
                   disabled={locked}
                   min={-1}
-                  max={3600}
                 />
                 <NumberField
                   form={form}
@@ -815,7 +815,6 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                   explain={t("hints.sessionLifetime")}
                   disabled={locked}
                   min={60}
-                  max={604800}
                 />
 
                 <FormField
@@ -863,6 +862,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                   explain={t("hints.post")}
                   disabled={locked}
                   mono
+                  keep={keepPhpSize}
                 />
               </div>
 
@@ -1002,8 +1002,11 @@ function ValueSelect({
             <FormControl>
               <Input
                 {...field}
-                onChange={onPick && !numeric ? (event) => onPick(event.target.value) : field.onChange}
-                type={numeric ? "number" : "text"}
+                onChange={(event) => {
+                  const next = numeric ? keepInteger(event.target.value) : keepPhpSize(event.target.value);
+                  if (onPick && !numeric) onPick(next);
+                  else field.onChange(next);
+                }}
                 inputMode={numeric ? "numeric" : undefined}
                 placeholder={placeholder}
                 disabled={disabled}
@@ -1272,7 +1275,7 @@ function SectionTitle({ icon: Icon, title }) {
   );
 }
 
-function NumberField({ form, name, label, directive, explain, disabled, min, max, placeholder }) {
+function NumberField({ form, name, label, directive, explain, disabled, min, placeholder }) {
   return (
     <FormField
       control={form.control}
@@ -1283,10 +1286,8 @@ function NumberField({ form, name, label, directive, explain, disabled, min, max
           <FormControl>
             <Input
               {...field}
-              type="number"
+              onChange={(event) => field.onChange(keepInteger(event.target.value, { negative: min < 0 }))}
               inputMode="numeric"
-              min={min}
-              max={max}
               placeholder={placeholder}
               disabled={disabled}
               className="tabular-nums"
@@ -1299,7 +1300,7 @@ function NumberField({ form, name, label, directive, explain, disabled, min, max
   );
 }
 
-function TextField({ form, name, label, directive, explain, disabled, mono = false, placeholder }) {
+function TextField({ form, name, label, directive, explain, disabled, mono = false, placeholder, keep }) {
   return (
     <FormField
       control={form.control}
@@ -1310,6 +1311,7 @@ function TextField({ form, name, label, directive, explain, disabled, mono = fal
           <FormControl>
             <Input
               {...field}
+              onChange={keep ? (event) => field.onChange(keep(event.target.value)) : field.onChange}
               spellCheck={false}
               placeholder={placeholder}
               disabled={disabled}

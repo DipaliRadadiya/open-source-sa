@@ -2,6 +2,28 @@ import { z } from "zod";
 
 export const PHP_SIZE_PATTERN = /^(-1|\d+[KMG]?)$/i;
 
+// Typing filters: a field only takes characters that can make a valid value.
+// The only negative PHP takes here is -1 ("no limit"); a minus followed by any
+// other digit is dropped, so "-5" becomes 5 rather than a hidden -1.
+function minusOne(text) {
+  if (!text.startsWith("-")) return null;
+  const digits = text.slice(1).replace(/\D/g, "");
+  if (digits === "") return "-";
+  return digits.startsWith("1") ? "-1" : null;
+}
+
+export function keepInteger(value, { negative = false } = {}) {
+  const text = String(value ?? "").trimStart();
+  return (negative && minusOne(text)) || text.replace(/\D/g, "");
+}
+
+export function keepPhpSize(value, { unlimited = false } = {}) {
+  const text = String(value ?? "").trimStart();
+  if (unlimited && minusOne(text)) return minusOne(text);
+  const match = text.replace(/[^0-9KMG]/gi, "").match(/^(\d+)([KMG]?)/i);
+  return match ? match[1] + match[2] : "";
+}
+
 export const PM_TYPES = ["ondemand", "dynamic", "static"];
 
 export const MAX_CHILDREN = 100;
