@@ -296,7 +296,7 @@ export function AppSidebar({ items, initialGroups = {} }) {
               </SidebarMenu>
             ) : null}
             {open ? (
-              <SidebarMenu className={nested ? "ms-[1.15rem] mt-0.5 gap-0.5 border-l border-sidebar-border ps-2" : "gap-0.5"}>
+              <SidebarMenu className={nested ? "ms-[1.15rem] mt-0.5 w-auto gap-0.5 border-l border-sidebar-border ps-2" : "gap-0.5"}>
                 {links}
               </SidebarMenu>
             ) : null}
