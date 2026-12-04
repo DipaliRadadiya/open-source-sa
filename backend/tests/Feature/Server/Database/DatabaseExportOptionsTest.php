@@ -105,11 +105,12 @@ describe('compressed exports', function () {
             ->and(glob(config('server.databases.export_dir').'/*'))->toBe([$path]);
     });
 
-    it("keeps an import's safety copy plain, because it is loaded straight back", function () {
+    it("gzips an import's safety copy too, like the exports beside it", function () {
+        // Support, 2026-12-04: it was kept plain (5x the size); ImportDatabase unpacks it to load it back.
         $export = app(ExportDatabase::class)->execute($this->db, optionsExport(['purpose' => DatabaseExport::PURPOSE_IMPORT_SAFETY]));
 
-        expect($export->file)->toEndWith('.sql')
-            ->and(file_get_contents(config('server.databases.export_dir').'/'.$export->file))->toBe($this->dumped);
+        expect($export->file)->toEndWith('.sql.gz')
+            ->and(gzdecode(file_get_contents(config('server.databases.export_dir').'/'.$export->file)))->toBe($this->dumped);
     });
 
     it('does not gzip a MongoDB archive twice', function () {
