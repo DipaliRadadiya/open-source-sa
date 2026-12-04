@@ -94,7 +94,7 @@ export default async function DatabasePage({ params, searchParams }) {
   ]);
   const { data, failed, status, failure, message } = live;
 
-  if (!can(permissions, "database", "view")) return <PermissionDenied title={t("title")} />;
+  if (!can(permissions, "database", "view")) return <PermissionDenied title={t("title")} feature="database" />;
   const canManage = can(permissions, "database", "manage");
   const canHandleArchives = can(permissions, "backup", "manage");
 

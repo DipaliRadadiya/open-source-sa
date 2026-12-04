@@ -40,7 +40,7 @@ export default async function DatabaseMonitorPage({ searchParams }) {
   ]);
   const { engines, failed: enginesFailed, status: enginesStatus, failure: enginesFailure, message: enginesMessage } = live;
 
-  if (!can(permissions, "database", "view")) return <PermissionDenied title={t("title")} />;
+  if (!can(permissions, "database", "view")) return <PermissionDenied title={t("title")} feature="database" />;
   const canManage = can(permissions, "database", "manage");
 
   const running = engines.filter((engine) => engine.running);
