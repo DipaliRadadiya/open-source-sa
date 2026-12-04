@@ -54,6 +54,17 @@ class ComposeValidator
         'build' => 'build',
     ];
 
+    /**
+     * Filesystems a named volume may mount through the `local` driver's `driver_opts`.
+     *
+     * `local` passes `type`/`o`/`device` straight to mount(2) as root, so the type decides what the
+     * container gets: `ext4` with `device: /dev/sda1` is the server's own disk. These are memory and
+     * remote shares only; anything else is refused rather than guessed about.
+     *
+     * @var list<string>
+     */
+    private const VOLUME_MOUNT_TYPES = ['tmpfs', 'nfs', 'nfs4', 'cifs'];
+
     public function __construct(private ServerOps $serverOps) {}
 
     /**
@@ -63,9 +74,12 @@ class ComposeValidator
      * ports bound to loopback. Everything else stays a refusal (`privileged`,
      * `network_mode: host`, a bind mount of `/`): there is no safe rewrite.
      *
+     * @param  int|null  $applicationId  the site the file is for; its own volumes are allowed.
+     *                                   Null when creating one: then every site's volume is
+     *                                   someone else's.
      * @return array{ok: bool, errors: list<string>, resolved: array<string, mixed>|null, compose: string, rewrote_ports: bool}
      */
-    public function validate(string $compose, string $documentRoot): array
+    public function validate(string $compose, string $documentRoot, ?int $applicationId = null): array
     {
         $dockerError = null;
         $parsed = $this->parse($compose, $documentRoot, $dockerError);
@@ -129,8 +143,15 @@ class ComposeValidator
             $errors = array_merge(
                 $errors,
                 $this->bindMountErrors((string) $name, $service, $documentRoot),
+                $this->serviceFileErrors((string) $name, $service, $documentRoot),
             );
         }
+
+        $errors = array_merge(
+            $errors,
+            $this->volumeErrors($parsed, $documentRoot, $applicationId),
+            $this->topLevelFileErrors($parsed, $documentRoot),
+        );
 
         return [
             'ok' => $errors === [],
@@ -323,7 +344,8 @@ class ComposeValidator
      * Bind mounts must stay inside the application's own directory.
      *
      * Checked on the *resolved* path: a relative `source` such as `../..` climbs out of
-     * the tree while looking local. Named volumes are untouched.
+     * the tree while looking local. A named volume's own definition is checked by
+     * {@see volumeErrors()}: `driver_opts` can make one a bind mount too.
      *
      * @param  array<string, mixed>  $service
      * @return list<string>
@@ -340,11 +362,7 @@ class ComposeValidator
 
             $source = (string) ($volume['source'] ?? '');
 
-            // Separator appended to both sides: otherwise `/home/shop-evil` passes a
-            // `str_starts_with('/home/shop')` check.
-            $resolved = $this->normalise($source, $root);
-
-            if ($resolved !== $root && ! str_starts_with($resolved.'/', $root.'/')) {
+            if (! $this->inside($source, $root)) {
                 $errors[] = __('errors/application.compose_bind_outside', [
                     'service' => $name,
                     'path' => $source,
@@ -353,6 +371,162 @@ class ComposeValidator
         }
 
         return $errors;
+    }
+
+    /**
+     * Files and containers a service reads from outside its own directory.
+     *
+     *  - `env_file` / `label_file` are read by Compose, as root, and copied into the container's
+     *    environment or labels: `env_file: /var/www/panel/backend/.env` hands over the panel's keys.
+     *    Visible only because {@see parse()} passes `--no-env-resolution`; otherwise Compose inlines
+     *    the contents and drops the path.
+     *  - `volumes_from: container:<name>` takes every mount of any container on the server, another
+     *    site's database included. `volumes_from: <service>` names one in this file and is fine.
+     *
+     * @param  array<string, mixed>  $service
+     * @return list<string>
+     */
+    private function serviceFileErrors(string $name, array $service, string $documentRoot): array
+    {
+        $errors = [];
+        $root = rtrim($documentRoot, '/');
+
+        foreach (['env_file', 'label_file'] as $key) {
+            foreach ((array) ($service[$key] ?? []) as $entry) {
+                // `env_file` resolves to `{path, required}`, `label_file` to a plain string.
+                $path = is_array($entry) ? (string) ($entry['path'] ?? '') : (string) $entry;
+
+                if (! $this->inside($path, $root)) {
+                    $errors[] = __('errors/application.compose_file_outside', ['name' => $name, 'path' => $path]);
+                }
+            }
+        }
+
+        foreach ((array) ($service['volumes_from'] ?? []) as $from) {
+            if (is_string($from) && str_starts_with($from, 'container:')) {
+                $errors[] = __('errors/application.compose_volumes_from_container', [
+                    'service' => $name,
+                    'container' => substr($from, strlen('container:')),
+                ]);
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Top-level `volumes:` definitions that reach past the container's own storage.
+     *
+     * A service mounts a named volume as `type: volume`, which {@see bindMountErrors()} rightly
+     * leaves alone, but the definition decides what that volume is:
+     *
+     *  - `driver_opts` with `o: bind` (or `rbind`) is a bind mount of `device`, made by the daemon
+     *    as root. Allowed only inside the application's directory, like a bind mount; a relative
+     *    `device` is refused, because the daemon resolves it against its own working directory (`/`),
+     *    not this one, and Compose leaves it as written.
+     *  - any other `type` is a mount(2) of `device`: only {@see VOLUME_MOUNT_TYPES}.
+     *  - a driver other than `local` is a plugin that can mount anything.
+     *  - the resolved `name` (an `external` volume, or an explicit `name:`, makes Compose reuse an
+     *    existing one) may not be another site's (`sv-app-<id>_`) or a database container's
+     *    (`sv-db-<id>_`): both hold someone else's data.
+     *
+     * @param  array<string, mixed>  $resolved
+     * @return list<string>
+     */
+    private function volumeErrors(array $resolved, string $documentRoot, ?int $applicationId): array
+    {
+        $volumes = $resolved['volumes'] ?? [];
+
+        if (! is_array($volumes)) {
+            return [];
+        }
+
+        $errors = [];
+        $root = rtrim($documentRoot, '/');
+
+        foreach ($volumes as $key => $volume) {
+            if (! is_array($volume)) {
+                continue;
+            }
+
+            $key = (string) $key;
+            $driver = (string) ($volume['driver'] ?? '');
+
+            if ($driver !== '' && $driver !== 'local') {
+                $errors[] = __('errors/application.compose_volume_driver', ['volume' => $key, 'driver' => $driver]);
+
+                continue;
+            }
+
+            $opts = is_array($volume['driver_opts'] ?? null) ? $volume['driver_opts'] : [];
+
+            if ($opts !== []) {
+                $options = array_map(
+                    fn (string $option): string => strtolower(trim($option)),
+                    explode(',', (string) ($opts['o'] ?? '')),
+                );
+                $device = (string) ($opts['device'] ?? '');
+
+                if (array_intersect($options, ['bind', 'rbind']) !== []) {
+                    // `str_starts_with`, not inside(): a relative device is the daemon's `/`-relative path.
+                    if (! str_starts_with($device, '/') || ! $this->inside($device, $root)) {
+                        $errors[] = __('errors/application.compose_volume_outside', ['volume' => $key, 'path' => $device]);
+                    }
+                } elseif (! in_array(strtolower((string) ($opts['type'] ?? '')), self::VOLUME_MOUNT_TYPES, true)) {
+                    $errors[] = __('errors/application.compose_volume_type', [
+                        'volume' => $key,
+                        'type' => (string) ($opts['type'] ?? ''),
+                    ]);
+                }
+            }
+
+            $name = (string) ($volume['name'] ?? $key);
+
+            if (preg_match('/^sv-db-\d+[_-]/', $name) === 1
+                || (($owner = DockerResources::applicationIdFrom($name)) !== null && $owner !== $applicationId)) {
+                $errors[] = __('errors/application.compose_volume_other', ['volume' => $name]);
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Top-level `secrets:` and `configs:` read from a file, which Compose bind-mounts into the
+     * container. Compose resolves a relative `file` against the project directory.
+     *
+     * @param  array<string, mixed>  $resolved
+     * @return list<string>
+     */
+    private function topLevelFileErrors(array $resolved, string $documentRoot): array
+    {
+        $errors = [];
+        $root = rtrim($documentRoot, '/');
+
+        foreach (['secrets', 'configs'] as $section) {
+            foreach ((array) ($resolved[$section] ?? []) as $key => $entry) {
+                if (! is_array($entry) || ! isset($entry['file'])) {
+                    continue;
+                }
+
+                $path = (string) $entry['file'];
+
+                if (! $this->inside($path, $root)) {
+                    $errors[] = __('errors/application.compose_file_outside', ['name' => (string) $key, 'path' => $path]);
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /** Whether a path, resolved against the root, stays in it (the root itself included). */
+    private function inside(string $path, string $root): bool
+    {
+        // Separator appended to both sides: otherwise `/home/shop-evil` passes for `/home/shop`.
+        $resolved = $this->normalise($path, $root);
+
+        return $resolved === $root || str_starts_with($resolved.'/', $root.'/');
     }
 
     /**
@@ -436,7 +610,9 @@ class ComposeValidator
     private function parse(string $compose, string $documentRoot, ?string &$dockerError = null): ?array
     {
         $result = $this->serverOps->run(
-            ['docker', 'compose', '-f', '-', 'config', '--format', 'json'],
+            // `--no-env-resolution` keeps `env_file` as paths for serviceFileErrors(); without it Compose
+            // reads each file (as root, before any check) and drops the path from the output.
+            ['docker', 'compose', '-f', '-', 'config', '--format', 'json', '--no-env-resolution'],
             ['feature' => 'application', 'op' => 'compose_validate'],
             timeout: 30,
             input: $compose,
