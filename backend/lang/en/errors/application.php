@@ -8,6 +8,12 @@ return [
     'compose_unparsable_generic' => 'Docker could not read this compose file. Check the indentation and quoting, then try again.',
     'compose_no_services' => 'This compose file defines no services, so there would be nothing to run.',
     'compose_bind_outside' => 'Service :service mounts :path, which is outside this application\'s own directory. A container may only mount its own files.',
+    'compose_file_outside' => 'The file :path (used by :name) is outside this application\'s own directory. A container may only use its own files.',
+    'compose_volumes_from_container' => 'Service :service takes the volumes of the container :container. A container may only use its own volumes; name a service from this file instead.',
+    'compose_volume_outside' => 'Volume :volume mounts :path, which is outside this application\'s own directory. A container may only mount its own files.',
+    'compose_volume_type' => 'Volume :volume mounts a ":type" filesystem. Only tmpfs, NFS and CIFS volumes are allowed: any other type can mount this server\'s own disks.',
+    'compose_volume_driver' => 'Volume :volume uses the ":driver" driver. Only Docker\'s local driver is allowed: other drivers can mount anything on this server.',
+    'compose_volume_other' => 'Volume :volume belongs to another application or database. A container may only use its own volumes.',
     'compose_port_public' => 'This compose file publishes a port to every address in a form the panel could not rewrite. Docker\'s firewall rules sit ahead of the panel\'s, so it would be reachable from the internet while the Firewall page shows it closed. Publish it to 127.0.0.1 — for example `"127.0.0.1:3001:3001"` — and nginx will proxy to it.',
     'compose_forbidden' => [
         'privileged' => 'Service :service runs privileged, which gives it the whole host.',

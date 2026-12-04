@@ -8,6 +8,12 @@ return [
     'compose_unparsable_generic' => 'O Docker não conseguiu ler este ficheiro compose. Verifique a indentação e as aspas e tente novamente.',
     'compose_no_services' => 'Este ficheiro compose não define serviços, pelo que não haveria nada para executar.',
     'compose_bind_outside' => 'O serviço :service monta :path, que está fora do diretório próprio desta aplicação. Um contentor só pode montar os seus próprios ficheiros.',
+    'compose_file_outside' => 'O ficheiro :path (usado por :name) está fora do diretório próprio desta aplicação. Um contentor só pode usar os seus próprios ficheiros.',
+    'compose_volumes_from_container' => 'O serviço :service usa os volumes do contentor :container. Um contentor só pode usar os seus próprios volumes; indique um serviço deste ficheiro.',
+    'compose_volume_outside' => 'O volume :volume monta :path, que está fora do diretório próprio desta aplicação. Um contentor só pode montar os seus próprios ficheiros.',
+    'compose_volume_type' => 'O volume :volume monta um sistema de ficheiros ":type". Só são permitidos volumes tmpfs, NFS e CIFS: qualquer outro tipo pode montar os discos deste servidor.',
+    'compose_volume_driver' => 'O volume :volume usa o controlador ":driver". Só é permitido o controlador local do Docker: outros controladores podem montar qualquer coisa neste servidor.',
+    'compose_volume_other' => 'O volume :volume pertence a outra aplicação ou base de dados. Um contentor só pode usar os seus próprios volumes.',
     'compose_port_public' => 'Este ficheiro compose publica uma porta em todos os endereços num formato que o painel não conseguiu reescrever. As regras de firewall do Docker vêm antes das do painel, pelo que estaria acessível a partir da internet mesmo com a página da Firewall a mostrá-la fechada. Publique-a em 127.0.0.1 — por exemplo `"127.0.0.1:3001:3001"` — e o nginx fará de proxy.',
     'compose_forbidden' => [
         'privileged' => 'O serviço :service corre em modo privilegiado, o que lhe dá o host inteiro.',

@@ -415,3 +415,199 @@ it('refuses a build even when the context looks local', function () {
             ->and(implode(' ', $verdict['errors']))->toContain('builds an image');
     }
 });
+
+/*
+ * A named volume, a secret, an env file: other ways a file reaches the host without a
+ * `type: bind` on the service. Fixtures are what `docker compose config --format json
+ * --no-env-resolution` (Compose v5.8) printed for each case on a real Docker server.
+ */
+
+/** A file with one service mounting the volume `data`, defined as given. */
+function volumeFile(array $definition): array
+{
+    return [
+        'services' => ['web' => [
+            'image' => 'nginx',
+            'volumes' => [['type' => 'volume', 'source' => 'data', 'target' => '/data', 'volume' => []]],
+        ]],
+        // `+` keeps the left side's keys: the definition's own `name` wins.
+        'volumes' => ['data' => $definition + ['name' => 'public_html_data']],
+    ];
+}
+
+it('refuses a named volume that binds a host directory', function () {
+    // The DEPLOY-02b bypass: `type: bind` never appears on the service, the daemon binds `/etc`
+    // read-write as root when it creates the volume.
+    $verdict = (new ComposeValidator(composeOps(volumeFile(
+        ['driver_opts' => ['device' => '/etc', 'o' => 'bind', 'type' => 'none']],
+    ))))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeFalse()
+        ->and($verdict['errors'])->toBe([__('errors/application.compose_volume_outside', ['volume' => 'data', 'path' => '/etc'])]);
+});
+
+it('finds the bind among other mount options, in any case', function (string $o) {
+    $verdict = (new ComposeValidator(composeOps(volumeFile(
+        ['driver' => 'local', 'driver_opts' => ['device' => '/', 'o' => $o, 'type' => 'tmpfs']],
+    ))))->validate('...', ROOT);
+
+    // `type: tmpfs` does not make it safe: with MS_BIND set, mount(2) ignores the type.
+    expect($verdict['ok'])->toBeFalse();
+})->with(['rw,bind', 'rbind', ' BIND ,ro']);
+
+it('lets a named volume bind a directory of the application itself', function () {
+    $verdict = (new ComposeValidator(composeOps(volumeFile(
+        ['driver_opts' => ['device' => ROOT.'/data', 'o' => 'bind', 'type' => 'none']],
+    ))))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeTrue();
+});
+
+it('refuses a relative bind device, which the daemon resolves against its own directory', function () {
+    // Compose leaves `device` as written and the daemon runs in `/`: `./data` is `/data`.
+    $verdict = (new ComposeValidator(composeOps(volumeFile(
+        ['driver_opts' => ['device' => './data', 'o' => 'bind', 'type' => 'none']],
+    ))))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeFalse();
+});
+
+it('refuses a bind device that climbs out or only shares a prefix', function (string $device) {
+    $verdict = (new ComposeValidator(composeOps(volumeFile(
+        ['driver_opts' => ['device' => $device, 'o' => 'bind', 'type' => 'none']],
+    ))))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeFalse();
+})->with([ROOT.'/../../../etc', ROOT.'-evil']);
+
+it('refuses a volume that mounts a disk', function () {
+    $verdict = (new ComposeValidator(composeOps(volumeFile(
+        ['driver_opts' => ['device' => '/dev/sda1', 'type' => 'ext4']],
+    ))))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeFalse()
+        ->and($verdict['errors'])->toBe([__('errors/application.compose_volume_type', ['volume' => 'data', 'type' => 'ext4'])]);
+});
+
+it('keeps the volume options people use for memory and network shares', function (array $opts) {
+    expect((new ComposeValidator(composeOps(volumeFile(['driver' => 'local', 'driver_opts' => $opts]))))
+        ->validate('...', ROOT)['ok'])->toBeTrue();
+})->with([
+    'tmpfs' => [['device' => 'tmpfs', 'o' => 'size=100m', 'type' => 'tmpfs']],
+    'nfs' => [['device' => ':/export/media', 'o' => 'addr=10.0.0.5,nfsvers=4', 'type' => 'nfs']],
+    'cifs' => [['device' => '//nas/share', 'o' => 'username=u', 'type' => 'cifs']],
+]);
+
+it('refuses a volume plugin, which can mount anything', function () {
+    $verdict = (new ComposeValidator(composeOps(volumeFile(['driver' => 'local-persist']))))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeFalse()
+        ->and($verdict['errors'])->toBe([__('errors/application.compose_volume_driver', ['volume' => 'data', 'driver' => 'local-persist'])]);
+});
+
+it('refuses another site\'s volume and a database container\'s, external or named', function (string $name, array $extra) {
+    $verdict = (new ComposeValidator(composeOps(volumeFile(['name' => $name] + $extra))))
+        ->validate('...', ROOT, 5);
+
+    expect($verdict['ok'])->toBeFalse()
+        ->and($verdict['errors'])->toBe([__('errors/application.compose_volume_other', ['volume' => $name])]);
+})->with([
+    'external site volume' => ['sv-app-3_db', ['external' => true]],
+    'explicit name reuses it' => ['sv-app-3_db', []],
+    'database container' => ['sv-db-1_data', ['external' => true]],
+]);
+
+it('lets a site use its own volumes, the way every recipe does', function () {
+    // Recipes declare `{{ volume.db }}: {external: true}`, rendered as `sv-app-<id>_db`.
+    $file = volumeFile(['name' => 'sv-app-5_db', 'external' => true]);
+
+    expect((new ComposeValidator(composeOps($file)))->validate('...', ROOT, 5)['ok'])->toBeTrue()
+        // On the create form there is no site yet: every `sv-app-` volume is someone else's.
+        ->and((new ComposeValidator(composeOps($file)))->validate('...', ROOT)['ok'])->toBeFalse();
+});
+
+it('refuses an env or label file outside the application directory', function (string $key, mixed $entry) {
+    $verdict = (new ComposeValidator(composeOps(['services' => ['web' => [
+        'image' => 'nginx',
+        $key => [$entry],
+    ]]])))->validate('...', ROOT);
+
+    // Compose reads these as root and copies them into the container: the panel's `.env` is its keys.
+    expect($verdict['ok'])->toBeFalse()
+        ->and($verdict['errors'])->toBe([__('errors/application.compose_file_outside', ['name' => 'web', 'path' => '/var/www/panel/backend/.env'])]);
+})->with([
+    'env_file' => ['env_file', ['path' => '/var/www/panel/backend/.env']],
+    'label_file' => ['label_file', '/var/www/panel/backend/.env'],
+]);
+
+it('keeps an env file of the application\'s own', function () {
+    $ops = composeOps(['services' => ['web' => [
+        'image' => 'nginx',
+        'env_file' => [['path' => ROOT.'/.env'], ['path' => ROOT.'/missing.env', 'required' => false]],
+    ]]]);
+
+    expect((new ComposeValidator($ops))->validate('...', ROOT)['ok'])->toBeTrue();
+});
+
+it('asks Docker for env file paths instead of their contents', function () {
+    // Without `--no-env-resolution` Compose inlines each env file and drops `env_file`, so the
+    // check above would see nothing and the file would already have been read.
+    $seen = null;
+
+    $process = Mockery::mock(ProcessResult::class);
+    $process->shouldReceive('output')->andReturn(json_encode(['services' => ['w' => ['image' => 'n']]]));
+    $process->shouldReceive('errorOutput')->andReturn('');
+
+    $ops = Mockery::mock(ServerOps::class);
+    $ops->shouldReceive('run')->andReturnUsing(function ($command) use (&$seen, $process) {
+        $seen = $command;
+
+        return new ServerOpsResult(ok: true, reference: 'r', result: $process, answered: true);
+    });
+
+    (new ComposeValidator($ops))->validate('...', ROOT);
+
+    expect($seen)->toContain('--no-env-resolution');
+});
+
+it('refuses a secret or config read from a host file', function (string $section) {
+    $verdict = (new ComposeValidator(composeOps([
+        'services' => ['web' => ['image' => 'nginx']],
+        $section => ['s1' => ['name' => 'public_html_s1', 'file' => '/etc/shadow']],
+    ])))->validate('...', ROOT);
+
+    expect($verdict['ok'])->toBeFalse()
+        ->and($verdict['errors'])->toBe([__('errors/application.compose_file_outside', ['name' => 's1', 'path' => '/etc/shadow'])]);
+})->with(['secrets', 'configs']);
+
+it('keeps secrets read from the application\'s own files, or from the environment', function () {
+    $ops = composeOps([
+        'services' => ['web' => ['image' => 'nginx']],
+        'secrets' => [
+            'own' => ['name' => 'x_own', 'file' => ROOT.'/secrets/db_password'],
+            'env' => ['name' => 'x_env', 'environment' => 'DB_PASSWORD'],
+        ],
+    ]);
+
+    expect((new ComposeValidator($ops))->validate('...', ROOT)['ok'])->toBeTrue();
+});
+
+it('refuses the volumes of another container, but not of a service in the file', function () {
+    $verdict = (new ComposeValidator(composeOps(['services' => [
+        'web' => ['image' => 'nginx', 'volumes_from' => ['container:sv-db-1-db-1', 'db']],
+        'db' => ['image' => 'postgres'],
+    ]])))->validate('...', ROOT);
+
+    expect($verdict['errors'])->toBe([__('errors/application.compose_volumes_from_container', ['service' => 'web', 'container' => 'sv-db-1-db-1'])]);
+});
+
+it('translates every volume and file refusal in every locale', function () {
+    $keys = ['compose_file_outside', 'compose_volumes_from_container', 'compose_volume_outside', 'compose_volume_type', 'compose_volume_driver', 'compose_volume_other'];
+
+    foreach (['en', 'es', 'fr', 'de', 'hi', 'ja', 'pt', 'ru'] as $locale) {
+        foreach ($keys as $key) {
+            expect(__("errors/application.{$key}", [], $locale))
+                ->not->toBe("errors/application.{$key}", "{$key} missing in {$locale}");
+        }
+    }
+});

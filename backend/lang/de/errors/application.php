@@ -8,6 +8,12 @@ return [
     'compose_unparsable_generic' => 'Docker konnte diese Compose-Datei nicht lesen. Prüfen Sie Einrückung und Anführungszeichen und versuchen Sie es erneut.',
     'compose_no_services' => 'Diese Compose-Datei definiert keine Dienste, es gäbe also nichts auszuführen.',
     'compose_bind_outside' => 'Dienst :service bindet :path ein, was außerhalb des eigenen Verzeichnisses dieser Anwendung liegt. Ein Container darf nur seine eigenen Dateien einbinden.',
+    'compose_file_outside' => 'Die Datei :path (verwendet von :name) liegt außerhalb des eigenen Verzeichnisses dieser Anwendung. Ein Container darf nur seine eigenen Dateien verwenden.',
+    'compose_volumes_from_container' => 'Dienst :service übernimmt die Volumes des Containers :container. Ein Container darf nur seine eigenen Volumes verwenden; geben Sie stattdessen einen Dienst aus dieser Datei an.',
+    'compose_volume_outside' => 'Volume :volume bindet :path ein, was außerhalb des eigenen Verzeichnisses dieser Anwendung liegt. Ein Container darf nur seine eigenen Dateien einbinden.',
+    'compose_volume_type' => 'Volume :volume bindet ein „:type“-Dateisystem ein. Nur tmpfs-, NFS- und CIFS-Volumes sind erlaubt: jeder andere Typ kann die Festplatten dieses Servers einbinden.',
+    'compose_volume_driver' => 'Volume :volume verwendet den Treiber „:driver“. Nur der lokale Docker-Treiber ist erlaubt: andere Treiber können alles auf diesem Server einbinden.',
+    'compose_volume_other' => 'Volume :volume gehört einer anderen Anwendung oder Datenbank. Ein Container darf nur seine eigenen Volumes verwenden.',
     'compose_port_public' => 'Diese Compose-Datei veröffentlicht einen Port auf allen Adressen in einer Form, die das Panel nicht umschreiben konnte. Dockers Firewall-Regeln stehen vor denen des Panels, der Port wäre also aus dem Internet erreichbar, obwohl die Firewall-Seite ihn als geschlossen anzeigt. Veröffentlichen Sie ihn auf 127.0.0.1 — etwa `"127.0.0.1:3001:3001"` — dann übernimmt nginx den Proxy.',
     'compose_forbidden' => [
         'privileged' => 'Dienst :service läuft privilegiert, was ihm den gesamten Host gibt.',

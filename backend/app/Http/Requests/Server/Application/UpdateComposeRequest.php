@@ -52,6 +52,7 @@ class UpdateComposeRequest extends FormRequest
                 $verdict = $composeValidator->validate(
                     (string) $this->input('compose'),
                     app(ApplicationProvisioner::class)->documentRoot($application),
+                    (int) $application->getKey(),
                 );
 
                 foreach ($verdict['errors'] as $error) {

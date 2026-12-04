@@ -8,6 +8,12 @@ return [
     'compose_unparsable_generic' => 'Docker no pudo leer este archivo compose. Revisa la indentación y las comillas e inténtalo de nuevo.',
     'compose_no_services' => 'Este archivo compose no define ningún servicio, así que no habría nada que ejecutar.',
     'compose_bind_outside' => 'El servicio :service monta :path, que está fuera del directorio propio de esta aplicación. Un contenedor solo puede montar sus propios archivos.',
+    'compose_file_outside' => 'El archivo :path (usado por :name) está fuera del directorio propio de esta aplicación. Un contenedor solo puede usar sus propios archivos.',
+    'compose_volumes_from_container' => 'El servicio :service toma los volúmenes del contenedor :container. Un contenedor solo puede usar sus propios volúmenes; indique un servicio de este archivo.',
+    'compose_volume_outside' => 'El volumen :volume monta :path, que está fuera del directorio propio de esta aplicación. Un contenedor solo puede montar sus propios archivos.',
+    'compose_volume_type' => 'El volumen :volume monta un sistema de archivos ":type". Solo se permiten volúmenes tmpfs, NFS y CIFS: cualquier otro tipo puede montar los discos de este servidor.',
+    'compose_volume_driver' => 'El volumen :volume usa el controlador ":driver". Solo se permite el controlador local de Docker: otros controladores pueden montar cualquier cosa de este servidor.',
+    'compose_volume_other' => 'El volumen :volume pertenece a otra aplicación o base de datos. Un contenedor solo puede usar sus propios volúmenes.',
     'compose_port_public' => 'Este archivo compose publica un puerto en todas las direcciones con un formato que el panel no pudo reescribir. Las reglas de firewall de Docker van por delante de las del panel, así que sería accesible desde internet aunque la página de Firewall lo muestre cerrado. Publícalo en 127.0.0.1 —por ejemplo `"127.0.0.1:3001:3001"`— y nginx hará de proxy.',
     'compose_forbidden' => [
         'privileged' => 'El servicio :service se ejecuta en modo privilegiado, lo que le da todo el host.',

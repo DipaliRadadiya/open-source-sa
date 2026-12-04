@@ -8,6 +8,12 @@ return [
     'compose_unparsable_generic' => 'Docker n\'a pas pu lire ce fichier compose. Vérifiez l\'indentation et les guillemets, puis réessayez.',
     'compose_no_services' => 'Ce fichier compose ne définit aucun service : il n\'y aurait rien à exécuter.',
     'compose_bind_outside' => 'Le service :service monte :path, hors du répertoire propre à cette application. Un conteneur ne peut monter que ses propres fichiers.',
+    'compose_file_outside' => 'Le fichier :path (utilisé par :name) est hors du répertoire propre à cette application. Un conteneur ne peut utiliser que ses propres fichiers.',
+    'compose_volumes_from_container' => 'Le service :service reprend les volumes du conteneur :container. Un conteneur ne peut utiliser que ses propres volumes ; indiquez plutôt un service de ce fichier.',
+    'compose_volume_outside' => 'Le volume :volume monte :path, hors du répertoire propre à cette application. Un conteneur ne peut monter que ses propres fichiers.',
+    'compose_volume_type' => 'Le volume :volume monte un système de fichiers « :type ». Seuls les volumes tmpfs, NFS et CIFS sont autorisés : tout autre type peut monter les disques de ce serveur.',
+    'compose_volume_driver' => 'Le volume :volume utilise le pilote « :driver ». Seul le pilote local de Docker est autorisé : les autres pilotes peuvent monter n\'importe quoi sur ce serveur.',
+    'compose_volume_other' => 'Le volume :volume appartient à une autre application ou base de données. Un conteneur ne peut utiliser que ses propres volumes.',
     'compose_port_public' => 'Ce fichier compose publie un port sur toutes les adresses sous une forme que le panel n\'a pas pu réécrire. Les règles de pare-feu de Docker passent avant celles du panel : il serait joignable depuis internet alors que la page Pare-feu l\'affiche fermé. Publiez-le sur 127.0.0.1 — par exemple `"127.0.0.1:3001:3001"` — et nginx fera le proxy.',
     'compose_forbidden' => [
         'privileged' => 'Le service :service s\'exécute en mode privilégié, ce qui lui donne tout l\'hôte.',

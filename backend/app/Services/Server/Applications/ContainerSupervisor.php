@@ -487,7 +487,7 @@ class ContainerSupervisor
         $compose = (string) $application->compose;
 
         if (trim($compose) !== '') {
-            $verdict = $this->validator->validate($compose, $documentRoot);
+            $verdict = $this->validator->validate($compose, $documentRoot, (int) $application->getKey());
 
             if (! $verdict['ok']) {
                 throw new ProvisioningFailedException('compose_invalid', '', implode(' ', $verdict['errors']));
