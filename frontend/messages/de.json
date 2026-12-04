@@ -1014,7 +1014,7 @@
     "load": "Systemlast",
     "usedOf": "{used} von {total}",
     "cores": "{count} Kerne",
-    "loadHint": "5 Min.",
+    "loadHint": "5 Min",
     "info": {
       "kernel": "Kernel",
       "cpuModel": "Prozessor",
@@ -1059,7 +1059,7 @@
       },
       "time": "Zeit",
       "noHistoryTitle": "Noch keine 24-Stunden-Messwerte",
-      "loadShort": "{minutes} Min."
+      "loadShort": "{minutes} Min"
     },
     "processes": {
       "title": "Prozesse",
