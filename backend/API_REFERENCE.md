@@ -4851,7 +4851,7 @@ Dump a database to a file. Queued.
 
 Poll `GET /databases/exports`.
 
-**MySQL, MariaDB and PostgreSQL exports are gzipped** (2026-10-26): the file is `….sql.gz`, typically 5–10× smaller, and `POST /databases/{database}/imports` takes it as it is. MongoDB's `.archive.gz` was already compressed. An import's own safety copy (`purpose: "import_safety"`) stays plain `.sql`, because it is loaded straight back if the import fails. If compressing fails (e.g. no disk left for the `.gz`), the plain `.sql` is kept and the export still completes.
+**MySQL, MariaDB and PostgreSQL exports are gzipped** (2026-10-26): the file is `….sql.gz`, typically 5–10× smaller, and `POST /databases/{database}/imports` takes it as it is. MongoDB's `.archive.gz` was already compressed. An import's own safety copy (`purpose: "import_safety"`) is gzipped too since 2026-12-04 (it was plain `.sql`, 5× the size); if the import fails it is unpacked beside itself, loaded back, and the unpacked copy removed. A copy that is cut short is not loaded and the database is not dropped again. If compressing fails (e.g. no disk left for the `.gz`), the plain `.sql` is kept and the export still completes.
 
 **One export per database at a time.** A second request while one is queued or running is a **`422`** naming that, rather than a second `mysqldump` writing another full copy to the same disk. A run whose worker was killed is closed out automatically before the check, so a stranded row cannot block a database permanently — it gets `status: failed`, `reason: worker`.
 

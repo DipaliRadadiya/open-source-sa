@@ -54,6 +54,20 @@ beforeEach(function () {
         }
         $this->runs[] = $run;
 
+        // A dump that writes what $this->dumpWrites says (null: writes nothing, as before).
+        if (($this->dumpWrites ?? null) !== null && preg_match('/--result-file=(\S+)/', $command, $m)) {
+            file_put_contents($m[1], $this->dumpWrites);
+        }
+        // Read the file `source` loads while it still exists; optionally cut the safety copy short first.
+        if (preg_match('/-e source (\S+)/', $command, $m)) {
+            $this->sourced = is_file($m[1]) ? file_get_contents($m[1]) : null;
+        }
+        if (($this->truncateSafety ?? false) && str_contains($command, 'DROP DATABASE') === false && str_contains($run['input'], 'DROP DATABASE')) {
+            foreach (glob(config('server.databases.export_dir').'/*.gz') ?: [] as $gz) {
+                file_put_contents($gz, substr(file_get_contents($gz), 0, 12));
+            }
+        }
+
         if ($this->failOn !== null && str_contains($command.' '.$run['input'], $this->failOn)) {
             return Process::result(errorOutput: 'simulated failure', exitCode: 1);
         }
@@ -290,6 +304,39 @@ describe('a run', function () {
             ->and($restore)->not->toBeFalse()
             ->and($this->runs[$restore]['auth'])->not->toContain('shop_user')
             ->and($import->message())->toContain(__('database.import_failed.restored'));
+    });
+
+    it('keeps the safety copy gzipped like every other export, and unpacks it to put it back', function () {
+        // Support, 2026-12-04: the safety copy was plain .sql, 5x the other exports beside it.
+        $this->dumpWrites = "CREATE TABLE before_import (id int);\n";
+        $this->failOn = '--binary-mode';
+
+        $import = runImport(uploadedImport($this->database, "CREATE TABLE t (id int);\n"));
+        $safety = DatabaseExport::find($import->safety_export_id);
+        $restore = collect($this->runs)->search(fn ($r) => str_contains($r['command'], '-e source '));
+        preg_match('/-e source (\S+)/', $this->runs[$restore]['command'], $m);
+
+        expect($safety->file)->toEndWith('.sql.gz')
+            ->and(gzdecode(file_get_contents(config('server.databases.export_dir').'/'.$safety->file)))->toBe("CREATE TABLE before_import (id int);\n")
+            ->and($import->restored)->toBeTrue()
+            // Loaded from an unpacked copy, which was what the dump held, and is gone afterwards.
+            ->and($m[1])->not->toEndWith('.gz')
+            ->and($this->sourced)->toBe("CREATE TABLE before_import (id int);\n")
+            ->and(file_exists($m[1]))->toBeFalse();
+    });
+
+    it('does not drop the database when the safety copy cannot be unpacked', function () {
+        $this->dumpWrites = "CREATE TABLE before_import (id int);\n";
+        $this->failOn = '--binary-mode';
+        $this->truncateSafety = true;
+
+        $import = runImport(uploadedImport($this->database, "CREATE TABLE t (id int);\n"));
+
+        // The import's own drop happened before the load; putting back must not drop again.
+        expect($import->restored)->toBeFalse()
+            ->and(collect($this->runs)->filter(fn ($r) => str_contains($r['command'].' '.$r['input'], 'DROP DATABASE'))->count())->toBe(1)
+            ->and(collect($this->runs)->search(fn ($r) => str_contains($r['command'], '-e source ')))->toBeFalse()
+            ->and($import->message())->toContain(__('database.import_failed.not_restored'));
     });
 
     it('drops nothing when the backup fails', function () {

@@ -64,14 +64,14 @@ class ExportDatabase
     }
 
     /**
-     * A user's SQL export is gzipped (typically 5–10× smaller; the import takes `.sql.gz`).
-     *
-     * Not an import's safety copy: that is loaded back with the engine's `restore()`, which
-     * reads plain SQL. Mongo's archive is already gzipped by mongodump.
+     * Every SQL export is gzipped (typically 5–10× smaller; the import takes `.sql.gz`), an
+     * import's safety copy too: it sits in the same Exports list and was 5× the size of the
+     * others (support, 2026-12-04). ImportDatabase::putBack() unpacks it before loading it, since
+     * the engines' `restore()` reads plain SQL. Mongo's archive is already gzipped by mongodump.
      */
     private function compresses(DatabaseExport $export, string $extension): bool
     {
-        return $extension === 'sql' && $export->purpose !== DatabaseExport::PURPOSE_IMPORT_SAFETY;
+        return $extension === 'sql';
     }
 
     /**

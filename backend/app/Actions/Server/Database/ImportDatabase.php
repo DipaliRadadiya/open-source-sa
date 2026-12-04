@@ -15,6 +15,7 @@ use App\Services\Server\Databases\Imports\ImportFiles;
 use App\Services\Server\Databases\Imports\ImportRefusedException;
 use App\Services\Server\Databases\Imports\ImportSanitizer;
 use App\Services\Server\Databases\PgsqlEngine;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -240,17 +241,76 @@ class ImportDatabase
      */
     private function putBack(Database $database, array $users, DatabaseExport $safety): bool
     {
+        $path = rtrim((string) config('server.databases.export_dir'), '/').'/'.$safety->file;
+        $plain = null;
+
         try {
+            // A gzipped SQL copy (every safety copy since 2026-12-04) is unpacked beside itself
+            // first: the engines' restore() reads plain SQL. Unpacked before the database is
+            // dropped, so a copy that cannot be read leaves the database as the import left it.
+            if (str_ends_with($safety->file, '.sql.gz')) {
+                $plain = $this->unpack($path);
+            }
+
             $this->recreate($database, $users);
-            $this->manager->engine($database->engine)->restore(
-                $database->name,
-                rtrim((string) config('server.databases.export_dir'), '/').'/'.$safety->file,
-            );
+            $this->manager->engine($database->engine)->restore($database->name, $plain ?? $path);
 
             return true;
         } catch (Throwable) {
             return false;
+        } finally {
+            if ($plain !== null) {
+                @unlink($plain);
+            }
         }
+    }
+
+    /**
+     * Unpack a gzipped dump to a plain file beside it, streamed (one buffer, whatever the size).
+     *
+     * @throws RuntimeException when it cannot be read or written, or is cut short
+     */
+    private function unpack(string $path): string
+    {
+        // A copy cut short would unpack into part of a database and load without an error.
+        if (! $this->files->gzipComplete($path)) {
+            throw new RuntimeException('incomplete');
+        }
+
+        $target = substr($path, 0, -3).'.restore-'.bin2hex(random_bytes(4));
+        $in = @gzopen($path, 'rb');
+        $out = @fopen($target, 'wb');
+
+        try {
+            if ($in === false || $out === false) {
+                throw new RuntimeException('cannot open');
+            }
+
+            while (! gzeof($in)) {
+                $chunk = gzread($in, 1024 * 1024);
+
+                if ($chunk === false || ($chunk !== '' && fwrite($out, $chunk) === false)) {
+                    throw new RuntimeException('cannot unpack');
+                }
+            }
+        } catch (RuntimeException $e) {
+            if (is_resource($out)) {
+                fclose($out);
+                $out = false;
+            }
+            @unlink($target);
+
+            throw $e;
+        } finally {
+            if ($in !== false) {
+                gzclose($in);
+            }
+            if (is_resource($out)) {
+                fclose($out);
+            }
+        }
+
+        return $target;
     }
 
     private function fail(DatabaseImport $import, string $reason, ?string $reference = null, bool $restored = false): void
