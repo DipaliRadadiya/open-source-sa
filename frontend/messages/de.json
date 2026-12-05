@@ -63,7 +63,8 @@
     "unsavedStay": "Auf dieser Seite bleiben",
     "unsavedLeave": "Verlassen und Änderungen verwerfen",
     "navTitles": {
-      "app_firewall": "Web-Firewall"
+      "app_firewall": "Web-Firewall",
+      "ssh": "SSH-Verwaltung"
     },
     "autoRefresh": {
       "stopped": "Diese Seite sucht nicht mehr automatisch nach Aktualisierungen.",
@@ -1002,7 +1003,9 @@
     "dockerNameLength": "Höchstens 128 Zeichen.",
     "dockerMemory": "Geben Sie eine Größe mit Einheit an, z. B. 512m oder 2g.",
     "dockerCpu": "Geben Sie eine Anzahl Kerne an, z. B. 1 oder 0.5.",
-    "localPathAllowed": "Wähle einen Ordner innerhalb eines der erlaubten Speicherorte."
+    "localPathAllowed": "Wähle einen Ordner innerhalb eines der erlaubten Speicherorte.",
+    "max1024": "Darf höchstens 1024 Zeichen lang sein",
+    "pickSystemUsers": "Wähle mindestens einen Systembenutzer."
   },
   "serverDashboard": {
     "title": "Dashboard",
@@ -8461,5 +8464,117 @@
       "application_install": "Anwendungsinstallation",
       "container_redeploy": "Laden und neu ausrollen"
     }
+  },
+  "ssh": {
+    "title": "SSH-Verwaltung",
+    "tabs": {
+      "keys": "SSH-Schlüssel",
+      "access": "SSH-Zugang"
+    },
+    "addKey": "Schlüssel hinzufügen",
+    "needUser": "Lege zuerst einen Systembenutzer an.",
+    "keysLoadFailed": "Die SSH-Schlüssel konnten nicht geladen werden.",
+    "empty": {
+      "title": "Noch keine SSH-Schlüssel",
+      "description": "Füge einen Schlüssel hinzu, damit sich jemand ohne Passwort anmelden kann."
+    },
+    "noUsers": {
+      "title": "Noch keine Systembenutzer",
+      "description": "SSH-Anmeldungen gehören zu Systembenutzern. Lege zuerst einen an.",
+      "action": "Systembenutzer öffnen"
+    },
+    "truncated": "Die ersten {shown} von {total} Benutzern. Die übrigen stehen unter Systembenutzer.",
+    "columns": {
+      "key": "Schlüssel",
+      "fingerprint": "Fingerabdruck",
+      "users": "Benutzer",
+      "added": "Hinzugefügt",
+      "keys": "Schlüssel"
+    },
+    "actions": {
+      "label": "Schlüsselaktionen",
+      "for": "Aktionen für {name}",
+      "copyPublicKey": "Öffentlichen Schlüssel kopieren",
+      "addTo": "Weiteren Benutzern hinzufügen",
+      "everyoneHasIt": "Alle Systembenutzer haben diesen Schlüssel bereits.",
+      "remove": "Schlüssel entfernen"
+    },
+    "copyFingerprint": "Fingerabdruck kopieren",
+    "publicKeyCopied": "Öffentlicher Schlüssel kopiert.",
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+    "usersOf": "Benutzer mit {name}",
+    "noKeys": "Keine Schlüssel",
+    "more": "+{count}",
+    "keysFor": "SSH-Schlüssel von {username}",
+    "keyCount": "{count, plural, one {# Schlüssel} other {# Schlüssel}}",
+    "addTitle": "SSH-Schlüssel hinzufügen",
+    "addDescription": "Jemand meldet sich mit einem Schlüssel an diesem Server an.",
+    "addToTitle": "„{name}“ weiteren Benutzern hinzufügen",
+    "addToDescription": "Derselbe Schlüssel für weitere Systembenutzer.",
+    "saveTitle": "Dein neuer Schlüssel ist fertig",
+    "saveDescription": "Speichere den privaten Schlüssel, dann melde dich an.",
+    "modeLabel": "Wie der Schlüssel hinzukommt",
+    "mode": {
+      "paste": "Schlüssel einfügen",
+      "pasteHint": "Du hast schon ein Schlüsselpaar.",
+      "generate": "Neuen Schlüssel erzeugen",
+      "generateHint": "Der Server erzeugt ein neues Paar für dich."
+    },
+    "name": "Bezeichnung",
+    "namePlaceholder": "z. B. Arbeitslaptop",
+    "publicKey": "Öffentlicher Schlüssel",
+    "publicKeyHint": "Die .pub-Datei. Füge hier nie einen privaten Schlüssel ein.",
+    "publicKeyAgain": "Füge den öffentlichen Schlüssel noch einmal ein. Das Panel zeigt ihn nicht an.",
+    "type": "Schlüsseltyp",
+    "typeEd25519": "Empfohlen",
+    "typeRsa": "Für ältere Tools",
+    "passphrase": "Passphrase (optional)",
+    "passphraseHint": "Wird bei jeder Nutzung des Schlüssels abgefragt. Mindestens 8 Zeichen.",
+    "users": "Systembenutzer",
+    "allUsers": "Alle Benutzer ({count})",
+    "hasIt": "hat ihn bereits",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "addSubmit": "{count, plural, =0 {Schlüssel hinzufügen} one {Für # Benutzer hinzufügen} other {Für # Benutzer hinzufügen}}",
+    "generateSubmit": "Schlüssel erzeugen",
+    "addFailed": "Der Schlüssel konnte nicht hinzugefügt werden.",
+    "generateFailed": "Der Schlüssel konnte nicht erzeugt werden.",
+    "privateOnce": "Wird nur einmal angezeigt. Das Panel behält keine Kopie.",
+    "copy": "Kopieren",
+    "download": "{file} herunterladen",
+    "copyCommand": "Befehl kopieren",
+    "results": "Ergebnisse",
+    "status": {
+      "existing": "{user} hat ihn bereits",
+      "failed": "Bei {user} fehlgeschlagen"
+    },
+    "reference": "Referenz: {reference}",
+    "accessOff": "{count, plural, one {Die SSH-Anmeldung ist für {users} aus. Schalte sie unter SSH-Zugang ein.} other {Die SSH-Anmeldung ist für {users} aus. Schalte sie unter SSH-Zugang ein.}}",
+    "portClosed": "Die Firewall hat keine Regel für den SSH-Port, daher kann sich noch niemand mit diesem Schlüssel anmelden.",
+    "openFirewall": "Firewall öffnen",
+    "closeUnsaved": {
+      "title": "Ohne Speichern schließen?",
+      "description": "! Der private Schlüssel kann nicht noch einmal angezeigt werden.\n- Du müsstest einen neuen Schlüssel erzeugen.",
+      "back": "Zurück",
+      "confirm": "Trotzdem schließen"
+    },
+    "toast": {
+      "added": "{count, plural, one {Schlüssel bei # Benutzer hinzugefügt.} other {Schlüssel bei # Benutzern hinzugefügt.}}",
+      "removed": "{count, plural, one {„{name}“ bei # Benutzer entfernt.} other {„{name}“ bei # Benutzern entfernt.}}"
+    },
+    "removeTitle": "„{name}“ entfernen?",
+    "removeDescription": "! Anmeldungen mit diesem Schlüssel funktionieren nicht mehr.\n+ Andere Schlüssel funktionieren weiter.",
+    "removeFrom": "Entfernen bei",
+    "removeFromOne": "Nur {user} hat diesen Schlüssel.",
+    "removeSubmit": "{count, plural, one {Bei # Benutzer entfernen} other {Bei # Benutzern entfernen}}",
+    "removing": "Wird entfernt…",
+    "removePartial": "{count, plural, one {Konnte bei {users} nicht entfernt werden.} other {Konnte bei {users} nicht entfernt werden.}}",
+    "removeFailed": "Der Schlüssel konnte nicht entfernt werden.",
+    "stepSave": "Privaten Schlüssel speichern",
+    "stepLogin": "Anmelden",
+    "saved": "Gespeichert. Bewahre die Datei sicher auf.",
+    "addedTitle": "SSH-Schlüssel hinzugefügt",
+    "notAddedTitle": "SSH-Schlüssel nicht hinzugefügt",
+    "addedTo": "{count, plural, one {Bei {users} hinzugefügt} other {Bei {users} hinzugefügt}}"
   }
 }

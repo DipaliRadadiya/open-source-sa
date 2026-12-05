@@ -23,7 +23,7 @@ export const usernameField = z
   .max(32, "max32")
   .regex(/^[a-z_][a-z0-9_-]{0,31}$/, "linuxUsername");
 
-const publicKeyField = z
+export const publicKeyField = z
   .string()
   .trim()
   .regex(/^(ssh-(rsa|ed25519|dss)|ecdsa-sha2-\S+|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com)\s+\S+/, "sshKey");

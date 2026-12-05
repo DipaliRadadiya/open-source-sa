@@ -47,6 +47,7 @@ const BUILT_SERVER_URLS = new Set([
   "/applications",
   "/databases",
   "/system-users",
+  "/ssh",
   "/firewall",
   "/cron-jobs",
   "/fail2ban",
@@ -75,8 +76,20 @@ export function isNavBuilt(panel, url) {
     : isServerNavBuilt(url);
 }
 
+// SSH Management has no row in the permission list yet; it sits right after System Users and
+// shares its permission. Once the backend sends an "ssh" item, that one is used instead.
+export function withSshItem(items) {
+  const list = items || [];
+  if (list.some((item) => item?.name === "ssh")) return list;
+  const index = list.findIndex((item) => item?.name === "system_user" && item.level === "server");
+  if (index === -1) return list;
+  const users = list[index];
+  const ssh = { ...users, name: "ssh", url: "/ssh", icon: "key-round" };
+  return [...list.slice(0, index + 1), ssh, ...list.slice(index + 1)];
+}
+
 export function resolveNavItems(items, applicationId) {
-  return (items || [])
+  return withSshItem(items)
     .filter((item) => item.url !== null && item.url !== undefined)
     .map((item) =>
       item.level === "application" && applicationId
@@ -87,6 +100,7 @@ export function resolveNavItems(items, applicationId) {
 
 export function navTitle(item, t) {
   if (item.name === "app_firewall") return t("navTitles.app_firewall");
+  if (item.name === "ssh") return t("navTitles.ssh");
   return item.title;
 }
 
@@ -99,6 +113,7 @@ const GROUP_OF = {
   firewall: "security",
   fail2ban: "security",
   system_user: "security",
+  ssh: "security",
   php: "software",
   node: "software",
   docker: "software",

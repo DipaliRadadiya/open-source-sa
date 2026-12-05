@@ -14,7 +14,7 @@ import {
 
 const RESET_MS = 1500;
 
-export function CopyButton({ value, label, className, text = false, outlined = false, icon: Icon = Copy }) {
+export function CopyButton({ value, label, className, text = false, outlined = false, icon: Icon = Copy, onCopied }) {
   const t = useTranslations("common");
   const [copied, setCopied] = useState(false);
 
@@ -30,6 +30,7 @@ export function CopyButton({ value, label, className, text = false, outlined = f
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      onCopied?.();
     } catch {
       toast.error(t("copyFailed"));
     }

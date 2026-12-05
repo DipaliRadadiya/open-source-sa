@@ -63,7 +63,8 @@
     "unsavedStay": "Rester sur cette page",
     "unsavedLeave": "Quitter et perdre les modifications",
     "navTitles": {
-      "app_firewall": "Pare-feu web"
+      "app_firewall": "Pare-feu web",
+      "ssh": "Gestion SSH"
     },
     "autoRefresh": {
       "stopped": "Le panneau a arrêté de vérifier les mises à jour sur cette page.",
@@ -1002,7 +1003,9 @@
     "dockerNameLength": "128 caractères maximum.",
     "dockerMemory": "Indiquez une taille avec une unité, par exemple 512m ou 2g.",
     "dockerCpu": "Indiquez un nombre de cœurs, par exemple 1 ou 0.5.",
-    "localPathAllowed": "Choisissez un dossier dans l’un des emplacements autorisés."
+    "localPathAllowed": "Choisissez un dossier dans l’un des emplacements autorisés.",
+    "max1024": "1024 caractères maximum",
+    "pickSystemUsers": "Choisissez au moins un utilisateur système."
   },
   "serverDashboard": {
     "title": "Tableau de bord",
@@ -8461,5 +8464,117 @@
       "application_install": "Installation d'application",
       "container_redeploy": "Récupérer et redéployer"
     }
+  },
+  "ssh": {
+    "title": "Gestion SSH",
+    "tabs": {
+      "keys": "Clés SSH",
+      "access": "Accès SSH"
+    },
+    "addKey": "Ajouter une clé",
+    "needUser": "Ajoutez d'abord un utilisateur système.",
+    "keysLoadFailed": "Impossible de charger les clés SSH.",
+    "empty": {
+      "title": "Aucune clé SSH pour l'instant",
+      "description": "Ajoutez une clé pour qu'une personne se connecte sans mot de passe."
+    },
+    "noUsers": {
+      "title": "Aucun utilisateur système",
+      "description": "Les connexions SSH appartiennent aux utilisateurs système. Créez-en un d'abord.",
+      "action": "Ouvrir Utilisateurs système"
+    },
+    "truncated": "Les {shown} premiers utilisateurs sur {total}. Les autres sont dans Utilisateurs système.",
+    "columns": {
+      "key": "Clé",
+      "fingerprint": "Empreinte",
+      "users": "Utilisateurs",
+      "added": "Ajouté",
+      "keys": "Clés"
+    },
+    "actions": {
+      "label": "Actions sur la clé",
+      "for": "Actions pour {name}",
+      "copyPublicKey": "Copier la clé publique",
+      "addTo": "Ajouter à d'autres utilisateurs",
+      "everyoneHasIt": "Tous les utilisateurs système ont déjà cette clé.",
+      "remove": "Retirer la clé"
+    },
+    "copyFingerprint": "Copier l'empreinte",
+    "publicKeyCopied": "Clé publique copiée.",
+    "copyFailed": "Impossible de copier dans le presse-papiers",
+    "usersOf": "Utilisateurs avec {name}",
+    "noKeys": "Aucune clé",
+    "more": "+{count}",
+    "keysFor": "Clés SSH de {username}",
+    "keyCount": "{count, plural, one {# clé} other {# clés}}",
+    "addTitle": "Ajouter une clé SSH",
+    "addDescription": "Permettez à quelqu'un de se connecter à ce serveur avec une clé.",
+    "addToTitle": "Ajouter « {name} » à d'autres utilisateurs",
+    "addToDescription": "La même clé, sur d'autres utilisateurs système.",
+    "saveTitle": "Votre nouvelle clé est prête",
+    "saveDescription": "Enregistrez la clé privée, puis connectez-vous.",
+    "modeLabel": "Comment ajouter la clé",
+    "mode": {
+      "paste": "Coller une clé",
+      "pasteHint": "Vous avez déjà une paire de clés.",
+      "generate": "Générer une nouvelle clé",
+      "generateHint": "Le serveur crée une nouvelle paire pour vous."
+    },
+    "name": "Libellé",
+    "namePlaceholder": "ex. laptop-pro",
+    "publicKey": "Clé publique",
+    "publicKeyHint": "Le fichier .pub. Ne collez jamais une clé privée ici.",
+    "publicKeyAgain": "Collez à nouveau la clé publique de cette clé. Le panneau ne l'affiche pas.",
+    "type": "Type de clé",
+    "typeEd25519": "Recommandé",
+    "typeRsa": "Pour les anciens outils",
+    "passphrase": "Phrase secrète (facultatif)",
+    "passphraseHint": "Demandée à chaque utilisation de la clé. Au moins 8 caractères.",
+    "users": "Utilisateurs système",
+    "allUsers": "Tous les utilisateurs ({count})",
+    "hasIt": "l'a déjà",
+    "cancel": "Annuler",
+    "done": "Terminé",
+    "addSubmit": "{count, plural, =0 {Ajouter la clé} one {Ajouter à # utilisateur} other {Ajouter à # utilisateurs}}",
+    "generateSubmit": "Générer la clé",
+    "addFailed": "Impossible d'ajouter la clé.",
+    "generateFailed": "Impossible de créer la clé.",
+    "privateOnce": "Affichée une seule fois. Le panneau n'en garde aucune copie.",
+    "copy": "Copier",
+    "download": "Télécharger {file}",
+    "copyCommand": "Copier la commande",
+    "results": "Résultats",
+    "status": {
+      "existing": "{user} l'a déjà",
+      "failed": "Échec de l'ajout à {user}"
+    },
+    "reference": "Référence : {reference}",
+    "accessOff": "{count, plural, one {La connexion SSH est désactivée pour {users}. Activez-la dans Accès SSH.} other {La connexion SSH est désactivée pour {users}. Activez-la dans Accès SSH.}}",
+    "portClosed": "Le pare-feu n'a aucune règle pour le port SSH : personne ne peut encore se connecter avec cette clé.",
+    "openFirewall": "Ouvrir le pare-feu",
+    "closeUnsaved": {
+      "title": "Fermer sans enregistrer ?",
+      "description": "! La clé privée ne pourra plus être affichée.\n- Il faudrait créer une nouvelle clé.",
+      "back": "Retour",
+      "confirm": "Fermer quand même"
+    },
+    "toast": {
+      "added": "{count, plural, one {Clé ajoutée à # utilisateur.} other {Clé ajoutée à # utilisateurs.}}",
+      "removed": "{count, plural, one {« {name} » retirée de # utilisateur.} other {« {name} » retirée de # utilisateurs.}}"
+    },
+    "removeTitle": "Retirer « {name} » ?",
+    "removeDescription": "! Les connexions avec cette clé ne fonctionneront plus.\n+ Les autres clés continuent de fonctionner.",
+    "removeFrom": "Retirer de",
+    "removeFromOne": "Seul {user} a cette clé.",
+    "removeSubmit": "{count, plural, one {Retirer de # utilisateur} other {Retirer de # utilisateurs}}",
+    "removing": "Suppression…",
+    "removePartial": "{count, plural, one {Impossible de la retirer de {users}.} other {Impossible de la retirer de {users}.}}",
+    "removeFailed": "Impossible de retirer la clé.",
+    "stepSave": "Enregistrer la clé privée",
+    "stepLogin": "Se connecter",
+    "saved": "Enregistrée. Gardez ce fichier en lieu sûr.",
+    "addedTitle": "Clé SSH ajoutée",
+    "notAddedTitle": "Clé SSH non ajoutée",
+    "addedTo": "{count, plural, one {Ajoutée à {users}} other {Ajoutée à {users}}}"
   }
 }

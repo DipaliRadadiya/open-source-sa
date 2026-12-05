@@ -63,7 +63,8 @@
     "unsavedStay": "Permanecer nesta página",
     "unsavedLeave": "Sair e perder as alterações",
     "navTitles": {
-      "app_firewall": "Firewall web"
+      "app_firewall": "Firewall web",
+      "ssh": "Gerenciamento de SSH"
     },
     "autoRefresh": {
       "stopped": "O painel parou de verificar atualizações nesta página.",
@@ -1002,7 +1003,9 @@
     "dockerNameLength": "Use 128 caracteres ou menos.",
     "dockerMemory": "Informe um tamanho com unidade, como 512m ou 2g.",
     "dockerCpu": "Informe um número de núcleos, como 1 ou 0.5.",
-    "localPathAllowed": "Escolha uma pasta dentro de um dos locais permitidos."
+    "localPathAllowed": "Escolha uma pasta dentro de um dos locais permitidos.",
+    "max1024": "Deve ter 1024 caracteres ou menos",
+    "pickSystemUsers": "Escolha pelo menos um usuário do sistema."
   },
   "serverDashboard": {
     "title": "Painel",
@@ -8461,5 +8464,117 @@
       "application_install": "Instalação de aplicação",
       "container_redeploy": "Obter e reimplantar"
     }
+  },
+  "ssh": {
+    "title": "Gerenciamento de SSH",
+    "tabs": {
+      "keys": "Chaves SSH",
+      "access": "Acesso SSH"
+    },
+    "addKey": "Adicionar uma chave",
+    "needUser": "Adicione um usuário do sistema primeiro.",
+    "keysLoadFailed": "Não foi possível carregar as chaves SSH.",
+    "empty": {
+      "title": "Nenhuma chave SSH ainda",
+      "description": "Adicione uma chave para alguém entrar sem senha."
+    },
+    "noUsers": {
+      "title": "Nenhum usuário de sistema ainda",
+      "description": "Os logins SSH pertencem a usuários do sistema. Crie um primeiro.",
+      "action": "Abrir Usuários do sistema"
+    },
+    "truncated": "Mostrando os primeiros {shown} de {total} usuários. O restante está em Usuários do sistema.",
+    "columns": {
+      "key": "Chave",
+      "fingerprint": "Fingerprint",
+      "users": "Usuários",
+      "added": "Adicionado",
+      "keys": "Chaves"
+    },
+    "actions": {
+      "label": "Ações da chave",
+      "for": "Ações de {name}",
+      "copyPublicKey": "Copiar chave pública",
+      "addTo": "Adicionar a mais usuários",
+      "everyoneHasIt": "Todos os usuários do sistema já têm esta chave.",
+      "remove": "Remover chave"
+    },
+    "copyFingerprint": "Copiar impressão digital",
+    "publicKeyCopied": "Chave pública copiada.",
+    "copyFailed": "Não foi possível copiar para a área de transferência",
+    "usersOf": "Usuários com {name}",
+    "noKeys": "Sem chaves",
+    "more": "+{count}",
+    "keysFor": "Chaves SSH de {username}",
+    "keyCount": "{count, plural, one {# chave} other {# chaves}}",
+    "addTitle": "Adicionar uma chave SSH",
+    "addDescription": "Deixe alguém entrar neste servidor com uma chave.",
+    "addToTitle": "Adicionar “{name}” a mais usuários",
+    "addToDescription": "A mesma chave, em mais usuários do sistema.",
+    "saveTitle": "Sua nova chave está pronta",
+    "saveDescription": "Salve a chave privada e depois entre.",
+    "modeLabel": "Como adicionar a chave",
+    "mode": {
+      "paste": "Colar uma chave",
+      "pasteHint": "Você já tem um par de chaves.",
+      "generate": "Gerar uma nova chave",
+      "generateHint": "O servidor cria um par novo para você."
+    },
+    "name": "Rótulo",
+    "namePlaceholder": "ex.: notebook-trabalho",
+    "publicKey": "Chave pública",
+    "publicKeyHint": "O arquivo .pub. Nunca cole uma chave privada aqui.",
+    "publicKeyAgain": "Cole de novo a chave pública desta chave. O painel não a mostra.",
+    "type": "Tipo de chave",
+    "typeEd25519": "Recomendado",
+    "typeRsa": "Para ferramentas antigas",
+    "passphrase": "Frase secreta (opcional)",
+    "passphraseHint": "Pedida a cada uso da chave. No mínimo 8 caracteres.",
+    "users": "Usuários do sistema",
+    "allUsers": "Todos os usuários ({count})",
+    "hasIt": "já tem",
+    "cancel": "Cancelar",
+    "done": "Concluído",
+    "addSubmit": "{count, plural, =0 {Adicionar chave} one {Adicionar a # usuário} other {Adicionar a # usuários}}",
+    "generateSubmit": "Gerar chave",
+    "addFailed": "Não foi possível adicionar a chave.",
+    "generateFailed": "Não foi possível criar a chave.",
+    "privateOnce": "Mostrada só uma vez. O painel não guarda cópia.",
+    "copy": "Copiar",
+    "download": "Baixar {file}",
+    "copyCommand": "Copiar comando",
+    "results": "Resultados",
+    "status": {
+      "existing": "{user} já tem",
+      "failed": "Não foi possível adicionar a {user}"
+    },
+    "reference": "Referência: {reference}",
+    "accessOff": "{count, plural, one {O login SSH está desligado para {users}. Ligue-o em Acesso SSH.} other {O login SSH está desligado para {users}. Ligue-o em Acesso SSH.}}",
+    "portClosed": "O firewall não tem regra para a porta SSH, então ninguém consegue entrar com esta chave ainda.",
+    "openFirewall": "Abrir Firewall",
+    "closeUnsaved": {
+      "title": "Fechar sem salvar?",
+      "description": "! A chave privada não pode ser mostrada de novo.\n- Você teria que criar uma chave nova.",
+      "back": "Voltar",
+      "confirm": "Fechar mesmo assim"
+    },
+    "toast": {
+      "added": "{count, plural, one {Chave adicionada a # usuário.} other {Chave adicionada a # usuários.}}",
+      "removed": "{count, plural, one {“{name}” removida de # usuário.} other {“{name}” removida de # usuários.}}"
+    },
+    "removeTitle": "Remover “{name}”?",
+    "removeDescription": "! Os logins com esta chave param de funcionar.\n+ As outras chaves continuam funcionando.",
+    "removeFrom": "Remover de",
+    "removeFromOne": "Só {user} tem esta chave.",
+    "removeSubmit": "{count, plural, one {Remover de # usuário} other {Remover de # usuários}}",
+    "removing": "Removendo…",
+    "removePartial": "{count, plural, one {Não foi possível remover de {users}.} other {Não foi possível remover de {users}.}}",
+    "removeFailed": "Não foi possível remover a chave.",
+    "stepSave": "Salvar a chave privada",
+    "stepLogin": "Entrar",
+    "saved": "Salva. Guarde este arquivo em local seguro.",
+    "addedTitle": "Chave SSH adicionada",
+    "notAddedTitle": "Chave SSH não adicionada",
+    "addedTo": "{count, plural, one {Adicionada a {users}} other {Adicionada a {users}}}"
   }
 }

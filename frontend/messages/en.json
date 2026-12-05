@@ -63,7 +63,8 @@
     "unsavedStay": "Stay on this page",
     "unsavedLeave": "Leave and lose changes",
     "navTitles": {
-      "app_firewall": "Web Firewall"
+      "app_firewall": "Web Firewall",
+      "ssh": "SSH Management"
     },
     "autoRefresh": {
       "stopped": "The panel has stopped checking for updates on this page.",
@@ -1002,7 +1003,9 @@
     "dockerNameLength": "Use 128 characters or fewer.",
     "dockerMemory": "Use a size with a unit, like 512m or 2g.",
     "dockerCpu": "Use a number of cores, like 1 or 0.5.",
-    "localPathAllowed": "Choose a folder inside one of the allowed locations."
+    "localPathAllowed": "Choose a folder inside one of the allowed locations.",
+    "max1024": "Must be 1024 characters or fewer",
+    "pickSystemUsers": "Choose at least one system user."
   },
   "serverDashboard": {
     "title": "Dashboard",
@@ -8461,5 +8464,117 @@
       "application_install": "Application install",
       "container_redeploy": "Pull and redeploy"
     }
+  },
+  "ssh": {
+    "title": "SSH Management",
+    "tabs": {
+      "keys": "SSH keys",
+      "access": "SSH access"
+    },
+    "addKey": "Add a key",
+    "needUser": "Add a system user first.",
+    "keysLoadFailed": "The SSH keys could not be loaded.",
+    "empty": {
+      "title": "No SSH keys yet",
+      "description": "Add a key so someone can log in without a password."
+    },
+    "noUsers": {
+      "title": "No system users yet",
+      "description": "SSH logins belong to system users. Create one first.",
+      "action": "Open System Users"
+    },
+    "truncated": "Showing the first {shown} of {total} users. The rest are in System Users.",
+    "columns": {
+      "key": "Key",
+      "fingerprint": "Fingerprint",
+      "users": "Users",
+      "added": "Added",
+      "keys": "Keys"
+    },
+    "actions": {
+      "label": "Key actions",
+      "for": "Actions for {name}",
+      "copyPublicKey": "Copy public key",
+      "addTo": "Add to more users",
+      "everyoneHasIt": "Every system user already has this key.",
+      "remove": "Remove key"
+    },
+    "copyFingerprint": "Copy fingerprint",
+    "publicKeyCopied": "Public key copied.",
+    "copyFailed": "Could not copy to the clipboard",
+    "usersOf": "Users with {name}",
+    "noKeys": "No keys",
+    "more": "+{count}",
+    "keysFor": "SSH keys for {username}",
+    "keyCount": "{count, plural, one {# key} other {# keys}}",
+    "addTitle": "Add an SSH key",
+    "addDescription": "Let someone log in to this server with a key.",
+    "addToTitle": "Add “{name}” to more users",
+    "addToDescription": "The same key, on more system users.",
+    "saveTitle": "Your new key is ready",
+    "saveDescription": "Save the private key, then log in.",
+    "modeLabel": "How to add the key",
+    "mode": {
+      "paste": "Paste a key",
+      "pasteHint": "You already have a key pair.",
+      "generate": "Generate a new key",
+      "generateHint": "The server makes a new pair for you."
+    },
+    "name": "Label",
+    "namePlaceholder": "e.g. work-laptop",
+    "publicKey": "Public key",
+    "publicKeyHint": "The .pub file. Never paste a private key here.",
+    "publicKeyAgain": "Paste this key's public key again. The panel doesn't show it.",
+    "type": "Key type",
+    "typeEd25519": "Recommended",
+    "typeRsa": "For older tools",
+    "passphrase": "Passphrase (optional)",
+    "passphraseHint": "Asked each time the key is used. At least 8 characters.",
+    "users": "System users",
+    "allUsers": "All users ({count})",
+    "hasIt": "already has it",
+    "cancel": "Cancel",
+    "done": "Done",
+    "addSubmit": "{count, plural, =0 {Add key} one {Add to # user} other {Add to # users}}",
+    "generateSubmit": "Generate key",
+    "addFailed": "The key could not be added.",
+    "generateFailed": "The key could not be made.",
+    "privateOnce": "Shown only once. The panel keeps no copy.",
+    "copy": "Copy",
+    "download": "Download {file}",
+    "copyCommand": "Copy command",
+    "results": "Results",
+    "status": {
+      "existing": "{user} already has it",
+      "failed": "Couldn't add to {user}"
+    },
+    "reference": "Reference: {reference}",
+    "accessOff": "{count, plural, one {SSH login is off for {users}. Turn it on in SSH access.} other {SSH login is off for {users}. Turn it on in SSH access.}}",
+    "portClosed": "The firewall has no rule for the SSH port, so nobody can log in with this key yet.",
+    "openFirewall": "Open Firewall",
+    "closeUnsaved": {
+      "title": "Close without saving?",
+      "description": "! The private key can't be shown again.\n- You would need to make a new key.",
+      "back": "Go back",
+      "confirm": "Close anyway"
+    },
+    "toast": {
+      "added": "{count, plural, one {Key added to # user.} other {Key added to # users.}}",
+      "removed": "{count, plural, one {“{name}” removed from # user.} other {“{name}” removed from # users.}}"
+    },
+    "removeTitle": "Remove “{name}”?",
+    "removeDescription": "! Logins with this key stop working.\n+ Other keys keep working.",
+    "removeFrom": "Remove from",
+    "removeFromOne": "Only {user} has this key.",
+    "removeSubmit": "{count, plural, one {Remove from # user} other {Remove from # users}}",
+    "removing": "Removing…",
+    "removePartial": "{count, plural, one {Couldn't remove it from {users}.} other {Couldn't remove it from {users}.}}",
+    "removeFailed": "The key could not be removed.",
+    "stepSave": "Save the private key",
+    "stepLogin": "Log in",
+    "saved": "Saved. Keep this file safe.",
+    "addedTitle": "SSH key added",
+    "notAddedTitle": "SSH key not added",
+    "addedTo": "{count, plural, one {Added to {users}} other {Added to {users}}}"
   }
 }

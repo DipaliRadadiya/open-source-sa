@@ -63,7 +63,8 @@
     "unsavedStay": "このページに留まる",
     "unsavedLeave": "離れて変更を失う",
     "navTitles": {
-      "app_firewall": "Web ファイアウォール"
+      "app_firewall": "Web ファイアウォール",
+      "ssh": "SSH 管理"
     },
     "autoRefresh": {
       "stopped": "このページでの更新確認を停止しました。",
@@ -1002,7 +1003,9 @@
     "dockerNameLength": "128 文字以内で入力してください。",
     "dockerMemory": "512m や 2g のように、単位付きのサイズを入力してください。",
     "dockerCpu": "1 や 0.5 のように、コア数を入力してください。",
-    "localPathAllowed": "許可された場所の中にあるフォルダーを指定してください。"
+    "localPathAllowed": "許可された場所の中にあるフォルダーを指定してください。",
+    "max1024": "1024文字以下",
+    "pickSystemUsers": "システムユーザーを 1 人以上選んでください。"
   },
   "serverDashboard": {
     "title": "ダッシュボード",
@@ -8461,5 +8464,117 @@
       "application_install": "アプリケーションのインストール",
       "container_redeploy": "取得して再デプロイ"
     }
+  },
+  "ssh": {
+    "title": "SSH 管理",
+    "tabs": {
+      "keys": "SSH 鍵",
+      "access": "SSH アクセス"
+    },
+    "addKey": "鍵を追加",
+    "needUser": "先にシステムユーザーを追加してください。",
+    "keysLoadFailed": "SSH 鍵を読み込めませんでした。",
+    "empty": {
+      "title": "SSH 鍵はまだありません",
+      "description": "鍵を追加すると、パスワードなしでログインできます。"
+    },
+    "noUsers": {
+      "title": "システムユーザーはまだありません",
+      "description": "SSH ログインはシステムユーザーに属します。先に作成してください。",
+      "action": "システムユーザーを開く"
+    },
+    "truncated": "{total} 人中、最初の {shown} 人を表示しています。残りはシステムユーザーにあります。",
+    "columns": {
+      "key": "鍵",
+      "fingerprint": "フィンガープリント",
+      "users": "ユーザー",
+      "added": "追加済み",
+      "keys": "鍵"
+    },
+    "actions": {
+      "label": "鍵の操作",
+      "for": "{name} の操作",
+      "copyPublicKey": "公開鍵をコピー",
+      "addTo": "他のユーザーに追加",
+      "everyoneHasIt": "すべてのシステムユーザーがこの鍵を持っています。",
+      "remove": "鍵を削除"
+    },
+    "copyFingerprint": "フィンガープリントをコピー",
+    "publicKeyCopied": "公開鍵をコピーしました。",
+    "copyFailed": "クリップボードにコピーできませんでした",
+    "usersOf": "{name} を持つユーザー",
+    "noKeys": "鍵なし",
+    "more": "+{count}",
+    "keysFor": "{username} の SSH 鍵",
+    "keyCount": "{count, plural, other {# 個の鍵}}",
+    "addTitle": "SSH 鍵を追加",
+    "addDescription": "鍵でこのサーバーにログインできるようにします。",
+    "addToTitle": "「{name}」を他のユーザーに追加",
+    "addToDescription": "同じ鍵を他のシステムユーザーにも追加します。",
+    "saveTitle": "新しい鍵ができました",
+    "saveDescription": "秘密鍵を保存してから、ログインしてください。",
+    "modeLabel": "鍵の追加方法",
+    "mode": {
+      "paste": "鍵を貼り付ける",
+      "pasteHint": "鍵ペアをすでに持っている場合。",
+      "generate": "新しいキーを生成",
+      "generateHint": "サーバーが新しい鍵ペアを作ります。"
+    },
+    "name": "ラベル",
+    "namePlaceholder": "例: work-laptop",
+    "publicKey": "公開鍵",
+    "publicKeyHint": ".pub ファイルです。秘密鍵は絶対に貼り付けないでください。",
+    "publicKeyAgain": "この鍵の公開鍵をもう一度貼り付けてください。パネルには表示されません。",
+    "type": "鍵の種類",
+    "typeEd25519": "推奨",
+    "typeRsa": "古いツール向け",
+    "passphrase": "パスフレーズ（任意）",
+    "passphraseHint": "鍵を使うたびに聞かれます。8 文字以上。",
+    "users": "システムユーザー",
+    "allUsers": "すべてのユーザー ({count})",
+    "hasIt": "追加済み",
+    "cancel": "キャンセル",
+    "done": "完了",
+    "addSubmit": "{count, plural, =0 {鍵を追加} other {# 人に追加}}",
+    "generateSubmit": "鍵を生成",
+    "addFailed": "鍵を追加できませんでした。",
+    "generateFailed": "鍵を作成できませんでした。",
+    "privateOnce": "表示は一度だけです。パネルにコピーは残りません。",
+    "copy": "コピー",
+    "download": "{file} をダウンロード",
+    "copyCommand": "コマンドをコピー",
+    "results": "結果",
+    "status": {
+      "existing": "{user} は追加済み",
+      "failed": "{user} に追加できませんでした"
+    },
+    "reference": "参照: {reference}",
+    "accessOff": "{count, plural, other {{users} は SSH ログインがオフです。SSH アクセスでオンにしてください。}}",
+    "portClosed": "ファイアウォールに SSH ポートのルールがないため、まだ誰もこの鍵でログインできません。",
+    "openFirewall": "ファイアウォールを開く",
+    "closeUnsaved": {
+      "title": "保存せずに閉じますか？",
+      "description": "! 秘密鍵は二度と表示できません。\n- 新しい鍵を作り直す必要があります。",
+      "back": "戻る",
+      "confirm": "閉じる"
+    },
+    "toast": {
+      "added": "{count, plural, other {# 人に鍵を追加しました。}}",
+      "removed": "{count, plural, other {# 人から「{name}」を削除しました。}}"
+    },
+    "removeTitle": "「{name}」を削除しますか？",
+    "removeDescription": "! この鍵でのログインはできなくなります。\n+ 他の鍵は引き続き使えます。",
+    "removeFrom": "削除するユーザー",
+    "removeFromOne": "この鍵を持っているのは {user} だけです。",
+    "removeSubmit": "{count, plural, other {# 人から削除}}",
+    "removing": "削除中…",
+    "removePartial": "{count, plural, other {{users} から削除できませんでした。}}",
+    "removeFailed": "鍵を削除できませんでした。",
+    "stepSave": "秘密鍵を保存",
+    "stepLogin": "ログイン",
+    "saved": "保存しました。このファイルは安全に保管してください。",
+    "addedTitle": "SSH 鍵を追加しました",
+    "notAddedTitle": "SSH 鍵を追加できませんでした",
+    "addedTo": "{count, plural, other {{users} に追加しました}}"
   }
 }
