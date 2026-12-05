@@ -207,3 +207,38 @@ it('touches no process for a PHP site', function () {
 
     Process::assertNotRan(fn ($p) => in_array('systemctl', $p->command, true) && in_array('stop', $p->command, true));
 });
+
+/*
+| RC-49 (2026-12-05): a paused site on Apache showed Apache's own "503 … while trying to use an
+| ErrorDocument" page. The pause page lives in a dot-directory, which the vhost's dot-directory
+| deny refused; and on http the error page's internal request was redirected to
+| https://…/index.html by the force-HTTPS rules.
+*/
+
+it('lets Apache serve the pause page from its dot-directory, keeping the dot-directory deny for live sites', function () {
+    config(['server.web_server' => 'apache']);
+    $driver = app((string) config('server.web_server_drivers.apache.driver'));
+    $this->application->forceFill(['serving_profile' => 'static'])->save();
+
+    $live = $driver->renderConfig($this->application->fresh(['domains', 'certificate', 'systemUser']), '/home/siteowner/shop/public_html');
+
+    $this->application->forceFill(['disabled_at' => now()])->save();
+    $paused = $driver->renderConfig($this->application->fresh(['domains', 'certificate', 'systemUser']), (string) config('server.disabled_page_root'));
+
+    expect($live)->toContain('<DirectoryMatch "/\.(?!well-known)">')
+        ->and($paused)->not->toContain('<DirectoryMatch')
+        ->and((string) config('server.disabled_page_root'))->toContain('/.')
+        // Dotfiles stay refused either way.
+        ->and($paused)->toContain('<FilesMatch "^\.">');
+});
+
+it('never sends Apache\'s own error-page request to https', function () {
+    $rules = view('server.vhosts.apache._force-https', [
+        'serverNames' => ['shop.example.com', 'www.shop.example.com'],
+        'uncoveredNames' => ['old.example.com'],
+    ])->render();
+
+    // Every redirect is guarded, the per-name ones and the general one.
+    expect(substr_count($rules, 'RewriteRule ^ https://'))->toBe(2)
+        ->and(substr_count($rules, "RewriteCond %{ENV:REDIRECT_STATUS} ^$\n"))->toBe(2);
+});
