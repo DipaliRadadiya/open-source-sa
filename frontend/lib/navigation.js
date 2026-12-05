@@ -76,7 +76,7 @@ export function isNavBuilt(panel, url) {
     : isServerNavBuilt(url);
 }
 
-// SSH Management has no row in the permission list yet; it sits right after System Users and
+// The SSH Keys page has no row in the permission list yet; it sits right after System Users and
 // shares its permission. Once the backend sends an "ssh" item, that one is used instead.
 export function withSshItem(items) {
   const list = items || [];

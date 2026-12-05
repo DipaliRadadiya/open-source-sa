@@ -134,3 +134,11 @@ test("pasting a key while creating a user turns SSH login on until the switch is
     assert.doesNotMatch(m.ssh.accessOff, /SSH (access|アクセス)|SSH-Zugang|Acceso SSH|Accès SSH|Acesso SSH|SSH एक्सेस|Доступ по SSH/, locale);
   }
 });
+
+test("the page is called SSH Keys: it holds only keys (Krishna, 5 Dec)", () => {
+  for (const locale of ["en", "es", "de", "fr", "hi", "pt", "ja", "ru"]) {
+    const m = JSON.parse(read(`messages/${locale}.json`));
+    assert.equal(m.common.navTitles.ssh, m.ssh.title, locale);
+  }
+  assert.equal(JSON.parse(read("messages/en.json")).ssh.title, "SSH Keys");
+});

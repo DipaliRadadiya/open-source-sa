@@ -64,7 +64,7 @@
     "unsavedLeave": "Sair e perder as alterações",
     "navTitles": {
       "app_firewall": "Firewall web",
-      "ssh": "Gerenciamento de SSH"
+      "ssh": "Chaves SSH"
     },
     "autoRefresh": {
       "stopped": "O painel parou de verificar atualizações nesta página.",
@@ -8474,7 +8474,7 @@
     }
   },
   "ssh": {
-    "title": "Gerenciamento de SSH",
+    "title": "Chaves SSH",
     "addKey": "Adicionar uma chave",
     "needUser": "Adicione um usuário do sistema primeiro.",
     "keysLoadFailed": "Não foi possível carregar as chaves SSH.",

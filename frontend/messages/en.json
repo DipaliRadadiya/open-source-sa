@@ -64,7 +64,7 @@
     "unsavedLeave": "Leave and lose changes",
     "navTitles": {
       "app_firewall": "Web Firewall",
-      "ssh": "SSH Management"
+      "ssh": "SSH Keys"
     },
     "autoRefresh": {
       "stopped": "The panel has stopped checking for updates on this page.",
@@ -8474,7 +8474,7 @@
     }
   },
   "ssh": {
-    "title": "SSH Management",
+    "title": "SSH Keys",
     "addKey": "Add a key",
     "needUser": "Add a system user first.",
     "keysLoadFailed": "The SSH keys could not be loaded.",

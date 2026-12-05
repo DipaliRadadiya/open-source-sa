@@ -64,7 +64,7 @@
     "unsavedLeave": "離れて変更を失う",
     "navTitles": {
       "app_firewall": "Web ファイアウォール",
-      "ssh": "SSH 管理"
+      "ssh": "SSH 鍵"
     },
     "autoRefresh": {
       "stopped": "このページでの更新確認を停止しました。",
@@ -8474,7 +8474,7 @@
     }
   },
   "ssh": {
-    "title": "SSH 管理",
+    "title": "SSH 鍵",
     "addKey": "鍵を追加",
     "needUser": "先にシステムユーザーを追加してください。",
     "keysLoadFailed": "SSH 鍵を読み込めませんでした。",

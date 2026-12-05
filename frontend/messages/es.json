@@ -64,7 +64,7 @@
     "unsavedLeave": "Salir y perder los cambios",
     "navTitles": {
       "app_firewall": "Firewall web",
-      "ssh": "Gestión de SSH"
+      "ssh": "Claves SSH"
     },
     "autoRefresh": {
       "stopped": "El panel ha dejado de buscar novedades en esta página.",
@@ -8474,7 +8474,7 @@
     }
   },
   "ssh": {
-    "title": "Gestión de SSH",
+    "title": "Claves SSH",
     "addKey": "Añadir una clave",
     "needUser": "Primero añade un usuario del sistema.",
     "keysLoadFailed": "No se pudieron cargar las claves SSH.",

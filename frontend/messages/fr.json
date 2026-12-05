@@ -64,7 +64,7 @@
     "unsavedLeave": "Quitter et perdre les modifications",
     "navTitles": {
       "app_firewall": "Pare-feu web",
-      "ssh": "Gestion SSH"
+      "ssh": "Clés SSH"
     },
     "autoRefresh": {
       "stopped": "Le panneau a arrêté de vérifier les mises à jour sur cette page.",
@@ -8474,7 +8474,7 @@
     }
   },
   "ssh": {
-    "title": "Gestion SSH",
+    "title": "Clés SSH",
     "addKey": "Ajouter une clé",
     "needUser": "Ajoutez d'abord un utilisateur système.",
     "keysLoadFailed": "Impossible de charger les clés SSH.",

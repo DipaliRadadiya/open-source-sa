@@ -64,7 +64,7 @@
     "unsavedLeave": "Verlassen und Änderungen verwerfen",
     "navTitles": {
       "app_firewall": "Web-Firewall",
-      "ssh": "SSH-Verwaltung"
+      "ssh": "SSH-Schlüssel"
     },
     "autoRefresh": {
       "stopped": "Diese Seite sucht nicht mehr automatisch nach Aktualisierungen.",
@@ -8474,7 +8474,7 @@
     }
   },
   "ssh": {
-    "title": "SSH-Verwaltung",
+    "title": "SSH-Schlüssel",
     "addKey": "Schlüssel hinzufügen",
     "needUser": "Lege zuerst einen Systembenutzer an.",
     "keysLoadFailed": "Die SSH-Schlüssel konnten nicht geladen werden.",

@@ -2,7 +2,7 @@ import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 
-// Keys are managed on SSH Management; a user's row only says how many and leads there, already
+// Keys are managed on the SSH Keys page; a user's row only says how many and leads there, already
 // showing that user's keys (or straight into Add a key with them ticked).
 export function KeysLink({ user, count, canManage }) {
   const t = useTranslations("systemUsers.keys");
