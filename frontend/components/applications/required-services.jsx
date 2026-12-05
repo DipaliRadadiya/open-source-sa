@@ -99,6 +99,11 @@ const INSTALL = {
 
 const POLL_MS = 4000;
 
+// Names of what still has to be installed, for the Review and create list.
+export function requiredServiceNames(type, installable) {
+  return servicesFor(type, installable).map((row) => row.name);
+}
+
 export function RequiredServices({
   type,
   engines = [],

@@ -4206,6 +4206,7 @@
       "repositoryNeedsAccount": "Wählen Sie zuerst ein Git-Konto.",
       "branchNeedsRepository": "Wählen Sie zuerst ein Repository.",
       "noOptions": "Dieser Anwendungstyp hat für dieses Feld keine Auswahl angeboten, es gibt also nichts zu wählen.",
+      "runtimeNotInstalled": "Noch nicht installiert. Oben installieren.",
       "runtimeRequirement": "Diese Anwendung benötigt {runtime} {range}.",
       "typePlaceholder": "Anwendungstyp suchen und auswählen…",
       "domainMode": {
@@ -4246,6 +4247,8 @@
       "needs": "Benötigt {items}",
       "aDatabase": "eine Datenbank",
       "submitNeedsServices": "{count, plural, one {Installieren Sie zuerst den Dienst, den diese Anwendung braucht} other {Installieren Sie zuerst die Dienste, die diese Anwendung braucht}}",
+      "servicesItem": "Benötigte Dienste",
+      "servicesInstallFirst": "Zuerst installieren: {names}",
       "typeNoResultsInCategory": "Keine Anwendungstypen passen zu „{query}“ in {category} — {count, plural, one {# Treffer liegt} other {# Treffer liegen}} in anderen Kategorien.",
       "typeSearchAllCategories": "Alle Kategorien durchsuchen",
       "runtimeIncomplete": "{runtime} {version} fehlen {packages}. Anwendungen, die sie benötigen, schlagen fehl. Vervollständigen Sie die Installation zuerst auf der {runtime}-Seite.",

@@ -4206,6 +4206,7 @@
       "repositoryNeedsAccount": "पहले एक Git खाता चुनें।",
       "branchNeedsRepository": "पहले एक रिपॉज़िटरी चुनें।",
       "noOptions": "इस ऐप्लिकेशन प्रकार ने इस फ़ील्ड के लिए कोई विकल्प नहीं दिया, इसलिए चुनने को कुछ नहीं है।",
+      "runtimeNotInstalled": "अभी इंस्टॉल नहीं है। ऊपर से इंस्टॉल करें।",
       "runtimeRequirement": "इस ऐप्लिकेशन को {runtime} {range} चाहिए।",
       "typePlaceholder": "ऐप्लिकेशन प्रकार खोजें और चुनें…",
       "domainMode": {
@@ -4246,6 +4247,8 @@
       "needs": "{items} चाहिए",
       "aDatabase": "डेटाबेस",
       "submitNeedsServices": "{count, plural, one {पहले वह सेवा इंस्टॉल करें जो इस ऐप्लिकेशन को चाहिए} other {पहले वे सेवाएँ इंस्टॉल करें जो इस ऐप्लिकेशन को चाहिए}}",
+      "servicesItem": "ज़रूरी सेवाएँ",
+      "servicesInstallFirst": "पहले इंस्टॉल करें: {names}",
       "typeNoResultsInCategory": "{category} में “{query}” से मेल खाने वाला कोई ऐप्लिकेशन नहीं — अन्य श्रेणियों में {count, plural, one {# मेल है} other {# मेल हैं}}।",
       "typeSearchAllCategories": "सभी श्रेणियों में खोजें",
       "runtimeIncomplete": "{runtime} {version} में {packages} मौजूद नहीं हैं। जिन ऐप्लिकेशन को इनकी ज़रूरत है वे विफल होंगे। पहले {runtime} पेज पर इंस्टॉलेशन पूरा करें।",

@@ -4206,6 +4206,7 @@
       "repositoryNeedsAccount": "Сначала выберите учётную запись Git.",
       "branchNeedsRepository": "Сначала выберите репозиторий.",
       "noOptions": "Для этого поля у выбранного типа приложения нет вариантов — выбирать нечего.",
+      "runtimeNotInstalled": "Ещё не установлено. Установите выше.",
       "runtimeRequirement": "Этому приложению требуется {runtime} {range}.",
       "typePlaceholder": "Найдите и выберите тип приложения…",
       "domainMode": {
@@ -4246,6 +4247,8 @@
       "needs": "Требуется: {items}",
       "aDatabase": "база данных",
       "submitNeedsServices": "{count, plural, one {Сначала установите службу, нужную этому приложению} other {Сначала установите службы, нужные этому приложению}}",
+      "servicesItem": "Необходимые службы",
+      "servicesInstallFirst": "Сначала установите: {names}",
       "typeNoResultsInCategory": "В категории {category} нет приложений по запросу «{query}» — {count, plural, one {# совпадение находится} few {# совпадения находятся} many {# совпадений находятся} other {# совпадения находятся}} в других категориях.",
       "typeSearchAllCategories": "Искать во всех категориях",
       "runtimeIncomplete": "В {runtime} {version} отсутствуют {packages}. Приложения, которым они нужны, не запустятся. Сначала завершите установку на странице {runtime}.",

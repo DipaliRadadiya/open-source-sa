@@ -88,7 +88,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { SiteTypePicker } from "@/components/applications/site-type-picker";
 import { DeploySourcePicker } from "@/components/applications/deploy-source-picker";
-import { RequiredServices } from "@/components/applications/required-services";
+import { RequiredServices, requiredServiceNames } from "@/components/applications/required-services";
 import { RuntimeRefresh } from "@/components/applications/runtime-refresh";
 import {
   orphanFieldNames,
@@ -353,6 +353,7 @@ function ConfigField({
         ? nodeRange
         : null;
   const runtimeRequirement = isRuntime ? rangeLabel(runtimeRange) : "";
+  const noOptionsText = isRuntime ? t("form.runtimeNotInstalled") : t("form.noOptions");
   const chosenVersion = useWatch({ control: form.control, name: config.name });
   const chosenIncomplete = useMemo(() => {
     if (!isRuntime || !chosenVersion) return null;
@@ -523,7 +524,7 @@ function ConfigField({
                     field: label,
                   })}
                   disabled={!options.length}
-                  disabledReason={t("form.noOptions")}
+                  disabledReason={noOptionsText}
                 />
               </FormControl>
             ) : (
@@ -531,7 +532,7 @@ function ConfigField({
                 onValueChange={field.onChange}
                 value={field.value ? String(field.value) : ""}
                 disabled={!options.length}
-                disabledReason={isRegistry ? t("container.noRegistries") : t("form.noOptions")}
+                disabledReason={isRegistry ? t("container.noRegistries") : noOptionsText}
               >
                 <FormControl>
                   <SelectTrigger className="w-full">
@@ -541,7 +542,7 @@ function ConfigField({
                           ? t("form.fieldSelectPlaceholder", { field: label })
                           : isRegistry
                             ? t("container.noRegistry")
-                            : t("form.noOptions")
+                            : noOptionsText
                       }
                     />
                   </SelectTrigger>
@@ -963,6 +964,7 @@ export function CreateApplicationForm({
         : !branch?.trim()
           ? "branch"
           : null;
+  const outstandingServices = Array.isArray(selected?.blockers) ? selected.blockers.length : 0;
   const readinessItems = [
     {
       key: "type",
@@ -1028,6 +1030,20 @@ export function CreateApplicationForm({
         ]
       : []),
     ...configurationSummaryItems,
+    ...(outstandingServices
+      ? [
+          {
+            key: "services",
+            target: "site_type",
+            label: t("form.servicesItem"),
+            value: "—",
+            action: t("form.servicesInstallFirst", {
+              names: requiredServiceNames(selected, { phpInstallable, nodeInstallable }).join(", ") || t("form.servicesItem"),
+            }),
+            ready: false,
+          },
+        ]
+      : []),
     ...(dockerEnvBlocked
       ? [
           {
@@ -1064,7 +1080,6 @@ export function CreateApplicationForm({
       ),
   };
 
-  const outstandingServices = Array.isArray(selected?.blockers) ? selected.blockers.length : 0;
 
   const submitReason = !selected
     ? t("form.submitNeedsType")

@@ -58,11 +58,11 @@ export function CreateReadinessPanel({ items = [], onSelectItem, footer = null, 
                   onClick={() => onSelectItem(item.target ?? item.key)}
                   className="rounded-sm text-left font-medium text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-warning"
                 >
-                  {t(item.invalid ? "readiness.fix" : "readiness.complete", { field: item.label })}
+                  {item.action ?? t(item.invalid ? "readiness.fix" : "readiness.complete", { field: item.label })}
                 </button>
               ) : (
                 <p className="font-medium">
-                  {t(item.invalid ? "readiness.fix" : "readiness.complete", { field: item.label })}
+                  {item.action ?? t(item.invalid ? "readiness.fix" : "readiness.complete", { field: item.label })}
                 </p>
               )}
               {item.ready ? <p className="truncate text-muted-foreground">{item.value}</p> : null}

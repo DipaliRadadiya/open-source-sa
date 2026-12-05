@@ -4206,6 +4206,7 @@
       "repositoryNeedsAccount": "Choose a Git account first.",
       "branchNeedsRepository": "Choose a repository first.",
       "noOptions": "This application type offered no choices for this field, so there is nothing to pick.",
+      "runtimeNotInstalled": "Not installed yet. Install it above.",
       "runtimeRequirement": "This application needs {runtime} {range}.",
       "typePlaceholder": "Search and select an application type…",
       "domainMode": {
@@ -4246,6 +4247,8 @@
       "needs": "Needs {items}",
       "aDatabase": "a database",
       "submitNeedsServices": "{count, plural, one {Install the service this application needs first} other {Install the services this application needs first}}",
+      "servicesItem": "Required services",
+      "servicesInstallFirst": "Install first: {names}",
       "typeNoResultsInCategory": "No application types match “{query}” in {category} — {count, plural, one {# match is} other {# matches are}} in other categories.",
       "typeSearchAllCategories": "Search all categories",
       "runtimeIncomplete": "{runtime} {version} is missing {packages}. Applications that need them will fail. Complete the install on the {runtime} page first.",

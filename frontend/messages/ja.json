@@ -4206,6 +4206,7 @@
       "repositoryNeedsAccount": "まず Git アカウントを選択してください。",
       "branchNeedsRepository": "まずリポジトリを選択してください。",
       "noOptions": "このアプリケーション種別ではこの項目に選択肢がないため、選択するものはありません。",
+      "runtimeNotInstalled": "未インストールです（上でインストール）",
       "runtimeRequirement": "このアプリケーションには {runtime} {range} が必要です。",
       "typePlaceholder": "アプリケーションの種類を検索して選択…",
       "domainMode": {
@@ -4246,6 +4247,8 @@
       "needs": "{items} が必要",
       "aDatabase": "データベース",
       "submitNeedsServices": "{count, plural, other {このアプリケーションに必要なサービスを先にインストールしてください}}",
+      "servicesItem": "必要なサービス",
+      "servicesInstallFirst": "先にインストール: {names}",
       "typeNoResultsInCategory": "{category} に「{query}」に一致するアプリケーションはありません。{count, plural, other {他のカテゴリに # 件あります}}。",
       "typeSearchAllCategories": "すべてのカテゴリを検索",
       "runtimeIncomplete": "{runtime} {version} には {packages} がありません。これらを必要とするアプリケーションは失敗します。先に {runtime} のページでインストールを完了してください。",
