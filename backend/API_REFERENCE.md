@@ -5338,8 +5338,10 @@ Enable/disable SSH login for this system user.
 **Permission:** `system_user` (view)
 
 ```json
-{"ssh_keys": [{"id": 1, "name": "MacBook Pro", "fingerprint": "SHA256:abc123…", "type": "ssh-ed25519", "created_at": "23-07-2026 10:05:00"}]}
+{"ssh_keys": [{"id": 1, "name": "MacBook Pro", "fingerprint": "SHA256:abc123…", "public_key": "ssh-ed25519 AAAA… me@laptop", "type": "ssh-ed25519", "created_at": "23-07-2026 10:05:00"}]}
 ```
+
+`public_key` is the whole one-line key, for "Copy public key" (public keys are not secret; the private half never reaches the panel).
 
 ---
 
@@ -5373,7 +5375,7 @@ For a key list kept somewhere else (central), where a key is known by its **fing
 **Permission:** `system_user` (view). Filters: `fingerprint`, `system_user_id`.
 
 ```json
-{"ssh_keys": [{"id": 4, "name": "Dipali laptop", "fingerprint": "SHA256:…", "type": "ssh-ed25519",
+{"ssh_keys": [{"id": 4, "name": "Dipali laptop", "fingerprint": "SHA256:…", "public_key": "ssh-ed25519 AAAA… dipali@laptop", "type": "ssh-ed25519",
   "system_user": {"id": 2, "username": "alice"}, "created_at": "28-10-2026 19:50:00", "created_at_human": "1 minute ago"}]}
 ```
 

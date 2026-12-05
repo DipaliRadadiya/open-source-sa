@@ -358,3 +358,24 @@ it('refuses the same keys when a system user is created with one', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors('public_key');
 });
+
+it('lists the whole public key, for "Copy public key", to anyone who may view keys', function () {
+    // Krishna (2026-12-05): without it only a freshly generated key could be copied. A public key
+    // is not a secret; it already sits in the user's authorized_keys.
+    $this->su->sshKeys()->create([
+        'name' => 'laptop',
+        'public_key' => TEST_KEY,
+        'fingerprint' => app(SshKeyManager::class)->fingerprint(TEST_KEY),
+    ]);
+
+    $viewer = User::factory()->create();
+    grantPermission($viewer, 'system_user');
+
+    $this->actingAs($viewer)->getJson("/api/system-users/{$this->su->id}/ssh-keys")
+        ->assertOk()
+        ->assertJsonPath('ssh_keys.0.public_key', TEST_KEY);
+
+    $this->actingAs($viewer)->getJson('/api/ssh-keys')
+        ->assertOk()
+        ->assertJsonPath('ssh_keys.0.public_key', TEST_KEY);
+});
