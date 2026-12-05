@@ -5915,14 +5915,14 @@
         "action": "Criar aplicação de staging"
       },
       "push": {
-        "title": "Copiar staging sobre produção",
-        "body": "Substitui {domain} pelo que está na aplicação de staging. As alterações em arquivos não podem ser desfeitas. Publicar o banco de dados salva antes o banco em produção, então ele pode ser restaurado.",
+        "title": "Enviar staging para a produção",
+        "body": "Substitui o seu site em produção pelo staging. O banco de dados de produção é salvo antes.",
         "notReady": "Esta cópia de staging não está pronta: ainda está sendo criada, ou a criação falhou. Se continuar assim, exclua-a e crie de novo.",
         "action": "Enviar para produção"
       },
       "pull": {
-        "title": "Copiar produção sobre staging",
-        "body": "Substitui o staging pelo que está agora em {domain}. A aplicação em produção só é lida e continua online.",
+        "title": "Atualizar o staging a partir da produção",
+        "body": "Copia o seu site em produção para o staging. A produção não muda.",
         "action": "Atualizar staging"
       },
       "createDialog": {
@@ -6021,7 +6021,7 @@
       "copyAge": "Cópia feita {age}",
       "remove": {
         "title": "Excluir staging",
-        "body": "Exclui a aplicação de staging {domain}. {production} não é alterado.",
+        "body": "Exclui apenas a cópia de staging. Seu site em produção não é alterado.",
         "action": "Excluir"
       },
       "safetyCopies": {

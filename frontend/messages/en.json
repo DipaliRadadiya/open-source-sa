@@ -5915,14 +5915,14 @@
         "action": "Create staging application"
       },
       "push": {
-        "title": "Copy staging over production",
-        "body": "Replaces {domain} with what is on the staging application. File changes can't be undone. A database push saves the live database first, so it can be put back.",
+        "title": "Push staging to production",
+        "body": "Replaces your live site with staging. The live database is saved first.",
         "notReady": "This staging copy isn't ready: it is still being created, or creating it failed. If it stays like this, delete it and create it again.",
         "action": "Push to production"
       },
       "pull": {
-        "title": "Copy live over staging",
-        "body": "Replaces staging with what is on {domain} now. The live application is only read and stays online.",
+        "title": "Update staging from live",
+        "body": "Copies your live site into staging. Live is not changed.",
         "action": "Update staging"
       },
       "createDialog": {
@@ -6021,7 +6021,7 @@
       "copyAge": "Copy made {age}",
       "remove": {
         "title": "Delete staging",
-        "body": "Deletes the staging application {domain}. {production} is not touched.",
+        "body": "Deletes only the staging copy. Your live site is not touched.",
         "action": "Delete"
       },
       "safetyCopies": {

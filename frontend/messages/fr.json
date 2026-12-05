@@ -5915,14 +5915,14 @@
         "action": "Créer une application de préproduction"
       },
       "push": {
-        "title": "Copier la préproduction vers la production",
-        "body": "Remplace {domain} par ce qui se trouve sur l'application de préproduction. Les modifications de fichiers sont irréversibles. Un envoi de la base de données enregistre d'abord la base en production, il peut donc être annulé.",
+        "title": "Pousser la préproduction vers la production",
+        "body": "Remplace votre site en production par la préproduction. La base de données de production est d’abord sauvegardée.",
         "notReady": "Cette copie de préproduction n'est pas prête : elle est encore en cours de création, ou sa création a échoué. Si cela dure, supprimez-la et recréez-la.",
         "action": "Pousser en production"
       },
       "pull": {
-        "title": "Copier la production vers la préproduction",
-        "body": "Remplace la préproduction par le contenu actuel de {domain}. L'application en production est seulement lue et reste en ligne.",
+        "title": "Mettre à jour la préproduction depuis la production",
+        "body": "Copie votre site en production vers la préproduction. La production n’est pas modifiée.",
         "action": "Mettre à jour la préproduction"
       },
       "createDialog": {
@@ -6021,7 +6021,7 @@
       "copyAge": "Copie effectuée {age}",
       "remove": {
         "title": "Supprimer la préproduction",
-        "body": "Supprime l'application de préproduction {domain}. {production} n'est pas modifiée.",
+        "body": "Supprime seulement la copie de préproduction. Votre site en production n’est pas touché.",
         "action": "Supprimer"
       },
       "safetyCopies": {

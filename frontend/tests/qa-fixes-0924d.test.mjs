@@ -53,6 +53,7 @@ test("a staging copy can be deleted from its production's Staging page", () => {
   assert.match(read("app/(app)/applications/[application]/staging/page.jsx"), /const canDelete = can\(permissions, "application", "manage"\);/);
   for (const l of ["en", "es", "hi", "de", "fr", "pt", "ja", "ru"]) {
     const m = JSON.parse(read(`messages/${l}.json`)).applications.staging.remove;
-    assert.ok(m.title && m.action && m.body.includes("{domain}") && m.body.includes("{production}"), l);
+    // One short line since 5 Dec (Sagar: customers don't read long descriptions), so no domain names.
+    assert.ok(m.title && m.action && m.body, l);
   }
 });

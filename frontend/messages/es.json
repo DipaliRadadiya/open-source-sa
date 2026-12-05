@@ -5915,14 +5915,14 @@
         "action": "Crear aplicación de pruebas"
       },
       "push": {
-        "title": "Copiar pruebas sobre producción",
-        "body": "Sustituye {domain} por lo que hay en la aplicación de pruebas. Los cambios en archivos no se pueden deshacer. Publicar la base de datos guarda antes la base de datos en producción, así que se puede restaurar.",
+        "title": "Publicar pruebas en producción",
+        "body": "Reemplaza tu sitio en producción por la copia de pruebas. Antes se guarda la base de datos de producción.",
         "notReady": "Esta copia de pruebas no está lista: todavía se está creando o no se pudo crear. Si sigue así, elimínala y vuelve a crearla.",
         "action": "Publicar en producción"
       },
       "pull": {
-        "title": "Copiar producción sobre pruebas",
-        "body": "Reemplaza la copia de pruebas con lo que hay ahora en {domain}. La aplicación en producción solo se lee y sigue en línea.",
+        "title": "Actualizar pruebas desde producción",
+        "body": "Copia tu sitio en producción a pruebas. Producción no cambia.",
         "action": "Actualizar pruebas"
       },
       "createDialog": {
@@ -6021,7 +6021,7 @@
       "copyAge": "Copia hecha {age}",
       "remove": {
         "title": "Eliminar el entorno de pruebas",
-        "body": "Elimina la aplicación de pruebas {domain}. {production} no se modifica.",
+        "body": "Elimina solo la copia de pruebas. Tu sitio en producción no se toca.",
         "action": "Eliminar"
       },
       "safetyCopies": {

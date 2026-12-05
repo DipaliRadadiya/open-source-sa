@@ -5915,14 +5915,14 @@
         "action": "Staging-Anwendung erstellen"
       },
       "push": {
-        "title": "Staging über die Produktion kopieren",
-        "body": "Ersetzt {domain} durch das, was auf der Staging-Anwendung liegt. Dateiänderungen lassen sich nicht rückgängig machen. Eine Datenbank-Übertragung sichert zuerst die Live-Datenbank, daher lässt sie sich zurückspielen.",
+        "title": "Staging in die Produktion übertragen",
+        "body": "Ersetzt Ihre Live-Website durch das Staging. Die Live-Datenbank wird vorher gesichert.",
         "notReady": "Diese Staging-Kopie ist nicht bereit: Sie wird noch erstellt, oder das Erstellen ist fehlgeschlagen. Bleibt das so, löschen Sie sie und erstellen Sie sie neu.",
         "action": "In die Produktion übertragen"
       },
       "pull": {
-        "title": "Live über Staging kopieren",
-        "body": "Ersetzt Staging durch den aktuellen Stand von {domain}. Die Live-Anwendung wird nur gelesen und bleibt online.",
+        "title": "Staging von live aktualisieren",
+        "body": "Kopiert Ihre Live-Website in das Staging. Live bleibt unverändert.",
         "action": "Staging aktualisieren"
       },
       "createDialog": {
@@ -6021,7 +6021,7 @@
       "copyAge": "Kopie erstellt {age}",
       "remove": {
         "title": "Staging löschen",
-        "body": "Löscht die Staging-Anwendung {domain}. {production} bleibt unberührt.",
+        "body": "Löscht nur die Staging-Kopie. Ihre Live-Website bleibt unberührt.",
         "action": "Löschen"
       },
       "safetyCopies": {
