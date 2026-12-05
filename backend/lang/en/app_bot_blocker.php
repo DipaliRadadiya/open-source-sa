@@ -18,15 +18,15 @@ return [
         ],
         'block_training' => [
             'title' => 'Block AI training bots',
-            'description' => 'Stops bots that scrape your content to train AI models. AI search engines that send you visitors, like ChatGPT search and Perplexity, still work.',
+            'description' => 'Blocks bots that copy your content to train AI. AI search still works.',
         ],
         'block_agents' => [
             'title' => 'Block AI training and AI assistants',
-            'description' => 'Stops training scrapers and live AI assistants that fetch your pages one request at a time. AI search engines can still index you, so you keep your citations in AI answers.',
+            'description' => 'Also blocks AI assistants that read your pages live. AI search still works.',
         ],
         'block_all' => [
             'title' => 'Block all AI bots',
-            'description' => 'Blocks every known AI bot, including ones that send you traffic from AI search results.',
+            'description' => 'Blocks every AI bot, including AI search.',
         ],
     ],
 
