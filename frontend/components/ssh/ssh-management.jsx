@@ -239,7 +239,7 @@ function Fingerprint({ value }) {
             {shortFingerprint(value)}
           </span>
         </TooltipTrigger>
-        <TooltipContent className="font-mono">{value}</TooltipContent>
+        <TooltipContent className="max-w-[calc(100vw-1rem)] font-mono break-all">{value}</TooltipContent>
       </Tooltip>
       <CopyButton value={value} label={t("copyFingerprint")} className="size-6" />
     </span>
