@@ -91,6 +91,8 @@ class ReleaseUpdateScript
         $run = $dryRun ? 'echo DRY-RUN: ' : '';
         $forwardOnly = ForwardOnlyGuard::script($git, $tag, (string) $update->from_commit);
         $asUser = $dryRun ? 'echo DRY-RUN: ' : "sudo -u {$user} -H ";
+        // Longer download limit and retries: a slow GitHub timed composer out ({@see ComposerInstall}).
+        $composerInstall = ComposerInstall::retrying($asUser, $php, $newBackend);
 
         $health = rtrim((string) config('app.url'), '/');
 
@@ -203,7 +205,7 @@ class ReleaseUpdateScript
         {$this->renderLinks($release, $dryRun)}
 
         note composer_install
-        {$asUser}composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d {$newBackend}
+        {$composerInstall}
 
         # Built as the panel's own user, exactly as install.sh does. A build run
         # as root leaves node_modules and .next owned by root under a service

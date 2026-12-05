@@ -585,9 +585,9 @@ it('puts the old dependencies back when it rolls back after composer ran', funct
     $rollback = str($script)->between('rollback() {', "\n}")->toString();
 
     expect($rollback)->toContain('if [ "$DEPS_CHANGED" = 1 ]; then')
-        ->and(strpos($rollback, 'composer install'))->toBeGreaterThan(strpos($rollback, 'checkout --force'))
+        ->and(strpos($rollback, 'COMPOSER_BIN" install'))->toBeGreaterThan(strpos($rollback, 'checkout --force'))
         // Best-effort: a failed reinstall must not stop the rest of the rollback.
-        ->and($rollback)->toMatch('/composer install[^\n]*\|\| true/')
+        ->and($rollback)->toMatch('/COMPOSER_BIN" install[^\n]*\|\| true/')
         // Set only once composer is about to change vendor/, so an earlier
         // failure does not pay for a reinstall it does not need.
         ->and(strpos($script, 'DEPS_CHANGED=1'))->toBeGreaterThan(strpos($script, 'note composer_install'))

@@ -149,6 +149,8 @@ WEB_SERVER=""      # derived from STACK
 # derive_php_runtime() once the stack is known.
 PANEL_PHP_BIN=""   # CLI: artisan, composer, queue worker, cron
 COMPOSER_BIN=""    # resolved in install_packages; may predate us
+# Seconds composer may spend on ONE download (its own default is 300). See setup_backend.
+COMPOSER_DOWNLOAD_TIMEOUT="${COMPOSER_DOWNLOAD_TIMEOUT:-1800}"
 PANEL_PHP_SAPI=""  # what the web server talks to: "fpm" or "lsapi"
 
 # ─── Output ──────────────────────────────────────────────────────────────────
@@ -3150,8 +3152,13 @@ setup_backend() {
     local scheme="$SCHEME"
 
     # Through the interpreter, not composer's shebang, so this step does not depend on PATH.
+    # A longer download limit and three tries: composer gives each file
+    # max(default_socket_timeout, 300) seconds, and google/apiclient-services is a ~50 MB zip from
+    # codeload.github.com. At the 77-100 KB/s GitHub sometimes gives, it needs ~10 minutes, so the
+    # install stopped with "curl error 28" (2026-12-05: 2 of 2 fresh installs, QA 3 of 3). A retry
+    # keeps the packages already downloaded (composer's cache) and only fetches what is missing.
     progress_start "installing the API's PHP dependencies" composer
-    run sudo -u "$APP_USER" -H "$PANEL_PHP_BIN" "${COMPOSER_BIN:-/usr/local/bin/composer}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d "$dir"
+    run_retry sudo -u "$APP_USER" -H "$PANEL_PHP_BIN" -d "default_socket_timeout=${COMPOSER_DOWNLOAD_TIMEOUT}" "${COMPOSER_BIN:-/usr/local/bin/composer}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d "$dir"
     progress_stop
     ok "dependencies installed"
 

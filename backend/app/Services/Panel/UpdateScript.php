@@ -103,6 +103,9 @@ class UpdateScript
         // `sudo -u <user> -H` sets HOME to that account's home (as ReleaseUpdateScript and install.sh do).
         $user = (string) config('panel_update.app_user');
         $asUser = $dryRun ? 'echo DRY-RUN: ' : "sudo -u {$user} -H ";
+        // Longer download limit and retries: a slow GitHub timed composer out ({@see ComposerInstall}).
+        $composerInstall = ComposerInstall::retrying($asUser, $php, $backend);
+        $composerOnce = ComposerInstall::once($asUser, $php, $backend);
 
         // artisan runs as the panel account too: as root it left root-owned compiled Blade views and
         // database backups that php-fpm (`panel`) cannot overwrite or read, and root-owned SQLite
@@ -168,7 +171,7 @@ class UpdateScript
             # the old code running against new packages (found in code review
             # 2026-09-29). Best-effort: a rollback must still finish.
             if [ "\$DEPS_CHANGED" = 1 ]; then
-                {$asUser}composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d {$backend} || true
+                {$composerOnce} || true
             fi
             # The database, only if this update changed it. A migration that
             # failed halfway left its table behind with no row in `migrations`,
@@ -263,7 +266,7 @@ class UpdateScript
 
         note composer_install
         DEPS_CHANGED=1
-        {$asUser}composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d {$backend}
+        {$composerInstall}
 
         # The previous release's cached config, gone before any artisan step
         # below reads it. `sites:resync` rewrote every vhost from it, so a

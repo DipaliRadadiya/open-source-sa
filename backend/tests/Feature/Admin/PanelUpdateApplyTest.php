@@ -127,7 +127,7 @@ describe('the generated update script', function () {
 
     it('puts the database back after the old code and before the services restart', function () {
         $rollback = substr($this->script, strpos($this->script, 'rollback() {'));
-        $composer = strpos($rollback, 'composer install');
+        $composer = strpos($rollback, 'COMPOSER_BIN" install');
         $restore = strpos($rollback, '-restore.php');
         $stopQueue = strpos($rollback, 'systemctl stop '.config('panel_update.services.queue'));
         $restart = strpos($rollback, 'systemctl restart '.config('panel_update.services.php_fpm'));
@@ -217,7 +217,8 @@ describe('the generated update script', function () {
         // services that run as `panel`, and Next.js cannot write its cache into them.
         $user = config('panel_update.app_user');
 
-        expect($this->script)->toContain("sudo -u {$user} -H composer install")
+        // Through the panel's PHP with a longer download limit (ComposerInstall), still as the panel user.
+        expect($this->script)->toMatch('/sudo -u '.preg_quote($user, '/').' -H \S+ -d default_socket_timeout=\d+ "\$COMPOSER_BIN" install/')
             ->and($this->script)->toContain("sudo -u {$user} -H env \"PATH=")
             // No bare invocation left behind. Asserted on the line start so a step that reverts to root
             // fails here.
