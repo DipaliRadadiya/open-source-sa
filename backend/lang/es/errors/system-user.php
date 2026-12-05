@@ -10,6 +10,7 @@ return [
     'dsa_public_key' => 'Esta es una clave DSA. Ubuntu ya no acepta claves DSA para iniciar sesión por SSH, así que nunca funcionaría. Usa una clave Ed25519 (recomendada) o RSA 4096.',
     'weak_rsa_public_key' => 'Esta clave RSA es demasiado corta. Usa al menos :bits bits; se recomienda RSA 4096 o una clave Ed25519.',
     'ssh_key_exists' => ':username ya tiene esta clave SSH, como ":name".',
+    'ssh_key_generate_failed' => 'No se pudo añadir la clave SSH a ninguno de los usuarios seleccionados, así que no se creó ninguna clave privada. Consulte la referencia de cada usuario en el registro del servidor.',
     'password_failed' => 'No se pudo establecer la contraseña del usuario del sistema.',
     'sudo_failed' => 'No se pudo actualizar el acceso sudo del usuario del sistema.',
     'shell_failed' => 'No se pudo cambiar el shell del usuario del sistema.',

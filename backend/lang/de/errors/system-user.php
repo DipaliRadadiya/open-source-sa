@@ -10,6 +10,7 @@ return [
     'dsa_public_key' => 'Das ist ein DSA-Schlüssel. Ubuntu akzeptiert DSA-Schlüssel nicht mehr für die SSH-Anmeldung, er würde also nie funktionieren. Verwenden Sie einen Ed25519-Schlüssel (empfohlen) oder RSA 4096.',
     'weak_rsa_public_key' => 'Dieser RSA-Schlüssel ist zu kurz. Verwenden Sie mindestens :bits Bit — empfohlen sind RSA 4096 oder ein Ed25519-Schlüssel.',
     'ssh_key_exists' => ':username hat diesen SSH-Schlüssel bereits, als „:name“.',
+    'ssh_key_generate_failed' => 'Der SSH-Schlüssel konnte keinem der ausgewählten Benutzer hinzugefügt werden, daher wurde kein privater Schlüssel erstellt. Prüfen Sie die Referenz jedes Benutzers im Serverprotokoll.',
     'password_failed' => 'Das Passwort des Systembenutzers konnte nicht gesetzt werden.',
     'sudo_failed' => 'Der Sudo-Zugriff des Systembenutzers konnte nicht aktualisiert werden.',
     'shell_failed' => 'Die Shell des Systembenutzers konnte nicht geändert werden.',

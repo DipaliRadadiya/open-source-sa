@@ -10,6 +10,7 @@ return [
     'dsa_public_key' => 'This is a DSA key. Ubuntu no longer accepts DSA keys for SSH login, so it would never work. Use an Ed25519 key (recommended) or RSA 4096.',
     'weak_rsa_public_key' => 'This RSA key is too short. Use at least :bits bits — RSA 4096 or an Ed25519 key is recommended.',
     'ssh_key_exists' => ':username already has this SSH key, as ":name".',
+    'ssh_key_generate_failed' => 'The SSH key could not be added to any of the selected users, so no private key was created. Check each user\'s reference in the server log.',
     'password_failed' => 'Failed to set the system user password.',
     'sudo_failed' => 'Failed to update sudo access for the system user.',
     'shell_failed' => 'Failed to change the system user shell.',

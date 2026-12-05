@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\API\Server;
 
 use App\Actions\Server\SystemUser\DeploySshKey;
+use App\Actions\Server\SystemUser\GenerateSshKey;
 use App\Actions\Server\SystemUser\RemoveSshKey;
 use App\Exceptions\Server\ServerOperationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\SshKey\DeploySshKeyRequest;
+use App\Http\Requests\Server\SshKey\GenerateSshKeyRequest;
 use App\Http\Requests\Server\SshKey\RemoveSshKeysRequest;
 use App\Http\Resources\SshKeyResource;
 use App\Models\SshKey;
@@ -45,6 +47,33 @@ class SshKeysController extends Controller
             ['name' => $data['name'], 'public_key' => $data['public_key']],
             $users,
         ));
+    }
+
+    /**
+     * A new key pair, installed on the given users; the private key is in this response and nowhere
+     * else. When it could be installed on no one, there is no private key and the answer is a 500
+     * with each user's reference, like any failed server operation.
+     */
+    public function generate(GenerateSshKeyRequest $request, GenerateSshKey $action): JsonResponse
+    {
+        $data = $request->validated();
+        $users = SystemUser::query()->whereIn('id', $data['system_user_ids'])->orderBy('id')->get();
+
+        $result = $action->execute(
+            $data['name'],
+            $users,
+            $data['type'] ?? 'ed25519',
+            $data['passphrase'] ?? null,
+        );
+
+        $status = $result['private_key'] === null ? 500 : 201;
+
+        if ($status === 500) {
+            $result = ['message' => __('errors/system-user.ssh_key_generate_failed')] + $result;
+        }
+
+        // A private key must not sit in a browser or proxy cache.
+        return response()->json($result, $status)->header('Cache-Control', 'no-store');
     }
 
     /**

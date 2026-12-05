@@ -5395,6 +5395,31 @@ For a key list kept somewhere else (central), where a key is known by its **fing
 - `status`: `added`, `existing` (the user already had this key; left unchanged) or `failed` (`reference` points at the server log line).
 - Warnings mean the key is on the server but **cannot be used to log in yet**: `ssh_access_off` (SSH login is switched off for that user — `PUT /system-users/{id}/ssh`) and, server-wide, `ssh_port_closed` (the firewall is on and no enabled allow rule covers the SSH port).
 
+#### POST `/ssh-keys/generate`
+**Permission:** `system_user` (manage) | **Throttle:** 10/min
+
+Makes a **new key pair** for someone who has no key yet, installs the public half on the given users (exactly as `POST /ssh-keys/deploy` would), and returns the private half. **The private key is in this response only**: the panel keeps no copy (not in the database, the activity log or any log), so the screen must let the user copy/download it before closing. For one user, send one id.
+
+**Request:** `{"name": "Dipali laptop", "system_user_ids": [2, 3], "type": "ed25519", "passphrase": "optional, 8–1024 chars"}`
+- `name` (required, one line, max 255): the label, also written as the key's comment.
+- `type` (optional): `ed25519` (default, recommended) or `rsa` (4096 bits, for old clients; takes a few seconds).
+- `passphrase` (optional): encrypts the private key; without it the key is unencrypted.
+
+**Response `201`** (`Cache-Control: no-store`):
+
+```json
+{"private_key": "-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----\n",
+ "public_key": "ssh-ed25519 AAAA… Dipali laptop",
+ "fingerprint": "SHA256:…",
+ "type": "ed25519",
+ "results": [{"system_user": {"id": 2, "username": "alice"}, "status": "added", "ssh_key_id": 9, "warnings": []}],
+ "warnings": []}
+```
+
+- `results` and `warnings`: as for `POST /ssh-keys/deploy`. A user that failed is listed as `failed`; the key still works for the others.
+- **Response `500`** when the key could be installed on **no** user: `private_key` is `null` (a key that opens nothing is not handed out), `message` says so, and each row carries its `reference`.
+- Deleting a generated key is the same as any other: `DELETE /ssh-keys` with its `fingerprint`, or the per-user route.
+
 #### DELETE `/ssh-keys`
 **Permission:** `system_user` (manage) | **Throttle:** 30/min
 
