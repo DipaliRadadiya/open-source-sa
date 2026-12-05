@@ -48,9 +48,14 @@
         </RequireAll>
     </Directory>
 
+@unless ($disabled)
+    {{-- Not while paused: the pause page lives in a dot-directory (`/var/www/.disabled-site`), so this
+         rule refused it and Apache showed its own "503 … while trying to use an ErrorDocument" page
+         (RC-49). A paused site serves that page only; none of its own files are reachable. --}}
     <DirectoryMatch "/\.(?!well-known)">
         Require all denied
     </DirectoryMatch>
+@endunless
 
     {{-- And dotfiles, which the rule above does not cover: DirectoryMatch matches directories, so
          `.git/` was refused while `.env` beside it was served. Filenames only, so `.well-known` is
