@@ -741,8 +741,8 @@ it('flushes caches and rewrite rules after a full push', function () {
 });
 
 it('writes the .htaccess rewrite rules on a push to an Apache or OpenLiteSpeed site, not on nginx', function (string $webServer, bool $hinted) {
-    // RC-48: from the command line WordPress cannot see mod_rewrite, so `rewrite flush --hard`
-    // writes no `.htaccess` unless told; nginx needs no file at all.
+    // RC-48: from the command line wp-cli writes no `.htaccess` unless its config says mod_rewrite is
+    // there; nginx needs no file at all.
     ServerCapability::query()->update(['web_server' => $webServer]);
     fakeStagingServer();
     $this->withHeaders(stagingHeaders())->postJson(stagingUrl(), ['domain' => 'staging.shop.test'])->assertCreated();
@@ -755,10 +755,10 @@ it('writes the .htaccess rewrite rules on a push to an Apache or OpenLiteSpeed s
     $flush = collect(wpCommands($commands))->first(fn (string $c) => str_contains($c, 'rewrite flush --hard'));
 
     expect($flush)->not->toBeNull()
-        ->and(str_contains($flush, "function apache_get_modules() { return ['mod_rewrite']; }"))->toBe($hinted);
+        ->and(str_contains($flush, 'WP_CLI_CONFIG_PATH='.config('server.installers.wordpress.wp_cli_htaccess_config')))->toBe($hinted);
 })->with([
     'apache' => ['apache', true],
-    // OpenLiteSpeed takes the same branch (WpCli::htaccessArgs, covered in WordPressPermalinksTest);
+    // OpenLiteSpeed takes the same branch (WpCli::htaccessPrefix, covered in WordPressPermalinksTest);
     // this file's fake server only knows the nginx/Apache commands needed to create the staging site.
     'nginx' => ['nginx', false],
 ]);

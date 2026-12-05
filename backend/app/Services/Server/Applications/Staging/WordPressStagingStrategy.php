@@ -321,8 +321,8 @@ class WordPressStagingStrategy implements StagingStrategy
     private function flushRewrites(Application $application, string $documentRoot): void
     {
         $this->runAsSiteUser($application, [
-            // Without the mod_rewrite hint, `--hard` writes no `.htaccess` on Apache/OpenLiteSpeed.
-            ...$this->wpCli($application), ...app(WpCli::class)->htaccessArgs(), 'rewrite', 'flush', '--hard',
+            // Without the mod_rewrite config, `--hard` writes no `.htaccess` on Apache/OpenLiteSpeed.
+            ...app(WpCli::class)->htaccessPrefix(), ...$this->wpCli($application), 'rewrite', 'flush', '--hard',
             '--path='.$documentRoot, '--skip-plugins', '--skip-themes',
         ]);
     }

@@ -74,13 +74,18 @@ it('sets pretty links and writes .htaccess after the install on a web server tha
 
     $command = $ran[$permalinks];
 
-    // As the site user, so `.htaccess` is the site's own file.
-    expect(array_slice($command, 0, 4))->toBe(['runuser', '-u', 'deploy', '--'])
+    $config = (string) config('server.installers.wordpress.wp_cli_htaccess_config');
+
+    // As the site user, so `.htaccess` is the site's own file, and pointed at the panel's wp-cli
+    // config: without `apache_modules: [mod_rewrite]` `--hard` writes no file (measured).
+    expect(array_slice($command, 0, 6))->toBe(['runuser', '-u', 'deploy', '--', 'env', 'WP_CLI_CONFIG_PATH='.$config])
         ->and($command)->toContain(WpCli::PERMALINK_STRUCTURE)
         ->and($command)->toContain('--hard')
-        ->and($command)->toContain('--path=/home/deploy/blog/public_html')
-        // Without the hint WordPress cannot see mod_rewrite and `--hard` writes no file.
-        ->and(implode(' ', $command))->toContain("function apache_get_modules() { return ['mod_rewrite']; }");
+        ->and($command)->toContain('--path=/home/deploy/blog/public_html');
+
+    // The config is written (as root, readable by the site user) before the command that reads it.
+    $write = collect($ran)->search(fn (array $c) => $c === ['tee', $config]);
+    expect($write)->not->toBeFalse()->and($write)->toBeLessThan($permalinks);
 })->with(['apache', 'openlitespeed']);
 
 it('leaves nginx alone: its links are already pretty and it reads no .htaccess', function () {
@@ -101,14 +106,41 @@ it('finishes the install when setting the links fails', function () {
 });
 
 it('hints mod_rewrite only on Apache and OpenLiteSpeed', function (?string $webServer, bool $hinted) {
-    if ($webServer !== null) {
-        permalinkServer($webServer);
-    }
+    Process::fake();
+    permalinkServer($webServer);
 
-    expect(app(WpCli::class)->htaccessArgs() !== [])->toBe($hinted);
+    expect(app(WpCli::class)->htaccessPrefix() !== [])->toBe($hinted)
+        ->and(app(WpCli::class)->servesFromHtaccess())->toBe($hinted);
 })->with([
     'apache' => ['apache', true],
     'openlitespeed' => ['openlitespeed', true],
     'nginx' => ['nginx', false],
     'mern' => ['mern', false],
 ]);
+
+it('writes exactly the mod_rewrite setting into the config', function () {
+    permalinkServer('apache');
+    $input = null;
+    Process::fake(function ($process) use (&$input) {
+        $input = $process->input;
+
+        return Process::result();
+    });
+
+    app(WpCli::class)->htaccessPrefix();
+
+    expect($input)->toBe("apache_modules:\n  - mod_rewrite\n");
+});
+
+it('still sets the links when the config cannot be written, without pointing wp-cli at it', function () {
+    permalinkServer('apache');
+
+    $ran = installRecording(fn (array $c) => $c[0] === 'tee'
+        ? Process::result(exitCode: 1, errorOutput: 'tee: Read-only file system')
+        : Process::result());
+
+    $command = collect($ran)->first(fn (array $c) => isPermalinkCommand($c));
+
+    expect($command)->not->toBeNull()
+        ->and(implode(' ', $command))->not->toContain('WP_CLI_CONFIG_PATH');
+});
