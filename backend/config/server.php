@@ -1290,6 +1290,9 @@ return [
             'salt_url' => 'https://api.wordpress.org/secret-key/1.1/salt/',
             'wp_cli' => env('SERVER_WP_CLI', '/usr/local/bin/wp'),
             'wp_cli_url' => 'https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar',
+            // wp-cli config holding only `apache_modules: [mod_rewrite]`, so WordPress's `.htaccess` can be
+            // written from the command line on Apache/OpenLiteSpeed (WpCli::htaccessPrefix). Readable by site users.
+            'wp_cli_htaccess_config' => env('SERVER_WP_CLI_HTACCESS_CONFIG', '/usr/local/etc/panel-wp-cli-htaccess.yml'),
         ],
 
         'joomla' => [

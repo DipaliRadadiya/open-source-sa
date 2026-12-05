@@ -76,14 +76,12 @@ class WordPressInstaller extends AbstractPhpInstaller
         // pretty-link probe runs before any `.htaccess` exists. Set the structure nginx gets and
         // write WordPress's `.htaccess` block. Best-effort like the timezone: the site works either
         // way, only its links are uglier.
-        $htaccessArgs = app(WpCli::class)->htaccessArgs();
-
-        if ($htaccessArgs !== []) {
+        if (app(WpCli::class)->servesFromHtaccess()) {
             try {
                 $this->runAsSiteUser('set_permalinks', $application, [
+                    ...app(WpCli::class)->htaccessPrefix(),
                     ...$this->phpCommand($application),
                     (string) config('server.installers.wordpress.wp_cli', '/usr/local/bin/wp'),
-                    ...$htaccessArgs,
                     'rewrite', 'structure', WpCli::PERMALINK_STRUCTURE, '--hard',
                     '--path='.$documentRoot,
                 ]);

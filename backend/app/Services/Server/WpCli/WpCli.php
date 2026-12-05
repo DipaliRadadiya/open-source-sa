@@ -4,6 +4,7 @@ namespace App\Services\Server\WpCli;
 
 use App\Models\Application;
 use App\Services\Server\Capabilities\ServerCapabilities;
+use App\Services\Server\ManagedFile;
 use App\Services\Server\Runtimes\PhpRuntime;
 use App\Services\Server\ServerOps;
 
@@ -47,25 +48,39 @@ class WpCli
         return [app(PhpRuntime::class)->binaryPath((string) $application->php_version), $this->path()];
     }
 
-    /**
-     * Global arguments that tell WordPress mod_rewrite is there, on a web server that serves its
-     * pretty links from `.htaccess` (Apache, OpenLiteSpeed); none on nginx, which needs no file.
-     *
-     * From the command line WordPress cannot see Apache's modules, so `got_mod_rewrite()` is false:
-     * `rewrite flush --hard` then writes no `.htaccess`, and `core install` keeps `/index.php/`
-     * links (its pretty-link probe fails while there is no `.htaccess` yet). Defining
-     * `apache_get_modules()` before WordPress loads is what wp-cli's own `apache_modules` setting
-     * does, without a config file the site user would have to be able to read.
-     *
-     * @return list<string>
-     */
-    public function htaccessArgs(): array
+    /** Whether this server's web server serves WordPress's pretty links from `.htaccess`. */
+    public function servesFromHtaccess(): bool
     {
-        if (! in_array(app(ServerCapabilities::class)->webServer(), self::HTACCESS_WEB_SERVERS, true)) {
+        return in_array(app(ServerCapabilities::class)->webServer(), self::HTACCESS_WEB_SERVERS, true);
+    }
+
+    /**
+     * Command prefix that lets wp-cli write WordPress's `.htaccess`, on a web server that serves
+     * pretty links from it (Apache, OpenLiteSpeed); empty on nginx, which needs no file.
+     *
+     * From the command line WordPress cannot see Apache's modules: `core install` keeps
+     * `/index.php/` links (its pretty-link probe fails while there is no `.htaccess` yet) and
+     * `rewrite flush --hard` writes nothing ("requires special configuration"). wp-cli only
+     * believes its own `apache_modules` setting, which exists solely as a config-file key: no
+     * flag, and defining `apache_get_modules()` via `--exec` was measured not to work, nor was
+     * `/dev/stdin` as the config path. So the panel keeps one root-owned, world-readable file
+     * holding just that key, rewritten before each use (anyone with root can remove it), and
+     * points this one command at it. Empty when the file cannot be written: the caller still
+     * sets the structure, only the `.htaccess` is missing.
+     *
+     * @return list<string> e.g. `['env', 'WP_CLI_CONFIG_PATH=/usr/local/etc/panel-wp-cli-htaccess.yml']`
+     */
+    public function htaccessPrefix(): array
+    {
+        if (! $this->servesFromHtaccess()) {
             return [];
         }
 
-        return ["--exec=if (! function_exists('apache_get_modules')) { function apache_get_modules() { return ['mod_rewrite']; } }"];
+        $path = (string) config('server.installers.wordpress.wp_cli_htaccess_config');
+
+        $written = app(ManagedFile::class)->put($path, "apache_modules:\n  - mod_rewrite\n", ['feature' => 'wp_cli', 'op' => 'htaccess_config']);
+
+        return $written->ok ? ['env', 'WP_CLI_CONFIG_PATH='.$path] : [];
     }
 
     /** Read from the box every time: anyone with root can remove it. */
