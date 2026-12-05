@@ -72,6 +72,26 @@ class WordPressInstaller extends AbstractPhpInstaller
 
         $this->runAsSiteUser('install_app', $application, $installCmd, ($settings['admin_password'] ?? '')."\n");
 
+        // On Apache and OpenLiteSpeed, `core install` falls back to `/index.php/` links: its
+        // pretty-link probe runs before any `.htaccess` exists. Set the structure nginx gets and
+        // write WordPress's `.htaccess` block. Best-effort like the timezone: the site works either
+        // way, only its links are uglier.
+        $htaccessArgs = app(WpCli::class)->htaccessArgs();
+
+        if ($htaccessArgs !== []) {
+            try {
+                $this->runAsSiteUser('set_permalinks', $application, [
+                    ...$this->phpCommand($application),
+                    (string) config('server.installers.wordpress.wp_cli', '/usr/local/bin/wp'),
+                    ...$htaccessArgs,
+                    'rewrite', 'structure', WpCli::PERMALINK_STRUCTURE, '--hard',
+                    '--path='.$documentRoot,
+                ]);
+            } catch (ProvisioningFailedException $e) {
+                report($e);
+            }
+        }
+
         // Timezone is not a flag of `wp core install`, so it is set afterwards. A bad value is
         // silently ignored by WordPress, so this step is best-effort and never throws.
         if (filled($settings['timezone'] ?? null)) {

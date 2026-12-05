@@ -3,6 +3,7 @@
 namespace App\Services\Server\WpCli;
 
 use App\Models\Application;
+use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Services\Server\Runtimes\PhpRuntime;
 use App\Services\Server\ServerOps;
 
@@ -15,6 +16,12 @@ use App\Services\Server\ServerOps;
  */
 class WpCli
 {
+    /** The pretty-link structure `core install` picks when its probe succeeds (as on nginx). */
+    public const PERMALINK_STRUCTURE = '/%year%/%monthnum%/%day%/%postname%/';
+
+    /** @var list<string> */
+    private const HTACCESS_WEB_SERVERS = ['apache', 'openlitespeed'];
+
     public function __construct(private ServerOps $serverOps) {}
 
     public function path(): string
@@ -38,6 +45,27 @@ class WpCli
         }
 
         return [app(PhpRuntime::class)->binaryPath((string) $application->php_version), $this->path()];
+    }
+
+    /**
+     * Global arguments that tell WordPress mod_rewrite is there, on a web server that serves its
+     * pretty links from `.htaccess` (Apache, OpenLiteSpeed); none on nginx, which needs no file.
+     *
+     * From the command line WordPress cannot see Apache's modules, so `got_mod_rewrite()` is false:
+     * `rewrite flush --hard` then writes no `.htaccess`, and `core install` keeps `/index.php/`
+     * links (its pretty-link probe fails while there is no `.htaccess` yet). Defining
+     * `apache_get_modules()` before WordPress loads is what wp-cli's own `apache_modules` setting
+     * does, without a config file the site user would have to be able to read.
+     *
+     * @return list<string>
+     */
+    public function htaccessArgs(): array
+    {
+        if (! in_array(app(ServerCapabilities::class)->webServer(), self::HTACCESS_WEB_SERVERS, true)) {
+            return [];
+        }
+
+        return ["--exec=if (! function_exists('apache_get_modules')) { function apache_get_modules() { return ['mod_rewrite']; } }"];
     }
 
     /** Read from the box every time: anyone with root can remove it. */
