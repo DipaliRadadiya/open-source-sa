@@ -149,7 +149,8 @@ it('lists every key on the server with its user and type, and filters', function
     $all = $this->actingAs($this->admin)->getJson('/api/ssh-keys')->assertOk()->json('ssh_keys');
     expect($all)->toHaveCount(3)
         ->and($all[0])->toMatchArray(['type' => 'ssh-ed25519'])
-        ->and($all[0])->not->toHaveKey('public_key');
+        // Listed since 2026-12-05 for "Copy public key" (was left out for Central, which keeps its own copy).
+        ->and($all[0]['public_key'])->toBe(centralKey());
 
     $this->getJson('/api/ssh-keys?fingerprint='.urlencode($fingerprint))->assertJsonCount(2, 'ssh_keys');
     $this->getJson("/api/ssh-keys?system_user_id={$this->bob->id}")->assertJsonCount(2, 'ssh_keys')
