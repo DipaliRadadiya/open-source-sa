@@ -53,6 +53,8 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
   const t = useTranslations("systemUsers");
   const { refreshThen } = useRefresh();
   const [moreOpen, setMoreOpen] = useState(false);
+  // A pasted key only works with SSH login on, so the switch follows the key until someone flips it.
+  const [sshTouched, setSshTouched] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(createSystemUserSchema),
@@ -106,7 +108,10 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
 
   const isSubmitting = form.formState.isSubmitting;
 
-  const [sudoOn, chosenShell] = useWatch({ control: form.control, name: ["sudo", "shell"] });
+  const [sudoOn, chosenShell, typedKey, sshOn] = useWatch({
+    control: form.control,
+    name: ["sudo", "shell", "public_key", "ssh_access"],
+  });
   const chosenShellEntry = shells.find((entry) => entry.value === (chosenShell || DEFAULT_SHELL));
   const sshViaSudo = sudoOn && chosenShellEntry?.allows_login !== false;
   const noLoginShell = chosenShellEntry?.allows_login === false;
@@ -117,10 +122,18 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
     }
   }, [noLoginShell, form]);
 
+  function syncSshWithKey(value) {
+    if (sshTouched || noLoginShell) return;
+    form.setValue("ssh_access", value.trim() !== "", { shouldDirty: true });
+  }
+  const hasKey = Boolean(typedKey?.trim());
+  const keyLogin = sshViaSudo || (sshOn && !noLoginShell);
+
   function handleOpenChange(next) {
     if (!next) {
       form.reset();
       setMoreOpen(false);
+      setSshTouched(false);
     }
     onOpenChange?.(next);
   }
@@ -217,8 +230,17 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
                   // No text-xs: under 16px iOS zooms on focus.
                   className="font-mono"
                   {...field}
+                  onChange={(event) => {
+                    field.onChange(event);
+                    syncSshWithKey(event.target.value);
+                  }}
                 />
               </FormControl>
+              {hasKey ? (
+                <p className={cn("text-xs", keyLogin ? "text-muted-foreground" : "text-warning")}>
+                  {keyLogin ? t("create.keyLoginOn") : t("create.keyLoginOff")}
+                </p>
+              ) : null}
               <FormMessage field={t('create.publicKey')} />
             </FormItem>
           )}
@@ -305,7 +327,10 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
                               checked={toggle.locked ? toggle.lockedValue : field.value}
                               disabled={toggle.locked}
                               disabledReason={toggle.locked ? toggle.hint : undefined}
-                              onCheckedChange={field.onChange}
+                              onCheckedChange={(value) => {
+                                if (toggle.name === "ssh_access") setSshTouched(true);
+                                field.onChange(value);
+                              }}
                               aria-label={toggle.label}
                             />
                           </FormControl>

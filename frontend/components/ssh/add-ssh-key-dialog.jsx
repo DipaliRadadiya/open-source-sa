@@ -39,7 +39,7 @@ import { ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { TruncatedText } from "@/components/ui/truncated-text";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
-function startValues(sshKey, users) {
+function startValues(sshKey, users, defaultUserIds = []) {
   const owners = new Set((sshKey?.users ?? []).map((u) => u.id));
   const candidates = users.filter((u) => !owners.has(u.id)).map((u) => u.id);
   return {
@@ -49,13 +49,17 @@ function startValues(sshKey, users) {
     type: "ed25519",
     passphrase: "",
     // A key is a way in, so users are ticked on purpose; only a single choice is pre-ticked.
-    system_user_ids: candidates.length === 1 ? candidates : [],
+    system_user_ids: defaultUserIds.length
+      ? defaultUserIds.filter((id) => candidates.includes(id))
+      : candidates.length === 1
+        ? candidates
+        : [],
   };
 }
 
 // Add a key (sshKey null) or add an existing one to more users. Mounted fresh on each open, so a
 // generated private key lives only in this component's state and is gone once it closes.
-export function AddSshKeyDialog({ open, sshKey, users, canOpenFirewall, login, onOpenChange }) {
+export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canOpenFirewall, login, onOpenChange }) {
   const t = useTranslations("ssh");
   const { refresh } = useRefresh();
   const [outcome, setOutcome] = useState(null);
@@ -64,7 +68,7 @@ export function AddSshKeyDialog({ open, sshKey, users, canOpenFirewall, login, o
 
   const form = useForm({
     resolver: zodResolver(addSshKeyFormSchema),
-    defaultValues: startValues(sshKey, users),
+    defaultValues: startValues(sshKey, users, defaultUserIds),
   });
 
   const mode = useWatch({ control: form.control, name: "mode" });

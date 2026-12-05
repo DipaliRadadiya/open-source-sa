@@ -10,9 +10,9 @@ const LOCALES = ["en", "es", "de", "fr", "hi", "pt", "ja", "ru"];
 
 // 2083540c (Dipali, 28 Oct): the same key again is 200 + existing, keys carry `type`, sk- keys are accepted.
 test("adding a key that is already there says so instead of 'added'", () => {
-  const dialog = read("components/system-users/ssh-keys-dialog.jsx");
-  assert.match(dialog, /const \{ data \} = await addSystemUserSshKey\(user\.id, values\);/);
-  assert.match(dialog, /if \(data\?\.existing\) toast\.info\(data\.message \?\? t\("toast\.keyExists"\)\);\s*else toast\.success\(t\("toast\.keyAdded"\)\);/);
+  const dialog = read("components/ssh/add-ssh-key-dialog.jsx");
+  assert.match(dialog, /results\.filter\(\(row\) => row\.status === "added"\)/);
+  assert.match(dialog, /t\("status\.existing", \{ user \}\)/);
 });
 
 test("the key type reads as people say it, and an unknown or missing one shows nothing", () => {

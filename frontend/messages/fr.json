@@ -119,7 +119,8 @@
       "shell": "Shell",
       "access": "Accès",
       "applications": "Applications",
-      "created": "Créé le"
+      "created": "Créé le",
+      "keys": "Clés"
     },
     "sudo": "Sudo",
     "ssh": "SSH",
@@ -188,7 +189,9 @@
       "password": "Mot de passe",
       "passwordPlaceholder": "Laisser vide pour aucun mot de passe",
       "passwordHint": "Généré pour vous. Modifiez-le, ou videz-le pour ne pas mettre de mot de passe.",
-      "generate": "Générer"
+      "generate": "Générer",
+      "keyLoginOn": "La connexion SSH est activée pour que cette clé fonctionne.",
+      "keyLoginOff": "La connexion SSH est désactivée : cette clé ne fonctionnera pas encore."
     },
     "password": {
       "open": "Mot de passe",
@@ -298,6 +301,11 @@
         "has_applications": "Pour supprimer les autres, déplacez ou supprimez d'abord leurs applications.",
         "has_processes": "Pour les comptes connectés, supprimez à nouveau avec Fermer les sessions activé."
       }
+    },
+    "keys": {
+      "count": "{count, plural, one {# clé} other {# clés}}",
+      "none": "Aucune clé",
+      "add": "Ajouter la clé"
     }
   },
   "dashboard": {
@@ -8467,10 +8475,6 @@
   },
   "ssh": {
     "title": "Gestion SSH",
-    "tabs": {
-      "keys": "Clés SSH",
-      "access": "Accès SSH"
-    },
     "addKey": "Ajouter une clé",
     "needUser": "Ajoutez d'abord un utilisateur système.",
     "keysLoadFailed": "Impossible de charger les clés SSH.",
@@ -8478,18 +8482,11 @@
       "title": "Aucune clé SSH pour l'instant",
       "description": "Ajoutez une clé pour qu'une personne se connecte sans mot de passe."
     },
-    "noUsers": {
-      "title": "Aucun utilisateur système",
-      "description": "Les connexions SSH appartiennent aux utilisateurs système. Créez-en un d'abord.",
-      "action": "Ouvrir Utilisateurs système"
-    },
-    "truncated": "Les {shown} premiers utilisateurs sur {total}. Les autres sont dans Utilisateurs système.",
     "columns": {
       "key": "Clé",
       "fingerprint": "Empreinte",
       "users": "Utilisateurs",
-      "added": "Ajouté",
-      "keys": "Clés"
+      "added": "Ajouté"
     },
     "actions": {
       "label": "Actions sur la clé",
@@ -8503,10 +8500,7 @@
     "publicKeyCopied": "Clé publique copiée.",
     "copyFailed": "Impossible de copier dans le presse-papiers",
     "usersOf": "Utilisateurs avec {name}",
-    "noKeys": "Aucune clé",
     "more": "+{count}",
-    "keysFor": "Clés SSH de {username}",
-    "keyCount": "{count, plural, one {# clé} other {# clés}}",
     "addTitle": "Ajouter une clé SSH",
     "addDescription": "Permettez à quelqu'un de se connecter à ce serveur avec une clé.",
     "addToTitle": "Ajouter « {name} » à d'autres utilisateurs",
@@ -8549,7 +8543,7 @@
       "failed": "Échec de l'ajout à {user}"
     },
     "reference": "Référence : {reference}",
-    "accessOff": "{count, plural, one {La connexion SSH est désactivée pour {users}. Activez-la dans Accès SSH.} other {La connexion SSH est désactivée pour {users}. Activez-la dans Accès SSH.}}",
+    "accessOff": "{count, plural, one {La connexion SSH est désactivée pour {users}. Activez-la dans Utilisateurs système.} other {La connexion SSH est désactivée pour {users}. Activez-la dans Utilisateurs système.}}",
     "portClosed": "Le pare-feu n'a aucune règle pour le port SSH : personne ne peut encore se connecter avec cette clé.",
     "openFirewall": "Ouvrir le pare-feu",
     "closeUnsaved": {
@@ -8575,6 +8569,16 @@
     "saved": "Enregistrée. Gardez ce fichier en lieu sûr.",
     "addedTitle": "Clé SSH ajoutée",
     "notAddedTitle": "Clé SSH non ajoutée",
-    "addedTo": "{count, plural, one {Ajoutée à {users}} other {Ajoutée à {users}}}"
+    "addedTo": "{count, plural, one {Ajoutée à {users}} other {Ajoutée à {users}}}",
+    "filter": {
+      "label": "Afficher les clés de",
+      "all": "Tous les utilisateurs"
+    },
+    "emptyFor": {
+      "title": "{user} n'a aucune clé SSH"
+    },
+    "loginOff": "La connexion SSH est désactivée pour {user} : cette clé ne fonctionne pas pour lui. Cliquez pour l'activer.",
+    "loginOffFor": "La connexion SSH est désactivée pour {user} : ses clés ne fonctionnent pas encore.",
+    "openSystemUsers": "Ouvrir Utilisateurs système"
   }
 }

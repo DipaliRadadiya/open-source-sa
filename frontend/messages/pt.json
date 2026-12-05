@@ -119,7 +119,8 @@
       "shell": "Shell",
       "access": "Acesso",
       "applications": "Aplicações",
-      "created": "Criado em"
+      "created": "Criado em",
+      "keys": "Chaves"
     },
     "sudo": "Sudo",
     "ssh": "SSH",
@@ -188,7 +189,9 @@
       "password": "Senha",
       "passwordPlaceholder": "Deixe vazio para nenhuma senha",
       "passwordHint": "Gerada para você. Altere-a, ou apague-a para ficar sem senha.",
-      "generate": "Gerar"
+      "generate": "Gerar",
+      "keyLoginOn": "O login SSH é ligado para que esta chave funcione.",
+      "keyLoginOff": "O login SSH está desligado, então esta chave ainda não vai funcionar."
     },
     "password": {
       "open": "Senha",
@@ -298,6 +301,11 @@
         "has_applications": "Para excluir o restante, mova ou exclua primeiro as aplicações delas.",
         "has_processes": "Para contas conectadas, exclua novamente com Encerrar sessões ativado."
       }
+    },
+    "keys": {
+      "count": "{count, plural, one {# chave} other {# chaves}}",
+      "none": "Sem chaves",
+      "add": "Adicionar chave"
     }
   },
   "dashboard": {
@@ -8467,10 +8475,6 @@
   },
   "ssh": {
     "title": "Gerenciamento de SSH",
-    "tabs": {
-      "keys": "Chaves SSH",
-      "access": "Acesso SSH"
-    },
     "addKey": "Adicionar uma chave",
     "needUser": "Adicione um usuário do sistema primeiro.",
     "keysLoadFailed": "Não foi possível carregar as chaves SSH.",
@@ -8478,18 +8482,11 @@
       "title": "Nenhuma chave SSH ainda",
       "description": "Adicione uma chave para alguém entrar sem senha."
     },
-    "noUsers": {
-      "title": "Nenhum usuário de sistema ainda",
-      "description": "Os logins SSH pertencem a usuários do sistema. Crie um primeiro.",
-      "action": "Abrir Usuários do sistema"
-    },
-    "truncated": "Mostrando os primeiros {shown} de {total} usuários. O restante está em Usuários do sistema.",
     "columns": {
       "key": "Chave",
       "fingerprint": "Fingerprint",
       "users": "Usuários",
-      "added": "Adicionado",
-      "keys": "Chaves"
+      "added": "Adicionado"
     },
     "actions": {
       "label": "Ações da chave",
@@ -8503,10 +8500,7 @@
     "publicKeyCopied": "Chave pública copiada.",
     "copyFailed": "Não foi possível copiar para a área de transferência",
     "usersOf": "Usuários com {name}",
-    "noKeys": "Sem chaves",
     "more": "+{count}",
-    "keysFor": "Chaves SSH de {username}",
-    "keyCount": "{count, plural, one {# chave} other {# chaves}}",
     "addTitle": "Adicionar uma chave SSH",
     "addDescription": "Deixe alguém entrar neste servidor com uma chave.",
     "addToTitle": "Adicionar “{name}” a mais usuários",
@@ -8549,7 +8543,7 @@
       "failed": "Não foi possível adicionar a {user}"
     },
     "reference": "Referência: {reference}",
-    "accessOff": "{count, plural, one {O login SSH está desligado para {users}. Ligue-o em Acesso SSH.} other {O login SSH está desligado para {users}. Ligue-o em Acesso SSH.}}",
+    "accessOff": "{count, plural, one {O login SSH está desligado para {users}. Ligue-o em Usuários do sistema.} other {O login SSH está desligado para {users}. Ligue-o em Usuários do sistema.}}",
     "portClosed": "O firewall não tem regra para a porta SSH, então ninguém consegue entrar com esta chave ainda.",
     "openFirewall": "Abrir Firewall",
     "closeUnsaved": {
@@ -8575,6 +8569,16 @@
     "saved": "Salva. Guarde este arquivo em local seguro.",
     "addedTitle": "Chave SSH adicionada",
     "notAddedTitle": "Chave SSH não adicionada",
-    "addedTo": "{count, plural, one {Adicionada a {users}} other {Adicionada a {users}}}"
+    "addedTo": "{count, plural, one {Adicionada a {users}} other {Adicionada a {users}}}",
+    "filter": {
+      "label": "Mostrar chaves de",
+      "all": "Todos os usuários"
+    },
+    "emptyFor": {
+      "title": "{user} não tem chaves SSH"
+    },
+    "loginOff": "O login SSH está desligado para {user}, então esta chave não funciona para ele. Clique para ligar.",
+    "loginOffFor": "O login SSH está desligado para {user}, então as chaves ainda não funcionam.",
+    "openSystemUsers": "Abrir Usuários do sistema"
   }
 }

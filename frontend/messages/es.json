@@ -119,7 +119,8 @@
       "shell": "Shell",
       "access": "Acceso",
       "applications": "Aplicaciones",
-      "created": "Creado"
+      "created": "Creado",
+      "keys": "Claves"
     },
     "sudo": "Sudo",
     "ssh": "SSH",
@@ -188,7 +189,9 @@
       "password": "Contraseña",
       "passwordPlaceholder": "Déjalo vacío para no poner contraseña",
       "passwordHint": "Generada automáticamente. Cámbiala o bórrala para no poner contraseña.",
-      "generate": "Generar"
+      "generate": "Generar",
+      "keyLoginOn": "El inicio de sesión SSH se activa para que esta clave funcione.",
+      "keyLoginOff": "El inicio de sesión SSH está desactivado, así que esta clave aún no funcionará."
     },
     "password": {
       "open": "Contraseña",
@@ -298,6 +301,11 @@
         "has_applications": "Para eliminar el resto, mueva o elimine primero sus aplicaciones.",
         "has_processes": "Para las cuentas con la sesión iniciada, vuelva a eliminarlas con Cerrar sesiones activado."
       }
+    },
+    "keys": {
+      "count": "{count, plural, one {# clave} other {# claves}}",
+      "none": "Sin claves",
+      "add": "Añadir clave"
     }
   },
   "dashboard": {
@@ -8467,10 +8475,6 @@
   },
   "ssh": {
     "title": "Gestión de SSH",
-    "tabs": {
-      "keys": "Claves SSH",
-      "access": "Acceso SSH"
-    },
     "addKey": "Añadir una clave",
     "needUser": "Primero añade un usuario del sistema.",
     "keysLoadFailed": "No se pudieron cargar las claves SSH.",
@@ -8478,18 +8482,11 @@
       "title": "Aún no hay claves SSH",
       "description": "Añade una clave para que alguien entre sin contraseña."
     },
-    "noUsers": {
-      "title": "Aún no hay usuarios del sistema",
-      "description": "Los inicios de sesión SSH pertenecen a usuarios del sistema. Crea uno primero.",
-      "action": "Abrir Usuarios del sistema"
-    },
-    "truncated": "Se muestran los primeros {shown} de {total} usuarios. El resto está en Usuarios del sistema.",
     "columns": {
       "key": "Clave",
       "fingerprint": "Huella digital",
       "users": "Usuarios",
-      "added": "Añadida",
-      "keys": "Claves"
+      "added": "Añadida"
     },
     "actions": {
       "label": "Acciones de la clave",
@@ -8503,10 +8500,7 @@
     "publicKeyCopied": "Clave pública copiada.",
     "copyFailed": "No se pudo copiar al portapapeles",
     "usersOf": "Usuarios con {name}",
-    "noKeys": "Sin claves",
     "more": "+{count}",
-    "keysFor": "Claves SSH de {username}",
-    "keyCount": "{count, plural, one {# clave} other {# claves}}",
     "addTitle": "Añadir una clave SSH",
     "addDescription": "Permite que alguien entre en este servidor con una clave.",
     "addToTitle": "Añadir «{name}» a más usuarios",
@@ -8549,7 +8543,7 @@
       "failed": "No se pudo añadir a {user}"
     },
     "reference": "Referencia: {reference}",
-    "accessOff": "{count, plural, one {El inicio de sesión SSH está desactivado para {users}. Actívalo en Acceso SSH.} other {El inicio de sesión SSH está desactivado para {users}. Actívalo en Acceso SSH.}}",
+    "accessOff": "{count, plural, one {El inicio de sesión SSH está desactivado para {users}. Actívalo en Usuarios del sistema.} other {El inicio de sesión SSH está desactivado para {users}. Actívalo en Usuarios del sistema.}}",
     "portClosed": "El firewall no tiene ninguna regla para el puerto SSH, así que nadie puede entrar con esta clave todavía.",
     "openFirewall": "Abrir Firewall",
     "closeUnsaved": {
@@ -8575,6 +8569,16 @@
     "saved": "Guardada. Mantén este archivo a salvo.",
     "addedTitle": "Clave SSH añadida",
     "notAddedTitle": "Clave SSH no añadida",
-    "addedTo": "{count, plural, one {Añadida a {users}} other {Añadida a {users}}}"
+    "addedTo": "{count, plural, one {Añadida a {users}} other {Añadida a {users}}}",
+    "filter": {
+      "label": "Mostrar claves de",
+      "all": "Todos los usuarios"
+    },
+    "emptyFor": {
+      "title": "{user} no tiene claves SSH"
+    },
+    "loginOff": "El inicio de sesión SSH está desactivado para {user}, así que esta clave no le sirve. Haz clic para activarlo.",
+    "loginOffFor": "El inicio de sesión SSH está desactivado para {user}, así que sus claves aún no funcionan.",
+    "openSystemUsers": "Abrir Usuarios del sistema"
   }
 }

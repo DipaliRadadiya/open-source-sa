@@ -227,10 +227,11 @@ test("View-only File Manager roles cannot open, download or preview files (backe
   assert.match(read(`${dir}/file-row-actions.jsx`), /\{downloadReason \? \(\s*<Button[^>]*disabled/);
 });
 
-test("SSH keys: one red click removes a key; no second Remove/Cancel step", () => {
-  const src = read("components/system-users/ssh-keys-dialog.jsx");
-  assert.match(src, /className="size-8 shrink-0 text-destructive hover:bg-destructive\/10 hover:text-destructive"\s*onClick=\{\(\) => onRemove\(key\.id\)\}/);
-  assert.doesNotMatch(src, /removeConfirm/);
+// 5 Dec: keys are removed on SSH Management, which asks first and can pick users; the per-user dialog is gone.
+test("SSH keys: removing a key asks first, on SSH Management", () => {
+  assert.equal(fs.existsSync(path.join(root, "components/system-users/ssh-keys-dialog.jsx")), false);
+  const src = read("components/ssh/remove-ssh-key-dialog.jsx");
+  assert.match(src, /<ConfirmDialog/);
   for (const l of locales) assert.equal(JSON.parse(read(`messages/${l}.json`)).systemUsers.sshForm.removeConfirm, undefined, l);
 });
 

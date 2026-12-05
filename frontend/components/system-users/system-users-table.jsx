@@ -20,6 +20,7 @@ import { RefreshButton } from "@/components/data-table/refresh-button";
 import { AccessSwitch } from "@/components/system-users/access-switch";
 import { ShellSelect } from "@/components/system-users/shell-select";
 import { AppsCell } from "@/components/system-users/apps-cell";
+import { KeysLink } from "@/components/system-users/keys-link";
 import { PasswordReveal } from "@/components/system-users/password-reveal";
 import { CopyButton } from "@/components/ui/copy-button";
 import { SystemUserRowActions } from "@/components/system-users/system-user-row-actions";
@@ -118,6 +119,11 @@ function SshCell({ row, table }) {
   );
 }
 
+function KeysCell({ row, table }) {
+  const { keyCounts, canManage } = table.options.meta;
+  return <KeysLink user={row.original} count={keyCounts ? (keyCounts[row.original.id] ?? 0) : null} canManage={canManage} />;
+}
+
 function ApplicationsCell({ row }) {
   return <AppsCell user={row.original} />;
 }
@@ -158,6 +164,7 @@ function SystemUsersList({
   canManage = false,
   canOpenSecurity = false,
   sshPasswordOff = false,
+  keyCounts = null,
 }) {
   const t = useTranslations("systemUsers");
   const searchParams = useSearchParams();
@@ -187,6 +194,7 @@ function SystemUsersList({
     { accessorKey: "shell", header: () => <Head>{t("columns.shell")}</Head>, cell: ShellCell },
     { id: "sudo", header: () => <Head>{t("sudo")}</Head>, meta: { className: "px-2" }, cell: SudoCell },
     { id: "ssh", header: () => <Head>{t("ssh")}</Head>, meta: { className: "px-2" }, cell: SshCell },
+    { id: "keys", header: () => <Head>{t("columns.keys")}</Head>, cell: KeysCell },
     { id: "applications", header: () => <Head>{t("columns.applications")}</Head>, cell: ApplicationsCell },
     {
       accessorKey: "created_at_human",
@@ -309,6 +317,7 @@ function SystemUsersList({
               sshEnforced={sshEnforced}
               sshPasswordOff={sshPasswordOff}
               canOpenSecurity={canOpenSecurity}
+              keyCounts={keyCounts}
               selection={canManage ? selection : null}
               onSelectionChange={setSelection}
               failures={failures}
@@ -320,7 +329,7 @@ function SystemUsersList({
               roomy
               columns={columns}
               data={filtered}
-              meta={{ canManage, shells, prevPage, sshEnforced, sshPasswordOff, canOpenSecurity, failures }}
+              meta={{ canManage, shells, prevPage, sshEnforced, sshPasswordOff, canOpenSecurity, failures, keyCounts }}
               {...(canManage
                 ? { rowSelection: selection, onRowSelectionChange: setSelection, rowId: (user) => String(user.id) }
                 : null)}

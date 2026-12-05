@@ -31,25 +31,24 @@ test("SU-2/12: the table fits at 1280 — cards below 900px of content, home und
 });
 
 test("SU-3: a user deleted elsewhere says so on every action", () => {
-  for (const f of ["access-switch.jsx", "shell-select.jsx", "delete-system-user-dialog.jsx", "system-user-password-dialog.jsx", "ssh-keys-dialog.jsx"]) {
+  for (const f of ["access-switch.jsx", "shell-select.jsx", "delete-system-user-dialog.jsx", "system-user-password-dialog.jsx"]) {
     const src = su(f);
     assert.match(src, /status === 404/, f);
     assert.match(src, /toast\.alreadyGone/, f);
   }
 });
 
-test("SU-4/5: the keys dialog stays open for the next key, and caps the label", async () => {
-  const src = su("ssh-keys-dialog.jsx");
-  const add = src.slice(src.indexOf("async function onAdd"), src.indexOf("async function onRemove"));
-  assert.doesNotMatch(add, /handleOpenChange\(false\)/);
-  assert.match(add, /form\.reset\(\)/);
-  assert.match(add, /await load\(\)/);
+// The per-user keys dialog went on 5 Dec (keys live on SSH Management); the label cap still holds.
+test("SU-5: an SSH key label is capped at 255", async () => {
   const { sshKeySchema } = await import("../lib/schemas/system-user.js");
   const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl test";
   assert.equal(sshKeySchema.safeParse({ name: "x".repeat(255), public_key: key }).success, true);
   const long = sshKeySchema.safeParse({ name: "x".repeat(256), public_key: key });
   assert.equal(long.success, false);
   assert.equal(long.error.issues[0].message, "max255");
+  const { addSshKeyFormSchema } = await import("../lib/schemas/ssh-key.js");
+  const add = addSshKeyFormSchema.safeParse({ mode: "paste", name: "x".repeat(256), public_key: key, system_user_ids: [1] });
+  assert.equal(add.error.issues[0].message, "max255");
 });
 
 test("SU-6: switching SSH off says it waits for Access & security while that is unsaved", () => {
@@ -82,7 +81,7 @@ test("SU-10: the password dialog opens on the new password, not the eye button",
 test("SU-13/14/15/18: shells seeded, one error wording, no commands in the copy, app names at once", () => {
   assert.match(su("create-system-user-dialog.jsx"), /useState\(initialShells\)/);
   assert.match(su("system-users-table.jsx"), /initialShells=\{shells\}/);
-  for (const f of ["access-switch.jsx", "shell-select.jsx", "delete-system-user-dialog.jsx", "ssh-keys-dialog.jsx"]) {
+  for (const f of ["access-switch.jsx", "shell-select.jsx", "delete-system-user-dialog.jsx"]) {
     assert.doesNotMatch(su(f), /toast\.failed/, f);
   }
   for (const locale of ["en", "es", "hi", "de", "fr", "pt", "ja", "ru"]) {
@@ -99,9 +98,8 @@ test("SU-16/17: viewers reach SSH keys read-only; the enforcement notice is for 
   const table = su("system-users-table.jsx");
   assert.doesNotMatch(table, /canManage\s*\?\s*\[\s*\{\s*id: "actions"/);
   const actions = su("system-user-row-actions.jsx");
-  assert.match(actions, /<SshKeysDialog[^>]*canManage=\{canManage\}/);
+  // Every item needs manage, so viewers get no ⋯ menu (SSH keys moved to SSH Management, 5 Dec).
+  assert.match(actions, /if \(!canManage\) return null;/);
   assert.match(actions, /disabled=\{!canManage \|\| ownsApps\}/);
-  const keys = su("ssh-keys-dialog.jsx");
-  assert.match(keys, /\{!canManage \? null : \(\s*<IconTooltip label=\{t\("sshForm\.remove"\)\}>/);
   assert.match(table, /canManage && sshEnforced === false/);
 });

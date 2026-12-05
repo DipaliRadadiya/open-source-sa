@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { groupSshKeys, shortFingerprint, privateKeyFileName, addSshKeyFormSchema } from "../lib/schemas/ssh-key.js";
+import { groupSshKeys, shortFingerprint, privateKeyFileName, addSshKeyFormSchema, keyCountsByUser } from "../lib/schemas/ssh-key.js";
 import { withSshItem, resolveNavItems, groupNavItems, isServerNavBuilt } from "../lib/navigation.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -88,5 +88,49 @@ test("every ssh string exists in all 8 languages", () => {
     assert.deepEqual(flat(messages.ssh).sort(), en, locale);
     assert.ok(messages.common.navTitles.ssh, locale);
     assert.ok(messages.validation.pickSystemUsers && messages.validation.max1024, locale);
+  }
+});
+
+// Krishna, 5 Dec (after the panel survey, memory/research-ssh-management.md): keys have one home.
+test("SSH Management is one keys list: no SSH access tab, no per-user keys dialog anywhere", () => {
+  const page = read("components/ssh/ssh-management.jsx");
+  assert.doesNotMatch(page, /TabsTrigger|AccessSwitch|SshKeysDialog/);
+  assert.match(page, /defaultUserIds=\{!dialog\.key && filter \? \[filter\] : \[\]\}/);
+  assert.match(page, /openAdd && canManage/);
+  const actions = read("components/system-users/system-user-row-actions.jsx");
+  assert.doesNotMatch(actions, /sshKeysAction|SshKeysDialog/);
+});
+
+test("System Users shows each user's key count, leading to SSH Management for that user", () => {
+  const rows = [
+    { id: 1, name: "a", fingerprint: "SHA256:a", system_user: { id: 1, username: "alice" } },
+    { id: 2, name: "a", fingerprint: "SHA256:a", system_user: { id: 2, username: "bob" } },
+    { id: 3, name: "b", fingerprint: "SHA256:b", system_user: { id: 1, username: "alice" } },
+  ];
+  assert.deepEqual(keyCountsByUser(rows), { 1: 2, 2: 1 });
+  const link = read("components/system-users/keys-link.jsx");
+  assert.match(link, /href=\{`\/ssh\?user=\$\{user\.id\}`\}/);
+  assert.match(link, /href=\{`\/ssh\?user=\$\{user\.id\}&add=1`\}/);
+  assert.match(read("components/system-users/system-users-table.jsx"), /id: "keys"/);
+  assert.match(read("components/system-users/system-users-cards.jsx"), /<KeysLink/);
+});
+
+test("a user whose SSH login is off is marked on every key they hold", () => {
+  const page = read("components/ssh/ssh-management.jsx");
+  assert.match(page, /const loginOff = \(id\) => users\.find\(\(u\) => u\.id === id\)\?\.ssh_access === false;/);
+  assert.match(page, /item\.off \?/);
+  assert.match(page, /filteredUser\.ssh_access === false/);
+});
+
+test("pasting a key while creating a user turns SSH login on until the switch is flipped by hand", () => {
+  const src = read("components/system-users/create-system-user-dialog.jsx");
+  assert.match(src, /if \(sshTouched \|\| noLoginShell\) return;\s*form\.setValue\("ssh_access", value\.trim\(\) !== ""/);
+  assert.match(src, /syncSshWithKey\(event\.target\.value\)/);
+  assert.match(src, /if \(toggle\.name === "ssh_access"\) setSshTouched\(true\);/);
+  for (const locale of ["en", "es", "de", "fr", "hi", "pt", "ja", "ru"]) {
+    const m = JSON.parse(read(`messages/${locale}.json`));
+    assert.ok(m.systemUsers.create.keyLoginOn && m.systemUsers.create.keyLoginOff, locale);
+    assert.match(m.systemUsers.keys.count, /\{count, plural/, locale);
+    assert.doesNotMatch(m.ssh.accessOff, /SSH (access|アクセス)|SSH-Zugang|Acceso SSH|Accès SSH|Acesso SSH|SSH एक्सेस|Доступ по SSH/, locale);
   }
 });

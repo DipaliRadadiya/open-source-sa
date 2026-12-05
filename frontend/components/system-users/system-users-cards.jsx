@@ -6,6 +6,7 @@ import { ShellSelect } from "@/components/system-users/shell-select";
 import { PasswordReveal } from "@/components/system-users/password-reveal";
 import { CopyButton } from "@/components/ui/copy-button";
 import { AppsCell } from "@/components/system-users/apps-cell";
+import { KeysLink } from "@/components/system-users/keys-link";
 import { SystemUserRowActions } from "@/components/system-users/system-user-row-actions";
 import { BulkFailure } from "@/components/system-users/bulk-failure";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +19,7 @@ export function SystemUsersCards({
   sshEnforced = null,
   sshPasswordOff = false,
   canOpenSecurity = false,
+  keyCounts = null,
   selection = null,
   onSelectionChange,
   failures = {},
@@ -69,6 +71,9 @@ export function SystemUsersCards({
             </CardFact>
             <CardFact label={t("ssh")}>
               <AccessSwitch user={user} field="ssh" canManage={canManage} sshEnforced={sshEnforced} />
+            </CardFact>
+            <CardFact label={t("columns.keys")}>
+              <KeysLink user={user} count={keyCounts ? (keyCounts[user.id] ?? 0) : null} canManage={canManage} />
             </CardFact>
             <CardFact label={t("columns.applications")}>
               <AppsCell user={user} />

@@ -103,3 +103,12 @@ export const addSshKeyFormSchema = z
       ctx.addIssue({ code: "custom", path: ["passphrase"], message: "min8" });
     }
   });
+
+// How many keys each system user has: { [userId]: count }.
+export function keyCountsByUser(rows) {
+  const counts = {};
+  for (const key of groupSshKeys(rows)) {
+    for (const user of key.users) counts[user.id] = (counts[user.id] ?? 0) + 1;
+  }
+  return counts;
+}

@@ -119,7 +119,8 @@
       "shell": "Shell",
       "access": "Access",
       "applications": "Applications",
-      "created": "Created"
+      "created": "Created",
+      "keys": "Keys"
     },
     "sudo": "Sudo",
     "ssh": "SSH",
@@ -188,7 +189,9 @@
       "password": "Password",
       "passwordPlaceholder": "Leave empty for no password",
       "passwordHint": "Generated for you. Change it, or clear it for no password.",
-      "generate": "Generate"
+      "generate": "Generate",
+      "keyLoginOn": "SSH login turns on, so this key works.",
+      "keyLoginOff": "SSH login is off, so this key won't work yet."
     },
     "password": {
       "open": "Password",
@@ -298,6 +301,11 @@
         "has_applications": "To delete the rest, move or delete their applications first.",
         "has_processes": "For accounts that are signed in, delete again with End sessions on."
       }
+    },
+    "keys": {
+      "count": "{count, plural, one {# key} other {# keys}}",
+      "none": "No keys",
+      "add": "Add key"
     }
   },
   "dashboard": {
@@ -8467,10 +8475,6 @@
   },
   "ssh": {
     "title": "SSH Management",
-    "tabs": {
-      "keys": "SSH keys",
-      "access": "SSH access"
-    },
     "addKey": "Add a key",
     "needUser": "Add a system user first.",
     "keysLoadFailed": "The SSH keys could not be loaded.",
@@ -8478,18 +8482,11 @@
       "title": "No SSH keys yet",
       "description": "Add a key so someone can log in without a password."
     },
-    "noUsers": {
-      "title": "No system users yet",
-      "description": "SSH logins belong to system users. Create one first.",
-      "action": "Open System Users"
-    },
-    "truncated": "Showing the first {shown} of {total} users. The rest are in System Users.",
     "columns": {
       "key": "Key",
       "fingerprint": "Fingerprint",
       "users": "Users",
-      "added": "Added",
-      "keys": "Keys"
+      "added": "Added"
     },
     "actions": {
       "label": "Key actions",
@@ -8503,10 +8500,7 @@
     "publicKeyCopied": "Public key copied.",
     "copyFailed": "Could not copy to the clipboard",
     "usersOf": "Users with {name}",
-    "noKeys": "No keys",
     "more": "+{count}",
-    "keysFor": "SSH keys for {username}",
-    "keyCount": "{count, plural, one {# key} other {# keys}}",
     "addTitle": "Add an SSH key",
     "addDescription": "Let someone log in to this server with a key.",
     "addToTitle": "Add “{name}” to more users",
@@ -8549,7 +8543,7 @@
       "failed": "Couldn't add to {user}"
     },
     "reference": "Reference: {reference}",
-    "accessOff": "{count, plural, one {SSH login is off for {users}. Turn it on in SSH access.} other {SSH login is off for {users}. Turn it on in SSH access.}}",
+    "accessOff": "{count, plural, one {SSH login is off for {users}. Turn it on in System Users.} other {SSH login is off for {users}. Turn it on in System Users.}}",
     "portClosed": "The firewall has no rule for the SSH port, so nobody can log in with this key yet.",
     "openFirewall": "Open Firewall",
     "closeUnsaved": {
@@ -8575,6 +8569,16 @@
     "saved": "Saved. Keep this file safe.",
     "addedTitle": "SSH key added",
     "notAddedTitle": "SSH key not added",
-    "addedTo": "{count, plural, one {Added to {users}} other {Added to {users}}}"
+    "addedTo": "{count, plural, one {Added to {users}} other {Added to {users}}}",
+    "filter": {
+      "label": "Show keys for",
+      "all": "All users"
+    },
+    "emptyFor": {
+      "title": "{user} has no SSH keys"
+    },
+    "loginOff": "SSH login is off for {user}, so this key doesn't work for them. Click to turn it on.",
+    "loginOffFor": "SSH login is off for {user}, so their keys don't work yet.",
+    "openSystemUsers": "Open System Users"
   }
 }

@@ -4,6 +4,8 @@ import { can } from "@/lib/permissions/can";
 import { getSystemUsersPage } from "@/lib/system-users/get-system-users";
 import { getShells } from "@/lib/system-users/get-shells";
 import { getSettings } from "@/lib/settings/get-settings";
+import { read } from "@/lib/api/read";
+import { keyCountsByUser, sshKeysResponseSchema } from "@/lib/schemas/ssh-key";
 import { SystemUsersTable } from "@/components/system-users/system-users-table";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { redirectOutOfRange } from "@/lib/tables/redirect-out-of-range";
@@ -25,10 +27,11 @@ export default async function SystemUsersPage({ searchParams }) {
   ]);
 
   if (!can(permissions, "system_user", "view")) return <PermissionDenied title={t("title")} />;
-  const [usersPage, shells, settings] = await Promise.all([
+  const [usersPage, shells, settings, keys] = await Promise.all([
     getSystemUsersPage(query),
     getShells(),
     can(permissions, "setting", "view") ? getSettings() : null,
+    read("/ssh-keys", sshKeysResponseSchema),
   ]);
   const sshPasswordOff = settings?.data?.security?.password_authentication === false;
   const canManage = can(permissions, "system_user", "manage");
@@ -59,6 +62,7 @@ export default async function SystemUsersPage({ searchParams }) {
           canManage={canManage}
           canOpenSecurity={can(permissions, "setting", "manage")}
           sshPasswordOff={sshPasswordOff}
+          keyCounts={keys.failed ? null : keyCountsByUser(keys.data.ssh_keys)}
         />
       )}
     </div>

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { MoreHorizontal, KeyRound, KeySquare, Trash2 } from "lucide-react";
+import { MoreHorizontal, KeyRound, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MenuItemHint } from "@/components/data-table/menu-item-hint";
 import { SystemUserPasswordDialog } from "@/components/system-users/system-user-password-dialog";
-import { SshKeysDialog } from "@/components/system-users/ssh-keys-dialog";
 import { DeleteSystemUserDialog } from "@/components/system-users/delete-system-user-dialog";
 import { DENIED } from "@/components/ui/reason-tooltip";
 
@@ -24,7 +23,6 @@ export function SystemUserRowActions({
 }) {
   const t = useTranslations("systemUsers");
   const [pwOpen, setPwOpen] = useState(false);
-  const [keysOpen, setKeysOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
   const openingDialog = useRef(false);
   const open = (setter) => () => {
@@ -32,6 +30,8 @@ export function SystemUserRowActions({
     setter(true);
   };
   const ownsApps = (user.applications?.length ?? 0) > 0;
+  // Every item needs manage, so viewers get no menu at all.
+  if (!canManage) return null;
 
   return (
     <div className="text-right">
@@ -57,10 +57,6 @@ export function SystemUserRowActions({
               {t("password.open")}
             </DropdownMenuItem>
           </MenuItemHint>
-          <DropdownMenuItem onSelect={open(setKeysOpen)}>
-            <KeySquare className="size-4" />
-            {t("sshKeysAction")}
-          </DropdownMenuItem>
           {canManage ? <DropdownMenuSeparator /> : null}
           <MenuItemHint
             hint={!canManage ? DENIED : ownsApps ? t("actions.deleteAppsHint") : null}
@@ -86,7 +82,6 @@ export function SystemUserRowActions({
           canOpenSecurity={canOpenSecurity}
         />
       ) : null}
-      <SshKeysDialog user={user} open={keysOpen} onOpenChange={setKeysOpen} canManage={canManage} />
       {canManage ? (
         <DeleteSystemUserDialog user={user} open={delOpen} onOpenChange={setDelOpen} prevPage={prevPage} />
       ) : null}

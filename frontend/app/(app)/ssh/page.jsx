@@ -37,15 +37,13 @@ export default async function SshPage({ searchParams }) {
     <div className="space-y-6">
       <PageHeader title={t("title")} />
       <SshManagement
-        tab={sp?.tab === "access" ? "access" : "keys"}
         keyRows={keys.data?.ssh_keys ?? []}
         keysRead={strip(keys)}
         users={users.data?.system_users ?? []}
-        usersTotal={users.data?.meta?.total ?? null}
         usersRead={strip(users)}
-        sshEnforced={users.data?.meta?.ssh_access_enforced ?? null}
+        userFilter={Number.parseInt(sp?.user, 10) || null}
+        openAdd={sp?.add === "1"}
         canManage={can(permissions, "system_user", "manage")}
-        canOpenSecurity={can(permissions, "setting", "manage")}
         canOpenFirewall={can(permissions, "firewall", "view")}
         login={{ host: serverIp, port: settings?.data?.security?.port ?? null }}
       />

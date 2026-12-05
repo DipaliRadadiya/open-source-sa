@@ -119,7 +119,8 @@
       "shell": "Shell",
       "access": "Zugriff",
       "applications": "Anwendungen",
-      "created": "Erstellt"
+      "created": "Erstellt",
+      "keys": "Schlüssel"
     },
     "sudo": "Sudo",
     "ssh": "SSH",
@@ -188,7 +189,9 @@
       "password": "Passwort",
       "passwordPlaceholder": "Leer lassen für kein Passwort",
       "passwordHint": "Automatisch generiert. Ändern Sie es, oder leeren Sie es für kein Passwort.",
-      "generate": "Erzeugen"
+      "generate": "Erzeugen",
+      "keyLoginOn": "Die SSH-Anmeldung wird eingeschaltet, damit dieser Schlüssel funktioniert.",
+      "keyLoginOff": "Die SSH-Anmeldung ist aus, daher funktioniert dieser Schlüssel noch nicht."
     },
     "password": {
       "open": "Passwort",
@@ -298,6 +301,11 @@
         "has_applications": "Um die übrigen zu löschen, verschieben oder löschen Sie zuerst ihre Anwendungen.",
         "has_processes": "Für angemeldete Konten löschen Sie erneut mit aktiviertem „Sitzungen beenden“."
       }
+    },
+    "keys": {
+      "count": "{count, plural, one {# Schlüssel} other {# Schlüssel}}",
+      "none": "Keine Schlüssel",
+      "add": "Schlüssel hinzufügen"
     }
   },
   "dashboard": {
@@ -8467,10 +8475,6 @@
   },
   "ssh": {
     "title": "SSH-Verwaltung",
-    "tabs": {
-      "keys": "SSH-Schlüssel",
-      "access": "SSH-Zugang"
-    },
     "addKey": "Schlüssel hinzufügen",
     "needUser": "Lege zuerst einen Systembenutzer an.",
     "keysLoadFailed": "Die SSH-Schlüssel konnten nicht geladen werden.",
@@ -8478,18 +8482,11 @@
       "title": "Noch keine SSH-Schlüssel",
       "description": "Füge einen Schlüssel hinzu, damit sich jemand ohne Passwort anmelden kann."
     },
-    "noUsers": {
-      "title": "Noch keine Systembenutzer",
-      "description": "SSH-Anmeldungen gehören zu Systembenutzern. Lege zuerst einen an.",
-      "action": "Systembenutzer öffnen"
-    },
-    "truncated": "Die ersten {shown} von {total} Benutzern. Die übrigen stehen unter Systembenutzer.",
     "columns": {
       "key": "Schlüssel",
       "fingerprint": "Fingerabdruck",
       "users": "Benutzer",
-      "added": "Hinzugefügt",
-      "keys": "Schlüssel"
+      "added": "Hinzugefügt"
     },
     "actions": {
       "label": "Schlüsselaktionen",
@@ -8503,10 +8500,7 @@
     "publicKeyCopied": "Öffentlicher Schlüssel kopiert.",
     "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
     "usersOf": "Benutzer mit {name}",
-    "noKeys": "Keine Schlüssel",
     "more": "+{count}",
-    "keysFor": "SSH-Schlüssel von {username}",
-    "keyCount": "{count, plural, one {# Schlüssel} other {# Schlüssel}}",
     "addTitle": "SSH-Schlüssel hinzufügen",
     "addDescription": "Jemand meldet sich mit einem Schlüssel an diesem Server an.",
     "addToTitle": "„{name}“ weiteren Benutzern hinzufügen",
@@ -8549,7 +8543,7 @@
       "failed": "Bei {user} fehlgeschlagen"
     },
     "reference": "Referenz: {reference}",
-    "accessOff": "{count, plural, one {Die SSH-Anmeldung ist für {users} aus. Schalte sie unter SSH-Zugang ein.} other {Die SSH-Anmeldung ist für {users} aus. Schalte sie unter SSH-Zugang ein.}}",
+    "accessOff": "{count, plural, one {Die SSH-Anmeldung ist für {users} aus. Schalte sie unter Systembenutzer ein.} other {Die SSH-Anmeldung ist für {users} aus. Schalte sie unter Systembenutzer ein.}}",
     "portClosed": "Die Firewall hat keine Regel für den SSH-Port, daher kann sich noch niemand mit diesem Schlüssel anmelden.",
     "openFirewall": "Firewall öffnen",
     "closeUnsaved": {
@@ -8575,6 +8569,16 @@
     "saved": "Gespeichert. Bewahre die Datei sicher auf.",
     "addedTitle": "SSH-Schlüssel hinzugefügt",
     "notAddedTitle": "SSH-Schlüssel nicht hinzugefügt",
-    "addedTo": "{count, plural, one {Bei {users} hinzugefügt} other {Bei {users} hinzugefügt}}"
+    "addedTo": "{count, plural, one {Bei {users} hinzugefügt} other {Bei {users} hinzugefügt}}",
+    "filter": {
+      "label": "Schlüssel anzeigen für",
+      "all": "Alle Benutzer"
+    },
+    "emptyFor": {
+      "title": "{user} hat keine SSH-Schlüssel"
+    },
+    "loginOff": "Die SSH-Anmeldung ist für {user} aus, daher funktioniert dieser Schlüssel nicht. Klicke, um sie einzuschalten.",
+    "loginOffFor": "Die SSH-Anmeldung ist für {user} aus, daher funktionieren die Schlüssel noch nicht.",
+    "openSystemUsers": "Systembenutzer öffnen"
   }
 }

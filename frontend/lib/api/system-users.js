@@ -46,15 +46,3 @@ export function getShellCatalog() {
 export function getSystemUserDetail(id) {
   return api.get(`/system-users/${id}`);
 }
-
-export function listSystemUserSshKeys(id) {
-  return api.get(`/system-users/${id}/ssh-keys`);
-}
-
-export function addSystemUserSshKey(id, values) {
-  return api.post(`/system-users/${id}/ssh-keys`, values);
-}
-
-export function deleteSystemUserSshKey(id, keyId) {
-  return api.delete(`/system-users/${id}/ssh-keys/${keyId}`);
-}
