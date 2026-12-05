@@ -91,9 +91,13 @@ export const addSshKeyFormSchema = z
     public_key: z.string().default(""),
     type: z.enum(GENERATE_TYPES).default("ed25519"),
     passphrase: z.string().max(1024, "max1024").default(""),
-    system_user_ids: z.array(z.number()).min(1, "pickSystemUsers"),
+    // Required to add a pasted key; optional when generating (a pair can be made just to use elsewhere).
+    system_user_ids: z.array(z.number()).default([]),
   })
   .superRefine((values, ctx) => {
+    if (values.mode === "paste" && values.system_user_ids.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["system_user_ids"], message: "pickSystemUsers" });
+    }
     if (values.mode === "paste") {
       const key = publicKeyField.safeParse(values.public_key);
       if (!values.public_key.trim()) ctx.addIssue({ code: "custom", path: ["public_key"], message: "requiredField" });

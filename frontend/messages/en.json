@@ -8579,6 +8579,15 @@
     },
     "loginOff": "SSH login is off for {user}, so this key doesn't work for them. Click to turn it on.",
     "loginOffFor": "SSH login is off for {user}, so their keys don't work yet.",
-    "openSystemUsers": "Open System Users"
+    "openSystemUsers": "Open System Users",
+    "typeInfo": {
+      "ed25519": "A newer key type: short and fast. Works with GitHub, GitLab and every current SSH tool.",
+      "rsa": "An older, much longer key type. Pick it only if an old tool or service won't take Ed25519.",
+      "about": "About {type}"
+    },
+    "usersOptional": "optional",
+    "stepPublicKey": "Copy the public key",
+    "notOnServer": "This key isn't added to any user here, so it won't appear in SSH Keys.",
+    "saveDescriptionStandalone": "Save the private key, then copy the public key to where you'll use it."
   }
 }

@@ -28,6 +28,8 @@ export function InfoHint({ label, children, className }) {
       </PopoverTrigger>
       <PopoverContent
         className={TOOLTIP_SKIN}
+        // Keep a gap from the screen edge on phones.
+        collisionPadding={8}
         {...contentProps}
         // Hover-opened content must not steal focus.
         onOpenAutoFocus={(event) => event.preventDefault()}

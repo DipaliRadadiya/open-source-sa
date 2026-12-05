@@ -8579,6 +8579,15 @@
     },
     "loginOff": "Die SSH-Anmeldung ist für {user} aus, daher funktioniert dieser Schlüssel nicht. Klicke, um sie einzuschalten.",
     "loginOffFor": "Die SSH-Anmeldung ist für {user} aus, daher funktionieren die Schlüssel noch nicht.",
-    "openSystemUsers": "Systembenutzer öffnen"
+    "openSystemUsers": "Systembenutzer öffnen",
+    "typeInfo": {
+      "ed25519": "Ein neuerer Schlüsseltyp: kurz und schnell. Funktioniert mit GitHub, GitLab und allen aktuellen SSH-Tools.",
+      "rsa": "Ein älterer, viel längerer Schlüsseltyp. Nur wählen, wenn ein altes Tool oder ein Dienst Ed25519 nicht annimmt.",
+      "about": "Über {type}"
+    },
+    "usersOptional": "optional",
+    "stepPublicKey": "Öffentlichen Schlüssel kopieren",
+    "notOnServer": "Dieser Schlüssel wird hier keinem Benutzer hinzugefügt und erscheint daher nicht unter SSH-Schlüssel.",
+    "saveDescriptionStandalone": "Speichere den privaten Schlüssel und kopiere dann den öffentlichen dorthin, wo du ihn nutzt."
   }
 }

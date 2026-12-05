@@ -11,7 +11,7 @@ export function deploySshKey({ name, public_key, system_user_ids }) {
 export function generateSshKey({ name, system_user_ids, type, passphrase }) {
   return api.post("/ssh-keys/generate", {
     name,
-    system_user_ids,
+    ...(system_user_ids?.length ? { system_user_ids } : {}),
     type,
     ...(passphrase ? { passphrase } : {}),
   });

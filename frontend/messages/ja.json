@@ -8579,6 +8579,15 @@
     },
     "loginOff": "{user} は SSH ログインがオフのため、この鍵は使えません。クリックしてオンにしてください。",
     "loginOffFor": "{user} は SSH ログインがオフのため、鍵はまだ使えません。",
-    "openSystemUsers": "システムユーザーを開く"
+    "openSystemUsers": "システムユーザーを開く",
+    "typeInfo": {
+      "ed25519": "新しい鍵の種類で、短く高速です。GitHub、GitLab、現在のすべての SSH ツールで使えます。",
+      "rsa": "古く、かなり長い鍵の種類です。古いツールやサービスが Ed25519 に対応していない場合だけ選んでください。",
+      "about": "{type} について"
+    },
+    "usersOptional": "任意",
+    "stepPublicKey": "公開鍵をコピー",
+    "notOnServer": "この鍵はここのどのユーザーにも追加されないため、SSH 鍵の一覧には表示されません。",
+    "saveDescriptionStandalone": "秘密鍵を保存してから、使う場所に公開鍵をコピーしてください。"
   }
 }

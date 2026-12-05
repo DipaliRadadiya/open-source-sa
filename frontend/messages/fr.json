@@ -8579,6 +8579,15 @@
     },
     "loginOff": "La connexion SSH est désactivée pour {user} : cette clé ne fonctionne pas pour lui. Cliquez pour l'activer.",
     "loginOffFor": "La connexion SSH est désactivée pour {user} : ses clés ne fonctionnent pas encore.",
-    "openSystemUsers": "Ouvrir Utilisateurs système"
+    "openSystemUsers": "Ouvrir Utilisateurs système",
+    "typeInfo": {
+      "ed25519": "Un type de clé plus récent : court et rapide. Fonctionne avec GitHub, GitLab et tous les outils SSH actuels.",
+      "rsa": "Un type de clé plus ancien et bien plus long. À choisir seulement si un vieil outil ou service n'accepte pas Ed25519.",
+      "about": "À propos de {type}"
+    },
+    "usersOptional": "facultatif",
+    "stepPublicKey": "Copier la clé publique",
+    "notOnServer": "Cette clé n'est ajoutée à aucun utilisateur ici : elle n'apparaîtra pas dans Clés SSH.",
+    "saveDescriptionStandalone": "Enregistrez la clé privée, puis copiez la clé publique là où vous l'utiliserez."
   }
 }

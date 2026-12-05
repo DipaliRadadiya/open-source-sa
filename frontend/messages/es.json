@@ -8579,6 +8579,15 @@
     },
     "loginOff": "El inicio de sesión SSH está desactivado para {user}, así que esta clave no le sirve. Haz clic para activarlo.",
     "loginOffFor": "El inicio de sesión SSH está desactivado para {user}, así que sus claves aún no funcionan.",
-    "openSystemUsers": "Abrir Usuarios del sistema"
+    "openSystemUsers": "Abrir Usuarios del sistema",
+    "typeInfo": {
+      "ed25519": "Un tipo de clave más nuevo: corto y rápido. Funciona con GitHub, GitLab y cualquier herramienta SSH actual.",
+      "rsa": "Un tipo de clave más antiguo y mucho más largo. Elígelo solo si una herramienta o servicio antiguo no acepta Ed25519.",
+      "about": "Sobre {type}"
+    },
+    "usersOptional": "opcional",
+    "stepPublicKey": "Copia la clave pública",
+    "notOnServer": "Esta clave no se añade a ningún usuario de aquí, así que no aparecerá en Claves SSH.",
+    "saveDescriptionStandalone": "Guarda la clave privada y luego copia la clave pública donde la vayas a usar."
   }
 }
