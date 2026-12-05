@@ -103,7 +103,7 @@
     "keepFileCopy": "Keep a copy of the current file",
     "keepFileCopyOff": "Without a copy, you can't go back to the current version.",
     "keepSettingsCopy": "Keep a copy of the current settings",
-    "keepSettingsCopyOff": "Without a copy, the old settings are only kept in memory while the new ones are checked. If the panel stops during the save, they can't be put back.",
+    "keepSettingsCopyOff": "Without a copy, a crash mid-save can't be put back.",
     "on": "On",
     "off": "Off",
     "remoteNeedsPassword": "This user needs a new password to be reached from one address."
@@ -135,7 +135,7 @@
     "noPassword": "No password",
     "sudoConfirm": {
       "title": "Grant root access?",
-      "description": "This adds {username} to the sudo group — they'll be able to run commands as root. You can revoke it anytime.",
+      "description": "! {username} can run commands as root\n+ You can revoke it anytime",
       "confirm": "Grant sudo"
     },
     "actions": {
@@ -206,13 +206,13 @@
     "apps": "Applications",
     "delete": {
       "title": "Delete system user?",
-      "description": "This permanently removes {username}, its home directory, and its cron jobs. This cannot be undone.",
+      "description": "! {username}'s home folder and cron jobs are deleted\n! Cannot be undone",
       "cancel": "Cancel",
       "confirm": "Delete user",
       "deleting": "Deleting…",
       "copyUsername": "Copy username",
       "endSessions": "End sessions",
-      "endSessionsHint": "Signs {username} out and stops anything it is running, then deletes the account. Leave it off to be told instead."
+      "endSessionsHint": "Signs {username} out and stops its processes first."
     },
     "access": {
       "title": "Access",
@@ -278,10 +278,10 @@
       "clear": "Clear",
       "action": "Delete selected",
       "title": "{count, plural, one {Delete # system user?} other {Delete # system users?}}",
-      "description": "This permanently removes each account, its home directory and its cron jobs. This cannot be undone. An account that still owns an application, or is signed in, is kept, and you are told why.",
+      "description": "! Home folders and cron jobs are deleted\n! Cannot be undone",
       "more": "and {count} more",
       "endSessions": "End sessions",
-      "endSessionsHint": "Signs them out and stops anything they are running, then deletes them. Leave it off to be told instead.",
+      "endSessionsHint": "Signs them out and stops their processes first.",
       "cancel": "Cancel",
       "confirm": "{count, plural, one {Delete # user} other {Delete # users}}",
       "deleting": "Deleting…",
@@ -469,7 +469,7 @@
     },
     "delete": {
       "title": "Delete user?",
-      "description": "This permanently removes {name} and revokes their access. This cannot be undone.",
+      "description": "! {name} loses access\n! Cannot be undone",
       "confirm": "Delete",
       "deleting": "Deleting…",
       "cancel": "Cancel"
@@ -486,7 +486,7 @@
     },
     "impersonate": {
       "title": "Login as this user?",
-      "description": "You’ll browse the panel as {name} with their permissions. A banner will let you switch back to your admin account anytime.",
+      "description": "- You'll see the panel as {name}\n+ A banner lets you switch back anytime",
       "confirm": "Login as user",
       "starting": "Starting…",
       "cancel": "Cancel"
@@ -499,7 +499,7 @@
       "button": "Sync permissions",
       "hint": "Reloads the list of available permissions from the app. Run this after an update adds new permissions.",
       "title": "Sync permission catalog?",
-      "description": "This reloads every permission the panel offers and gives the Administrator role full access again. Your other roles keep their choices. Safe to run anytime.",
+      "description": "+ Your roles keep their choices\n+ Safe to run anytime",
       "cancel": "Cancel",
       "confirm": "Sync now",
       "syncing": "Syncing…",
@@ -595,7 +595,7 @@
         "app_magic_login": "Sign in to the application's admin without its password."
       },
       "unsavedTitle": "Discard unsaved changes?",
-      "unsavedDescription": "You've made changes to this role that haven't been saved. If you leave now, they'll be lost.",
+      "unsavedDescription": "Unsaved changes to this role will be lost.",
       "unsavedStay": "Keep editing",
       "unsavedLeave": "Discard changes",
       "submitCreate": "Create role",
@@ -606,7 +606,7 @@
     },
     "delete": {
       "title": "Delete role?",
-      "description": "This deletes {name}. People who also have other roles keep those. A role can’t be deleted while it is someone’s only role. This cannot be undone.",
+      "description": "! {name} is deleted for good\n- Can't be deleted while it's someone's only role",
       "confirm": "Delete",
       "deleting": "Deleting…",
       "cancel": "Cancel"
@@ -643,7 +643,7 @@
       "namePlaceholder": "Your full name",
       "usernamePlaceholder": "your-username",
       "unsavedTitle": "Discard unsaved changes?",
-      "unsavedDesc": "You have unsaved profile changes. If you switch tabs now, they will be lost.",
+      "unsavedDesc": "Unsaved profile changes will be lost.",
       "unsavedDiscard": "Discard changes",
       "unsavedKeep": "Keep editing",
       "failed": "Your profile could not be saved."
@@ -1099,8 +1099,8 @@
       "action": "Stop this process",
       "noPermission": "Your role does not include Dashboard with Manage access. Ask an administrator to grant it.",
       "title": "Stop {command}?",
-      "description": "Process {pid}, run by {user}. Anything that depends on it stops too, and this can't be undone.",
-      "forceDescription": "It did not stop. Force stop kills it immediately, with no chance to save or close files.",
+      "description": "! Anything depending on process {pid} ({user}) stops\n! Cannot be undone",
+      "forceDescription": "! Kills it immediately\n! Unsaved work is lost",
       "confirm": "Stop",
       "force": "Force stop",
       "cancel": "Cancel",
@@ -1108,7 +1108,7 @@
       "alreadyGone": "That process is no longer running — nothing was stopped.",
       "refused": "This process cannot be stopped from here.",
       "failed": "The process could not be stopped.",
-      "databaseWarning": "This is the {engine} database server. It stays stopped — nothing starts it again — and every application that uses it stops working until you start it in Services."
+      "databaseWarning": "This is the {engine} database server. It stays stopped, and every application using it breaks until you start it in Services."
     },
     "diskUnknown": "Not reported",
     "measuring": "Measuring…",
@@ -1258,7 +1258,7 @@
     },
     "delete": {
       "title": "Delete cron job",
-      "description": "\"{name}\" will stop running and its schedule will be removed from the server. This cannot be undone.",
+      "description": "! \"{name}\" stops running\n! Cannot be undone",
       "confirm": "Delete job",
       "deleting": "Deleting…"
     },
@@ -1359,7 +1359,7 @@
       "action": "Run now",
       "paused": "Turn this job on first — a paused job can't be run.",
       "title": "Run {name} now?",
-      "description": "It runs straight away as {user}, the same way cron runs it. Its result shows under Last run.",
+      "description": "- Runs now as {user}\n- The result shows under Last run",
       "confirm": "Run now",
       "starting": "Starting…",
       "started": "{name} started.",
@@ -1390,7 +1390,7 @@
       "unknownTarget": "Not on its application's PHP version",
       "switchAction": "Switch to PHP {version}",
       "switchTitle": "Switch {name} to PHP {version}?",
-      "switchDescription": "Only the PHP part of the command changes. The schedule and the account it runs as stay the same.",
+      "switchDescription": "- Only the PHP part changes\n+ Schedule and user stay",
       "switched": "{name} now runs on PHP {version}.",
       "failed": "The cron job could not be switched."
     }
@@ -1581,12 +1581,12 @@
     "orderOldestFirst": "Oldest first",
     "clear": "Clear log",
     "clearTitle": "Clear the {label} log?",
-    "clearBody": "Empties the file on the server. Everything recorded so far is gone and cannot be recovered — the log keeps recording from now on.",
+    "clearBody": "! Everything recorded is lost\n+ Keeps recording after",
     "clearCancel": "Cancel",
     "clearSubmit": "Clear log",
     "clearDone": "{label} cleared.",
     "clearFailed": "The log could not be cleared.",
-    "clearBodyAudit": "This log is part of how the server records what happened to it — sign-ins, blocked requests, bans. Clearing it destroys evidence you may need after a break-in, and it cannot be undone. The file keeps recording from now on.",
+    "clearBodyAudit": "! Record of sign-ins, blocks and bans is lost\n! Cannot be undone",
     "loadingSource": "Loading {label}…",
     "linesCapped": "Showing the most there can be: {max, number} lines.",
     "noPermission": "Your role does not include System Logs with Manage access. Ask an administrator to grant it.",
@@ -1628,7 +1628,7 @@
       "cancel": "Cancel",
       "stop": {
         "title": "Stop {name}?",
-        "description": "Anything that depends on this service will stop working until you start it again."
+        "description": "Anything that depends on it stops."
       },
       "disable": {
         "title": "Stop {name} starting on boot?",
@@ -1636,7 +1636,7 @@
       },
       "restart": {
         "title": "Restart {name}?",
-        "description": "It stops and starts again. Anything connected to it is cut off for a moment."
+        "description": "Anything connected is cut off for a moment."
       }
     },
     "toast": {
@@ -1778,7 +1778,7 @@
       "disabled": "{name} is off",
       "failed": "We could not change that.",
       "lockoutHint": "This one can ban you from your own server if your address is not on the never-ban list.",
-      "explainerBody": "People guess passwords by trying again and again. A jail watches one thing — SSH, your website, your mail — and bans any address that keeps getting it wrong. A jail that is off is not watching.",
+      "explainerBody": "A jail watches one thing (SSH, your website, mail) and bans addresses that keep failing. Off means not watching.",
       "whatIs": "What is a jail?",
       "stateOff": "Not watching",
       "stateQuiet": "Enabled — no failed attempts or active bans reported.",
@@ -1800,7 +1800,7 @@
     },
     "lockout": {
       "title": "This could lock you out",
-      "description": "Turning this jail on can lock you out of your own server: if fail2ban decides your address is guessing passwords, it bans it — including the address you administer from.",
+      "description": "This jail can lock you out: if fail2ban thinks your address is guessing passwords, it bans you too.",
       "anyway": "Turn it on anyway",
       "ipLabel": "Address to keep unbanned",
       "ipPlaceholder": "203.0.113.10",
@@ -1829,9 +1829,9 @@
       "emptyTitle": "Nobody is banned",
       "emptyBody": "Addresses show up here once they get banned.",
       "unbanAllTitle": "{count, plural, one {Unban this address?} other {Unban all # addresses?}}",
-      "unbanAllDescription": "They will be able to reach your server again straight away. Fail2ban will ban them again if they trip the same rules.",
+      "unbanAllDescription": "- They can reach the server again now\n+ Banned again if they break the rules",
       "unbanIpTitle": "Unban {ip}?",
-      "unbanIpDescription": "This address will be able to reach your server again straight away. Fail2ban will ban it again if it trips the {jail} rules.",
+      "unbanIpDescription": "- It can reach the server again now\n+ Banned again if it trips {jail}",
       "cancel": "Cancel",
       "unknownLeft": "Not known",
       "search": "Search address",
@@ -1900,7 +1900,7 @@
       "humanDays": "{count, plural, one {# day} other {# days}}",
       "invalidIp": "That is not a valid IP address or range.",
       "removeYouTitle": "Remove your own address?",
-      "removeYouDescription": "{ip} covers the address you are connected from, and the SSH jail is on. Take it off this list and that jail can ban you, which would cut off your access to this server.",
+      "removeYouDescription": "! {ip} is your current address\n! The SSH jail could ban you",
       "removeYouConfirm": "Remove it",
       "cancel": "Cancel",
       "ignoreLimit": "That is the most addresses this list can hold ({max}). Remove one to add another.",
@@ -1967,11 +1967,11 @@
     },
     "confirmOn": {
       "title": "Turn the firewall on?",
-      "description": "From then on, anything not on your rule list is blocked. SSH and the ports this panel needs are added for you first, so you will not lose access."
+      "description": "! Anything not on your rule list is blocked\n+ SSH and the panel's ports stay open"
     },
     "confirmOff": {
       "title": "Turn the firewall off?",
-      "description": "Every port a program has open becomes reachable from the internet again. Your rules are kept and come back when you turn it on."
+      "description": "! Every open port is reachable from the internet\n+ Your rules are kept"
     },
     "rules": {
       "title": "Rules",
@@ -2032,7 +2032,7 @@
       "protectedTag": "Protected",
       "allowPort": "Allow {port}",
       "privateTitle": "{count, plural, one {# port is closed to the internet} other {# ports are closed to the internet}}",
-      "privateBody": "{count, plural, one {It is running on this server, but the firewall blocks it from outside. That's normal for a database. Add a rule only if you need to reach it from outside.} other {They are running on this server, but the firewall blocks them from outside. That's normal for a database. Add a rule only if you need to reach one from outside.}}"
+      "privateBody": "{count, plural, one {Running here, blocked from outside — normal for a database. Add a rule only if you need outside access.} other {Running here, blocked from outside — normal for databases. Add a rule only if you need outside access.}}"
     },
     "add": {
       "action": "Add rule",
@@ -2101,7 +2101,7 @@
     "noPermission": "Your role does not include Firewall with Manage access. Ask an administrator to grant it.",
     "confirmSecure": {
       "title": "Block incoming traffic by default?",
-      "description": "Only the rules listed below will be let in. SSH and the panel's own ports are allowed first, so you will not lose access to this server."
+      "description": "! Only the rules below are let in\n+ SSH and the panel's ports stay open"
     },
     "unmanaged": {
       "title": "Added outside the panel",
@@ -2203,11 +2203,11 @@
         "title": "Check this before you save",
         "cancel": "Go back",
         "submit": "Apply changes",
-        "port": "SSH moves from port {from} to {to}. The firewall opens {to} first and closes {from} afterwards, unless you added the rule for {from} yourself.",
+        "port": "The firewall opens {to} first, then closes {from} — unless you added the rule yourself.",
         "passwordOff": "Password logins stop working. Without a key already on this server, you're locked out.",
         "rootOff": "Root can no longer log in. Make sure another user can, with sudo.",
         "rootPassword": "Root will be able to log in with a password — the account attacks try first.",
-        "testFirst": "Test the new settings in another terminal before closing this one.",
+        "testFirst": "Test in another terminal before closing this one.",
         "enforcesAccess": "From now on, the SSH login switch on each system user takes effect: users with it off can no longer log in over SSH (sudo users still can)."
       },
       "rootPasswordWarning": "Root can log in with a password right now. That is the account automated attacks try first — set Root login to “Key only”.",
@@ -2233,13 +2233,13 @@
     "performance": {
       "swap": {
         "title": "Extra memory (swap)",
-        "description": "Disk the server falls back on when it runs out of memory. Slower than real memory, but it stops the system killing your apps.",
+        "description": "Disk used when memory runs out. Slower, but stops apps being killed.",
         "none": "This server has no swap file.",
         "size": "How much",
         "sizeHint": "1–2 GB is enough for most servers. Off removes it.",
         "saved": "Swap updated.",
         "confirmTitle": "Turn off swap?",
-        "confirmDescription": "{used} is in use right now. That has to fit in RAM instead, and if it doesn't the kernel starts killing processes.",
+        "confirmDescription": "! {used} in use must fit in RAM\n! If it doesn't, processes get killed",
         "confirmCancel": "Keep swap",
         "confirmSubmit": "Turn off swap",
         "current": "Right now",
@@ -2281,7 +2281,7 @@
         "passwordLocked": "This install cannot change the Redis password — the panel is unable to update its own configuration file.",
         "removePassword": "Remove password",
         "removeTitle": "Remove the Redis password?",
-        "removeDescription": "Redis will accept connections without a password. Only do this if it is not reachable from outside this server.",
+        "removeDescription": "! Redis accepts connections without a password\n- Only if it isn't reachable from outside",
         "removeCancel": "Keep it",
         "removeSubmit": "Remove password",
         "removed": "Redis password removed.",
@@ -2345,7 +2345,7 @@
         "runFailedAt": "The last manual update failed {when}",
         "runRebootRequired": "A patch that was installed needs a restart to take effect.",
         "runConfirmTitle": "Install security updates now?",
-        "runConfirmBody": "Installs only the security updates already waiting — the same ones the automation would. Services may be restarted, and a restart of the whole server may become necessary. The panel itself may be briefly unreachable.",
+        "runConfirmBody": "! Services may restart\n- The server may need a reboot",
         "runConfirmCancel": "Cancel",
         "runConfirmSubmit": "Install now",
         "runReasons": {
@@ -2370,8 +2370,8 @@
         "inMinutes": "{minutes, plural, one {In 1 minute} other {In # minutes}}",
         "action": "Restart server",
         "confirmTitle": "Restart this server?",
-        "confirmNow": "Every application, database and service on this machine stops now and comes back once it has booted. The panel is unreachable while that happens.",
-        "confirmDelayed": "{minutes, plural, one {The server restarts in 1 minute.} other {The server restarts in # minutes.}} Every application, database and service on it stops until it is back.",
+        "confirmNow": "! Everything on this server stops now\n! The panel is unreachable until it's back",
+        "confirmDelayed": "{minutes, plural, one {! Restarts in 1 minute} other {! Restarts in # minutes}}\n! Everything on it stops until it's back",
         "confirmCancel": "Cancel",
         "confirmSubmit": "Restart",
         "scheduled": "{minutes, plural, one {Restart scheduled in 1 minute.} other {Restart scheduled in # minutes.}}",
@@ -2479,7 +2479,7 @@
       "removing": "Removing PHP {version} — this takes a few minutes.",
       "removeFailed": "That version could not be removed.",
       "confirmRemoveTitle": "Remove PHP {version}?",
-      "confirmRemoveBody": "Its extensions and settings go with it. You can install it again later.",
+      "confirmRemoveBody": "- Its extensions and settings go too\n+ You can install it again later",
       "confirmCancel": "Cancel",
       "statusFailed": "Install failed",
       "statusInstalling": "Installing",
@@ -2692,7 +2692,7 @@
       "external": "Installed outside the panel (by an earlier version or a system package). It is removed together with PHP {version}.",
       "loadFailed": "The ionCube Loader status could not be read.",
       "removeConfirmTitle": "Remove the ionCube Loader?",
-      "removeConfirmBody": "Any application on PHP {version} running encrypted software will stop working until it is installed again.",
+      "removeConfirmBody": "Encrypted software on PHP {version} stops working.",
       "onShort": "On",
       "offShort": "Off",
       "unavailableShort": "Unavailable",
@@ -2708,7 +2708,7 @@
     },
     "unavailable": {
       "title": "PHP is not managed on this server",
-      "body": "This server hosts containers, so it serves no PHP sites and has no PHP versions to manage. PHP is still installed for the panel itself, and its service can be restarted from Services."
+      "body": "This server runs containers, so there are no PHP sites or versions to manage here."
     },
     "common": {
       "title": "Common settings",
@@ -2769,7 +2769,7 @@
       "removed": "Node.js {version} removed.",
       "removeFailed": "That version could not be removed.",
       "confirmRemoveTitle": "Remove Node.js {version}?",
-      "confirmRemoveBody": "Anything installed for this version goes with it. You can install it again later.",
+      "confirmRemoveBody": "- Anything installed for it goes too\n+ You can install it again later",
       "confirmCancel": "Cancel",
       "moreCount": "+{count} more",
       "statusFailed": "Install failed",
@@ -2878,7 +2878,7 @@
       "submit": "Clean up",
       "working": "Working — this can take a minute on a busy server.",
       "total": "Total",
-      "riskyWarning": "Check these before continuing: {items}. They are not marked safe to remove unattended."
+      "riskyWarning": "Check these first: {items}. They aren't marked safe to remove."
     },
     "clean": {
       "freed": "Freed {size}. The disk is now {percent}% full.",
@@ -2950,7 +2950,7 @@
       "scheduleDeleteAllHint": "Delete all clears every log. Consider running it only when disk usage is above {percent}%.",
       "useThreshold": "Use {percent}%",
       "nothingAtChoice": "Nothing to clean with this choice. A shorter one may free more.",
-      "deleteAllItems": "Everything in {items} is removed, including today's. This cannot be undone.",
+      "deleteAllItems": "Everything in {items} is removed, even today's. Can't be undone.",
       "deleteAllSiteLogs": "Applications lose their visitor and error history.",
       "scheduleLegacy": "Saved before this choice existed: until you save, it keeps 7 days of journal and temporary files and removes everything else."
     }
@@ -2959,7 +2959,7 @@
     "message": "This server needs a restart to finish applying an installed update.",
     "action": "Restart now",
     "confirmTitle": "Restart this server now?",
-    "confirmDescription": "All hosted applications are unreachable until it returns, typically under a minute.",
+    "confirmDescription": "! All applications are unreachable for about a minute\n! Wait for running installs and deploys to finish first",
     "confirmCancel": "Cancel",
     "confirmSubmit": "Restart server",
     "failed": "Could not start the restart.",
@@ -3049,7 +3049,7 @@
       "alreadyInstalled": "Already installed on this server.",
       "notInstallable": "Has to be installed manually — it isn't in the server's package list.",
       "sqlConflict": "Can't be added while {other} is installed. Only one of the two can run on this server.",
-      "oneSqlOnly": "You can have MySQL or MariaDB, but not both — they use the same port, and installing the second one removes the first along with the server its databases live on. Choose carefully.",
+      "oneSqlOnly": "MySQL and MariaDB can't both be installed — installing the second removes the first and its databases. Choose carefully.",
       "takesTime": "The install runs in the background. You can leave this page.",
       "hint": {
         "mysql": "Widely used. A good choice if your application's documentation says MySQL.",
@@ -3134,7 +3134,7 @@
         "charsetHint": "Which characters the database can store. UTF8 handles every language and emoji — pick it unless something needs otherwise.",
         "collationHint": "The language rules used to sort and compare text. It follows from the encoding."
       },
-      "accessHint": "Which machines this user may connect from. Only this server is the safest answer, and the right one for an application hosted here. Avoid anywhere unless you genuinely need remote access.",
+      "accessHint": "Where this user can connect from. “This server only” is safest and right for applications hosted here.",
       "engineHint": "Which database software this runs on. It cannot be changed afterwards — moving a database to another engine means creating it again."
     },
     "access": {
@@ -3173,8 +3173,8 @@
     "delete": {
       "action": "Delete",
       "title": "Delete {name}?",
-      "description": "This permanently deletes the database and everything in it. It can't be undone.",
-      "descriptionWithUsers": "{count, plural, one {This permanently deletes the database, everything in it, and the # user that connects to it.} other {This permanently deletes the database, everything in it, and the # users that connect to it.}} It can't be undone.",
+      "description": "! The database and its data are deleted\n! Cannot be undone",
+      "descriptionWithUsers": "{count, plural, one {! The database, its data and # user are deleted} other {! The database, its data and # users are deleted}}\n! Cannot be undone",
       "submit": "Delete database",
       "deleting": "Deleting…",
       "deleted": "{name} deleted.",
@@ -3186,7 +3186,7 @@
       "copyName": "Copy database name",
       "usedBy": "{application} uses this database and will stop working once it is deleted.",
       "usedByUnknown": "An application uses this database and will stop working once it is deleted.",
-      "backupsKept": "Any backups of it are kept. You'll find them under Backups → Archived, where you can download them or restore them into another database."
+      "backupsKept": "Its backups are kept under Backups → Archived."
     },
     "adopt": {
       "title": "{count, plural, one {# database on this server isn't in the panel yet} other {# databases on this server aren't in the panel yet}}",
@@ -3314,7 +3314,7 @@
       "passwordChanged": "Password changed for {username}.",
       "newConnectionString": "New connection string",
       "deleteTitle": "Remove {username}?",
-      "deleteDescription": "{username} will no longer be able to connect to {name}. The database and its data are not touched.",
+      "deleteDescription": "! {username} can no longer connect to {name}\n+ The database and its data stay",
       "deleteSubmit": "Remove user",
       "deleting": "Removing…",
       "deleted": "{username} removed.",
@@ -3330,7 +3330,7 @@
       "addFailed": "The user could not be added.",
       "passwordFailed": "The password could not be changed.",
       "saveFailed": "The user could not be saved.",
-      "remotePasswordWarning": "This user was found on the server, so the panel doesn't know its password. Reaching it from one address needs a new password, and the new one replaces the current password: update every application that uses this user.",
+      "remotePasswordWarning": "The panel doesn't know this user's password, so allowing one address needs a new one. Then update every application that uses this user.",
       "newPasswordForRemote": "New password (required for access from one address)"
     },
     "detail": {
@@ -3353,7 +3353,7 @@
       "deleted": "Export deleted.",
       "deleteFailed": "The export could not be deleted.",
       "deleteTitle": "Delete this export?",
-      "deleteDescription": "The file is removed from this server. Your database is not touched, and any copy you already downloaded is not touched.",
+      "deleteDescription": "Your database is not touched.",
       "deleteSubmit": "Delete export",
       "deleting": "Deleting…",
       "cancel": "Cancel",
@@ -3368,7 +3368,7 @@
       "sameDiskWarning": "These files are kept on this server, next to the database itself. Download a copy somewhere else — a file on the same disk will not survive a disk failure.",
       "starting": "Starting…",
       "confirmTitle": "Export {name}?",
-      "confirmDescription": "This database is {size}. The file is written to this server's disk and can take several minutes.",
+      "confirmDescription": "- {size} is written to this server's disk\n- Can take several minutes",
       "freeSpace": "{free} free on this server.",
       "inProgress": "Exporting…",
       "diskUsed": "{count, plural, one {# export} other {# exports}} kept here — {size}. Nothing deletes these for you.",
@@ -3391,13 +3391,13 @@
       },
       "noPermission": "Your role does not include Database with Manage access. Ask an administrator to grant it.",
       "engineDown": "{engine} is not running, so nothing can be imported.",
-      "noAccount": "An import signs in as one of this database's users, and none can be used yet. Add a user that connects from this server, or set a new password for an existing one.",
+      "noAccount": "An import needs a database user that can connect from this server. Add one, or set a new password for an existing user.",
       "openUsers": "Open Users",
       "busy": "An import is already in progress.",
       "confirmTitle": "Replace everything in {name}?",
       "confirmDescription": "Everything in this database is replaced with this file:",
-      "confirmSafety": "A backup is taken first, and put back automatically if the import fails.",
-      "mismatch": "This file looks like a {fileEngine} dump, but this is a {engine} database. The import will most likely fail.",
+      "confirmSafety": "Taken first, and put back if the import fails.",
+      "mismatch": "This looks like a {fileEngine} dump, but this is a {engine} database. It will most likely fail.",
       "confirmLabel": "Replace database",
       "cancel": "Cancel",
       "steps": {
@@ -3437,7 +3437,7 @@
       "backupNote": "An import with a safety copy keeps it in Exports, as “Automatic backup before import”. Nothing deletes them, so remove old ones there to free disk space.",
       "backupDownload": "Download the backup taken before this import",
       "safetyCopy": "Take a safety copy first (recommended)",
-      "noSafetyCopyWarning": "Without a safety copy, a failed import can't be undone. The database may be left empty or half-loaded.",
+      "noSafetyCopyWarning": "Without it, a failed import can't be undone — the database may be left empty.",
       "withCopy": "With safety copy",
       "withoutCopy": "Without safety copy"
     },
@@ -3473,7 +3473,7 @@
       "killed": "Query stopped.",
       "killFailed": "The query could not be stopped.",
       "killTitle": "Stop this query?",
-      "killDescription": "The query is cancelled and its client gets an error. The database itself keeps running.",
+      "killDescription": "! The query is cancelled\n+ The database keeps running",
       "cancel": "Cancel",
       "noPermission": "Your role does not include Database with Manage access. Ask an administrator to grant it.",
       "noEngine": {
@@ -3634,7 +3634,7 @@
       "title": "Restart the database server?",
       "cancel": "Cancel",
       "confirm": "Restart and continue",
-      "description": "The database server has to restart to accept connections from other addresses. Applications using it lose their connection for a moment.",
+      "description": "! The database server restarts\n- Apps lose their connection for a moment",
       "working": "Restarting…"
     },
     "backToList": "Back to databases",
@@ -3673,7 +3673,7 @@
       "close": "Close remote access",
       "openedByServer": "{name} accepts connections from other addresses because of the server's own settings. The panel leaves that as it is.",
       "confirmTitle": "Close remote access to {name}?",
-      "confirmBody": "{name} restarts, so applications using it lose their connection for a moment. Afterwards only this server can connect.",
+      "confirmBody": "! {name} restarts — apps lose their connection briefly\n+ Afterwards only this server can connect",
       "confirm": "Restart and close",
       "closing": "Closing…",
       "closed": "{name} now accepts connections from this server only.",
@@ -3758,7 +3758,7 @@
       "subtitle": "Paste a token. {brand} reads your repositories and branches and adds the deploy webhook — it never pushes code.",
       "scopeHint_github": "Tick <scope>repo</scope> and <scope>admin:repo_hook</scope>. The second lets the panel add the deploy webhook to your repository for you.",
       "scopeHint_gitlab": "Tick <scope>api</scope> and <scope>read_repository</scope>, and choose <option>Legacy token</option>.",
-      "scopeHint_bitbucket": "Tick <scope>read:repository:bitbucket</scope>, <scope>read:webhook:bitbucket</scope>, <scope>write:webhook:bitbucket</scope> and <scope>delete:webhook:bitbucket</scope>. The webhook ones let the panel add the deploy webhook for you, and remove it again when you turn deploy on push off.",
+      "scopeHint_bitbucket": "Tick <scope>read:repository:bitbucket</scope>, <scope>read:webhook:bitbucket</scope>, <scope>write:webhook:bitbucket</scope> and <scope>delete:webhook:bitbucket</scope>. The webhook ones let the panel add and remove the deploy webhook.",
       "nameLabel": "Name",
       "namePlaceholder": "Work {provider}",
       "nameHelp": "A name for you. It is how this account appears when you create an application.",
@@ -3782,7 +3782,7 @@
         "gitlab_host": "Only for a self-hosted GitLab. Leave this empty for gitlab.com. Use the address you sign in at, like https://gitlab.example.com — not the address of a project.",
         "bitbucket_workspace": "The workspace ID from your Bitbucket address: bitbucket.org/workspace-id/repository."
       },
-      "scopeNote_gitlab": "<strong>Why api?</strong> It is the only GitLab permission that lets the panel add the deploy webhook for you. It also gives full access to your GitLab account, so create this token only for the panel and give it an expiry date. Prefer less access? Tick <scope>read_repository</scope> and <scope>read_api</scope> instead and add the webhook yourself.",
+      "scopeNote_gitlab": "<strong>Why api?</strong> It's the only GitLab scope that lets the panel add the deploy webhook, but it gives full account access — make this token for the panel only, with an expiry date. Or tick <scope>read_repository</scope> and <scope>read_api</scope> and add the webhook yourself.",
       "failed": "The account could not be connected.",
       "alreadyConnected": "This git account is already connected as “{label}”."
     },
@@ -3819,8 +3819,8 @@
     },
     "disconnect": {
       "title": "Disconnect {label}?",
-      "description": "If an application deploys from this account, it will no longer be able to fetch code. The application itself will not be deleted.",
-      "stillValid": "This removes the token from {brand}. It stays valid on {provider} until you delete it there.",
+      "description": "! Apps deploying from it can't fetch code\n+ The apps themselves stay",
+      "stillValid": "The token stays valid on {provider} until you delete it there.",
       "revokeLink": "Manage your {provider} tokens",
       "cancel": "Cancel",
       "submit": "Disconnect",
@@ -3845,7 +3845,7 @@
       },
       "clear": {
         "title": "Clear the {label}?",
-        "body": "Empties the file on the server. Everything recorded so far is gone and cannot be recovered — the log keeps recording from now on.",
+        "body": "! Everything recorded is lost\n+ Keeps recording after",
         "cancel": "Cancel",
         "submit": "Clear log",
         "done": "{label} cleared.",
@@ -3906,7 +3906,7 @@
         "restart": "Restart the application after restoring",
         "done": "Environment restored.",
         "failed": "We couldn't restore the backup.",
-        "restartHint": "Restart the application so the restored settings take effect now. Without this they apply at the next restart."
+        "restartHint": "Without a restart, they apply at the next restart."
       },
       "history": {
         "title": "Change history",
@@ -3958,13 +3958,13 @@
       "tooLarge": "The file can be at most 256 KB. Remove something to save it.",
       "guarded": {
         "title": "Change settings the panel manages?",
-        "description": "You changed or removed {keys}. The panel set these up and the application depends on them: a new encryption key makes every saved credential unreadable, and a different port or folder no longer matches the service the panel runs.",
+        "description": "! You changed {keys}, which the panel set up\n! Saved credentials or the service may break",
         "cancel": "Keep editing",
         "confirm": "Save anyway"
       },
       "preflight": {
         "title": "Save with these warnings?",
-        "description": "Nothing has been saved yet. These may stop the application from starting with this file.",
+        "description": "+ Nothing is saved yet\n! These may stop the application from starting",
         "cancel": "Keep editing",
         "confirm": "Save anyway"
       }
@@ -3988,7 +3988,7 @@
       "relink": {
         "action": "Reconnect",
         "title": "Reconnect this application to a Git account",
-        "description": "The repository and branch stay as they are — {repository}. The account chosen here is checked against it before anything is saved.",
+        "description": "+ Repository and branch stay: {repository}\n- The account is checked first",
         "choose": "Choose an account",
         "cancel": "Cancel",
         "submit": "Reconnect",
@@ -4274,12 +4274,12 @@
     },
     "delete": {
       "title": "Delete {name}?",
-      "description": "The application configuration is removed and {domain} stops being served. This cannot be undone.",
+      "description": "! {domain} stops being served\n! Cannot be undone",
       "removeFiles": "Also delete the application’s files and backups",
-      "removeFilesOn": "The application’s directory, and every backup it has — including the archives in your storage — are deleted.",
-      "removeFilesOff": "The files stay on the server. Its backups move to Backups → Archived, where you can download or delete them.",
-      "filesKept": "Its files are not removed: without the system user the panel can't tell where they are. They stay on the server.",
-      "systemUserStays": "The system user {username} is not removed. If no other application uses it, you can delete it from System Users.",
+      "removeFilesOn": "Its folder and every backup, including archives in your storage, are deleted.",
+      "removeFilesOff": "Files stay. Backups move to Backups → Archived.",
+      "filesKept": "Its files stay on the server — without the system user the panel can't find them.",
+      "systemUserStays": "{username} stays. Delete it from System Users if unused.",
       "cronjobsGo": "{count, plural, one {This application's cron job {names} is deleted too.} other {This application's # cron jobs are deleted too: {names}.}}",
       "submit": "Delete application",
       "deleting": "Deleting…",
@@ -4290,17 +4290,17 @@
       "copyDomain": "Copy domain",
       "removeDatabases": "{count, plural, one {Also delete this application's database} other {Also delete this application's # databases}}",
       "removeDatabasesOn": "{count, plural, one {{databases} will be dropped from the server, with the users that connect to it.} other {{databases} will be dropped from the server, with the users that connect to them.}}",
-      "removeDatabasesOff": "{count, plural, one {{databases} stays on the server, no longer linked to any application. Remove it from Databases if you no longer need it.} other {{databases} stay on the server, no longer linked to any application. Remove them from Databases if you no longer need them.}}",
+      "removeDatabasesOff": "{count, plural, one {{databases} stays on the server, unlinked. Delete it in Databases if you don't need it.} other {{databases} stay on the server, unlinked. Delete them in Databases if you don't need them.}}",
       "databasesFailed": "The application was deleted, but {databases} could not be removed.",
       "goToDatabases": "Open Databases",
-      "removeFilesHint": "Off, the application is removed from the panel but its files stay on the server. On, the files and its backups are deleted and cannot be recovered.",
+      "removeFilesHint": "Off: files stay on the server. On: files and backups are deleted for good.",
       "removeDocker": "Also delete this application's Docker network and volumes ({count})",
       "removeDockerOn": "{names} will be deleted. Anything another application is still using is kept — the server checks at the moment it deletes, not now.",
       "removeDockerOff": "{names} stays on the server. Its data survives, and you can remove it later from the Docker page.",
       "removeDockerImages": "Also remove its Docker images",
       "removeDockerImagesHint": "Only images no other app uses are removed. They are downloaded again if needed.",
       "removeSystemUser": "Also remove the system user {username}",
-      "removeSystemUserOn": "It's removed only if no other application uses it and nobody is signed in as it. You'll be told if it was kept.",
+      "removeSystemUserOn": "Only if no other app uses it and nobody is signed in.",
       "systemUserShared": "{username} is also used by {count, plural, one {# other application} other {# other applications}}, so it stays."
     },
     "systemUserMissing": {
@@ -4339,7 +4339,7 @@
       "alreadyRunning": "The process is already running.",
       "notRunning": "The process isn't running.",
       "stopTitle": "Stop {name}?",
-      "stopBody": "The application goes offline until it is started again, and visitors get an error page in the meantime.",
+      "stopBody": "The application is offline until you start it.",
       "stopping": "Stopping…",
       "cancel": "Cancel",
       "supervisorPm2": "PM2 (from the old panel)",
@@ -4349,7 +4349,7 @@
       "convert": {
         "action": "Switch to the new process manager",
         "title": "Switch “{name}” to the new process manager?",
-        "description": "This application is still run by the old panel's PM2. Switching restarts it.",
+        "description": "! It restarts — back in a few seconds\n+ Put back under PM2 if it doesn't answer",
         "restarts": "The application restarts. It is usually back within a few seconds.",
         "rollback": "If it does not answer afterwards, we put it straight back under PM2 — so a failure leaves your application up.",
         "gains": "It gives this application its own memory limit, accurate usage numbers, and its logs next to its files.",
@@ -4407,8 +4407,8 @@
         "dnsNoteIp": "After adding, point an A record for this name to your server:",
         "dnsNote": "After adding, point an A record for this name to your server so HTTPS can be issued.",
         "dnsNoteSecured": "After adding, point an A record for this name to your server.",
-        "certNotice": "This application's {current} certificate won't cover the new name until you reissue it. Until then, visitors to that name get a certificate warning instead of your application.",
-        "certUploadedNotice": "This application uses an uploaded certificate, which this panel can't reissue. Until you upload one that covers the new name — or switch to Let's Encrypt — visitors to it get a certificate warning instead of your application.",
+        "certNotice": "The {current} certificate won't cover this name until you reissue it. Until then, visitors get a certificate warning.",
+        "certUploadedNotice": "The uploaded certificate can't be reissued here. Upload one that covers this name, or switch to Let's Encrypt — until then, visitors get a certificate warning.",
         "certNoticeForceHttps": "Force HTTPS is on, so visitors are sent straight to that warning with no way past it.",
         "redirectStatusOption": {
           "301": "301 — Permanent",
@@ -4442,13 +4442,13 @@
         "body": "This becomes the application's canonical address.",
         "nowLabel": "Now",
         "afterLabel": "After",
-        "keepsServing": "{domain} stays attached as an alias and keeps serving this application.",
-        "updatesAddress": "The application's own address setting is updated to {domain}.",
-        "notOnCertificate": "The SSL certificate does not cover {domain}. Visitors sent to the new address will get a security warning until you reissue it."
+        "keepsServing": "{domain} stays as an alias.",
+        "updatesAddress": "The application's address becomes {domain}.",
+        "notOnCertificate": "The certificate doesn't cover {domain} — visitors get a warning until you reissue it."
       },
       "removeConfirm": {
         "title": "Remove {domain}?",
-        "body": "The application will stop answering on this name. This cannot be undone.",
+        "body": "! The application stops answering on this name\n! Cannot be undone",
         "onCertificate": "The SSL certificate covers this name. Until you reissue it, the certificate will stop renewing itself — for every other name on it too."
       },
       "toast": {
@@ -4479,7 +4479,7 @@
         "issuingStuck": "Still here after a few minutes? Remove it and try again.",
         "failed": "Certificate could not be issued",
         "reference": "Reference: {reference}",
-        "rateLimited": "Let's Encrypt has rate-limited this domain. Wait about a week before trying Let's Encrypt again. A self-signed or uploaded certificate still works in the meantime.",
+        "rateLimited": "Let's Encrypt has rate-limited this domain. Try again in about a week, or use a self-signed or uploaded certificate meanwhile.",
         "reissue": "Reissue",
         "remove": "Remove certificate",
         "active": "HTTPS is active",
@@ -4491,7 +4491,7 @@
         "coverageGap": "Until every name matches, this certificate will stop renewing itself — including for the names that are fine. Reissue to bring them back in line.",
         "coverageGapManual": "Visitors to a name that is not on this certificate get a certificate warning. Reissue to cover it.",
         "expired": "This certificate has expired.",
-        "expiredForcedHttps": "Every visitor is being redirected to HTTPS, and the certificate they arrive at has expired — so nobody can reach this application at all. Turn the redirect off to put it back on plain HTTP while you sort the certificate out.",
+        "expiredForcedHttps": "The certificate has expired and every visitor is forced to HTTPS, so nobody can reach this application. Turn the redirect off until the certificate is fixed.",
         "turnOffForceHttps": "Turn off the HTTPS redirect",
         "expiredTitle": "HTTPS is not working",
         "expiresRenew": "Renews automatically · expires {when} ({days} days)",
@@ -4503,7 +4503,7 @@
         "forceHttpsFailed": "Couldn't change the HTTPS redirect.",
         "deleteFailed": "Couldn't remove the certificate.",
         "removeTitle": "Remove the certificate?",
-        "removeBody": "The application will fall back to plain HTTP and automatic renewal stops. This cannot be undone.",
+        "removeBody": "! Falls back to plain HTTP\n! Cannot be undone",
         "issueTitle": "Set up SSL",
         "issueSubtitle": "Secure this application over HTTPS.",
         "method": "Method",
@@ -4642,7 +4642,7 @@
         "rotate": "Rotate secret",
         "rotating": "Rotating…",
         "rotateConfirmTitle": "Rotate the webhook secret?",
-        "rotateConfirmBody": "A new secret is generated and the current one stops working. Auto-deploy pauses until you update the secret in your Git provider.",
+        "rotateConfirmBody": "! The current secret stops working\n! Auto-deploy pauses until you update your Git provider",
         "rotated": "Secret rotated.",
         "saved": "Deploy on push updated.",
         "disabledDone": "Deploy on push turned off.",
@@ -4666,7 +4666,7 @@
         "disabledBodyNamed": "Turning this on adds a webhook to your {provider} repository. If the panel can't add it for you, you'll get a URL and secret to paste instead.",
         "added": "Webhook added to the repository",
         "addedBody": "The panel added it to {provider} for you, so there is nothing to paste. Pushing to {branch} deploys automatically.",
-        "rotateConfirmBodyRegistered": "A new secret is generated and the current one stops working. The panel updates the webhook in {provider} for you, so deploy on push keeps working.",
+        "rotateConfirmBodyRegistered": "! The current secret stops working\n+ The panel updates {provider} for you",
         "tokenTooShort": "The signing token must be at least 16 characters.",
         "secretWithheld": "The secret is only shown to people who can deploy."
       },
@@ -4852,7 +4852,7 @@
         "save": "Save",
         "copy": "Copy contents",
         "discardTitle": "Discard unsaved changes?",
-        "discardDescription": "Your edits to this file haven't been saved. Closing now will lose them.",
+        "discardDescription": "Your unsaved edits will be lost.",
         "keepEditing": "Keep editing",
         "discardConfirm": "Discard changes",
         "reload": "Reload file",
@@ -4936,7 +4936,7 @@
       "delete": {
         "title": "Delete \"{name}\"?",
         "description": "This moves to the trash. You can put it back from there.",
-        "descriptionDir": "The folder and everything inside it moves to the trash. You can put it back from there.",
+        "descriptionDir": "Moves to the trash — you can put it back.",
         "confirm": "Delete",
         "done": "\"{name}\" moved to the trash.",
         "failed": "Couldn't delete this item.",
@@ -4951,7 +4951,7 @@
       "fixPermissions": {
         "action": "Fix permissions",
         "title": "Reset this application's file permissions?",
-        "description": "Resets every file and folder's owner and permissions back to the standard defaults.",
+        "description": "Resets owners and permissions to the defaults.",
         "foldersLabel": "Folders",
         "filesLabel": "Files",
         "protectedLabel": "Stays protected",
@@ -5055,7 +5055,7 @@
         },
         "confirmAll": {
           "title": "Empty the trash?",
-          "description": "Everything here is destroyed on the server. This is the only thing here that can't be undone, and it is how the disk space comes back."
+          "description": "! Everything here is destroyed\n! Cannot be undone"
         },
         "confirmBatch": {
           "title": "Delete {count, plural, one {# item} other {# items}} for good?",
@@ -5197,7 +5197,7 @@
       "confirm": {
         "stop": {
           "title": "Stop {name}?",
-          "description": "Nothing will process while it's stopped — anything queued waits until you start it again."
+          "description": "! Nothing is processed while it's stopped\n+ Queued jobs wait"
         }
       },
       "create": {
@@ -5238,7 +5238,7 @@
         "advanced": "Advanced settings",
         "directory": "Working directory",
         "directoryPlaceholder": "Defaults to the application folder",
-        "directoryHint": "Where the command runs from. Leave empty to use the application folder — for most frameworks that is the folder holding your code, not the web root the server serves.",
+        "directoryHint": "Where the command runs. Leave empty for the application folder (your code, not the web root).",
         "stopWaitSeconds": "Stop timeout (seconds)",
         "stopWaitSecondsHint": "How long to let it finish what it's doing before forcing it to stop.",
         "conflict": {
@@ -5296,7 +5296,7 @@
       "whenToUseBody": "Good for staging sites and client previews. Turn it off at launch.",
       "warning": "This locks the whole application, so search engines and uptime checks are blocked too until they're given the login.",
       "unencrypted": "This application has no SSL certificate, so the password is sent unencrypted. <link>Add a certificate</link> to protect it.",
-      "credentialsNote": "This creates a new login just for this application — separate from your {brand} account. Visitors will see their browser's own plain sign-in prompt, not a styled page.",
+      "credentialsNote": "A separate login for this application only. Visitors see the browser's plain sign-in box.",
       "disabledHint": "The application is publicly reachable — anyone can view it.",
       "unsupportedForType": "This application has its own login, so password protection can't be added on top — it would make the application unreachable.",
       "username": "Username",
@@ -5426,7 +5426,7 @@
       "categoryHints": {
         "query_string": "Attack code hidden in the part of a link after the ? sign.",
         "request_uri": "Requests for files and paths that only attackers go looking for.",
-        "user_agent": "Visitors identifying themselves as known scanners and attack tools — and also command-line tools and HTTP libraries such as curl and Go, so uptime monitors, scripts and webhooks sent that way are blocked too.",
+        "user_agent": "Known attack tools. Also blocks curl and scripts, so uptime monitors and webhooks may be blocked.",
         "referrer": "Traffic claiming to arrive from spam and malware websites.",
         "cookie": "Tampered cookies used to slip code past your application.",
         "method": "Ways of sending a request that a normal browser never uses."
@@ -5434,7 +5434,7 @@
       "lastCategory": "At least one check has to stay on. To stop checking altogether, turn the firewall off.",
       "advanced": "Fine-tuning",
       "exceptionsTitle": "Let these through",
-      "exceptionsHint": "Addresses that skip the firewall. Only the web address path is matched. Use at least 4 characters and a specific path like /api/webhook — a common word switches protection off widely.",
+      "exceptionsHint": "Paths that skip the firewall (only the web address path is matched). Use at least 4 characters and a specific path like /api/webhook — a common word turns protection off widely.",
       "exceptionsPlaceholder": "e.g. my-plugin-name",
       "exceptionsEmpty": "Nothing is being let through.",
       "blocksTitle": "Always block these",
@@ -5518,7 +5518,7 @@
         },
         "noRecipe": {
           "title": "This application type cannot be cloned yet",
-          "body": "{type} stores its address inside its own database, and the recipe for rewriting that safely has not been built yet. Only WordPress can be copied with its database today."
+          "body": "{type} keeps its address in its own database, which can't be rewritten safely yet. Only WordPress can be copied with its database."
         },
         "sourceFailed": {
           "title": "This application did not finish setting up",
@@ -5674,11 +5674,11 @@
         "openBasedir": "Stops PHP reading or writing files outside this application's folder.",
         "allowUrlFopen": "Lets PHP fetch remote URLs. Turning it off blocks a common way malware phones home.",
         "upload": "Also raises the web server's own limit, which refuses large uploads before PHP sees them. An application set up earlier picks this up the first time you save.",
-        "version": "The version of PHP this application runs on. Newer is faster and better supported, but a very old application may not work on it. Change it, then check the application still loads.",
+        "version": "The PHP version this application runs on. Newer is faster, but very old applications may break — check the site after changing it.",
         "memory": "How much memory one page load may use before PHP gives up. Raise it if you see “allowed memory size exhausted”.",
         "executionTime": "How many seconds PHP will let a page run before stopping it. Raise it for imports and backups; leave it low for ordinary pages.",
         "inputVars": "How many separate boxes one form may submit. Large settings pages and page builders can go past the default.",
-        "disableFunctions": "PHP commands this application is not allowed to run. The defaults block the ones most often used in attacks — remove one only if the application genuinely needs it.",
+        "disableFunctions": "PHP functions this application can't run. The defaults block the ones attackers use most — remove one only if the application needs it.",
         "children": "How many requests this application can answer at the same time. Too few and visitors wait in a queue; too many and the server runs out of memory.",
         "startServers": "How many workers start when PHP restarts. Leave empty for automatic.",
         "minSpare": "When fewer workers than this are idle, more are started.",
@@ -5711,7 +5711,7 @@
         "equation": "{limit} × {workers} workers = {total} at full load",
         "overDetail": "All applications together need {required}, but this server has {total}. Lower the memory limit or the number of workers.",
         "overSelf": "At its limit this application alone could use {required}, more than this server's {total}. Lower the memory limit or the number of workers.",
-        "overShared": "At their limits all applications together could use {required}, more than this server's {total}. They rarely all peak at once, so this is only a heads-up."
+        "overShared": "All applications at full load could use {required}; this server has {total}. Rarely happens — just a heads-up."
       },
       "custom": "Custom",
       "seconds": "{count}s",
@@ -5797,7 +5797,7 @@
       "autoValue": "Auto · {value}",
       "cronReview": {
         "title": "Move cron jobs to PHP {version} too?",
-        "description": "This application now runs PHP {version}, but these cron jobs still use another version. Nothing has changed yet. Tick the ones to move.",
+        "description": "- These cron jobs still use another PHP version\n- Tick the ones to move to {version}",
         "fromVersion": "PHP {from} → PHP {to}",
         "fromDefault": "Server default → PHP {to}. Leave it unticked to keep following the default.",
         "confirm": "{count, plural, =0 {Move cron jobs} one {Move # cron job} other {Move # cron jobs}}",
@@ -5834,7 +5834,7 @@
         "toggle": "Edit the files yourself"
       },
       "placeholderNote": "The jail name, log path and filter are filled in for you. Leave the filter line as it is.",
-      "placeholderLost": "{count, plural, one {{tokens} is no longer in the file — the value it stood for will not be filled in. That is only correct if you replaced it on purpose.} other {{tokens} are no longer in the file — the values they stood for will not be filled in. That is only correct if you replaced them on purpose.}}",
+      "placeholderLost": "{count, plural, one {{tokens} is no longer in the file, so its value won't be filled in. Fine only if you removed it on purpose.} other {{tokens} are no longer in the file, so their values won't be filled in. Fine only if you removed them on purpose.}}",
       "unsavedHere": "Unsaved changes in this file",
       "saveAction": "Save and reload fail2ban",
       "saveNote": "Saving tests the files first. If fail2ban rejects them, nothing is written.",
@@ -5847,12 +5847,12 @@
       "testFailed": "fail2ban rejected this configuration.",
       "removeAction": "Remove protection",
       "removeTitle": "Remove Fail2ban?",
-      "removeBody": "The jail and filter files are deleted and fail2ban stops watching this application. Anyone already banned is released.",
+      "removeBody": "! Stops watching this application\n- Banned addresses are released",
       "removeConfirm": "Remove it",
       "removed": "Fail2ban removed.",
       "removeFailed": "That could not be removed.",
       "createAction": "Turn on Fail2ban",
-      "removeBodyDirty": "The jail and filter files are deleted and fail2ban stops watching this application. Anyone already banned is released — and {count, plural, one {the file you have edited but not saved goes with them} other {the # files you have edited but not saved go with them}}.",
+      "removeBodyDirty": "! Banned addresses are released\n! {count, plural, one {Your unsaved edit is lost} other {Your # unsaved edits are lost}}",
       "tooLong": "That config is too long. Each file has to stay under 65,535 characters.",
       "invalidConfig": "That config cannot be saved. Check both files are filled in.",
       "outputShowAll": "Show everything fail2ban said",
@@ -5876,7 +5876,7 @@
         "unbanned": "{ip} can reach this application again.",
         "unbanFailed": "The address couldn't be unbanned.",
         "unbanTitle": "Unban {ip}?",
-        "unbanBody": "It can reach this application again straight away. If it keeps failing logins, the jail bans it again.",
+        "unbanBody": "- It can reach this application again now\n+ Banned again if it keeps failing",
         "cancel": "Cancel"
       },
       "loginRule": {
@@ -5951,7 +5951,7 @@
           "database": {
             "label": "Database only",
             "summary": "Content and settings. Files are not touched.",
-            "consequence": "Everything written on production since the copy was made — orders, comments, posts — is replaced. Production also needs the same plugins and themes as staging, or the application can go blank."
+            "consequence": "Everything written on production since the copy — orders, comments, posts — is replaced. Production needs the same plugins and themes as staging, or it can go blank."
           },
           "full": {
             "label": "Files and database",
@@ -5992,7 +5992,7 @@
           "database": {
             "label": "Database only",
             "summary": "Content and settings. Staging's files are not touched.",
-            "consequence": "Everything written on staging since it was made (posts, pages, settings) is replaced with live's. Staging needs the same plugins and themes as live, or it can go blank."
+            "consequence": "Everything written on staging since the copy (posts, pages, settings) is replaced. Staging needs the same plugins and themes as live, or it can go blank."
           },
           "full": {
             "label": "Files and database",
@@ -6015,7 +6015,7 @@
       },
       "isCopy": {
         "title": "This application is a staging copy",
-        "body": "It was made as a copy of another application, so it does not get a staging area of its own. Push it to live, or update it from live, on the application it belongs to.",
+        "body": "This is a staging copy, so it has no staging area of its own. Push or update it from the original application.",
         "action": "Go to the original application"
       },
       "copyAge": "Copy made {age}",
@@ -6225,7 +6225,7 @@
       "cancel": "Cancel",
       "done": "{name} is now used by this application.",
       "failed": "Could not attach that database.",
-      "hint": "Decides what this application's backups contain. It does not change how your application connects — the application keeps using whatever its own configuration says."
+      "hint": "Decides what this application's backups include. It doesn't change how the application connects."
     },
     "unavailableDatabase": {
       "missing": "Needs {engines}. Not installed on this server.",
@@ -6240,10 +6240,10 @@
       "confirm": "Pause application",
       "cancel": "Cancel",
       "title": "Pause {name}?",
-      "description": "Visitors will see a short page saying the application is temporarily unavailable, until you resume it.",
+      "description": "- Visitors see a \"temporarily unavailable\" page\n+ Nothing is deleted — resume anytime",
       "keeps": "Nothing is deleted. Files, database, backups, cron jobs and certificates all stay exactly as they are.",
       "reversible": "You can resume it at any time from this same menu.",
-      "seo": "Search engines are told the application is temporarily unavailable (503, try again in an hour), so a short pause does not hurt its ranking. Left paused for weeks, it can.",
+      "seo": "Search engines are told it's temporary, so a short pause won't hurt rankings. Weeks can.",
       "paused": "{name} is paused.",
       "resumed": "{name} is back online.",
       "failed": "We couldn't pause the application.",
@@ -6349,9 +6349,9 @@
       "applied": "This application is now treated as {type}.",
       "failed": "Could not change the application type.",
       "changesLabel": "What changes",
-      "changesBody": "The panel starts offering the screens it keeps for {type} applications.",
+      "changesBody": "The panel shows its {type} screens.",
       "unchangedLabel": "What stays the same",
-      "unchangedBody": "Your files, database and settings. Nothing is installed, downloaded or moved.",
+      "unchangedBody": "Files, database and settings. Nothing is installed or moved.",
       "reversible": "You can set it back to {from} at any time.",
       "reviewAction": "Review",
       "detectAction": "Check what is installed",
@@ -6366,11 +6366,11 @@
       "locking": "Locking…",
       "done": "Site folder locked.",
       "failed": "The site folder could not be locked.",
-      "intro": "This sets the folder up the way the panel sets up every application it creates.",
+      "intro": "Sets the folder up like every new application.",
       "folderLabel": "Folder",
-      "effectOwner": "Owned by root and protected, so it can't be renamed or removed by mistake.",
-      "effectNoChanges": "The system user can no longer add, delete or rename items directly in this folder.",
-      "effectPublic": "Everything inside public_html keeps working exactly as before."
+      "effectOwner": "Owned by root, so it can't be renamed or removed by mistake.",
+      "effectNoChanges": "The system user can't add, delete or rename items directly in it.",
+      "effectPublic": "public_html works as before."
     },
     "deploying": "Deploying",
     "processStoppedBadge": "Stopped",
@@ -6385,9 +6385,9 @@
       "noNetworksLink": "Create a network on the Docker page.",
       "missingOption": "{name} (no longer on this server)",
       "missingTitle": "This network is gone",
-      "missingBody": "The application is set to join {name}, and this server no longer has it. The container will not start until you pick a network that exists, or recreate that one.",
+      "missingBody": "The network {name} no longer exists. Pick another network or recreate it, or the container won't start.",
       "reachableTitle": "How other containers reach this application",
-      "reachableBody": "Use the hostname {alias} — for example http://{alias} from another container on the same network. Avoid “app”: every application the panel builds answers to that name, so it resolves to an arbitrary one of them.",
+      "reachableBody": "Other containers on the same network can use http://{alias}. Don't use “app” — every panel application answers to it.",
       "containerPort": "Container port",
       "containerPortHint": "The port your application listens on inside the container.",
       "memoryLimit": "Memory limit",
@@ -6672,7 +6672,7 @@
         "title": "Turn off container login for {username}?",
         "body": "Logging in as {username} will no longer open this app's container.",
         "alsoSsh": "Also turn off {username}'s SSH login to the server",
-        "alsoSshHint": "This applies to {username} on the whole server: SSH and SFTP stop for all of their applications.",
+        "alsoSshHint": "SSH and SFTP stop for all of {username}'s applications.",
         "notEnforced": "SSH login rules are off on this server, so the panel cannot stop {username} logging in over SSH. Turn them on in <link>Access & security</link>.",
         "submit": "Turn off"
       },
@@ -6690,7 +6690,7 @@
         "passwordHint": "Used when you log in without a key.",
         "passwordReplaces": "Leave empty to keep {username}'s current password.",
         "keyRequired": "Password login is off on this server, so an SSH key is required. You can change this in <link>Access & security</link>.",
-        "otherApps": "{username} also owns {count, plural, one {# other app} other {# other apps}}. After this, its SSH login opens this container only, and normal SSH and SFTP for it stop. For normal server SSH, create a separate system user.",
+        "otherApps": "{username} also owns {count, plural, one {# other app} other {# other apps}}. Its SSH login will open this container only — normal SSH and SFTP stop. Use a separate system user for those.",
         "confirm": "I understand that {username} will log in to this container only",
         "submit": "Turn on container login",
         "done": "Container login is on for {username}",
@@ -6703,7 +6703,7 @@
         "exec": "Run one command",
         "logs": "View logs",
         "appCommands": "App commands",
-        "note": "No sudo needed. With an SSH key there is no password prompt; otherwise it asks for {username}'s password once. <link>For normal server SSH, create a separate system user.</link>",
+        "note": "No sudo needed. Without an SSH key it asks for {username}'s password once. <link>For normal server SSH, create a separate system user.</link>",
         "turnOff": "Turn off",
         "turnedOff": "Container login is off for {username}",
         "turnedOffHostSsh": "Container login is off. {username} can still use SSH on the server.",
@@ -6762,7 +6762,7 @@
       "newerMajor": "{version} is a new major version. It isn't installed from here, because moving to a new major version can need changes to the application.",
       "confirm": {
         "title": "Update {app} {from} → {to}?",
-        "description": "The application's code is replaced with the new release; its settings and data are kept. This can take a few minutes.",
+        "description": "+ Settings and data are kept\n- Takes a few minutes",
         "cancel": "Cancel",
         "confirm": "Update now",
         "backupFresh": "Last backup: {when}.",
@@ -6792,7 +6792,7 @@
     "restart": {
       "action": "Restart",
       "title": "Restart {name}?",
-      "description": "All of this application's containers restart in place.",
+      "description": "! Unavailable for a few seconds\n+ Nothing is deleted or downloaded again",
       "keeps": "Nothing is deleted or downloaded again. Data, volumes and settings stay as they are.",
       "brief": "The application is unavailable for a few seconds while its containers come back up.",
       "confirm": "Restart",
@@ -6840,8 +6840,8 @@
       "compareNote": "Red: the panel's default. Green: your version.",
       "reset": "Reset to default",
       "resetTitle": "Reset to the panel's default?",
-      "resetBody": "The panel writes its own configuration again and reloads the web server. Your version stays in History.",
-      "resetBodyDirty": "The panel writes its own configuration again and reloads the web server. Your unsaved changes are lost; your saved version stays in History.",
+      "resetBody": "Your version stays in History.",
+      "resetBodyDirty": "! Your unsaved changes are lost\n+ Your saved version stays in History",
       "resetConfirm": "Reset",
       "resetDone": "Back to the panel's default.",
       "resetFailed": "Couldn't reset the configuration.",
@@ -6881,7 +6881,7 @@
         "changedHere": "Changed in this file",
         "loadFailed": "Couldn't load this version.",
         "restoreTitle": "Restore this version?",
-        "restoreBody": "It is tested first. If the web server refuses it, nothing changes. The version in use stays in History.",
+        "restoreBody": "+ Tested first — nothing changes if it fails\n+ The current version stays in History",
         "restoreConfirm": "Restore",
         "restored": "Version restored. The web server now uses it.",
         "restoreFailed": "Couldn't restore this version.",
@@ -6895,7 +6895,7 @@
       },
       "guard": {
         "title": "Replace your custom web configuration?",
-        "body": "This application has its own web configuration. Continuing replaces it with the panel's version. Your version stays in Web Configuration → History.",
+        "body": "! Replaces this application's own web configuration\n+ Your version stays in History",
         "confirm": "Continue"
       }
     },
@@ -6939,7 +6939,7 @@
     "couldNotCheck": "Couldn't check for updates",
     "couldNotCheckBody": "The release server was unreachable. Your panel is fine — try again in a bit.",
     "confirmTitle": "Update the panel?",
-    "confirmBody": "The panel goes offline for a few minutes while it updates, then restarts. Hosted applications are unaffected.",
+    "confirmBody": "! The panel is offline for a few minutes\n+ Hosted applications keep running",
     "cancel": "Cancel",
     "working": "Working…",
     "stepCount": "Step {step} of {total}",
@@ -7109,7 +7109,7 @@
       "subtitle": "Where this server can send backups: an S3 bucket, an FTP or SFTP server, Google Drive, or a folder on this server.",
       "add": "Add destination",
       "whatTestDoes": "What does Test do?",
-      "testExplained": "It writes a small file to the destination, reads it back and deletes it. That proves the login works AND that it can write — a read-only account will always fail this."
+      "testExplained": "Writes a small file, reads it back and deletes it — proving the login works and can write. A read-only account fails."
     },
     "empty": {
       "title": "No storage connected yet",
@@ -7117,7 +7117,7 @@
       "reassurance": "The keys are stored encrypted and are only ever used to upload this server's backups and remove old ones.",
       "stepsTitle": "To get started, follow these three steps:",
       "step1": "Pick where backups should go:",
-      "step2": "Get a login that can upload, download and delete files there, such as an access key or a username and password. Google Drive signs in with your Google account; this server needs none.",
+      "step2": "Get a login that can upload, download and delete there, like an access key or a username and password. Google Drive uses your Google account; this server needs none.",
       "step3": "Enter those details in the form here.",
       "otherS3": "Other S3-compatible",
       "addNamed": "Add {name}"
@@ -7229,7 +7229,7 @@
         "passphrase": "Only needed if the private key itself is encrypted.",
         "service_account_json": "Paste the whole JSON key file for the service account.",
         "folder_id": "The part of the folder URL after /folders/ — not the whole link.",
-        "drive_shared_only": "Only a Google Workspace Shared Drive works: share its folder with the service account, then paste the key below. Using personal Gmail? Choose Backblaze B2 or Cloudflare R2 instead.",
+        "drive_shared_only": "Only a Google Workspace Shared Drive works: share its folder with the service account, then paste the key below. Personal Gmail? Use Backblaze B2 or Cloudflare R2.",
         "bucket": "The name of the bucket to store backups in. It must already exist — we do not create it for you.",
         "region": "The region the bucket lives in. It has to match, or the connection is refused.",
         "access_key": "The public half of the credentials for this storage account.",
@@ -7271,9 +7271,9 @@
       "added": "Destination added.",
       "testPassed": "Connection tested — it works.",
       "testFailed": "Saved, but the connection test failed. Check the login details and where it points.",
-      "permissionsNote": "The key needs permission to upload, download and delete objects in this bucket. Delete matters too — backups remove old archives once they pass the retention limit you set.",
+      "permissionsNote": "The key needs upload, download and delete access to this bucket. Delete is needed to remove old backups.",
       "keyDocs": "Where do I find these keys?",
-      "permissionsNoteRemote": "The account needs to create, read and delete files in that directory — backups remove old archives when they pass the retention limit, so read-only access cannot work.",
+      "permissionsNoteRemote": "The account needs create, read and delete access to that folder. Delete is needed to remove old backups.",
       "addedNeedsConnect": "Destination added. Approve access to your Google account to finish — use Connect on the row below.",
       "failed": "The destination could not be added.",
       "testNotRun": "Saved, but the connection test did not run. Press Test on the destination to try again.",
@@ -7306,7 +7306,7 @@
     },
     "delete": {
       "titleNamed": "Delete {name}?",
-      "description": "It is removed from the panel. Nothing is deleted from the storage itself.",
+      "description": "Nothing is deleted from the storage itself.",
       "warning": "A destination can only be deleted when no application or database backs up to it and no backups are stored in it any more.",
       "cancel": "Cancel",
       "confirm": "Delete destination",
@@ -7354,12 +7354,12 @@
         },
         "step4": {
           "title": "Create the OAuth client",
-          "body": "Create credentials, choose OAuth client ID, and pick application type Web application. Add the address below under Authorized redirect URIs — Google compares it exactly, so copy it.",
+          "body": "Create credentials → OAuth client ID → Web application. Add the address below under Authorized redirect URIs, exactly as shown.",
           "link": "Open credentials"
         },
         "step5": {
           "title": "Paste them below and connect",
-          "body": "Copy the client ID and client secret into the fields below and save. Then press Connect on the destination to approve access — the panel creates its own folder in your Drive, so there is no folder ID to find."
+          "body": "Paste the client ID and secret below and save. Then press Connect on the destination to approve — the panel creates its own Drive folder."
         },
         "scope": "The panel can only see files it created. It cannot read the rest of your Drive, and it cannot see backups uploaded by a different panel."
       }
@@ -7615,7 +7615,7 @@
       "clear": {
         "action": "Clear stuck run",
         "title": "Clear this stuck backup?",
-        "description": "Use this only if the backup for {name} is no longer running. It does not stop a live worker; the server will refuse it if the run may still be active.",
+        "description": "! Only if the backup for {name} is no longer running\n+ The server refuses if it may still be active",
         "cancel": "Keep waiting",
         "confirm": "Clear stuck run",
         "done": "The stuck backup for {name} was marked as failed.",
@@ -7632,7 +7632,7 @@
         "selectAll": "Select all backups",
         "selectRow": "Select backup",
         "title": "Delete {count, plural, one {this backup} other {# backups}}?",
-        "description": "The archive is removed from storage as well as the record. This cannot be undone.",
+        "description": "! The archive is deleted from storage\n! Cannot be undone",
         "safetyWarning": "{count, plural, one {One of these is a safety copy} other {# of these are safety copies}} taken automatically before a restore.",
         "confirm": "Delete",
         "deleting": "Deleting…",
@@ -7645,7 +7645,7 @@
           "unknownBackup": "A backup in this selection",
           "reason": {
             "running": "Still being written. Try again once it finishes.",
-            "artifact": "The archive could not be removed from your storage. It is still there — and still costing you. The record is kept so you can find it.",
+            "artifact": "Couldn't be removed from your storage — it's still there. The record is kept.",
             "failed": "The server refused this one and did not say why."
           }
         }
@@ -7655,10 +7655,10 @@
       "uploadProgressBare": "{done} uploaded",
       "retryConfirm": {
         "title": "Start a new backup of {name}?",
-        "description": "This does not retry the restore. It runs a completely new backup of {name} and uploads it — the last archive was {size}, so on a slow connection this can take hours and will use that much space at the destination.",
+        "description": "! This does not retry the restore — it backs up {name} again\n- The last one was {size}; it can take hours",
         "cancel": "Cancel",
         "confirm": "Start a new backup",
-        "descriptionNoSize": "This does not retry the restore. It runs a completely new backup of {name} and uploads it. On a slow connection a large application can take a while."
+        "descriptionNoSize": "! This does not retry the restore — it backs up {name} again\n- A large application can take a while"
       },
       "subject": {
         "database": "Database",
@@ -7732,13 +7732,13 @@
       "reference": "Reference: {reference}",
       "unknownReason": "The reason was not recorded.",
       "stalled": "This restore has not moved in a while",
-      "stalledBody": "It has not reported any progress for 20 minutes. It may still be running on the server, or the job may have stopped. Check again, or ask whoever manages this server to look.",
+      "stalledBody": "No progress for 20 minutes. It may still be running, or it may have stopped. Check again, or ask your server admin.",
       "checkAgain": "Check again",
       "hide": "Hide",
       "queued": "Restore queued",
       "queuedBody": "Waiting for the server to pick it up. Nothing on the application has been changed yet.",
       "stalledQueued": "This restore has not started",
-      "stalledQueuedBody": "It has been waiting a couple of minutes for the server to pick it up. Nothing on the application has been changed. The job may not be running — check again, or ask whoever manages this server to look.",
+      "stalledQueuedBody": "Still waiting for the server to start it. Nothing on the application has changed. Check again, or ask your server admin.",
       "undone": "The restore has been undone",
       "undoneBody": "The application is back as it was before you restored. Check the application, then dismiss this.",
       "checkFailed": "We couldn't check this restore. Try again in a moment."
@@ -8004,12 +8004,12 @@
         "undoHint": "Puts back the safety copy taken just before this ran — the database as it was before you restored.",
         "failedSafe": "A safety copy was taken first, so the database can be put back as it was.",
         "queuedBody": "Waiting for the server to pick it up. Nothing in the database has been changed yet.",
-        "stalledQueuedBody": "It has been waiting a couple of minutes for the server to pick it up. Nothing in the database has been changed. The job may not be running — check again, or ask whoever manages this server to look.",
+        "stalledQueuedBody": "Still waiting for the server to start it. Nothing in the database has changed. Check again, or ask your server admin.",
         "undoneBody": "The database is back as it was before you restored. Check the database, then dismiss this."
       }
     },
     "archivedTab": {
-      "intro": "Backups kept after their application or database was deleted. Download or delete them here. To put a database copy back, open the Backups tab of the database it should go into.",
+      "intro": "Backups of deleted applications and databases. To restore a database copy, use that database's Backups tab.",
       "loadFailed": "Archived backups could not be loaded.",
       "empty": {
         "title": "No archived backups",
@@ -8051,7 +8051,7 @@
     },
     "empty": {
       "title": "This server hasn't been scanned yet",
-      "description": "A scan looks through this server for applications, users, certificates and settings that the panel doesn't know about. It only reads — nothing is changed until you choose to add it.",
+      "description": "Finds applications, users and settings the panel doesn't know yet. Only reads — nothing changes until you add them.",
       "nothingFound": "Nothing new was found",
       "nothingFoundHint": "Everything on this server is already in the panel, or has been dismissed."
     },
@@ -8132,14 +8132,14 @@
     },
     "adopt": {
       "title": "Add these to the panel?",
-      "description": "Everything found is added except what you've dismissed. Untick a type to leave it out entirely.",
+      "description": "- Everything found is added, except dismissed items\n- Untick a type to leave it out",
       "typesLegend": "What to add",
       "includeFirewall": "Also add firewall rules",
-      "firewallWarning": "Once the panel manages your firewall rules, a later change here can close the port you connect on. Leave this off unless you're sure.",
-      "unmetDependency": "{types} need {requires} to be added too. Without it, every one of them will be skipped.",
+      "firewallWarning": "A later rule change here could close the port you connect on. Leave off unless sure.",
+      "unmetDependency": "{types} need {requires} too, or they're skipped.",
       "summary": "{count, plural, =0 {Nothing will be added.} one {# thing will be added across {types, plural, one {# type} other {# types}}.} other {# things will be added across {types, plural, one {# type} other {# types}}.}}",
       "summaryIgnored": "{count, plural, one {# dismissed item will be left alone} other {# dismissed items will be left alone}}.",
-      "summaryIrreversible": "There's no undo for this — added items must be removed one by one.",
+      "summaryIrreversible": "No undo — added items must be removed one by one.",
       "confirm": "{count, plural, =0 {Add to the panel} one {Add # thing} other {Add # things}}",
       "afterApplications": "after applications"
     },
@@ -8208,12 +8208,12 @@
     },
     "confirmRegenerate": {
       "title": "Generate a new key?",
-      "description": "The current key stops working immediately. Central will lose access to this server until you paste the new key into it.",
+      "description": "! The current key stops working now\n- Paste the new key into Central",
       "submit": "Generate a new key"
     },
     "confirmDisconnect": {
       "title": "Disconnect Central?",
-      "description": "Central loses access to this server immediately, and anything it is doing right now will fail. You can reconnect later, but it will need a new key.",
+      "description": "! Central loses access now\n- Reconnecting needs a new key",
       "submit": "Disconnect"
     },
     "errors": {
@@ -8270,7 +8270,7 @@
       "created": "Network {name} created.",
       "removed": "Network {name} removed.",
       "removeTitle": "Remove network {name}?",
-      "removeBody": "Nothing is attached to it. Containers that later expect it will fail to start until it's recreated.",
+      "removeBody": "+ Nothing is attached to it\n! Containers that expect it later won't start",
       "removeBusy": "Containers are still attached to this network. Stop or detach them first.",
       "removeUsedBySites": "These applications are set to join this network: {sites}. Change their network first — removing it now would stop them starting.",
       "noPorts": "No ports",
@@ -8294,7 +8294,7 @@
       "created": "Volume {name} created.",
       "removed": "Volume {name} removed.",
       "removeTitle": "Remove volume {name}?",
-      "removeBody": "This deletes the data inside it. Nothing is using it right now, but a stopped container may still expect it.",
+      "removeBody": "! The data inside it is deleted\n- A stopped container may still expect it",
       "removeBusy": "A running container is using this volume. Removing it would delete data something is still writing to.",
       "removeUsedBySites": "These applications mount this volume: {sites}. Remove the mount from them first — deleting it now destroys the data they keep in it.",
       "createAction": "Create volume",
@@ -8365,13 +8365,13 @@
       },
       "confirm": {
         "title": "Remove {name}?",
-        "body": "The credential is deleted from this server. No application is using it.",
-        "bodyInUse": "{count, plural, one {# application is} other {# applications are}} set to pull with this credential. They are not deleted and keep running — but their next pull will be anonymous, and will fail if the image is private."
+        "body": "No application uses it.",
+        "bodyInUse": "! {count, plural, one {# application uses it} other {# applications use it}} — private images will fail to pull\n+ They keep running"
       },
       "emptyTitle": "No registry credentials yet",
       "emptyBody": "You only need one to run a private image. Have your registry username and an access token ready — not your account password. Public images need nothing here.",
       "registryHint": "The host on its own — no https://, no namespace, no repository. Add a port if yours uses one.",
-      "temporaryToken": "This registry issues short-lived credentials — AWS ECR's last twelve hours. A token pasted here will authenticate now and start failing once it expires, because the panel does not refresh it. Use a registry with a long-lived token, or expect to update this by hand.",
+      "temporaryToken": "This registry's tokens expire (AWS ECR: 12 hours) and the panel does not refresh them. Use a long-lived token, or update this by hand.",
       "providers": {
         "dockerhub": {
           "label": "Docker Hub",

@@ -41,7 +41,10 @@ test("'N of M on' names the protections that are on", () => {
 test("the restart banner and its confirm say to let running installs finish", () => {
   const banner = read("components/sections/reboot-required-banner.jsx");
   assert.match(banner, /\{t\("waitForInstalls"\)\}/);
-  assert.match(banner, /description=\{`\$\{t\("confirmDescription"\)\} \$\{t\("waitForInstalls"\)\}`\}/);
+  // The confirm carries the wait as its own second point since 5 Dec (points layout).
+  assert.match(banner, /description=\{t\("confirmDescription"\)\}/);
+  each((m) => m.rebootBanner.confirmDescription.split("\n").length === 2);
+  assert.match(messages.en.rebootBanner.confirmDescription, /installs and deploys/);
   each((m) => m.rebootBanner.waitForInstalls);
 });
 

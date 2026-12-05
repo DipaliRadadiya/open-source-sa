@@ -61,7 +61,7 @@ export function RebootRequiredBanner({ canManage }) {
         icon={Power}
         tone="destructive"
         title={t("confirmTitle")}
-        description={`${t("confirmDescription")} ${t("waitForInstalls")}`}
+        description={t("confirmDescription")}
         cancelLabel={t("confirmCancel")}
         confirmLabel={t("confirmSubmit")}
         pending={pending}

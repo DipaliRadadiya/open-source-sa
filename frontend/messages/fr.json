@@ -103,7 +103,7 @@
     "keepFileCopy": "Conserver une copie du fichier actuel",
     "keepFileCopyOff": "Sans copie, vous ne pourrez pas revenir à la version actuelle.",
     "keepSettingsCopy": "Conserver une copie des réglages actuels",
-    "keepSettingsCopyOff": "Sans copie, les anciens réglages ne sont gardés qu'en mémoire pendant la vérification des nouveaux. Si le panneau s'arrête pendant l'enregistrement, ils ne pourront pas être remis.",
+    "keepSettingsCopyOff": "Sans copie, un plantage en plein enregistrement ne peut pas être réparé.",
     "on": "Activé",
     "off": "Désactivé",
     "remoteNeedsPassword": "Cet utilisateur a besoin d'un nouveau mot de passe pour être joint depuis une adresse."
@@ -135,7 +135,7 @@
     "noPassword": "Aucun mot de passe",
     "sudoConfirm": {
       "title": "Accorder l'accès root ?",
-      "description": "Cela ajoute {username} au groupe sudo — il pourra exécuter des commandes en tant que root. Vous pouvez le révoquer à tout moment.",
+      "description": "! {username} pourra exécuter des commandes en root\n+ Vous pouvez le retirer à tout moment",
       "confirm": "Accorder sudo"
     },
     "actions": {
@@ -206,13 +206,13 @@
     "apps": "Applications",
     "delete": {
       "title": "Supprimer l'utilisateur système ?",
-      "description": "Ceci supprime définitivement {username}, son répertoire personnel et ses tâches cron. Action irréversible.",
+      "description": "! Le dossier personnel et les tâches cron de {username} sont supprimés\n! Irréversible",
       "cancel": "Annuler",
       "confirm": "Supprimer l'utilisateur",
       "deleting": "Suppression…",
       "copyUsername": "Copier le nom d'utilisateur",
       "endSessions": "Fermer les sessions",
-      "endSessionsHint": "Déconnecte {username} et arrête tout ce qu'il exécute, puis supprime le compte. Laissez désactivé pour être prévenu à la place."
+      "endSessionsHint": "Déconnecte d’abord {username} et arrête ses processus."
     },
     "access": {
       "title": "Accès",
@@ -278,10 +278,10 @@
       "clear": "Effacer",
       "action": "Supprimer la sélection",
       "title": "{count, plural, one {Supprimer # utilisateur système ?} other {Supprimer # utilisateurs système ?}}",
-      "description": "Cette action supprime définitivement chaque compte, son répertoire personnel et ses tâches cron. Elle est irréversible. Un compte qui possède encore une application, ou qui est connecté, est conservé, et la raison vous est indiquée.",
+      "description": "! Dossiers personnels et tâches cron supprimés\n! Irréversible",
       "more": "et {count} de plus",
       "endSessions": "Fermer les sessions",
-      "endSessionsHint": "Les déconnecte et arrête tout ce qu'ils exécutent, puis les supprime. Laissez désactivé pour être prévenu à la place.",
+      "endSessionsHint": "Les déconnecte d’abord et arrête leurs processus.",
       "cancel": "Annuler",
       "confirm": "{count, plural, one {Supprimer # utilisateur} other {Supprimer # utilisateurs}}",
       "deleting": "Suppression…",
@@ -469,7 +469,7 @@
     },
     "delete": {
       "title": "Supprimer l'utilisateur ?",
-      "description": "Cela supprime définitivement {name} et retire son accès. Cette action est irréversible.",
+      "description": "! {name} perd son accès\n! Irréversible",
       "confirm": "Supprimer",
       "deleting": "Suppression…",
       "cancel": "Annuler"
@@ -486,7 +486,7 @@
     },
     "impersonate": {
       "title": "Se connecter avec cet utilisateur ?",
-      "description": "Vous parcourrez le panneau en tant que {name} avec ses autorisations. Une bannière vous permettra de revenir à votre compte administrateur à tout moment.",
+      "description": "- Vous verrez le panneau en tant que {name}\n+ Un bandeau permet de revenir à tout moment",
       "confirm": "Se connecter en tant qu'utilisateur",
       "starting": "Démarrage…",
       "cancel": "Annuler"
@@ -499,7 +499,7 @@
       "button": "Synchroniser les autorisations",
       "hint": "Recharge la liste des autorisations disponibles depuis l'application. Lancez ceci après une mise à jour qui ajoute de nouvelles autorisations.",
       "title": "Synchroniser le catalogue d'autorisations ?",
-      "description": "Ceci recharge toutes les autorisations du panel et rend au rôle Administrateur son accès complet. Vos autres rôles gardent leurs choix. Sans danger à tout moment.",
+      "description": "+ Vos rôles gardent leurs choix\n+ Sans risque, à tout moment",
       "cancel": "Annuler",
       "confirm": "Synchroniser maintenant",
       "syncing": "Synchronisation…",
@@ -595,7 +595,7 @@
         "app_magic_login": "Se connecter à l'administration de l'application sans son mot de passe."
       },
       "unsavedTitle": "Abandonner les modifications non enregistrées ?",
-      "unsavedDescription": "Vous avez modifié ce rôle sans enregistrer. Si vous quittez maintenant, les modifications seront perdues.",
+      "unsavedDescription": "Les modifications non enregistrées de ce rôle seront perdues.",
       "unsavedStay": "Continuer à modifier",
       "unsavedLeave": "Abandonner les modifications",
       "submitCreate": "Créer le rôle",
@@ -606,7 +606,7 @@
     },
     "delete": {
       "title": "Supprimer le rôle ?",
-      "description": "Ceci supprime {name}. Les personnes qui ont aussi d’autres rôles les gardent. Un rôle ne peut pas être supprimé tant qu’il est le seul rôle de quelqu’un. Cette action est irréversible.",
+      "description": "! {name} est supprimé définitivement\n- Impossible tant que c’est le seul rôle de quelqu’un",
       "confirm": "Supprimer",
       "deleting": "Suppression…",
       "cancel": "Annuler"
@@ -643,7 +643,7 @@
       "namePlaceholder": "Votre nom complet",
       "usernamePlaceholder": "votre-nom-utilisateur",
       "unsavedTitle": "Abandonner les modifications non enregistrées ?",
-      "unsavedDesc": "Vous avez des modifications de profil non enregistrées. Si vous changez d'onglet maintenant, elles seront perdues.",
+      "unsavedDesc": "Les modifications non enregistrées du profil seront perdues.",
       "unsavedDiscard": "Abandonner les modifications",
       "unsavedKeep": "Continuer à modifier",
       "failed": "Votre profil n'a pas pu être enregistré."
@@ -1099,8 +1099,8 @@
       "action": "Arrêter ce processus",
       "noPermission": "Votre rôle n'inclut pas le tableau de bord avec l'accès Manage. Demandez à un administrateur de l'accorder.",
       "title": "Arrêter {command} ?",
-      "description": "Processus {pid}, lancé par {user}. Tout ce qui en dépend s'arrête aussi, et c'est irréversible.",
-      "forceDescription": "Il ne s'est pas arrêté. L'arrêt forcé le tue immédiatement, sans possibilité d'enregistrer ou de fermer les fichiers.",
+      "description": "! Tout ce qui dépend du processus {pid} ({user}) s’arrête\n! Irréversible",
+      "forceDescription": "! Le tue immédiatement\n! Le travail non enregistré est perdu",
       "confirm": "Arrêter",
       "force": "Arrêt forcé",
       "cancel": "Annuler",
@@ -1108,7 +1108,7 @@
       "alreadyGone": "Ce processus n'est plus en cours — rien n'a été arrêté.",
       "refused": "Ce processus ne peut pas être arrêté depuis ici.",
       "failed": "Le processus n'a pas pu être arrêté.",
-      "databaseWarning": "Il s'agit du serveur de bases de données {engine}. Il restera arrêté — rien ne le redémarre — et toutes les applications qui l'utilisent cesseront de fonctionner jusqu'à ce que vous le démarriez dans Services."
+      "databaseWarning": "C’est le serveur de bases de données {engine}. Il reste arrêté, et chaque application qui l’utilise tombe en panne jusqu’à ce que vous le démarriez dans Services."
     },
     "diskUnknown": "Non signalé",
     "measuring": "Mesure…",
@@ -1258,7 +1258,7 @@
     },
     "delete": {
       "title": "Supprimer la tâche cron",
-      "description": "« {name} » cessera de s'exécuter et sa planification sera retirée du serveur. C'est irréversible.",
+      "description": "! « {name} » ne s’exécute plus\n! Irréversible",
       "confirm": "Supprimer la tâche",
       "deleting": "Suppression…"
     },
@@ -1359,7 +1359,7 @@
       "action": "Exécuter maintenant",
       "paused": "Activez d'abord cette tâche : une tâche en pause ne peut pas être exécutée.",
       "title": "Exécuter {name} maintenant ?",
-      "description": "Elle s'exécute tout de suite en tant que {user}, comme cron l'exécute. Le résultat apparaît sous Dernière exécution.",
+      "description": "- S’exécute maintenant en tant que {user}\n- Le résultat apparaît sous Dernière exécution",
       "confirm": "Exécuter maintenant",
       "starting": "Démarrage…",
       "started": "{name} a démarré.",
@@ -1390,7 +1390,7 @@
       "unknownTarget": "N'utilise pas la version PHP de son application",
       "switchAction": "Basculer vers PHP {version}",
       "switchTitle": "Basculer {name} vers PHP {version} ?",
-      "switchDescription": "Seule la partie PHP de la commande change. La planification et le compte d'exécution restent les mêmes.",
+      "switchDescription": "- Seule la partie PHP change\n+ La planification et l’utilisateur restent",
       "switched": "{name} utilise maintenant PHP {version}.",
       "failed": "La tâche cron n'a pas pu être basculée."
     }
@@ -1581,12 +1581,12 @@
     "orderOldestFirst": "Plus anciennes d'abord",
     "clear": "Vider le journal",
     "clearTitle": "Vider le journal {label} ?",
-    "clearBody": "Vide le fichier sur le serveur. Tout ce qui a été enregistré jusqu'ici est perdu et irrécupérable — le journal continue d'enregistrer à partir de maintenant.",
+    "clearBody": "! Tout ce qui a été enregistré est perdu\n+ Continue d’enregistrer ensuite",
     "clearCancel": "Annuler",
     "clearSubmit": "Vider le journal",
     "clearDone": "{label} vidé.",
     "clearFailed": "Le journal n'a pas pu être vidé.",
-    "clearBodyAudit": "Ce journal fait partie de la manière dont le serveur enregistre ce qui s'y passe : connexions, requêtes bloquées, bannissements. Le vider détruit des preuves dont vous pourriez avoir besoin après une intrusion, et c'est irréversible. Le fichier continue d'enregistrer à partir de maintenant.",
+    "clearBodyAudit": "! L’historique des connexions, blocages et bannissements est perdu\n! Irréversible",
     "loadingSource": "Chargement de {label}…",
     "linesCapped": "Affichage du maximum possible : {max, number} lignes.",
     "noPermission": "Votre rôle n'inclut pas les journaux système avec l'accès Manage. Demandez à un administrateur de l'accorder.",
@@ -1628,7 +1628,7 @@
       "cancel": "Annuler",
       "stop": {
         "title": "Arrêter {name} ?",
-        "description": "Tout ce qui dépend de ce service cessera de fonctionner jusqu'à ce que vous le redémarriez."
+        "description": "Tout ce qui en dépend s’arrête."
       },
       "disable": {
         "title": "Empêcher {name} de démarrer au boot ?",
@@ -1636,7 +1636,7 @@
       },
       "restart": {
         "title": "Redémarrer {name} ?",
-        "description": "Le service s'arrête puis redémarre. Tout ce qui y est connecté est coupé un instant."
+        "description": "Tout ce qui y est connecté est coupé un instant."
       }
     },
     "toast": {
@@ -1778,7 +1778,7 @@
       "disabled": "{name} est désactivé",
       "failed": "Impossible de modifier cela.",
       "lockoutHint": "Celui-ci peut vous bannir de votre propre serveur si votre adresse ne figure pas dans la liste des adresses jamais bannies.",
-      "explainerBody": "Les gens devinent les mots de passe en essayant encore et encore. Un jail surveille un élément — SSH, votre site web, votre messagerie — et bannit toute adresse qui se trompe à répétition. Un jail désactivé ne surveille rien.",
+      "explainerBody": "Un jail surveille un élément (SSH, votre site, la messagerie) et bannit les adresses qui échouent encore et encore. Désactivé, il ne surveille rien.",
       "whatIs": "Qu'est-ce qu'un jail ?",
       "stateOff": "Inactif",
       "stateQuiet": "Activé — aucune tentative erronée ni aucun bannissement actif signalé.",
@@ -1800,7 +1800,7 @@
     },
     "lockout": {
       "title": "Risque de vous verrouiller l'accès",
-      "description": "Activer ce jail peut vous verrouiller l'accès à votre propre serveur : si fail2ban estime que votre adresse devine des mots de passe, il la bannit — y compris l'adresse depuis laquelle vous l'administrez.",
+      "description": "Ce jail peut vous bloquer : si fail2ban pense que votre adresse devine des mots de passe, il vous bannit aussi.",
       "anyway": "Activer quand même",
       "ipLabel": "Adresse à ne jamais bannir",
       "ipPlaceholder": "203.0.113.10",
@@ -1829,9 +1829,9 @@
       "emptyTitle": "Personne n'est banni",
       "emptyBody": "Les adresses apparaissent ici une fois bannie.",
       "unbanAllTitle": "{count, plural, one {Débannir cette adresse ?} other {Débannir les # adresses ?}}",
-      "unbanAllDescription": "Elles pourront joindre votre serveur à nouveau immédiatement. Fail2ban les bannira de nouveau si elles déclenchent les mêmes règles.",
+      "unbanAllDescription": "- Elles peuvent de nouveau atteindre le serveur\n+ Rebannies si elles enfreignent les règles",
       "unbanIpTitle": "Débannir {ip} ?",
-      "unbanIpDescription": "Cette adresse pourra joindre votre serveur à nouveau immédiatement. Fail2ban la bannira de nouveau si elle déclenche les règles de {jail}.",
+      "unbanIpDescription": "- Elle peut de nouveau atteindre le serveur\n+ Rebannie si elle déclenche {jail}",
       "cancel": "Annuler",
       "unknownLeft": "Inconnu",
       "search": "Rechercher une adresse",
@@ -1900,7 +1900,7 @@
       "humanDays": "{count, plural, one {# jour} other {# jours}}",
       "invalidIp": "Ce n'est pas une adresse IP ou une plage valide.",
       "removeYouTitle": "Retirer votre propre adresse ?",
-      "removeYouDescription": "{ip} couvre l'adresse depuis laquelle vous êtes connecté, et le jail SSH est actif. La retirer de cette liste permet à ce jail de vous bannir, ce qui vous couperait l'accès à ce serveur.",
+      "removeYouDescription": "! {ip} est votre adresse actuelle\n! Le jail SSH pourrait vous bannir",
       "removeYouConfirm": "Le retirer",
       "cancel": "Annuler",
       "ignoreLimit": "C'est le nombre maximal d'adresses que cette liste peut contenir ({max}). Retirez-en une pour en ajouter une autre.",
@@ -1967,11 +1967,11 @@
     },
     "confirmOn": {
       "title": "Activer le pare-feu ?",
-      "description": "Dès lors, tout ce qui n'est pas dans votre liste de règles sera bloqué. SSH et les ports nécessaires à ce panneau sont ajoutés automatiquement, vous ne perdrez pas l'accès."
+      "description": "! Tout ce qui n’est pas dans vos règles est bloqué\n+ SSH et les ports du panneau restent ouverts"
     },
     "confirmOff": {
       "title": "Désactiver le pare-feu ?",
-      "description": "Chaque port ouvert par un programme redevient accessible depuis internet. Vos règles sont conservées et reviendront à la réactivation."
+      "description": "! Chaque port ouvert est joignable depuis Internet\n+ Vos règles sont conservées"
     },
     "rules": {
       "title": "Règles",
@@ -2032,7 +2032,7 @@
       "protectedTag": "Protégé",
       "allowPort": "Autoriser {port}",
       "privateTitle": "{count, plural, one {# port est fermé à Internet} other {# ports sont fermés à Internet}}",
-      "privateBody": "{count, plural, one {Il tourne sur ce serveur, mais le pare-feu le bloque depuis l’extérieur. C’est normal pour une base de données. N’ajoutez une règle que si vous devez l’atteindre depuis l’extérieur.} other {Ils tournent sur ce serveur, mais le pare-feu les bloque depuis l’extérieur. C’est normal pour une base de données. N’ajoutez une règle que si vous devez en atteindre un depuis l’extérieur.}}"
+      "privateBody": "{count, plural, one {Tourne ici, bloquée depuis l’extérieur — normal pour une base de données. N’ajoutez une règle que pour un accès extérieur.} other {Tournent ici, bloquées depuis l’extérieur — normal pour des bases de données. N’ajoutez une règle que pour un accès extérieur.}}"
     },
     "add": {
       "action": "Ajouter la règle",
@@ -2101,7 +2101,7 @@
     "noPermission": "Votre rôle n'inclut pas Pare-feu avec l'accès Gérer. Demandez à un administrateur de vous l'accorder.",
     "confirmSecure": {
       "title": "Bloquer le trafic entrant par défaut ?",
-      "description": "Seules les règles listées ci-dessous seront autorisées. SSH et les ports du panneau sont autorisés en premier, vous ne perdrez pas l'accès à ce serveur."
+      "description": "! Seules les règles ci-dessous passent\n+ SSH et les ports du panneau restent ouverts"
     },
     "unmanaged": {
       "title": "Ajoutées hors du panneau",
@@ -2203,11 +2203,11 @@
         "title": "Vérifiez avant d'enregistrer",
         "cancel": "Retour",
         "submit": "Appliquer les modifications",
-        "port": "SSH passe du port {from} au port {to}. Le pare-feu ouvre d'abord le port {to}, puis ferme le port {from}, sauf si vous avez créé vous-même la règle du port {from}.",
+        "port": "Le pare-feu ouvre d’abord {to}, puis ferme {from} — sauf si vous avez ajouté cette règle vous-même.",
         "passwordOff": "Les connexions par mot de passe cessent de fonctionner. Sans clé déjà présente sur ce serveur, vous serez bloqué.",
         "rootOff": "Root ne peut plus se connecter. Assurez-vous qu'un autre utilisateur peut le faire, avec sudo.",
         "rootPassword": "Root pourra se connecter avec un mot de passe — le compte que les attaques essaient en premier.",
-        "testFirst": "Testez les nouveaux paramètres dans un autre terminal avant de fermer celui-ci.",
+        "testFirst": "Testez dans un autre terminal avant de fermer celui-ci.",
         "enforcesAccess": "Désormais, l'interrupteur de connexion SSH de chaque utilisateur système s'applique : les utilisateurs pour qui il est désactivé ne peuvent plus se connecter en SSH (les utilisateurs sudo, si)."
       },
       "rootPasswordWarning": "Root peut se connecter avec un mot de passe actuellement. C'est le compte que les attaques automatisées essaient en premier — passez la connexion root sur « clé uniquement ».",
@@ -2233,13 +2233,13 @@
     "performance": {
       "swap": {
         "title": "Mémoire supplémentaire (swap)",
-        "description": "Disque sur lequel le serveur se replie quand il manque de mémoire. Plus lent que la mémoire réelle, mais empêche le système de tuer vos applications.",
+        "description": "Disque utilisé quand la mémoire manque. Plus lent, mais évite que vos applications soient arrêtées.",
         "none": "Ce serveur n'a pas de fichier de swap.",
         "size": "Quantité",
         "sizeHint": "1–2 GB suffit pour la plupart des serveurs. Désactivé le supprime.",
         "saved": "Swap mis à jour.",
         "confirmTitle": "Désactiver le swap ?",
-        "confirmDescription": "{used} est utilisé actuellement. Il doit tenir dans la RAM à la place, et si ce n'est pas le cas, le noyau commence à tuer des processus.",
+        "confirmDescription": "! {used} utilisés doivent tenir en RAM\n! Sinon, des processus sont tués",
         "confirmCancel": "Conserver le swap",
         "confirmSubmit": "Désactiver le swap",
         "current": "Maintenant",
@@ -2281,7 +2281,7 @@
         "passwordLocked": "Cette installation ne peut pas modifier le mot de passe Redis — le panneau ne peut pas mettre à jour son propre fichier de configuration.",
         "removePassword": "Retirer le mot de passe",
         "removeTitle": "Supprimer le mot de passe Redis ?",
-        "removeDescription": "Redis acceptera les connexions sans mot de passe. Ne le faites que s'il n'est pas joignable depuis l'extérieur de ce serveur.",
+        "removeDescription": "! Redis accepte les connexions sans mot de passe\n- Seulement s’il n’est pas joignable de l’extérieur",
         "removeCancel": "Le conserver",
         "removeSubmit": "Retirer le mot de passe",
         "removed": "Mot de passe Redis supprimé.",
@@ -2345,7 +2345,7 @@
         "runFailedAt": "La dernière mise à jour manuelle a échoué {when}",
         "runRebootRequired": "Un correctif installé nécessite un redémarrage pour prendre effet.",
         "runConfirmTitle": "Installer les mises à jour de sécurité maintenant ?",
-        "runConfirmBody": "Installe uniquement les mises à jour de sécurité déjà en attente — les mêmes que celles que l'automatisation installerait. Des services peuvent être redémarrés, et un redémarrage complet du serveur peut devenir nécessaire. Le panneau lui-même peut être brièvement inaccessible.",
+        "runConfirmBody": "! Des services peuvent redémarrer\n- Le serveur peut devoir redémarrer",
         "runConfirmCancel": "Annuler",
         "runConfirmSubmit": "Installer maintenant",
         "runReasons": {
@@ -2370,8 +2370,8 @@
         "inMinutes": "{minutes, plural, one {Dans 1 minute} other {Dans # minutes}}",
         "action": "Redémarrer le serveur",
         "confirmTitle": "Redémarrer ce serveur ?",
-        "confirmNow": "Toutes les applications, bases de données et services de cette machine s'arrêtent maintenant et reviennent une fois le démarrage terminé. Le panneau est inaccessible pendant ce temps.",
-        "confirmDelayed": "{minutes, plural, one {Le serveur redémarre dans 1 minute.} other {Le serveur redémarre dans # minutes.}} Toutes les applications, bases de données et services qu'il héberge s'arrêtent jusqu'à son retour.",
+        "confirmNow": "! Tout ce serveur s’arrête maintenant\n! Le panneau est injoignable jusqu’à son retour",
+        "confirmDelayed": "{minutes, plural, one {! Redémarrage dans 1 minute} other {! Redémarrage dans # minutes}}\n! Tout s’arrête jusqu’à son retour",
         "confirmCancel": "Annuler",
         "confirmSubmit": "Redémarrer",
         "scheduled": "{minutes, plural, one {Redémarrage planifié dans 1 minute.} other {Redémarrage planifié dans # minutes.}}",
@@ -2479,7 +2479,7 @@
       "removing": "Suppression de PHP {version} — cela prend quelques minutes.",
       "removeFailed": "Cette version n'a pas pu être retirée.",
       "confirmRemoveTitle": "Supprimer PHP {version} ?",
-      "confirmRemoveBody": "Ses extensions et réglages sont supprimés avec. Vous pourrez la réinstaller plus tard.",
+      "confirmRemoveBody": "- Ses extensions et réglages partent avec elle\n+ Vous pourrez la réinstaller",
       "confirmCancel": "Annuler",
       "statusFailed": "Échec de l'installation",
       "statusInstalling": "Installation",
@@ -2692,7 +2692,7 @@
       "external": "Installé en dehors du panneau (par une version antérieure ou un paquet système). Il est supprimé en même temps que PHP {version}.",
       "loadFailed": "L'état du ionCube Loader n'a pas pu être lu.",
       "removeConfirmTitle": "Supprimer le ionCube Loader ?",
-      "removeConfirmBody": "Toute application sous PHP {version} qui exécute un logiciel chiffré cessera de fonctionner tant qu'elle ne sera pas réinstallée.",
+      "removeConfirmBody": "Les logiciels chiffrés sur PHP {version} cessent de fonctionner.",
       "onShort": "Activé",
       "offShort": "Désactivé",
       "unavailableShort": "Indisponible",
@@ -2708,7 +2708,7 @@
     },
     "unavailable": {
       "title": "PHP n’est pas géré sur ce serveur",
-      "body": "Ce serveur héberge des conteneurs : il ne sert aucun site PHP et n’a aucune version de PHP à gérer. PHP reste installé pour le panneau lui-même, et son service peut être redémarré depuis Services."
+      "body": "Ce serveur exécute des conteneurs : il n’y a ici ni sites ni versions PHP à gérer."
     },
     "common": {
       "title": "Paramètres courants",
@@ -2769,7 +2769,7 @@
       "removed": "Node.js {version} supprimée.",
       "removeFailed": "Cette version n'a pas pu être retirée.",
       "confirmRemoveTitle": "Supprimer Node.js {version} ?",
-      "confirmRemoveBody": "Tout ce qui a été installé pour cette version sera supprimé avec. Vous pourrez la réinstaller plus tard.",
+      "confirmRemoveBody": "- Tout ce qui est installé pour elle part aussi\n+ Vous pourrez la réinstaller",
       "confirmCancel": "Annuler",
       "moreCount": "+{count} de plus",
       "statusFailed": "Échec de l'installation",
@@ -2878,7 +2878,7 @@
       "submit": "Nettoyer",
       "working": "En cours — cela peut prendre une minute sur un serveur chargé.",
       "total": "Total",
-      "riskyWarning": "Vérifiez avant de continuer : {items}. Ils ne sont pas marqués comme pouvant être supprimés sans surveillance."
+      "riskyWarning": "Vérifiez d’abord : {items}. Ils ne sont pas marqués comme sûrs à supprimer."
     },
     "clean": {
       "freed": "{size} libérés. Le disque est maintenant rempli à {percent}%.",
@@ -2950,7 +2950,7 @@
       "scheduleDeleteAllHint": "Tout supprimer vide tous les journaux. Envisagez de ne l'exécuter que lorsque l'utilisation du disque dépasse {percent} %.",
       "useThreshold": "Utiliser {percent} %",
       "nothingAtChoice": "Rien à nettoyer avec ce choix. Un choix plus court peut libérer davantage.",
-      "deleteAllItems": "Tout le contenu de {items} est supprimé, y compris celui d'aujourd'hui. Action irréversible.",
+      "deleteAllItems": "Tout dans {items} est supprimé, même celui d’aujourd’hui. Irréversible.",
       "deleteAllSiteLogs": "Les applications perdent leur historique de visites et d'erreurs.",
       "scheduleLegacy": "Enregistré avant l'existence de ce choix : jusqu'à l'enregistrement, il conserve 7 jours du journal et des fichiers temporaires et supprime tout le reste."
     }
@@ -2959,7 +2959,7 @@
     "message": "Ce serveur doit redémarrer pour finir d'appliquer une mise à jour installée.",
     "action": "Redémarrer maintenant",
     "confirmTitle": "Redémarrer ce serveur maintenant ?",
-    "confirmDescription": "Toutes les applications hébergées sont inaccessibles jusqu'à son retour, généralement moins d'une minute.",
+    "confirmDescription": "! Toutes les applications sont injoignables environ une minute\n! Attendez la fin des installations et déploiements en cours",
     "confirmCancel": "Annuler",
     "confirmSubmit": "Redémarrer le serveur",
     "failed": "Impossible de lancer le redémarrage.",
@@ -3049,7 +3049,7 @@
       "alreadyInstalled": "Déjà installé sur ce serveur.",
       "notInstallable": "Doit être installé manuellement — il n'est pas dans la liste des paquets du serveur.",
       "sqlConflict": "Impossible à ajouter tant que {other} est installé. Un seul des deux peut tourner sur ce serveur.",
-      "oneSqlOnly": "Vous pouvez avoir MySQL ou MariaDB, mais pas les deux — ils utilisent le même port, et installer le second supprime le premier ainsi que le serveur qui héberge ses bases. Choisissez bien.",
+      "oneSqlOnly": "MySQL et MariaDB ne peuvent pas être installés ensemble — installer le second supprime le premier et ses bases. Choisissez bien.",
       "takesTime": "L'installation se fait en arrière-plan. Vous pouvez quitter cette page.",
       "hint": {
         "mysql": "Très utilisé. Un bon choix si la documentation de votre application indique MySQL.",
@@ -3134,7 +3134,7 @@
         "charsetHint": "Les caractères que la base de données peut stocker. UTF8 prend en charge toutes les langues et les emoji — choisissez-le, sauf si quelque chose exige autre chose.",
         "collationHint": "Les règles linguistiques utilisées pour trier et comparer le texte. Cela découle de l'encodage."
       },
-      "accessHint": "Les machines depuis lesquelles cet utilisateur peut se connecter. Seul ce serveur est la réponse la plus sûre, et la bonne pour une application hébergée ici. Évitez « n’importe où » sauf si vous avez vraiment besoin d’un accès distant.",
+      "accessHint": "D’où cet utilisateur peut se connecter. « Ce serveur uniquement » est le plus sûr et convient aux applications hébergées ici.",
       "engineHint": "Le logiciel de base de données sur lequel celle-ci s'exécute. Il ne peut pas être modifié ensuite — déplacer une base de données vers un autre moteur implique de la recréer."
     },
     "access": {
@@ -3173,8 +3173,8 @@
     "delete": {
       "action": "Supprimer",
       "title": "Supprimer {name} ?",
-      "description": "Ceci supprime définitivement la base et tout ce qu'elle contient. C'est irréversible.",
-      "descriptionWithUsers": "{count, plural, one {Ceci supprime définitivement la base, tout ce qu'elle contient et le # utilisateur qui s'y connecte.} other {Ceci supprime définitivement la base, tout ce qu'elle contient et les # utilisateurs qui s'y connectent.}} C'est irréversible.",
+      "description": "! La base de données et ses données sont supprimées\n! Irréversible",
+      "descriptionWithUsers": "{count, plural, one {! La base, ses données et # utilisateur sont supprimés} other {! La base, ses données et # utilisateurs sont supprimés}}\n! Irréversible",
       "submit": "Supprimer la base",
       "deleting": "Suppression…",
       "deleted": "{name} supprimée.",
@@ -3186,7 +3186,7 @@
       "copyName": "Copier le nom de la base",
       "usedBy": "{application} utilise cette base et cessera de fonctionner une fois qu'elle sera supprimée.",
       "usedByUnknown": "Une application utilise cette base et cessera de fonctionner une fois qu'elle sera supprimée.",
-      "backupsKept": "Ses sauvegardes sont conservées. Vous les trouverez dans Sauvegardes → Archivée, où vous pouvez les télécharger ou les restaurer dans une autre base de données."
+      "backupsKept": "Ses sauvegardes sont conservées dans Sauvegardes → Archivée."
     },
     "adopt": {
       "title": "{count, plural, one {# base de données de ce serveur n'est pas encore dans le panneau} other {# bases de données de ce serveur ne sont pas encore dans le panneau}}",
@@ -3314,7 +3314,7 @@
       "passwordChanged": "Mot de passe modifié pour {username}.",
       "newConnectionString": "Nouvelle chaîne de connexion",
       "deleteTitle": "Retirer {username} ?",
-      "deleteDescription": "{username} ne pourra plus se connecter à {name}. La base de données et ses données ne sont pas touchées.",
+      "deleteDescription": "! {username} ne peut plus se connecter à {name}\n+ La base et ses données restent",
       "deleteSubmit": "Retirer l'utilisateur",
       "deleting": "Suppression…",
       "deleted": "{username} retiré.",
@@ -3330,7 +3330,7 @@
       "addFailed": "L'utilisateur n'a pas pu être ajouté.",
       "passwordFailed": "Le mot de passe n'a pas pu être modifié.",
       "saveFailed": "L'utilisateur n'a pas pu être enregistré.",
-      "remotePasswordWarning": "Cet utilisateur a été trouvé sur le serveur, le panneau ne connaît donc pas son mot de passe. L'accès depuis une adresse demande un nouveau mot de passe, qui remplace l'actuel : mettez à jour chaque application qui utilise cet utilisateur.",
+      "remotePasswordWarning": "Le panneau ne connaît pas le mot de passe de cet utilisateur : autoriser une adresse en demande un nouveau. Mettez ensuite à jour chaque application qui l’utilise.",
       "newPasswordForRemote": "Nouveau mot de passe (requis pour l'accès depuis une adresse)"
     },
     "detail": {
@@ -3353,7 +3353,7 @@
       "deleted": "Export supprimé.",
       "deleteFailed": "L'export n'a pas pu être supprimé.",
       "deleteTitle": "Supprimer cet export ?",
-      "deleteDescription": "Le fichier est supprimé de ce serveur. Votre base de données n'est pas touchée, et toute copie déjà téléchargée n'est pas touchée non plus.",
+      "deleteDescription": "Votre base de données n’est pas touchée.",
       "deleteSubmit": "Supprimer l'export",
       "deleting": "Suppression…",
       "cancel": "Annuler",
@@ -3368,7 +3368,7 @@
       "sameDiskWarning": "Ces fichiers sont conservés sur ce serveur, à côté de la base de données. Téléchargez une copie ailleurs — un fichier sur le même disque ne survivra pas à une défaillance du disque.",
       "starting": "Démarrage…",
       "confirmTitle": "Exporter {name} ?",
-      "confirmDescription": "Cette base de données fait {size}. Le fichier est écrit sur le disque de ce serveur et peut prendre plusieurs minutes.",
+      "confirmDescription": "- {size} sont écrits sur le disque de ce serveur\n- Peut prendre plusieurs minutes",
       "freeSpace": "{free} libres sur ce serveur.",
       "inProgress": "Exportation…",
       "diskUsed": "{count, plural, one {# export conservé} other {# exports conservés}} — {size}. Rien ne les supprime pour vous.",
@@ -3391,13 +3391,13 @@
       },
       "noPermission": "Votre rôle n'inclut pas Bases de données avec l'accès Gérer. Demandez à un administrateur de vous l'accorder.",
       "engineDown": "{engine} n'est pas en cours d'exécution, donc rien ne peut être importé.",
-      "noAccount": "Un import se connecte avec l'un des utilisateurs de cette base de données, et aucun n'est encore utilisable. Ajoutez un utilisateur qui se connecte depuis ce serveur, ou définissez un nouveau mot de passe pour un utilisateur existant.",
+      "noAccount": "Un import a besoin d’un utilisateur de base qui se connecte depuis ce serveur. Ajoutez-en un, ou définissez un nouveau mot de passe pour un utilisateur existant.",
       "openUsers": "Ouvrir Utilisateurs",
       "busy": "Une importation est déjà en cours.",
       "confirmTitle": "Remplacer tout le contenu de {name} ?",
       "confirmDescription": "Tout le contenu de cette base de données est remplacé par ce fichier :",
-      "confirmSafety": "Une sauvegarde est faite d'abord, puis rétablie automatiquement si l'importation échoue.",
-      "mismatch": "Ce fichier ressemble à un dump {fileEngine}, mais cette base de données est {engine}. L'importation échouera très probablement.",
+      "confirmSafety": "Faite avant, et remise en place si l’import échoue.",
+      "mismatch": "Cela ressemble à un dump {fileEngine}, mais cette base est {engine}. Cela échouera très probablement.",
       "confirmLabel": "Remplacer la base de données",
       "cancel": "Annuler",
       "steps": {
@@ -3437,7 +3437,7 @@
       "backupNote": "Une importation avec sauvegarde la conserve dans Exports, sous le nom « Sauvegarde automatique avant importation ». Rien ne les supprime : retirez-y les anciennes pour libérer de l'espace disque.",
       "backupDownload": "Télécharger la sauvegarde faite avant cette importation",
       "safetyCopy": "Faire d'abord une sauvegarde (recommandé)",
-      "noSafetyCopyWarning": "Sans sauvegarde, une importation qui échoue ne peut pas être annulée. La base de données peut rester vide ou à moitié chargée.",
+      "noSafetyCopyWarning": "Sans elle, un import raté est irréversible — la base peut rester vide.",
       "withCopy": "Avec sauvegarde",
       "withoutCopy": "Sans sauvegarde"
     },
@@ -3473,7 +3473,7 @@
       "killed": "Requête arrêtée.",
       "killFailed": "La requête n'a pas pu être arrêtée.",
       "killTitle": "Arrêter cette requête ?",
-      "killDescription": "La requête est annulée et son client reçoit une erreur. La base de données elle-même continue de tourner.",
+      "killDescription": "! La requête est annulée\n+ La base de données continue de tourner",
       "cancel": "Annuler",
       "noPermission": "Votre rôle n'inclut pas Bases de données avec l'accès Gérer. Demandez à un administrateur de vous l'accorder.",
       "noEngine": {
@@ -3634,7 +3634,7 @@
       "title": "Redémarrer le serveur de bases de données ?",
       "cancel": "Annuler",
       "confirm": "Redémarrer et continuer",
-      "description": "Le serveur de bases de données doit redémarrer pour accepter des connexions depuis d'autres adresses. Les applications qui l'utilisent perdent leur connexion un instant.",
+      "description": "! Le serveur de bases de données redémarre\n- Les applications perdent la connexion un instant",
       "working": "Redémarrage…"
     },
     "backToList": "Retour aux bases de données",
@@ -3673,7 +3673,7 @@
       "close": "Fermer l'accès distant",
       "openedByServer": "{name} accepte des connexions depuis d'autres adresses à cause des réglages propres du serveur. Le panneau n'y touche pas.",
       "confirmTitle": "Fermer l'accès distant à {name} ?",
-      "confirmBody": "{name} redémarre, donc les applications qui l'utilisent perdent leur connexion un instant. Ensuite, seul ce serveur peut s'y connecter.",
+      "confirmBody": "! {name} redémarre — les applications perdent la connexion un instant\n+ Ensuite, seul ce serveur peut se connecter",
       "confirm": "Redémarrer et fermer",
       "closing": "Fermeture…",
       "closed": "{name} n'accepte plus que les connexions de ce serveur.",
@@ -3758,7 +3758,7 @@
       "subtitle": "Collez un jeton. {brand} lit vos dépôts et vos branches et ajoute le webhook de déploiement — il n'envoie jamais de code.",
       "scopeHint_github": "Cochez les portées <scope>repo</scope> et <scope>admin:repo_hook</scope>. La seconde permet au panneau d'ajouter lui-même le webhook de déploiement à votre dépôt.",
       "scopeHint_gitlab": "Cochez <scope>api</scope> et <scope>read_repository</scope>, et choisissez <option>Jeton hérité</option>.",
-      "scopeHint_bitbucket": "Cochez <scope>read:repository:bitbucket</scope>, <scope>read:webhook:bitbucket</scope>, <scope>write:webhook:bitbucket</scope> et <scope>delete:webhook:bitbucket</scope>. Celles du webhook permettent au panneau d'ajouter lui-même le webhook de déploiement, et de le retirer quand vous désactivez le déploiement au push.",
+      "scopeHint_bitbucket": "Cochez <scope>read:repository:bitbucket</scope>, <scope>read:webhook:bitbucket</scope>, <scope>write:webhook:bitbucket</scope> et <scope>delete:webhook:bitbucket</scope>. Ceux de webhook permettent au panneau d’ajouter et de retirer le webhook de déploiement.",
       "nameLabel": "Nom",
       "namePlaceholder": "Compte {provider}",
       "nameHelp": "Un nom pour vous. C'est ainsi qu'apparaît ce compte quand vous créez une application.",
@@ -3782,7 +3782,7 @@
         "gitlab_host": "Uniquement pour un GitLab auto-hébergé. Laissez vide pour gitlab.com. Utilisez l'adresse à laquelle vous vous connectez, comme https://gitlab.example.com — pas l'adresse d'un projet.",
         "bitbucket_workspace": "L'identifiant d'espace de travail depuis votre adresse Bitbucket : bitbucket.org/identifiant-espace/depot."
       },
-      "scopeNote_gitlab": "<strong>Pourquoi api ?</strong> C'est la seule permission GitLab qui permet au panneau d'ajouter le webhook de déploiement pour vous. Elle donne aussi un accès complet à votre compte GitLab : créez ce jeton uniquement pour le panneau, avec une date d'expiration. Vous préférez moins d'accès ? Cochez plutôt <scope>read_repository</scope> et <scope>read_api</scope> et ajoutez le webhook vous-même.",
+      "scopeNote_gitlab": "<strong>Pourquoi api ?</strong> C’est la seule permission GitLab qui permet au panneau d’ajouter le webhook de déploiement, mais elle donne un accès complet au compte — créez ce jeton pour le panneau seulement, avec une date d’expiration. Ou cochez <scope>read_repository</scope> et <scope>read_api</scope> et ajoutez le webhook vous-même.",
       "failed": "Impossible de connecter le compte.",
       "alreadyConnected": "Ce compte git est déjà connecté sous le nom « {label} »."
     },
@@ -3819,8 +3819,8 @@
     },
     "disconnect": {
       "title": "Déconnecter {label} ?",
-      "description": "Si une application se déploie depuis ce compte, elle ne pourra plus récupérer le code. L'application elle-même ne sera pas supprimée.",
-      "stillValid": "Cela retire le token de {brand}. Il reste valide sur {provider} jusqu'à ce que vous le supprimiez là-bas.",
+      "description": "! Les applications qui déploient depuis ce compte ne récupèrent plus le code\n+ Les applications restent",
+      "stillValid": "Le jeton reste valide sur {provider} jusqu’à ce que vous l’y supprimiez.",
       "revokeLink": "Gérer vos tokens {provider}",
       "cancel": "Annuler",
       "submit": "Déconnecter",
@@ -3845,7 +3845,7 @@
       },
       "clear": {
         "title": "Vider {label} ?",
-        "body": "Vide le fichier sur le serveur. Tout ce qui a été enregistré jusqu'ici est perdu et irrécupérable — le journal continue d'enregistrer à partir de maintenant.",
+        "body": "! Tout ce qui a été enregistré est perdu\n+ Continue d’enregistrer ensuite",
         "cancel": "Annuler",
         "submit": "Vider le journal",
         "done": "{label} vidé.",
@@ -3906,7 +3906,7 @@
         "restart": "Redémarrer l'application après la restauration",
         "done": "Environnement restauré.",
         "failed": "Impossible de restaurer la sauvegarde.",
-        "restartHint": "Redémarre l'application pour que les paramètres restaurés s’appliquent tout de suite. Sans cela, ils s’appliqueront au prochain redémarrage."
+        "restartHint": "Sans redémarrage, ils s’appliquent au prochain redémarrage."
       },
       "history": {
         "title": "Historique des modifications",
@@ -3958,13 +3958,13 @@
       "tooLarge": "Le fichier ne peut pas dépasser 256 Ko. Supprimez du contenu pour pouvoir l'enregistrer.",
       "guarded": {
         "title": "Modifier des réglages gérés par le panneau ?",
-        "description": "Vous avez modifié ou supprimé {keys}. Le panneau les a configurés et l'application en dépend : une nouvelle clé de chiffrement rend illisibles tous les identifiants enregistrés, et un autre port ou dossier ne correspond plus au service que le panneau exécute.",
+        "description": "! Vous avez modifié {keys}, configurés par le panneau\n! Les identifiants enregistrés ou le service peuvent casser",
         "cancel": "Continuer à modifier",
         "confirm": "Enregistrer quand même"
       },
       "preflight": {
         "title": "Enregistrer malgré ces avertissements ?",
-        "description": "Rien n'a encore été enregistré. Ces points peuvent empêcher l'application de démarrer avec ce fichier.",
+        "description": "+ Rien n’est encore enregistré\n! Cela peut empêcher l’application de démarrer",
         "cancel": "Continuer à modifier",
         "confirm": "Enregistrer quand même"
       }
@@ -3988,7 +3988,7 @@
       "relink": {
         "action": "Reconnecter",
         "title": "Reconnecter cette application à un compte Git",
-        "description": "Le dépôt et la branche restent inchangés — {repository}. Le compte choisi ici est vérifié par rapport à celui-ci avant tout enregistrement.",
+        "description": "+ Dépôt et branche restent : {repository}\n- Le compte est vérifié d’abord",
         "choose": "Choisir un compte",
         "cancel": "Annuler",
         "submit": "Reconnecter",
@@ -4274,12 +4274,12 @@
     },
     "delete": {
       "title": "Supprimer {name} ?",
-      "description": "La configuration de l'application est supprimée et {domain} cesse d'être servi. Ceci est irréversible.",
+      "description": "! {domain} n’est plus servi\n! Irréversible",
       "removeFiles": "Supprimer aussi les fichiers et sauvegardes de l'application",
-      "removeFilesOn": "Le répertoire de l'application, ainsi que toutes ses sauvegardes — y compris les archives dans votre stockage — sont supprimés.",
-      "removeFilesOff": "Les fichiers restent sur le serveur. Ses sauvegardes passent dans Sauvegardes → Archivée, où vous pouvez les télécharger ou les supprimer.",
-      "filesKept": "Ses fichiers ne sont pas supprimés : sans l'utilisateur système, le panneau ne sait pas où ils se trouvent. Ils restent sur le serveur.",
-      "systemUserStays": "L'utilisateur système {username} n'est pas supprimé. Si aucune autre application ne l'utilise, vous pouvez le supprimer dans Utilisateurs système.",
+      "removeFilesOn": "Son dossier et chaque sauvegarde, y compris les archives de votre stockage, sont supprimés.",
+      "removeFilesOff": "Les fichiers restent. Les sauvegardes passent dans Sauvegardes → Archivée.",
+      "filesKept": "Ses fichiers restent sur le serveur — sans l’utilisateur système, le panneau ne les trouve pas.",
+      "systemUserStays": "{username} reste. Supprimez-le dans Utilisateurs système s’il n’est plus utilisé.",
       "cronjobsGo": "{count, plural, one {La tâche cron {names} de cette application est également supprimée.} other {Les # tâches cron de cette application sont également supprimées : {names}.}}",
       "submit": "Supprimer l'application",
       "deleting": "Suppression…",
@@ -4290,17 +4290,17 @@
       "copyDomain": "Copier le domaine",
       "removeDatabases": "{count, plural, one {Supprimer aussi la base de données de cette application} other {Supprimer aussi les # bases de données de cette application}}",
       "removeDatabasesOn": "{count, plural, one {{databases} sera supprimée du serveur, ainsi que les utilisateurs qui s'y connectent.} other {{databases} seront supprimées du serveur, ainsi que les utilisateurs qui s'y connectent.}}",
-      "removeDatabasesOff": "{count, plural, one {{databases} reste sur le serveur, sans lien avec aucune application. Supprimez-la depuis Bases de données si vous n'en avez plus besoin.} other {{databases} restent sur le serveur, sans lien avec aucune application. Supprimez-les depuis Bases de données si vous n'en avez plus besoin.}}",
+      "removeDatabasesOff": "{count, plural, one {{databases} reste sur le serveur, sans lien. Supprimez-la dans Bases de données si vous n’en avez pas besoin.} other {{databases} restent sur le serveur, sans lien. Supprimez-les dans Bases de données si vous n’en avez pas besoin.}}",
       "databasesFailed": "L'application a été supprimée, mais {databases} n'ont pas pu être retirées.",
       "goToDatabases": "Ouvrir Bases de données",
-      "removeFilesHint": "Désactivé, l'application est retirée du panneau mais ses fichiers restent sur le serveur. Activé, les fichiers et ses sauvegardes sont supprimés et ne peuvent pas être récupérés.",
+      "removeFilesHint": "Désactivé : les fichiers restent. Activé : fichiers et sauvegardes sont supprimés définitivement.",
       "removeDocker": "Supprimer aussi le réseau et les volumes Docker de cette application ({count})",
       "removeDockerOn": "{names} sera supprimé. Ce qu'une autre application utilise encore est conservé — le serveur le vérifie au moment de la suppression, pas maintenant.",
       "removeDockerOff": "{names} reste sur le serveur. Ses données sont conservées et vous pourrez les supprimer plus tard depuis la page Docker.",
       "removeDockerImages": "Supprimer aussi ses images Docker",
       "removeDockerImagesHint": "Seules les images qu'aucune autre application n'utilise sont supprimées. Elles sont retéléchargées si besoin.",
       "removeSystemUser": "Supprimer aussi l'utilisateur système {username}",
-      "removeSystemUserOn": "Il n'est supprimé que si aucune autre application ne l'utilise et que personne n'est connecté avec. Vous serez prévenu s'il est conservé.",
+      "removeSystemUserOn": "Seulement si aucune autre app ne l’utilise et que personne n’est connecté.",
       "systemUserShared": "{username} est aussi utilisé par {count, plural, one {# autre application} other {# autres applications}}, il est donc conservé."
     },
     "systemUserMissing": {
@@ -4339,7 +4339,7 @@
       "alreadyRunning": "Le processus est déjà en cours d'exécution.",
       "notRunning": "Le processus n'est pas en cours d'exécution.",
       "stopTitle": "Arrêter {name} ?",
-      "stopBody": "L'application est hors ligne jusqu'à son redémarrage, et les visiteurs voient une page d'erreur en attendant.",
+      "stopBody": "L’application est hors ligne jusqu’à ce que vous la démarriez.",
       "stopping": "Arrêt…",
       "cancel": "Annuler",
       "supervisorPm2": "PM2 (de l'ancien panneau)",
@@ -4349,7 +4349,7 @@
       "convert": {
         "action": "Passer au nouveau gestionnaire de processus",
         "title": "Passer « {name} » au nouveau gestionnaire de processus ?",
-        "description": "Cette application tourne encore avec le PM2 de l'ancien panneau. Le changement la redémarre.",
+        "description": "! Elle redémarre — de retour en quelques secondes\n+ Remise sous PM2 si elle ne répond pas",
         "restarts": "L’application redémarre. Elle est généralement de retour en quelques secondes.",
         "rollback": "Si elle ne répond plus ensuite, nous la remettons aussitôt sous PM2 : un échec laisse donc votre application en ligne.",
         "gains": "L'application obtient sa propre limite de mémoire, des chiffres d'utilisation exacts et ses journaux à côté de ses fichiers.",
@@ -4407,8 +4407,8 @@
         "dnsNoteIp": "Après l'ajout, pointez un enregistrement A pour ce nom vers votre serveur :",
         "dnsNote": "Après l'ajout, pointez un enregistrement A pour ce nom vers votre serveur afin que le HTTPS puisse être émis.",
         "dnsNoteSecured": "Après l'ajout, faites pointer un enregistrement A de ce nom vers votre serveur.",
-        "certNotice": "Le certificat {current} de cette application ne couvrira pas le nouveau nom tant que vous ne l'aurez pas réémis. D'ici là, les visiteurs de ce nom obtiennent un avertissement de certificat au lieu de votre application.",
-        "certUploadedNotice": "Cette application utilise un certificat importé, que ce panneau ne peut pas réémettre. Tant que vous n'en importez pas un couvrant le nouveau nom — ou ne passez pas à Let's Encrypt — ses visiteurs obtiennent un avertissement de certificat au lieu de votre application.",
+        "certNotice": "Le certificat {current} ne couvrira ce nom qu’après sa réémission. D’ici là, les visiteurs verront un avertissement de certificat.",
+        "certUploadedNotice": "Le certificat importé ne peut pas être réémis ici. Importez-en un qui couvre ce nom ou passez à Let’s Encrypt — d’ici là, les visiteurs verront un avertissement de certificat.",
         "certNoticeForceHttps": "Forcer HTTPS est activé : les visiteurs sont envoyés directement vers cet avertissement, sans moyen de le contourner.",
         "redirectStatusOption": {
           "301": "301 — Permanent",
@@ -4442,13 +4442,13 @@
         "body": "Ceci devient l'adresse canonique de l'application.",
         "nowLabel": "Actuel",
         "afterLabel": "Après",
-        "keepsServing": "{domain} reste attaché en tant qu'alias et continue de servir cette application.",
-        "updatesAddress": "L'adresse enregistrée dans l'application est mise à jour vers {domain}.",
-        "notOnCertificate": "Le certificat SSL ne couvre pas {domain}. Les visiteurs dirigés vers la nouvelle adresse verront un avertissement de sécurité jusqu’à ce que vous le réémettiez."
+        "keepsServing": "{domain} reste en alias.",
+        "updatesAddress": "L’adresse de l’application devient {domain}.",
+        "notOnCertificate": "Le certificat ne couvre pas {domain} — les visiteurs voient un avertissement jusqu’à sa réémission."
       },
       "removeConfirm": {
         "title": "Retirer {domain} ?",
-        "body": "L'application ne répondra plus sur ce nom. Ceci est irréversible.",
+        "body": "! L’application ne répond plus sur ce nom\n! Irréversible",
         "onCertificate": "Le certificat SSL couvre ce nom. Tant que vous ne l’aurez pas réémis, il cessera de se renouveler automatiquement — y compris pour tous les autres noms qu’il porte."
       },
       "toast": {
@@ -4479,7 +4479,7 @@
         "issuingStuck": "Toujours là après quelques minutes ? Supprimez-le et réessayez.",
         "failed": "Le certificat n'a pas pu être émis",
         "reference": "Référence : {reference}",
-        "rateLimited": "Let's Encrypt a limité le débit pour ce domaine. Attendez environ une semaine avant de réessayer avec Let's Encrypt. En attendant, un certificat auto-signé ou téléversé fonctionne toujours.",
+        "rateLimited": "Let’s Encrypt a limité ce domaine. Réessayez dans une semaine environ, ou utilisez d’ici là un certificat auto-signé ou importé.",
         "reissue": "Réémettre",
         "remove": "Retirer le certificat",
         "active": "HTTPS est actif",
@@ -4491,7 +4491,7 @@
         "coverageGap": "Tant que tous les noms ne correspondent pas, ce certificat cessera de se renouveler automatiquement — y compris pour ceux qui vont bien. Réémettez-le pour les remettre en accord.",
         "coverageGapManual": "Les visiteurs d’un nom absent de ce certificat reçoivent un avertissement de certificat. Réémettez-le pour le couvrir.",
         "expired": "Ce certificat a expiré.",
-        "expiredForcedHttps": "Tous les visiteurs sont redirigés vers HTTPS, et le certificat qu’ils trouvent a expiré — personne ne peut donc accéder à cette application. Désactivez la redirection pour repasser en HTTP simple le temps de régler le certificat.",
+        "expiredForcedHttps": "Le certificat a expiré et tous les visiteurs sont forcés en HTTPS : personne ne peut atteindre l’application. Désactivez la redirection jusqu’à ce que le certificat soit réparé.",
         "turnOffForceHttps": "Désactiver la redirection HTTPS",
         "expiredTitle": "HTTPS ne fonctionne pas",
         "expiresRenew": "Renouvellement automatique · expire {when} ({days} jours)",
@@ -4503,7 +4503,7 @@
         "forceHttpsFailed": "Impossible de modifier la redirection HTTPS.",
         "deleteFailed": "Impossible de retirer le certificat.",
         "removeTitle": "Retirer le certificat ?",
-        "removeBody": "L'application repassera en HTTP simple et le renouvellement automatique s'arrêtera. Ceci est irréversible.",
+        "removeBody": "! Retour au HTTP non chiffré\n! Irréversible",
         "issueTitle": "Configurer le SSL",
         "issueSubtitle": "Sécurisez cette application en HTTPS.",
         "method": "Méthode",
@@ -4642,7 +4642,7 @@
         "rotate": "Rotation du secret",
         "rotating": "Rotation…",
         "rotateConfirmTitle": "Rotation du secret du webhook ?",
-        "rotateConfirmBody": "Un nouveau secret est généré et l'ancien cesse de fonctionner. Le déploiement automatique est en pause jusqu'à ce que vous mettiez à jour le secret dans votre fournisseur Git.",
+        "rotateConfirmBody": "! Le secret actuel cesse de fonctionner\n! Le déploiement auto est en pause jusqu’à la mise à jour chez votre fournisseur Git",
         "rotated": "Secret roté.",
         "saved": "Déploiement sur push mis à jour.",
         "disabledDone": "Déploiement sur push désactivé.",
@@ -4666,7 +4666,7 @@
         "disabledBodyNamed": "L’activer ajoute un webhook à votre dépôt {provider}. Si le panneau ne peut pas l’ajouter pour vous, vous obtiendrez une URL et un secret à coller.",
         "added": "Webhook ajouté au dépôt",
         "addedBody": "Le panneau l'a ajouté pour vous sur {provider} : il n'y a rien à coller. Chaque push sur {branch} est déployé automatiquement.",
-        "rotateConfirmBodyRegistered": "Un nouveau secret est généré et l'ancien cesse de fonctionner. Le panneau met à jour le webhook dans {provider} pour vous, le déploiement automatique continue donc de fonctionner.",
+        "rotateConfirmBodyRegistered": "! Le secret actuel cesse de fonctionner\n+ Le panneau met à jour {provider} pour vous",
         "tokenTooShort": "Le jeton de signature doit comporter au moins 16 caractères.",
         "secretWithheld": "Le secret n'est visible que par les personnes autorisées à déployer."
       },
@@ -4852,7 +4852,7 @@
         "save": "Enregistrer",
         "copy": "Copier le contenu",
         "discardTitle": "Abandonner les modifications non enregistrées ?",
-        "discardDescription": "Vos modifications sur ce fichier n'ont pas été enregistrées. Les fermer maintenant les perdra.",
+        "discardDescription": "Vos modifications non enregistrées seront perdues.",
         "keepEditing": "Continuer à modifier",
         "discardConfirm": "Abandonner les modifications",
         "reload": "Recharger le fichier",
@@ -4936,7 +4936,7 @@
       "delete": {
         "title": "Supprimer « {name} » ?",
         "description": "Ceci le déplace dans la corbeille. Vous pourrez le récupérer depuis là.",
-        "descriptionDir": "Le dossier et tout son contenu vont dans la corbeille. Vous pourrez les récupérer depuis là.",
+        "descriptionDir": "Va dans la corbeille — vous pouvez le récupérer.",
         "confirm": "Supprimer",
         "done": "« {name} » déplacé dans la corbeille.",
         "failed": "Impossible de supprimer cet élément.",
@@ -4951,7 +4951,7 @@
       "fixPermissions": {
         "action": "Corriger les autorisations",
         "title": "Réinitialiser les permissions des fichiers de cette application ?",
-        "description": "Réinitialise le propriétaire et les permissions de chaque fichier et dossier aux valeurs standard par défaut.",
+        "description": "Remet propriétaires et permissions aux valeurs par défaut.",
         "foldersLabel": "Dossiers",
         "filesLabel": "Fichiers",
         "protectedLabel": "Reste protégé",
@@ -5055,7 +5055,7 @@
         },
         "confirmAll": {
           "title": "Vider la corbeille ?",
-          "description": "Tout ce qui est ici est détruit sur le serveur. C'est la seule chose ici qui soit irréversible, et c'est ainsi que l'espace disque revient."
+          "description": "! Tout ce qui est ici est détruit\n! Irréversible"
         },
         "confirmBatch": {
           "title": "Supprimer définitivement {count, plural, one {# élément} other {# éléments}} ?",
@@ -5197,7 +5197,7 @@
       "confirm": {
         "stop": {
           "title": "Arrêter {name} ?",
-          "description": "Rien ne sera traité pendant qu'il est arrêté — tout ce qui est en file attendra que vous le redémarriez."
+          "description": "! Rien n’est traité tant qu’il est arrêté\n+ Les tâches en file attendent"
         }
       },
       "create": {
@@ -5238,7 +5238,7 @@
         "advanced": "Paramètres avancés",
         "directory": "Répertoire de travail",
         "directoryPlaceholder": "Par défaut, le dossier de code de l'application",
-        "directoryHint": "D'où la commande s'exécute. Laissez vide pour utiliser le dossier de code de l'application — pour la plupart des frameworks, c'est le dossier contenant le code de l'application, pas celui servi par le serveur web.",
+        "directoryHint": "Là où la commande s’exécute. Laissez vide pour le dossier de l’application (votre code, pas la racine web).",
         "stopWaitSeconds": "Délai d'arrêt (secondes)",
         "stopWaitSecondsHint": "Combien de temps lui laisser finir ce qu'il fait avant de l'arrêter de force.",
         "conflict": {
@@ -5296,7 +5296,7 @@
       "whenToUseBody": "Idéal pour la préproduction et les aperçus clients. Désactivez-le au lancement.",
       "warning": "Cela verrouille toute l'application : les moteurs de recherche et les contrôles de disponibilité sont aussi bloqués tant qu'ils n'ont pas les identifiants.",
       "unencrypted": "Cette application n’a pas de certificat SSL : le mot de passe est donc envoyé en clair. <link>Ajoutez un certificat</link> pour le protéger.",
-      "credentialsNote": "Ceci crée un identifiant de connexion dédié à cette application — distinct de votre compte {brand}. Les visiteurs verront l'invite de connexion native du navigateur, pas une page stylée.",
+      "credentialsNote": "Un identifiant dédié à cette application. Les visiteurs voient la simple invite de connexion du navigateur.",
       "disabledHint": "L'application est accessible publiquement — n'importe qui peut la consulter.",
       "unsupportedForType": "Cette application a sa propre connexion : impossible d'ajouter une protection par mot de passe par-dessus, elle deviendrait inaccessible.",
       "username": "Nom d'utilisateur",
@@ -5426,7 +5426,7 @@
       "categoryHints": {
         "query_string": "Code d'attaque caché dans la partie d'un lien après le signe ?.",
         "request_uri": "Requêtes pour des fichiers et chemins que seuls les attaquants recherchent.",
-        "user_agent": "Visiteurs qui se présentent comme des scanners et outils d'attaque connus — ainsi que les outils en ligne de commande et bibliothèques HTTP comme curl et Go : les moniteurs de disponibilité, scripts et webhooks envoyés ainsi sont bloqués aussi.",
+        "user_agent": "Outils d’attaque connus. Bloque aussi curl et les scripts, donc parfois les moniteurs de disponibilité et les webhooks.",
         "referrer": "Trafic prétendant provenir de sites de spam et de logiciels malveillants.",
         "cookie": "Cookies altérés utilisés pour faire passer du code devant votre application.",
         "method": "Façons d'envoyer une requête qu'un navigateur normal n'utilise jamais."
@@ -5434,7 +5434,7 @@
       "lastCategory": "Au moins une vérification doit rester activée. Pour arrêter toute vérification, désactivez le pare-feu.",
       "advanced": "Réglage fin",
       "exceptionsTitle": "Laisser passer",
-      "exceptionsHint": "Adresses qui échappent au pare-feu. Seul le chemin de l'adresse web est comparé. Utilisez au moins 4 caractères et un chemin précis comme /api/webhook : un mot courant désactive la protection à de nombreux endroits.",
+      "exceptionsHint": "Chemins qui contournent le pare-feu (seul le chemin de l’adresse web compte). Utilisez au moins 4 caractères et un chemin précis comme /api/webhook — un mot courant désactive largement la protection.",
       "exceptionsPlaceholder": "ex. mon-plugin-personnalise",
       "exceptionsEmpty": "Rien n'est laissé passer.",
       "blocksTitle": "Toujours bloquer",
@@ -5518,7 +5518,7 @@
         },
         "noRecipe": {
           "title": "Ce type d'application ne peut pas encore être cloné",
-          "body": "{type} stocke son adresse dans sa propre base de données, et la recette pour la réécrire en toute sécurité n'a pas encore été créée. Seul WordPress peut aujourd'hui être copié avec sa base de données."
+          "body": "{type} garde son adresse dans sa propre base de données, qu’on ne sait pas encore réécrire sans risque. Seul WordPress peut être copié avec sa base."
         },
         "sourceFailed": {
           "title": "Cette application n'a pas fini d'être configurée",
@@ -5674,11 +5674,11 @@
         "openBasedir": "Empêche PHP de lire ou écrire des fichiers hors du dossier de cette application.",
         "allowUrlFopen": "Permet à PHP de récupérer des URL distantes. Le désactiver bloque un moyen courant pour les malwares de communiquer.",
         "upload": "Augmente aussi la limite du serveur web lui-même, qui refuse les gros envois avant que PHP ne les voie. Une application configurée plus tôt le prend en compte la première fois que vous enregistrez.",
-        "version": "La version de PHP sur laquelle cette application tourne. Plus récent est plus rapide et mieux supporté, mais une application très ancienne peut ne pas fonctionner. Changez-la, puis vérifiez que l'application se charge toujours.",
+        "version": "La version de PHP de cette application. Plus récente = plus rapide, mais une très vieille application peut casser — vérifiez le site après le changement.",
         "memory": "La quantité de mémoire qu’un chargement de page peut utiliser avant que PHP n’abandonne. Augmentez-la si vous voyez « allowed memory size exhausted ».",
         "executionTime": "Le nombre de secondes pendant lesquelles PHP laisse une page s’exécuter avant de l’arrêter. Augmentez-le pour les imports et sauvegardes ; laissez-le bas pour les pages ordinaires.",
         "inputVars": "Combien de champs distincts un formulaire peut soumettre. Les grandes pages de réglages et les page builders peuvent dépasser la valeur par défaut.",
-        "disableFunctions": "Les commandes PHP que cette application n’a pas le droit d’exécuter. Les valeurs par défaut bloquent celles le plus souvent utilisées dans les attaques — n’en retirez une que si l'application en a vraiment besoin.",
+        "disableFunctions": "Fonctions PHP que cette application ne peut pas exécuter. Par défaut, on bloque celles que les attaquants utilisent le plus — n’en retirez une que si l’application en a besoin.",
         "children": "Combien de requêtes cette application peut traiter en même temps. Trop peu et les visiteurs font la queue ; trop et le serveur manque de mémoire.",
         "startServers": "Nombre de workers lancés au redémarrage de PHP. Laissez vide pour automatique.",
         "minSpare": "S’il y a moins de workers inactifs, d’autres sont lancés.",
@@ -5711,7 +5711,7 @@
         "equation": "{limit} × {workers} processus = {total} à pleine charge",
         "overDetail": "Toutes les applications réunies ont besoin de {required}, mais ce serveur a {total}. Baissez la limite de mémoire ou le nombre de processus.",
         "overSelf": "À sa limite, cette application seule pourrait utiliser {required}, plus que les {total} de ce serveur. Baissez la limite de mémoire ou le nombre de processus.",
-        "overShared": "À leurs limites, toutes les applications ensemble pourraient utiliser {required}, plus que les {total} de ce serveur. Elles l'atteignent rarement en même temps : c'est seulement un avertissement."
+        "overShared": "Toutes les applications à pleine charge pourraient utiliser {required} ; ce serveur a {total}. C’est rare — simple avertissement."
       },
       "custom": "Personnalisé",
       "seconds": "{count} s",
@@ -5797,7 +5797,7 @@
       "autoValue": "Auto · {value}",
       "cronReview": {
         "title": "Basculer aussi les tâches cron vers PHP {version} ?",
-        "description": "Cette application utilise maintenant PHP {version}, mais ces tâches cron utilisent encore une autre version. Rien n'a encore été modifié. Cochez celles à basculer.",
+        "description": "- Ces tâches cron utilisent encore une autre version de PHP\n- Cochez celles à passer en {version}",
         "fromVersion": "PHP {from} → PHP {to}",
         "fromDefault": "Version par défaut du serveur → PHP {to}. Laissez-la décochée pour qu'elle continue de suivre la version par défaut.",
         "confirm": "{count, plural, =0 {Basculer les tâches cron} one {Basculer # tâche cron} other {Basculer # tâches cron}}",
@@ -5834,7 +5834,7 @@
         "toggle": "Modifier les fichiers vous-même"
       },
       "placeholderNote": "Le nom de la jail, le chemin du journal et le filtre sont remplis pour vous. Laissez la ligne du filtre telle quelle.",
-      "placeholderLost": "{count, plural, one {{tokens} n'est plus dans le fichier — la valeur qu'il remplaçait ne sera pas insérée. C'est correct uniquement si vous l'avez remplacé volontairement.} other {{tokens} ne sont plus dans le fichier — les valeurs qu'ils remplaçaient ne seront pas insérées. C'est correct uniquement si vous les avez remplacés volontairement.}}",
+      "placeholderLost": "{count, plural, one {{tokens} n’est plus dans le fichier, sa valeur ne sera donc pas remplie. C’est correct seulement si vous l’avez retiré exprès.} other {{tokens} ne sont plus dans le fichier, leurs valeurs ne seront donc pas remplies. C’est correct seulement si vous les avez retirés exprès.}}",
       "unsavedHere": "Modifications non enregistrées dans ce fichier",
       "saveAction": "Enregistrer et recharger fail2ban",
       "saveNote": "L'enregistrement teste d'abord les fichiers. Si fail2ban les refuse, rien n'est écrit.",
@@ -5847,12 +5847,12 @@
       "testFailed": "fail2ban a refusé cette configuration.",
       "removeAction": "Retirer la protection",
       "removeTitle": "Retirer Fail2ban ?",
-      "removeBody": "Les fichiers jail et filter sont supprimés et fail2ban arrête de surveiller cette application. Toute adresse déjà bannie est libérée.",
+      "removeBody": "! La surveillance de cette application s’arrête\n- Les adresses bannies sont libérées",
       "removeConfirm": "Le retirer",
       "removed": "Fail2ban retiré.",
       "removeFailed": "Suppression impossible.",
       "createAction": "Activer Fail2ban",
-      "removeBodyDirty": "Les fichiers jail et filter sont supprimés et fail2ban arrête de surveiller cette application. Toute adresse déjà bannie est libérée — et {count, plural, one {le fichier que vous avez modifié mais pas enregistré disparaît avec eux} other {les # fichiers que vous avez modifiés mais pas enregistrés disparaissent avec eux}}.",
+      "removeBodyDirty": "! Les adresses bannies sont libérées\n! {count, plural, one {Votre modification non enregistrée est perdue} other {Vos # modifications non enregistrées sont perdues}}",
       "tooLong": "Cette configuration est trop longue. Chaque fichier doit rester sous 65 535 caractères.",
       "invalidConfig": "Cette configuration ne peut pas être enregistrée. Vérifiez que les deux fichiers sont remplis.",
       "outputShowAll": "Afficher tout ce que fail2ban a renvoyé",
@@ -5876,7 +5876,7 @@
         "unbanned": "{ip} peut de nouveau accéder à cette application.",
         "unbanFailed": "Impossible de débannir l'adresse.",
         "unbanTitle": "Débannir {ip} ?",
-        "unbanBody": "Elle pourra de nouveau accéder à cette application immédiatement. Si les échecs de connexion continuent, la prison la bannira à nouveau.",
+        "unbanBody": "- Elle peut de nouveau atteindre cette application\n+ Rebannie si elle continue d’échouer",
         "cancel": "Annuler"
       },
       "loginRule": {
@@ -5951,7 +5951,7 @@
           "database": {
             "label": "Base de données uniquement",
             "summary": "Le contenu et les réglages. Les fichiers ne sont pas modifiés.",
-            "consequence": "Tout ce qui a été écrit en production depuis la copie — commandes, commentaires, articles — est remplacé. La production a aussi besoin des mêmes extensions et thèmes que la préproduction, sinon l'application peut rester blanche."
+            "consequence": "Tout ce qui a été écrit en production depuis la copie — commandes, commentaires, articles — est remplacé. La production a besoin des mêmes extensions et thèmes que la préproduction, sinon elle peut rester blanche."
           },
           "full": {
             "label": "Fichiers et base de données",
@@ -5992,7 +5992,7 @@
           "database": {
             "label": "Base de données uniquement",
             "summary": "Contenu et réglages. Les fichiers de préproduction ne sont pas modifiés.",
-            "consequence": "Tout ce qui a été écrit en préproduction depuis sa création (articles, pages, réglages) est remplacé par la production. La préproduction a besoin des mêmes extensions et thèmes que la production, sinon elle peut s'afficher vide."
+            "consequence": "Tout ce qui a été écrit en préproduction depuis la copie (articles, pages, réglages) est remplacé. La préproduction a besoin des mêmes extensions et thèmes que la production, sinon elle peut rester blanche."
           },
           "full": {
             "label": "Fichiers et base de données",
@@ -6015,7 +6015,7 @@
       },
       "isCopy": {
         "title": "Cette application est une copie de préproduction",
-        "body": "Elle a été créée comme copie d'une autre application, elle n'a donc pas sa propre zone de préproduction. Envoyez-la en production, ou mettez-la à jour depuis la production, depuis l'application à laquelle elle appartient.",
+        "body": "C’est une copie de préproduction, elle n’a donc pas sa propre préproduction. Poussez-la ou mettez-la à jour depuis l’application d’origine.",
         "action": "Aller à l'application d'origine"
       },
       "copyAge": "Copie effectuée {age}",
@@ -6225,7 +6225,7 @@
       "cancel": "Annuler",
       "done": "{name} est maintenant utilisée par cette application.",
       "failed": "Impossible d'attacher cette base.",
-      "hint": "Décide ce que contiendront les sauvegardes de cette application. Cela ne change pas la façon dont votre application se connecte — l'application continue d'utiliser ce que sa propre configuration indique."
+      "hint": "Détermine ce que contiennent les sauvegardes de cette application. Ne change pas la façon dont elle se connecte."
     },
     "unavailableDatabase": {
       "missing": "Nécessite {engines}. Non installé sur ce serveur.",
@@ -6240,10 +6240,10 @@
       "confirm": "Mettre l'application en pause",
       "cancel": "Annuler",
       "title": "Mettre {name} en pause ?",
-      "description": "Les visiteurs verront une courte page indiquant que l'application est temporairement indisponible, jusqu'à ce que vous la réactiviez.",
+      "description": "- Les visiteurs voient une page « temporairement indisponible »\n+ Rien n’est supprimé — reprise à tout moment",
       "keeps": "Rien n'est supprimé. Les fichiers, la base, les sauvegardes, les tâches cron et les certificats restent exactement tels quels.",
       "reversible": "Vous pouvez le réactiver à tout moment depuis ce même menu.",
-      "seo": "Les moteurs de recherche sont informés que l'application est temporairement indisponible (503, réessayer dans une heure) : une courte pause n'affecte pas le référencement. Une pause de plusieurs semaines, si.",
+      "seo": "Les moteurs de recherche savent que c’est temporaire : une courte pause ne nuit pas au référencement. Des semaines, si.",
       "paused": "{name} est en pause.",
       "resumed": "{name} est de nouveau en ligne.",
       "failed": "Impossible de mettre l'application en pause.",
@@ -6349,9 +6349,9 @@
       "applied": "Cette application est désormais traitée comme {type}.",
       "failed": "Impossible de changer le type de l'application.",
       "changesLabel": "Ce qui change",
-      "changesBody": "Le panneau commencera à proposer les écrans prévus pour les applications {type}.",
+      "changesBody": "Le panneau affiche ses écrans {type}.",
       "unchangedLabel": "Ce qui reste identique",
-      "unchangedBody": "Vos fichiers, la base de données et les réglages. Rien n’est installé, téléchargé ni déplacé.",
+      "unchangedBody": "Fichiers, base de données et réglages. Rien n’est installé ni déplacé.",
       "reversible": "Vous pouvez revenir à {from} à tout moment.",
       "reviewAction": "Examiner",
       "detectAction": "Vérifier ce qui est installé",
@@ -6366,11 +6366,11 @@
       "locking": "Verrouillage…",
       "done": "Dossier du site verrouillé.",
       "failed": "Le dossier du site n'a pas pu être verrouillé.",
-      "intro": "Le dossier est configuré comme le panneau configure chaque application qu'il crée.",
+      "intro": "Prépare le dossier comme pour chaque nouvelle application.",
       "folderLabel": "Dossier",
-      "effectOwner": "Appartient à root et est protégé : il ne peut pas être renommé ni supprimé par erreur.",
-      "effectNoChanges": "L'utilisateur système ne peut plus ajouter, supprimer ni renommer d'éléments directement dans ce dossier.",
-      "effectPublic": "Tout ce qui se trouve dans public_html fonctionne exactement comme avant."
+      "effectOwner": "Appartient à root : impossible de le renommer ou supprimer par erreur.",
+      "effectNoChanges": "L’utilisateur système ne peut rien y ajouter, supprimer ou renommer directement.",
+      "effectPublic": "public_html fonctionne comme avant."
     },
     "deploying": "Déploiement",
     "processStoppedBadge": "Arrêtée",
@@ -6385,9 +6385,9 @@
       "noNetworksLink": "Créez un réseau sur la page Docker.",
       "missingOption": "{name} (plus présent sur ce serveur)",
       "missingTitle": "Ce réseau n'existe plus",
-      "missingBody": "L'application est configurée pour rejoindre {name}, et ce serveur ne l'a plus. Le conteneur ne démarrera pas tant que vous n'aurez pas choisi un réseau existant ou recréé celui-ci.",
+      "missingBody": "Le réseau {name} n’existe plus. Choisissez-en un autre ou recréez-le, sinon le conteneur ne démarrera pas.",
       "reachableTitle": "Comment les autres conteneurs atteignent cette application",
-      "reachableBody": "Utilisez le nom d’hôte {alias} — par exemple http://{alias} depuis un autre conteneur du même réseau. Évitez «app» : toutes les applications créées par le panneau répondent à ce nom, il en désigne donc une au hasard.",
+      "reachableBody": "Les autres conteneurs du même réseau peuvent utiliser http://{alias}. N’utilisez pas « app » : toutes les applications du panneau y répondent.",
       "containerPort": "Port du conteneur",
       "containerPortHint": "Le port sur lequel votre application écoute à l'intérieur du conteneur.",
       "memoryLimit": "Limite de mémoire",
@@ -6672,7 +6672,7 @@
         "title": "Désactiver la connexion au conteneur pour {username} ?",
         "body": "Se connecter en tant que {username} n'ouvrira plus le conteneur de cette application.",
         "alsoSsh": "Désactiver aussi la connexion SSH de {username} au serveur",
-        "alsoSshHint": "Cela s'applique à {username} sur tout le serveur : SSH et SFTP cessent de fonctionner pour toutes ses applications.",
+        "alsoSshHint": "SSH et SFTP s’arrêtent pour toutes les applications de {username}.",
         "notEnforced": "Les règles de connexion SSH sont désactivées sur ce serveur, le panneau ne peut donc pas empêcher {username} de se connecter en SSH. Activez-les dans <link>Accès et sécurité</link>.",
         "submit": "Désactiver"
       },
@@ -6690,7 +6690,7 @@
         "passwordHint": "Utilisé quand vous vous connectez sans clé.",
         "passwordReplaces": "Laissez vide pour garder le mot de passe actuel de {username}.",
         "keyRequired": "La connexion par mot de passe est désactivée sur ce serveur, une clé SSH est donc obligatoire. Vous pouvez modifier cela dans <link>Accès et sécurité</link>.",
-        "otherApps": "{username} possède aussi {count, plural, one {# autre application} other {# autres applications}}. Ensuite, sa connexion SSH n'ouvrira plus que ce conteneur, et le SSH et le SFTP normaux cesseront de fonctionner pour lui. Pour un accès SSH normal au serveur, créez un utilisateur système distinct.",
+        "otherApps": "{username} possède aussi {count, plural, one {# autre application} other {# autres applications}}. Sa connexion SSH n’ouvrira plus que ce conteneur — le SSH et le SFTP normaux s’arrêtent. Utilisez un autre utilisateur système pour ça.",
         "confirm": "Je comprends que {username} ne se connectera plus qu'à ce conteneur",
         "submit": "Activer la connexion au conteneur",
         "done": "La connexion au conteneur est activée pour {username}",
@@ -6703,7 +6703,7 @@
         "exec": "Exécuter une commande",
         "logs": "Voir les journaux",
         "appCommands": "Commandes de l'application",
-        "note": "Pas besoin de sudo. Avec une clé SSH, aucun mot de passe n'est demandé ; sinon, le mot de passe de {username} est demandé une fois. <link>Pour un accès SSH normal au serveur, créez un utilisateur système distinct.</link>",
+        "note": "Pas besoin de sudo. Sans clé SSH, le mot de passe de {username} est demandé une fois. <link>Pour un accès SSH normal au serveur, créez un utilisateur système à part.</link>",
         "turnOff": "Désactiver",
         "turnedOff": "La connexion au conteneur est désactivée pour {username}",
         "turnedOffHostSsh": "La connexion au conteneur est désactivée. {username} peut toujours utiliser SSH sur le serveur.",
@@ -6762,7 +6762,7 @@
       "newerMajor": "{version} est une nouvelle version majeure. Elle n’est pas installée d’ici, car passer à une version majeure peut demander des changements dans l’application.",
       "confirm": {
         "title": "Mettre à jour {app} {from} → {to} ?",
-        "description": "Le code de l’application est remplacé par la nouvelle version ; ses réglages et ses données sont conservés. Cela peut prendre quelques minutes.",
+        "description": "+ Réglages et données sont conservés\n- Prend quelques minutes",
         "cancel": "Annuler",
         "confirm": "Mettre à jour maintenant",
         "backupFresh": "Dernière sauvegarde : {when}.",
@@ -6792,7 +6792,7 @@
     "restart": {
       "action": "Redémarrer",
       "title": "Redémarrer {name} ?",
-      "description": "Tous les conteneurs de cette application redémarrent sur place.",
+      "description": "! Indisponible quelques secondes\n+ Rien n’est supprimé ni retéléchargé",
       "keeps": "Rien n'est supprimé ni retéléchargé. Les données, volumes et réglages restent tels quels.",
       "brief": "L'application est indisponible quelques secondes, le temps que ses conteneurs redémarrent.",
       "confirm": "Redémarrer",
@@ -6840,8 +6840,8 @@
       "compareNote": "Rouge : la version par défaut du panneau. Vert : votre version.",
       "reset": "Restaurer le défaut",
       "resetTitle": "Rétablir la configuration par défaut du panneau ?",
-      "resetBody": "Le panneau réécrit sa propre configuration et recharge le serveur web. Votre version reste dans l'historique.",
-      "resetBodyDirty": "Le panneau réécrit sa propre configuration et recharge le serveur web. Vos modifications non enregistrées sont perdues ; votre version enregistrée reste dans l'historique.",
+      "resetBody": "Votre version reste dans l’historique.",
+      "resetBodyDirty": "! Vos modifications non enregistrées sont perdues\n+ Votre version enregistrée reste dans l’historique",
       "resetConfirm": "Réinitialiser",
       "resetDone": "Retour à la configuration par défaut du panneau.",
       "resetFailed": "Impossible de rétablir la configuration.",
@@ -6881,7 +6881,7 @@
         "changedHere": "Modifié dans ce fichier",
         "loadFailed": "Impossible de charger cette version.",
         "restoreTitle": "Restaurer cette version ?",
-        "restoreBody": "Elle est d'abord testée. Si le serveur web la refuse, rien ne change. La version en service reste dans l'historique.",
+        "restoreBody": "+ Testée d’abord — rien ne change en cas d’échec\n+ La version actuelle reste dans l’historique",
         "restoreConfirm": "Restaurer",
         "restored": "Version restaurée. Le serveur web l'utilise maintenant.",
         "restoreFailed": "Impossible de restaurer cette version.",
@@ -6895,7 +6895,7 @@
       },
       "guard": {
         "title": "Remplacer votre configuration web personnalisée ?",
-        "body": "Cette application a sa propre configuration web. Si vous continuez, elle est remplacée par celle du panneau. Votre version reste dans Configuration web → Historique.",
+        "body": "! Remplace la configuration web propre à cette application\n+ Votre version reste dans l’historique",
         "confirm": "Continuer"
       }
     },
@@ -6939,7 +6939,7 @@
     "couldNotCheck": "Vérification des mises à jour impossible",
     "couldNotCheckBody": "Le serveur de releases était injoignable. Votre panneau va bien — réessayez dans un moment.",
     "confirmTitle": "Mettre à jour le panneau ?",
-    "confirmBody": "Le panneau sera hors ligne quelques minutes pendant la mise à jour, puis redémarrera. Les applications hébergées ne sont pas affectées.",
+    "confirmBody": "! Le panneau est hors ligne quelques minutes\n+ Les applications hébergées continuent de tourner",
     "cancel": "Annuler",
     "working": "Traitement…",
     "stepCount": "Étape {step} sur {total}",
@@ -7109,7 +7109,7 @@
       "subtitle": "Où ce serveur peut envoyer ses sauvegardes : un bucket S3, un serveur FTP ou SFTP, Google Drive ou un dossier sur ce serveur.",
       "add": "Ajouter une destination",
       "whatTestDoes": "Que fait le test ?",
-      "testExplained": "Il écrit un petit fichier dans la destination, le relit puis le supprime. Cela prouve que l'accès fonctionne ET qu'il peut écrire : un compte en lecture seule échouera toujours."
+      "testExplained": "Écrit un petit fichier, le relit et le supprime — preuve que l’accès fonctionne et peut écrire. Un compte en lecture seule échoue."
     },
     "empty": {
       "title": "Aucun stockage connecté",
@@ -7117,7 +7117,7 @@
       "reassurance": "Les clés sont stockées chiffrées et ne servent qu'à envoyer les sauvegardes de ce serveur et à supprimer les anciennes.",
       "stepsTitle": "Pour commencer, suivez ces trois étapes :",
       "step1": "Choisissez où iront les sauvegardes :",
-      "step2": "Obtenez un accès qui peut envoyer, télécharger et supprimer des fichiers à cet endroit, comme une clé d'accès ou un identifiant et un mot de passe. Google Drive se connecte avec votre compte Google ; ce serveur n'en demande aucun.",
+      "step2": "Obtenez un accès qui peut téléverser, télécharger et supprimer là-bas, comme une clé d’accès ou un identifiant et mot de passe. Google Drive utilise votre compte Google ; ce serveur n’en demande aucun.",
       "step3": "Saisissez ces informations dans le formulaire ici.",
       "otherS3": "Autre compatible S3",
       "addNamed": "Ajouter {name}"
@@ -7229,7 +7229,7 @@
         "passphrase": "Uniquement si la clé privée est elle-même chiffrée.",
         "service_account_json": "Collez le fichier de clé JSON complet du compte de service.",
         "folder_id": "La partie de l’URL du dossier après /folders/, pas le lien entier.",
-        "drive_shared_only": "Seul un Drive partagé Google Workspace fonctionne : partagez son dossier avec le compte de service, puis collez la clé ci-dessous. Gmail personnel ? Choisissez plutôt Backblaze B2 ou Cloudflare R2.",
+        "drive_shared_only": "Seul un Drive partagé Google Workspace fonctionne : partagez son dossier avec le compte de service, puis collez la clé ci-dessous. Gmail personnel ? Utilisez Backblaze B2 ou Cloudflare R2.",
         "bucket": "Le nom du bucket dans lequel stocker les sauvegardes. Il doit déjà exister — nous ne le créerons pas pour vous.",
         "region": "La région dans laquelle se trouve le bucket. Elle doit correspondre, sinon la connexion sera refusée.",
         "access_key": "La partie publique des identifiants pour ce compte de stockage.",
@@ -7271,9 +7271,9 @@
       "added": "Destination ajoutée.",
       "testPassed": "Connexion testée — elle fonctionne.",
       "testFailed": "Enregistré, mais le test de connexion a échoué. Vérifiez les identifiants et la cible.",
-      "permissionsNote": "La clé doit avoir les permissions pour téléverser, télécharger et supprimer des objets dans ce bucket. La suppression est importante — les sauvegardes effacent les anciennes archives une fois la limite de rétention dépassée.",
+      "permissionsNote": "La clé doit pouvoir téléverser, télécharger et supprimer dans ce bucket. La suppression sert à retirer les anciennes sauvegardes.",
       "keyDocs": "Où trouver ces clés ?",
-      "permissionsNoteRemote": "Le compte doit pouvoir créer, lire et supprimer des fichiers dans ce répertoire — les sauvegardes suppriment les anciennes archives au-delà de la limite de rétention, un accès en lecture seule ne peut donc pas fonctionner.",
+      "permissionsNoteRemote": "Le compte doit pouvoir créer, lire et supprimer dans ce dossier. La suppression sert à retirer les anciennes sauvegardes.",
       "addedNeedsConnect": "Destination ajoutée. Autorisez l’accès à votre compte Google pour terminer : utilisez Connecter dans la ligne ci-dessous.",
       "failed": "Impossible d’ajouter la destination.",
       "testNotRun": "Enregistré, mais le test de connexion n’a pas été lancé. Cliquez sur Tester sur la destination pour réessayer.",
@@ -7306,7 +7306,7 @@
     },
     "delete": {
       "titleNamed": "Supprimer {name} ?",
-      "description": "Elle est retirée du panneau. Rien n’est supprimé du stockage lui-même.",
+      "description": "Rien n’est supprimé dans le stockage lui-même.",
       "warning": "Une destination ne peut être supprimée que si aucune application ni base de données n'y sauvegarde et qu'elle ne contient plus aucune sauvegarde.",
       "cancel": "Annuler",
       "confirm": "Supprimer la destination",
@@ -7354,12 +7354,12 @@
         },
         "step4": {
           "title": "Créez le client OAuth",
-          "body": "Créez des identifiants, choisissez « OAuth client ID » puis le type « Web application ». Ajoutez l’adresse ci-dessous sous « Authorized redirect URIs » — Google la compare à l’identique, copiez-la.",
+          "body": "Créer des identifiants → « OAuth client ID » → « Web application ». Ajoutez l’adresse ci-dessous sous « Authorized redirect URIs », exactement telle quelle.",
           "link": "Ouvrir les identifiants"
         },
         "step5": {
           "title": "Collez-les ci-dessous et connectez",
-          "body": "Copiez l’identifiant et le secret dans les champs ci-dessous, puis enregistrez. Cliquez ensuite sur Connecter sur la destination pour autoriser l’accès — le panneau crée son propre dossier dans votre Drive, aucun identifiant de dossier à chercher."
+          "body": "Collez l’ID client et le secret ci-dessous et enregistrez. Puis cliquez sur Connecter sur la destination pour approuver — le panneau crée son propre dossier dans Drive."
         },
         "scope": "Le panneau ne voit que les fichiers qu’il a créés. Il ne peut pas lire le reste de votre Drive, ni voir les sauvegardes d’un autre panneau."
       }
@@ -7615,7 +7615,7 @@
       "clear": {
         "action": "Débloquer l'exécution",
         "title": "Débloquer cette sauvegarde ?",
-        "description": "Utilisez ceci uniquement si la sauvegarde pour {name} n'est plus en cours. Cela n'arrête pas un worker actif ; le serveur refusera si l'exécution est peut-être encore active.",
+        "description": "! Seulement si la sauvegarde de {name} ne tourne plus\n+ Le serveur refuse si elle est peut-être encore active",
         "cancel": "Continuer d'attendre",
         "confirm": "Débloquer l'exécution",
         "done": "La sauvegarde bloquée pour {name} a été marquée comme échouée.",
@@ -7632,7 +7632,7 @@
         "selectAll": "Sélectionner toutes les sauvegardes",
         "selectRow": "Sélectionner la sauvegarde",
         "title": "Supprimer {count, plural, one {cette sauvegarde} other {# sauvegardes}} ?",
-        "description": "L'archive est supprimée du stockage ainsi que l'enregistrement. Ceci est irréversible.",
+        "description": "! L’archive est supprimée du stockage\n! Irréversible",
         "safetyWarning": "{count, plural, one {L'une d'entre elles est une copie de sécurité} other {# d'entre elles sont des copies de sécurité}} prise automatiquement avant une restauration.",
         "confirm": "Supprimer",
         "deleting": "Suppression…",
@@ -7645,7 +7645,7 @@
           "unknownBackup": "Une sauvegarde dans cette sélection",
           "reason": {
             "running": "En cours d'écriture. Réessayez une fois terminée.",
-            "artifact": "L'archive n'a pas pu être supprimée de votre stockage. Elle y est toujours — et vous coûte toujours. L'enregistrement est conservé pour que vous puissiez la retrouver.",
+            "artifact": "Impossible de la retirer de votre stockage — elle y est toujours. L’entrée est conservée.",
             "failed": "Le serveur a refusé celle-ci sans en indiquer la raison."
           }
         }
@@ -7655,10 +7655,10 @@
       "uploadProgressBare": "{done} envoyés",
       "retryConfirm": {
         "title": "Lancer une nouvelle sauvegarde de {name} ?",
-        "description": "Ceci ne relance pas la restauration. Une sauvegarde entièrement nouvelle de {name} est créée puis envoyée — la dernière archive faisait {size}, donc sur une connexion lente cela peut prendre des heures et occupera autant d'espace sur la destination.",
+        "description": "! Cela ne relance pas la restauration — cela sauvegarde {name} à nouveau\n- La dernière faisait {size} ; cela peut prendre des heures",
         "cancel": "Annuler",
         "confirm": "Lancer une nouvelle sauvegarde",
-        "descriptionNoSize": "Ceci ne relance pas la restauration. Une sauvegarde entièrement nouvelle de {name} est créée puis envoyée. Sur une connexion lente, une application volumineuse peut prendre du temps."
+        "descriptionNoSize": "! Cela ne relance pas la restauration — cela sauvegarde {name} à nouveau\n- Une grosse application peut prendre du temps"
       },
       "subject": {
         "database": "Base de données",
@@ -7732,13 +7732,13 @@
       "reference": "Référence : {reference}",
       "unknownReason": "La raison n'a pas été enregistrée.",
       "stalled": "Cette restauration n'a pas avancé depuis un moment",
-      "stalledBody": "Aucune progression signalée depuis 20 minutes. Elle est peut-être toujours en cours sur le serveur, ou le job s'est peut-être arrêté. Vérifiez à nouveau, ou demandez à la personne qui gère ce serveur de regarder.",
+      "stalledBody": "Aucune progression depuis 20 minutes. Elle tourne peut-être encore, ou s’est arrêtée. Vérifiez à nouveau ou demandez à l’administrateur du serveur.",
       "checkAgain": "Vérifier à nouveau",
       "hide": "Masquer",
       "queued": "Restauration en attente",
       "queuedBody": "En attente que le serveur la prenne en charge. Rien n'a encore été modifié sur l'application.",
       "stalledQueued": "Cette restauration n'a pas démarré",
-      "stalledQueuedBody": "Elle attend depuis quelques minutes que le serveur la prenne en charge. Rien n'a été modifié sur l'application. Le job ne fonctionne peut-être pas — vérifiez à nouveau, ou demandez à la personne qui gère ce serveur de regarder.",
+      "stalledQueuedBody": "Toujours en attente que le serveur la lance. Rien n’a changé sur l’application. Vérifiez à nouveau ou demandez à l’administrateur du serveur.",
       "undone": "La restauration a été annulée",
       "undoneBody": "L'application est revenue à son état antérieur à votre restauration. Vérifiez l'application, puis fermez ceci.",
       "checkFailed": "Impossible de vérifier cette restauration. Réessayez dans un instant."
@@ -8004,12 +8004,12 @@
         "undoHint": "Remet la copie de sécurité prise juste avant cette exécution — la base de données telle qu'elle était avant votre restauration.",
         "failedSafe": "Une copie de sécurité a été prise d'abord, la base de données peut être remise dans son état antérieur.",
         "queuedBody": "En attente que le serveur la prenne en charge. Rien n'a encore été modifié dans la base de données.",
-        "stalledQueuedBody": "Elle attend depuis quelques minutes que le serveur la prenne en charge. Rien n'a été modifié dans la base de données. Le job ne fonctionne peut-être pas — vérifiez à nouveau, ou demandez à la personne qui gère ce serveur de regarder.",
+        "stalledQueuedBody": "Toujours en attente que le serveur la lance. Rien n’a changé dans la base de données. Vérifiez à nouveau ou demandez à l’administrateur du serveur.",
         "undoneBody": "La base de données est revenue à son état antérieur à votre restauration. Vérifiez la base de données, puis fermez ceci."
       }
     },
     "archivedTab": {
-      "intro": "Sauvegardes conservées après la suppression de leur application ou base de données. Téléchargez-les ou supprimez-les ici. Pour remettre une copie de base de données, ouvrez l'onglet Sauvegardes de la base qui doit la recevoir.",
+      "intro": "Sauvegardes des applications et bases de données supprimées. Pour remettre une copie de base, passez par l’onglet Sauvegardes de cette base.",
       "loadFailed": "Les sauvegardes archivées n'ont pas pu être chargées.",
       "empty": {
         "title": "Aucune sauvegarde archivée",
@@ -8051,7 +8051,7 @@
     },
     "empty": {
       "title": "Ce serveur n'a pas encore été analysé",
-      "description": "Une analyse parcourt ce serveur à la recherche d'applications, utilisateurs, certificats et paramètres que le panneau ne connaît pas. Elle ne fait que lire — rien n'est modifié tant que vous ne choisissez pas de l'ajouter.",
+      "description": "Trouve les applications, utilisateurs et paramètres que le panneau ne connaît pas encore. Lecture seule — rien ne change tant que vous n’ajoutez rien.",
       "nothingFound": "Rien de nouveau n'a été trouvé",
       "nothingFoundHint": "Tout ce qui se trouve sur ce serveur est déjà dans le panneau, ou a été ignoré."
     },
@@ -8132,14 +8132,14 @@
     },
     "adopt": {
       "title": "Ajouter au panneau ?",
-      "description": "Tout ce qui a été trouvé est ajouté, sauf ce que vous avez ignoré. Décochez un type pour l'exclure entièrement.",
+      "description": "- Tout ce qui est trouvé est ajouté, sauf ce qui est ignoré\n- Décochez un type pour l’exclure",
       "typesLegend": "Que faut-il ajouter",
       "includeFirewall": "Ajouter aussi les règles de pare-feu",
-      "firewallWarning": "Une fois que le panneau gère vos règles de pare-feu, un changement ultérieur peut fermer le port que vous utilisez. Laissez cette option désactivée sauf si vous êtes sûr.",
-      "unmetDependency": "{types} nécessitent également l'ajout de {requires}. Sans cela, ils seront tous ignorés.",
+      "firewallWarning": "Un changement de règle ici pourrait fermer le port par lequel vous vous connectez. Laissez désactivé en cas de doute.",
+      "unmetDependency": "{types} ont aussi besoin de {requires}, sinon ils sont ignorés.",
       "summary": "{count, plural, =0 {Rien ne sera ajouté.} one {# élément sera ajouté sur {types, plural, one {# type} other {# types}}.} other {# éléments seront ajoutés sur {types, plural, one {# type} other {# types}}.}}",
       "summaryIgnored": "{count, plural, one {# élément ignoré sera laissé tel quel} other {# éléments ignorés seront laissés tels quels}}.",
-      "summaryIrreversible": "Action irréversible — les éléments ajoutés doivent être retirés un par un.",
+      "summaryIrreversible": "Pas d’annulation — les éléments ajoutés se retirent un par un.",
       "confirm": "{count, plural, =0 {Ajouter au panneau} one {Ajouter # élément} other {Ajouter # éléments}}",
       "afterApplications": "après les applications"
     },
@@ -8208,12 +8208,12 @@
     },
     "confirmRegenerate": {
       "title": "Générer une nouvelle clé ?",
-      "description": "La clé actuelle cesse de fonctionner immédiatement. Central perdra l'accès à ce serveur jusqu'à ce que vous y colliez la nouvelle clé.",
+      "description": "! La clé actuelle cesse de fonctionner tout de suite\n- Collez la nouvelle clé dans Central",
       "submit": "Générer une nouvelle clé"
     },
     "confirmDisconnect": {
       "title": "Déconnecter Central ?",
-      "description": "Central perd immédiatement l'accès à ce serveur et toute action en cours échouera. Vous pourrez vous reconnecter plus tard, mais il faudra une nouvelle clé.",
+      "description": "! Central perd l’accès tout de suite\n- Se reconnecter demande une nouvelle clé",
       "submit": "Déconnecter"
     },
     "errors": {
@@ -8270,7 +8270,7 @@
       "created": "Réseau {name} créé.",
       "removed": "Réseau {name} supprimé.",
       "removeTitle": "Supprimer le réseau {name} ?",
-      "removeBody": "Rien n'y est attaché. Les conteneurs qui l'attendront plus tard ne démarreront pas tant qu'il n'est pas recréé.",
+      "removeBody": "+ Rien n’y est connecté\n! Les conteneurs qui l’attendent plus tard ne démarreront pas",
       "removeBusy": "Des conteneurs sont encore attachés à ce réseau. Arrêtez-les ou détachez-les d'abord.",
       "removeUsedBySites": "Ces applications sont configurées pour rejoindre ce réseau : {sites}. Changez d'abord leur réseau — le supprimer maintenant les empêcherait de démarrer.",
       "noPorts": "Aucun port",
@@ -8294,7 +8294,7 @@
       "created": "Volume {name} créé.",
       "removed": "Volume {name} supprimé.",
       "removeTitle": "Supprimer le volume {name} ?",
-      "removeBody": "Cela efface les données qu'il contient. Rien ne l'utilise actuellement, mais un conteneur arrêté peut encore l'attendre.",
+      "removeBody": "! Les données qu’il contient sont supprimées\n- Un conteneur arrêté peut encore l’attendre",
       "removeBusy": "Un conteneur en cours d'exécution utilise ce volume. Le supprimer effacerait des données qu'un processus écrit encore.",
       "removeUsedBySites": "Ces applications montent ce volume : {sites}. Retirez d'abord le montage — le supprimer maintenant détruit les données qu'elles y conservent.",
       "createAction": "Créer le volume",
@@ -8365,13 +8365,13 @@
       },
       "confirm": {
         "title": "Retirer {name} ?",
-        "body": "L’identifiant est supprimé de ce serveur. Aucune application ne l’utilise.",
-        "bodyInUse": "{count, plural, one {# application est configurée} other {# applications sont configurées}} pour récupérer les images avec cet identifiant. Elles ne sont pas supprimées et continuent de fonctionner, mais leur prochaine récupération sera anonyme et échouera si l’image est privée."
+        "body": "Aucune application ne l’utilise.",
+        "bodyInUse": "! {count, plural, one {# application l’utilise} other {# applications l’utilisent}} — les images privées ne pourront plus être récupérées\n+ Elles continuent de tourner"
       },
       "emptyTitle": "Aucun identifiant de registre",
       "emptyBody": "Vous n’en avez besoin que pour exécuter une image privée. Préparez votre nom d’utilisateur de registre et un jeton d’accès — pas le mot de passe de votre compte. Les images publiques ne nécessitent rien ici.",
       "registryHint": "L’hôte seul — pas de https://, pas d’espace de noms, pas de dépôt. Ajoutez un port si le vôtre en utilise un.",
-      "temporaryToken": "Ce registre délivre des identifiants de courte durée — ceux d’AWS ECR durent douze heures. Un jeton collé ici fonctionnera maintenant puis échouera à son expiration, car le panneau ne le renouvelle pas. Utilisez un registre avec un jeton de longue durée, ou prévoyez de le mettre à jour à la main.",
+      "temporaryToken": "Les jetons de ce registre expirent (AWS ECR : 12 heures) et le panneau ne les renouvelle pas. Utilisez un jeton longue durée, ou mettez-le à jour à la main.",
       "providers": {
         "dockerhub": {
           "label": "Docker Hub",

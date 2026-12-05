@@ -47,11 +47,6 @@ export function RestartContainersDialog({ application, open, onOpenChange }) {
       pending={pending}
       onConfirm={confirm}
       error={error}
-    >
-      <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-        <li>{t("keeps")}</li>
-        <li>{t("brief")}</li>
-      </ul>
-    </ConfirmDialog>
+    />
   );
 }

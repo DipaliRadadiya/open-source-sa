@@ -263,7 +263,7 @@ test("off: other apps warn, and the confirm box is required and sent", async () 
   const sent = recordPost(async () => ({ data: on }));
   show();
   await openTurnOn();
-  assert.ok(screen.getByText(/oc-app also owns 2 other apps\. After this, its SSH login opens this container only/));
+  assert.ok(screen.getByText(/oc-app also owns 2 other apps\. Its SSH login will open this container only/));
   fireEvent.click(screen.getByRole("button", { name: m.turnOn.submit }));
   await screen.findByText(v.confirmContainerOnly);
   assert.equal(sent.length, 0);
@@ -331,7 +331,7 @@ test("on: shell, one command and logs exactly as the API wrote them, plus the no
   for (const label of [m.commands.shell, m.commands.exec, m.commands.logs]) assert.ok(screen.getByText(label));
   assert.equal(screen.queryByRole("combobox"), null, "one container, no select");
   assert.equal(screen.queryByText(m.commands.appCommands), null, "no app commands without examples");
-  assert.ok(screen.getByText(/No sudo needed\. With an SSH key there is no password prompt; otherwise it asks for oc-app's password once\./));
+  assert.ok(screen.getByText(/No sudo needed\. Without an SSH key it asks for oc-app's password once\./));
   assert.equal(
     screen.getByRole("link", { name: "For normal server SSH, create a separate system user." }).getAttribute("href"),
     "/system-users",

@@ -103,7 +103,7 @@
     "keepFileCopy": "Manter uma cópia do arquivo atual",
     "keepFileCopyOff": "Sem uma cópia, você não poderá voltar à versão atual.",
     "keepSettingsCopy": "Manter uma cópia das configurações atuais",
-    "keepSettingsCopyOff": "Sem uma cópia, as configurações antigas ficam só na memória enquanto as novas são verificadas. Se o painel parar durante o salvamento, elas não poderão ser recuperadas.",
+    "keepSettingsCopyOff": "Sem cópia, uma falha no meio do salvamento não pode ser revertida.",
     "on": "Ligado",
     "off": "Desligado",
     "remoteNeedsPassword": "Este usuário precisa de uma nova senha para ser acessado a partir de um endereço."
@@ -135,7 +135,7 @@
     "noPassword": "Sem senha",
     "sudoConfirm": {
       "title": "Conceder acesso root?",
-      "description": "Isso adiciona {username} ao grupo sudo — ele poderá executar comandos como root. Você pode revogar a qualquer momento.",
+      "description": "! {username} poderá rodar comandos como root\n+ Você pode revogar quando quiser",
       "confirm": "Conceder sudo"
     },
     "actions": {
@@ -206,13 +206,13 @@
     "apps": "Aplicações",
     "delete": {
       "title": "Excluir usuário de sistema?",
-      "description": "Isso remove permanentemente {username}, seu diretório home e seus cron jobs. Isso não pode ser desfeito.",
+      "description": "! A pasta pessoal e os cron jobs de {username} são excluídos\n! Não dá para desfazer",
       "cancel": "Cancelar",
       "confirm": "Excluir usuário",
       "deleting": "Excluindo…",
       "copyUsername": "Copiar nome de usuário",
       "endSessions": "Encerrar sessões",
-      "endSessionsHint": "Desconecta {username} e interrompe tudo o que ele estiver executando, depois exclui a conta. Deixe desligado para ser avisado em vez disso."
+      "endSessionsHint": "Primeiro desconecta {username} e para os processos dele."
     },
     "access": {
       "title": "Acesso",
@@ -278,10 +278,10 @@
       "clear": "Limpar",
       "action": "Excluir selecionados",
       "title": "{count, plural, one {Excluir # usuário do sistema?} other {Excluir # usuários do sistema?}}",
-      "description": "Isso remove permanentemente cada conta, seu diretório pessoal e seus trabalhos cron. Não é possível desfazer. Uma conta que ainda é dona de uma aplicação, ou que está conectada, é mantida, e você é informado do motivo.",
+      "description": "! Pastas pessoais e cron jobs são excluídos\n! Não dá para desfazer",
       "more": "e mais {count}",
       "endSessions": "Encerrar sessões",
-      "endSessionsHint": "Desconecta-os e interrompe tudo o que estão executando; depois os exclui. Deixe desativado para ser avisado em vez disso.",
+      "endSessionsHint": "Primeiro desconecta e para os processos deles.",
       "cancel": "Cancelar",
       "confirm": "{count, plural, one {Excluir # usuário} other {Excluir # usuários}}",
       "deleting": "Excluindo…",
@@ -469,7 +469,7 @@
     },
     "delete": {
       "title": "Excluir usuário?",
-      "description": "Isso remove {name} permanentemente e revoga o acesso dele. Esta ação não pode ser desfeita.",
+      "description": "! {name} perde o acesso\n! Não dá para desfazer",
       "confirm": "Excluir",
       "deleting": "Excluindo…",
       "cancel": "Cancelar"
@@ -486,7 +486,7 @@
     },
     "impersonate": {
       "title": "Entrar como este usuário?",
-      "description": "Você navegará no painel como {name} com as permissões dele. Um banner permitirá voltar para sua conta de administrador a qualquer momento.",
+      "description": "- Você verá o painel como {name}\n+ Um banner deixa você voltar quando quiser",
       "confirm": "Entrar como usuário",
       "starting": "Iniciando…",
       "cancel": "Cancelar"
@@ -499,7 +499,7 @@
       "button": "Sincronizar permissões",
       "hint": "Recarrega a lista de permissões disponíveis a partir da aplicação. Execute após uma atualização adicionar novas permissões.",
       "title": "Sincronizar catálogo de permissões?",
-      "description": "Isso recarrega todas as permissões do painel e devolve ao papel Administrador o acesso total. Seus outros papéis mantêm as escolhas. Pode ser executado a qualquer momento.",
+      "description": "+ Seus papéis mantêm as escolhas\n+ Seguro rodar quando quiser",
       "cancel": "Cancelar",
       "confirm": "Sincronizar agora",
       "syncing": "Sincronizando…",
@@ -595,7 +595,7 @@
         "app_magic_login": "Entrar no admin da aplicação sem a senha dela."
       },
       "unsavedTitle": "Descartar alterações não salvas?",
-      "unsavedDescription": "Você fez alterações neste papel que ainda não foram salvas. Se sair agora, serão perdidas.",
+      "unsavedDescription": "As alterações não salvas deste papel serão perdidas.",
       "unsavedStay": "Continuar editando",
       "unsavedLeave": "Descartar alterações",
       "submitCreate": "Criar papel",
@@ -606,7 +606,7 @@
     },
     "delete": {
       "title": "Excluir papel?",
-      "description": "Isso exclui {name}. Quem também tem outros papéis os mantém. Um papel não pode ser excluído enquanto for o único papel de alguém. Isso não pode ser desfeito.",
+      "description": "! {name} é excluído de vez\n- Não é possível enquanto for o único papel de alguém",
       "confirm": "Excluir",
       "deleting": "Excluindo…",
       "cancel": "Cancelar"
@@ -643,7 +643,7 @@
       "namePlaceholder": "Seu nome completo",
       "usernamePlaceholder": "seu-usuario",
       "unsavedTitle": "Descartar alterações não salvas?",
-      "unsavedDesc": "Você tem alterações de perfil não salvas. Se mudar de aba agora, elas serão perdidas.",
+      "unsavedDesc": "As alterações não salvas do perfil serão perdidas.",
       "unsavedDiscard": "Descartar alterações",
       "unsavedKeep": "Continuar editando",
       "failed": "Não foi possível salvar seu perfil."
@@ -1099,8 +1099,8 @@
       "action": "Parar este processo",
       "noPermission": "Seu papel não inclui Painel com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "title": "Parar {command}?",
-      "description": "Processo {pid}, executado por {user}. Tudo o que depende dele também para, e não é possível desfazer.",
-      "forceDescription": "Não parou. A parada forçada o encerra imediatamente, sem chance de salvar ou fechar arquivos.",
+      "description": "! Tudo o que depende do processo {pid} ({user}) para\n! Não dá para desfazer",
+      "forceDescription": "! Encerra na hora\n! O trabalho não salvo é perdido",
       "confirm": "Parar",
       "force": "Forçar parada",
       "cancel": "Cancelar",
@@ -1108,7 +1108,7 @@
       "alreadyGone": "Esse processo não está mais em execução — nada foi parado.",
       "refused": "Este processo não pode ser parado daqui.",
       "failed": "Não foi possível parar o processo.",
-      "databaseWarning": "Este é o servidor de banco de dados {engine}. Ele continuará parado — nada o inicia de novo — e todas as aplicações que o usam deixam de funcionar até você iniciá-lo em Serviços."
+      "databaseWarning": "Este é o servidor de banco de dados {engine}. Ele fica parado, e toda aplicação que o usa para de funcionar até você iniciá-lo em Serviços."
     },
     "diskUnknown": "Não reportado",
     "measuring": "Medindo…",
@@ -1258,7 +1258,7 @@
     },
     "delete": {
       "title": "Excluir cron job",
-      "description": "\"{name}\" deixará de executar e seu agendamento será removido do servidor. Isso não pode ser desfeito.",
+      "description": "! \"{name}\" para de rodar\n! Não dá para desfazer",
       "confirm": "Excluir job",
       "deleting": "Excluindo…"
     },
@@ -1359,7 +1359,7 @@
       "action": "Executar agora",
       "paused": "Ative este job primeiro — um job em pausa não pode ser executado.",
       "title": "Executar {name} agora?",
-      "description": "Ele roda na hora como {user}, do mesmo jeito que o cron. O resultado aparece em Última execução.",
+      "description": "- Roda agora como {user}\n- O resultado aparece em Última execução",
       "confirm": "Executar agora",
       "starting": "Iniciando…",
       "started": "{name} foi iniciado.",
@@ -1390,7 +1390,7 @@
       "unknownTarget": "Não está na versão de PHP da sua aplicação",
       "switchAction": "Passar para PHP {version}",
       "switchTitle": "Passar {name} para PHP {version}?",
-      "switchDescription": "Só a parte PHP do comando muda. O agendamento e a conta com que é executada continuam iguais.",
+      "switchDescription": "- Só a parte do PHP muda\n+ O agendamento e o usuário continuam",
       "switched": "{name} agora usa PHP {version}.",
       "failed": "Não foi possível passar a tarefa cron."
     }
@@ -1581,12 +1581,12 @@
     "orderOldestFirst": "Mais antigas primeiro",
     "clear": "Limpar log",
     "clearTitle": "Limpar o log {label}?",
-    "clearBody": "Esvazia o arquivo no servidor. Tudo registrado até agora se foi e não pode ser recuperado — o log continua registrando a partir de agora.",
+    "clearBody": "! Tudo o que foi registrado é perdido\n+ Continua registrando depois",
     "clearCancel": "Cancelar",
     "clearSubmit": "Limpar log",
     "clearDone": "{label} limpo.",
     "clearFailed": "Não foi possível limpar o log.",
-    "clearBodyAudit": "Este log faz parte de como o servidor registra o que aconteceu — acessos, requisições bloqueadas, banimentos. Limpá-lo destrói evidências que você pode precisar após uma invasão, e não pode ser desfeito. O arquivo continua gravando a partir de agora.",
+    "clearBodyAudit": "! O histórico de logins, bloqueios e banimentos é perdido\n! Não dá para desfazer",
     "loadingSource": "Carregando {label}…",
     "linesCapped": "Mostrando o máximo possível: {max, number} linhas.",
     "noPermission": "Seu papel não inclui Logs do sistema com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
@@ -1628,7 +1628,7 @@
       "cancel": "Cancelar",
       "stop": {
         "title": "Parar {name}?",
-        "description": "Tudo que depende deste serviço vai parar de funcionar até você iniciá-lo novamente."
+        "description": "Tudo o que depende dele para."
       },
       "disable": {
         "title": "Parar de iniciar {name} com o servidor?",
@@ -1636,7 +1636,7 @@
       },
       "restart": {
         "title": "Reiniciar {name}?",
-        "description": "Ele para e inicia novamente. Tudo que estiver conectado a ele será cortado por um momento."
+        "description": "Tudo o que está conectado cai por um instante."
       }
     },
     "toast": {
@@ -1778,7 +1778,7 @@
       "disabled": "{name} está desativado",
       "failed": "Não foi possível alterar isso.",
       "lockoutHint": "Este pode banir você do seu próprio servidor se o seu endereço não estiver na lista de nunca banir.",
-      "explainerBody": "As pessoas tentam adivinhar senhas insistindo várias vezes. Um jail monitora um item — SSH, seu site, seu e-mail — e bane qualquer endereço que continue errando. Um jail desativado não está monitorando.",
+      "explainerBody": "Um jail monitora uma coisa (SSH, seu site, e-mail) e bane endereços que erram várias vezes. Desativado, não monitora nada.",
       "whatIs": "O que é um jail?",
       "stateOff": "Sem monitoramento",
       "stateQuiet": "Ativado — nenhuma tentativa errada ou bloqueio ativo informado.",
@@ -1800,7 +1800,7 @@
     },
     "lockout": {
       "title": "Isso pode bloquear seu acesso",
-      "description": "Ativar este jail pode bloquear seu acesso ao próprio servidor: se o fail2ban decidir que seu endereço está tentando adivinhar senhas, ele o bane — incluindo o endereço de onde você administra.",
+      "description": "Este jail pode bloquear você: se o fail2ban achar que seu endereço está adivinhando senhas, ele bane você também.",
       "anyway": "Ativar mesmo assim",
       "ipLabel": "Endereço para nunca banir",
       "ipPlaceholder": "203.0.113.10",
@@ -1829,9 +1829,9 @@
       "emptyTitle": "Ninguém está banido",
       "emptyBody": "Os endereços aparecem aqui assim que forem banidos.",
       "unbanAllTitle": "{count, plural, one {Desbanir este endereço?} other {Desbanir todos os # endereços?}}",
-      "unbanAllDescription": "Eles poderão acessar seu servidor novamente imediatamente. O Fail2ban irá banir de novo se violarem as mesmas regras.",
+      "unbanAllDescription": "- Eles voltam a acessar o servidor agora\n+ São banidos de novo se quebrarem as regras",
       "unbanIpTitle": "Desbanir {ip}?",
-      "unbanIpDescription": "Este endereço poderá acessar seu servidor novamente agora. O Fail2ban irá banir de novo se violar as regras do {jail}.",
+      "unbanIpDescription": "- Ele volta a acessar o servidor agora\n+ É banido de novo se acionar {jail}",
       "cancel": "Cancelar",
       "unknownLeft": "Desconhecido",
       "search": "Buscar endereço",
@@ -1900,7 +1900,7 @@
       "humanDays": "{count, plural, one {# dia} other {# dias}}",
       "invalidIp": "Esse não é um endereço IP ou faixa válida.",
       "removeYouTitle": "Remover seu próprio endereço?",
-      "removeYouDescription": "{ip} cobre o endereço de onde você está conectado, e o jail SSH está ativo. Tirá-lo desta lista permite que esse jail bana você, o que cortaria seu acesso a este servidor.",
+      "removeYouDescription": "! {ip} é o seu endereço atual\n! O jail de SSH pode banir você",
       "removeYouConfirm": "Remover",
       "cancel": "Cancelar",
       "ignoreLimit": "Esse é o máximo de endereços que esta lista suporta ({max}). Remova um para adicionar outro.",
@@ -1967,11 +1967,11 @@
     },
     "confirmOn": {
       "title": "Ativar o firewall?",
-      "description": "A partir de então, tudo que não estiver na sua lista de regras será bloqueado. SSH e as portas necessárias para este painel são adicionadas primeiro, para que você não perca o acesso."
+      "description": "! Tudo fora da sua lista de regras é bloqueado\n+ O SSH e as portas do painel continuam abertos"
     },
     "confirmOff": {
       "title": "Desativar o firewall?",
-      "description": "Toda porta aberta por um programa volta a ser alcançável pela internet. Suas regras são mantidas e voltam quando você ativá-lo novamente."
+      "description": "! Toda porta aberta fica acessível pela internet\n+ Suas regras são mantidas"
     },
     "rules": {
       "title": "Regras",
@@ -2032,7 +2032,7 @@
       "protectedTag": "Protegido",
       "allowPort": "Permitir {port}",
       "privateTitle": "{count, plural, one {# porta está fechada para a internet} other {# portas estão fechadas para a internet}}",
-      "privateBody": "{count, plural, one {Ela está em execução neste servidor, mas o firewall a bloqueia de fora. Isso é normal para um banco de dados. Adicione uma regra só se precisar acessá-la de fora.} other {Elas estão em execução neste servidor, mas o firewall as bloqueia de fora. Isso é normal para um banco de dados. Adicione uma regra só se precisar acessar uma delas de fora.}}"
+      "privateBody": "{count, plural, one {Está rodando aqui, bloqueado de fora — normal para um banco de dados. Adicione uma regra só se precisar de acesso externo.} other {Estão rodando aqui, bloqueados de fora — normal para bancos de dados. Adicione uma regra só se precisar de acesso externo.}}"
     },
     "add": {
       "action": "Adicionar regra",
@@ -2101,7 +2101,7 @@
     "noPermission": "Seu papel não inclui Firewall com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
     "confirmSecure": {
       "title": "Bloquear tráfego de entrada por padrão?",
-      "description": "Apenas as regras listadas abaixo serão permitidas. SSH e as portas do próprio painel são liberadas primeiro, para que você não perca o acesso a este servidor."
+      "description": "! Só as regras abaixo são liberadas\n+ O SSH e as portas do painel continuam abertos"
     },
     "unmanaged": {
       "title": "Adicionadas fora do painel",
@@ -2203,11 +2203,11 @@
         "title": "Confira antes de salvar",
         "cancel": "Voltar",
         "submit": "Aplicar alterações",
-        "port": "O SSH vai da porta {from} para {to}. O firewall abre a {to} primeiro e depois fecha a {from}, a menos que a regra da {from} tenha sido criada por você.",
+        "port": "O firewall abre {to} primeiro e depois fecha {from} — a menos que você tenha adicionado essa regra.",
         "passwordOff": "Logins com senha param de funcionar. Sem uma chave já neste servidor, você ficará trancado fora.",
         "rootOff": "O root não poderá mais entrar. Garanta que outro usuário consegue, com sudo.",
         "rootPassword": "O root poderá entrar com senha — a conta que ataques automatizados tentam primeiro.",
-        "testFirst": "Teste as novas configurações em outro terminal antes de fechar este.",
+        "testFirst": "Teste em outro terminal antes de fechar este.",
         "enforcesAccess": "A partir de agora, a chave de login SSH de cada usuário do sistema passa a valer: usuários com ela desligada não conseguem mais entrar por SSH (usuários com sudo ainda conseguem)."
       },
       "rootPasswordWarning": "O root pode entrar com senha agora. Essa é a conta que ataques automatizados tentam primeiro — defina o login do root como “Apenas com chave”.",
@@ -2233,13 +2233,13 @@
     "performance": {
       "swap": {
         "title": "Memória extra (swap)",
-        "description": "Disco para o qual o servidor recorre quando fica sem memória. Mais lento que a memória real, mas impede o sistema de matar seus apps.",
+        "description": "Disco usado quando a memória acaba. Mais lento, mas evita que seus apps sejam encerrados.",
         "none": "Este servidor não tem arquivo de swap.",
         "size": "Quanto",
         "sizeHint": "1–2 GB é suficiente para a maioria dos servidores. Desligado remove.",
         "saved": "Swap atualizado.",
         "confirmTitle": "Desativar o swap?",
-        "confirmDescription": "{used} está em uso agora. Isso precisa caber na RAM, e se não couber o kernel começa a matar processos.",
+        "confirmDescription": "! {used} em uso precisa caber na RAM\n! Se não couber, processos são encerrados",
         "confirmCancel": "Manter swap",
         "confirmSubmit": "Desativar swap",
         "current": "Agora",
@@ -2281,7 +2281,7 @@
         "passwordLocked": "Esta instalação não pode alterar a senha do Redis — o painel não consegue atualizar o próprio arquivo de configuração.",
         "removePassword": "Remover senha",
         "removeTitle": "Remover a senha do Redis?",
-        "removeDescription": "O Redis aceitará conexões sem senha. Faça isso apenas se não estiver acessível de fora deste servidor.",
+        "removeDescription": "! O Redis aceita conexões sem senha\n- Só se não estiver acessível de fora",
         "removeCancel": "Manter",
         "removeSubmit": "Remover senha",
         "removed": "Senha do Redis removida.",
@@ -2345,7 +2345,7 @@
         "runFailedAt": "A última atualização manual falhou {when}",
         "runRebootRequired": "Um patch instalado precisa de um reinício para fazer efeito.",
         "runConfirmTitle": "Instalar atualizações de segurança agora?",
-        "runConfirmBody": "Instala apenas as atualizações de segurança já pendentes — as mesmas que a automação instalaria. Serviços podem ser reiniciados e um reinício do servidor inteiro pode ser necessário. O próprio painel pode ficar brevemente indisponível.",
+        "runConfirmBody": "! Serviços podem reiniciar\n- O servidor pode precisar reiniciar",
         "runConfirmCancel": "Cancelar",
         "runConfirmSubmit": "Instalar agora",
         "runReasons": {
@@ -2370,8 +2370,8 @@
         "inMinutes": "{minutes, plural, one {Em 1 minuto} other {Em # minutos}}",
         "action": "Reiniciar servidor",
         "confirmTitle": "Reiniciar este servidor?",
-        "confirmNow": "Todas as aplicações, bancos de dados e serviços desta máquina param agora e voltam assim que terminar a inicialização. O painel fica indisponível enquanto isso.",
-        "confirmDelayed": "{minutes, plural, one {O servidor reinicia em 1 minuto.} other {O servidor reinicia em # minutos.}} Todas as aplicações, bancos de dados e serviços nele param até voltar.",
+        "confirmNow": "! Tudo neste servidor para agora\n! O painel fica fora do ar até ele voltar",
+        "confirmDelayed": "{minutes, plural, one {! Reinicia em 1 minuto} other {! Reinicia em # minutos}}\n! Tudo para até ele voltar",
         "confirmCancel": "Cancelar",
         "confirmSubmit": "Reiniciar",
         "scheduled": "{minutes, plural, one {Reinício agendado em 1 minuto.} other {Reinício agendado em # minutos.}}",
@@ -2479,7 +2479,7 @@
       "removing": "Removendo PHP {version} — isto leva alguns minutos.",
       "removeFailed": "Não foi possível remover essa versão.",
       "confirmRemoveTitle": "Remover PHP {version}?",
-      "confirmRemoveBody": "Suas extensões e configurações vão junto. Você pode instalá-lo novamente depois.",
+      "confirmRemoveBody": "- Extensões e configurações vão junto\n+ Você pode instalar de novo depois",
       "confirmCancel": "Cancelar",
       "statusFailed": "Falha na instalação",
       "statusInstalling": "Instalando",
@@ -2692,7 +2692,7 @@
       "external": "Instalado fora do painel (por uma versão anterior ou um pacote do sistema). É removido junto com o PHP {version}.",
       "loadFailed": "Não foi possível ler o status do ionCube Loader.",
       "removeConfirmTitle": "Remover o ionCube Loader?",
-      "removeConfirmBody": "Qualquer aplicação no PHP {version} que execute software criptografado deixará de funcionar até que seja instalado novamente.",
+      "removeConfirmBody": "Softwares criptografados no PHP {version} param de funcionar.",
       "onShort": "Ligado",
       "offShort": "Desligado",
       "unavailableShort": "Indisponível",
@@ -2708,7 +2708,7 @@
     },
     "unavailable": {
       "title": "O PHP não é gerido neste servidor",
-      "body": "Este servidor aloja contentores, por isso não serve sites PHP nem tem versões de PHP para gerir. O PHP continua instalado para o próprio painel, e o seu serviço pode ser reiniciado em Serviços."
+      "body": "Este servidor roda contêineres, então não há sites nem versões de PHP para gerenciar aqui."
     },
     "common": {
       "title": "Configurações comuns",
@@ -2769,7 +2769,7 @@
       "removed": "Node.js {version} removido.",
       "removeFailed": "Não foi possível remover essa versão.",
       "confirmRemoveTitle": "Remover Node.js {version}?",
-      "confirmRemoveBody": "Tudo que foi instalado para esta versão será removido junto. Você pode instalá-la novamente depois.",
+      "confirmRemoveBody": "- Tudo o que foi instalado para ela vai junto\n+ Você pode instalar de novo depois",
       "confirmCancel": "Cancelar",
       "moreCount": "+{count} mais",
       "statusFailed": "Falha na instalação",
@@ -2878,7 +2878,7 @@
       "submit": "Limpar",
       "working": "Trabalhando — pode levar um minuto em um servidor ocupado.",
       "total": "Total",
-      "riskyWarning": "Confira antes de continuar: {items}. Não estão marcados como seguros para remoção automática."
+      "riskyWarning": "Confira primeiro: {items}. Não estão marcados como seguros para remover."
     },
     "clean": {
       "freed": "Liberado {size}. O disco agora está {percent}% cheio.",
@@ -2950,7 +2950,7 @@
       "scheduleDeleteAllHint": "Excluir tudo esvazia todos os logs. Considere executá-lo só quando o uso do disco passar de {percent}%.",
       "useThreshold": "Usar {percent}%",
       "nothingAtChoice": "Nada a limpar com esta escolha. Uma mais curta pode liberar mais.",
-      "deleteAllItems": "Tudo em {items} é removido, inclusive o de hoje. Isso não pode ser desfeito.",
+      "deleteAllItems": "Tudo em {items} é removido, até o de hoje. Não dá para desfazer.",
       "deleteAllSiteLogs": "As aplicações perdem o histórico de visitas e erros.",
       "scheduleLegacy": "Salvo antes desta opção existir: até você salvar, ele mantém 7 dias do journal e dos arquivos temporários e remove todo o resto."
     }
@@ -2959,7 +2959,7 @@
     "message": "Este servidor precisa ser reiniciado para concluir a aplicação de uma atualização instalada.",
     "action": "Reiniciar agora",
     "confirmTitle": "Reiniciar este servidor agora?",
-    "confirmDescription": "Todas as aplicações hospedadas ficam inacessíveis até que ele retorne, normalmente em menos de um minuto.",
+    "confirmDescription": "! Todas as aplicações ficam fora do ar por cerca de um minuto\n! Espere instalações e deploys em andamento terminarem",
     "confirmCancel": "Cancelar",
     "confirmSubmit": "Reiniciar servidor",
     "failed": "Não foi possível iniciar o reinício.",
@@ -3049,7 +3049,7 @@
       "alreadyInstalled": "Já instalado neste servidor.",
       "notInstallable": "Precisa ser instalado manualmente — não está na lista de pacotes do servidor.",
       "sqlConflict": "Não pode ser adicionado enquanto {other} estiver instalado. Apenas um dos dois pode rodar neste servidor.",
-      "oneSqlOnly": "Você pode ter MySQL ou MariaDB, mas não os dois — eles usam a mesma porta, e instalar o segundo remove o primeiro junto com o servidor onde os bancos de dados ficam. Escolha com cuidado.",
+      "oneSqlOnly": "MySQL e MariaDB não podem ser instalados juntos — instalar o segundo remove o primeiro e seus bancos de dados. Escolha com cuidado.",
       "takesTime": "A instalação roda em segundo plano. Você pode sair desta página.",
       "hint": {
         "mysql": "Amplamente utilizado. Boa escolha se a documentação da sua aplicação diz MySQL.",
@@ -3134,7 +3134,7 @@
         "charsetHint": "Quais caracteres o banco de dados pode armazenar. UTF8 suporta qualquer idioma e emoji — escolha-o, a menos que algo exija diferente.",
         "collationHint": "As regras de idioma usadas para ordenar e comparar textos. Isso decorre da codificação."
       },
-      "accessHint": "De quais máquinas este usuário pode se conectar. Apenas este servidor é a resposta mais segura, e a correta para uma aplicação hospedada aqui. Evite \"qualquer lugar\" a menos que você realmente precise de acesso remoto.",
+      "accessHint": "De onde este usuário pode se conectar. “Só este servidor” é o mais seguro e o certo para aplicações hospedadas aqui.",
       "engineHint": "Em qual software de banco de dados isto será executado. Não pode ser alterado depois — mover um banco de dados para outro engine significa criá-lo novamente."
     },
     "access": {
@@ -3173,8 +3173,8 @@
     "delete": {
       "action": "Excluir",
       "title": "Excluir {name}?",
-      "description": "Isso exclui permanentemente o banco de dados e tudo o que há nele. Não pode ser desfeito.",
-      "descriptionWithUsers": "{count, plural, one {Isso exclui permanentemente o banco de dados, tudo o que há nele e o # usuário que se conecta a ele.} other {Isso exclui permanentemente o banco de dados, tudo o que há nele e os # usuários que se conectam a ele.}} Não pode ser desfeito.",
+      "description": "! O banco de dados e os dados são excluídos\n! Não dá para desfazer",
+      "descriptionWithUsers": "{count, plural, one {! O banco, os dados e # usuário são excluídos} other {! O banco, os dados e # usuários são excluídos}}\n! Não dá para desfazer",
       "submit": "Excluir banco de dados",
       "deleting": "Excluindo…",
       "deleted": "{name} excluído.",
@@ -3186,7 +3186,7 @@
       "copyName": "Copiar nome do banco de dados",
       "usedBy": "{application} usa este banco de dados e deixará de funcionar quando ele for excluído.",
       "usedByUnknown": "Uma aplicação usa este banco de dados e deixará de funcionar quando ele for excluído.",
-      "backupsKept": "Os backups dele são mantidos. Você os encontra em Backups → Arquivado, onde pode baixá-los ou restaurá-los em outro banco de dados."
+      "backupsKept": "Os backups ficam em Backups → Arquivado."
     },
     "adopt": {
       "title": "{count, plural, one {# banco de dados deste servidor ainda não está no painel} other {# bancos de dados deste servidor ainda não estão no painel}}",
@@ -3314,7 +3314,7 @@
       "passwordChanged": "Senha alterada para {username}.",
       "newConnectionString": "Nova string de conexão",
       "deleteTitle": "Remover {username}?",
-      "deleteDescription": "{username} não poderá mais se conectar a {name}. O banco de dados e seus dados não são afetados.",
+      "deleteDescription": "! {username} não poderá mais se conectar a {name}\n+ O banco de dados e os dados continuam",
       "deleteSubmit": "Remover usuário",
       "deleting": "Removendo…",
       "deleted": "{username} removido.",
@@ -3330,7 +3330,7 @@
       "addFailed": "Não foi possível adicionar o usuário.",
       "passwordFailed": "Não foi possível alterar a senha.",
       "saveFailed": "Não foi possível salvar o usuário.",
-      "remotePasswordWarning": "Este usuário foi encontrado no servidor, então o painel não conhece a senha dele. O acesso a partir de um endereço precisa de uma nova senha, que substitui a atual: atualize cada aplicação que usa este usuário.",
+      "remotePasswordWarning": "O painel não sabe a senha deste usuário, então liberar um endereço exige uma nova. Depois, atualize cada aplicação que usa este usuário.",
       "newPasswordForRemote": "Nova senha (obrigatória para acesso a partir de um endereço)"
     },
     "detail": {
@@ -3353,7 +3353,7 @@
       "deleted": "Exportação excluída.",
       "deleteFailed": "Não foi possível excluir a exportação.",
       "deleteTitle": "Excluir esta exportação?",
-      "deleteDescription": "O arquivo é removido deste servidor. Seu banco de dados não é afetado, e qualquer cópia que você já baixou também não.",
+      "deleteDescription": "Seu banco de dados não é alterado.",
       "deleteSubmit": "Excluir exportação",
       "deleting": "Excluindo…",
       "cancel": "Cancelar",
@@ -3368,7 +3368,7 @@
       "sameDiskWarning": "Estes arquivos ficam neste servidor, ao lado do próprio banco de dados. Baixe uma cópia para outro lugar — um arquivo no mesmo disco não sobrevive a uma falha de disco.",
       "starting": "Iniciando…",
       "confirmTitle": "Exportar {name}?",
-      "confirmDescription": "Este banco de dados tem {size}. O arquivo é gravado no disco deste servidor e pode levar alguns minutos.",
+      "confirmDescription": "- {size} são gravados no disco deste servidor\n- Pode levar vários minutos",
       "freeSpace": "{free} livres neste servidor.",
       "inProgress": "Exportando…",
       "diskUsed": "{count, plural, one {# exportação} other {# exportações}} mantida(s) aqui — {size}. Nada as exclui por você.",
@@ -3391,13 +3391,13 @@
       },
       "noPermission": "Seu papel não inclui Banco de dados com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "engineDown": "{engine} não está em execução, então nada pode ser importado.",
-      "noAccount": "Uma importação entra como um dos usuários deste banco de dados, e nenhum pode ser usado ainda. Adicione um usuário que se conecte a partir deste servidor ou defina uma nova senha para um existente.",
+      "noAccount": "Uma importação precisa de um usuário do banco que se conecte deste servidor. Adicione um ou defina uma nova senha para um existente.",
       "openUsers": "Abrir Usuários",
       "busy": "Já há uma importação em andamento.",
       "confirmTitle": "Substituir tudo em {name}?",
       "confirmDescription": "Todo o conteúdo deste banco de dados é substituído por este arquivo:",
-      "confirmSafety": "Antes é feito um backup, que é restaurado automaticamente se a importação falhar.",
-      "mismatch": "Este arquivo parece um dump de {fileEngine}, mas este é um banco de dados {engine}. A importação provavelmente vai falhar.",
+      "confirmSafety": "Feita antes e restaurada se a importação falhar.",
+      "mismatch": "Parece um dump de {fileEngine}, mas este banco é {engine}. Provavelmente vai falhar.",
       "confirmLabel": "Substituir banco de dados",
       "cancel": "Cancelar",
       "steps": {
@@ -3437,7 +3437,7 @@
       "backupNote": "Uma importação com backup o guarda em Exportações, como “Backup automático antes da importação”. Nada os exclui, então remova os antigos ali para liberar espaço em disco.",
       "backupDownload": "Baixar o backup feito antes desta importação",
       "safetyCopy": "Fazer um backup antes (recomendado)",
-      "noSafetyCopyWarning": "Sem backup, uma importação que falhar não pode ser desfeita. O banco de dados pode ficar vazio ou carregado pela metade.",
+      "noSafetyCopyWarning": "Sem ela, uma importação com falha não pode ser desfeita — o banco pode ficar vazio.",
       "withCopy": "Com backup",
       "withoutCopy": "Sem backup"
     },
@@ -3473,7 +3473,7 @@
       "killed": "Consulta interrompida.",
       "killFailed": "Não foi possível interromper a consulta.",
       "killTitle": "Interromper esta consulta?",
-      "killDescription": "A consulta é cancelada e o cliente recebe um erro. O banco de dados continua rodando.",
+      "killDescription": "! A consulta é cancelada\n+ O banco de dados continua rodando",
       "cancel": "Cancelar",
       "noPermission": "Seu papel não inclui Banco de dados com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "noEngine": {
@@ -3634,7 +3634,7 @@
       "title": "Reiniciar o servidor de banco de dados?",
       "cancel": "Cancelar",
       "confirm": "Reiniciar e continuar",
-      "description": "O servidor de banco de dados precisa reiniciar para aceitar conexões de outros endereços. As aplicações que o usam perdem a conexão por um instante.",
+      "description": "! O servidor de banco de dados reinicia\n- As aplicações perdem a conexão por um instante",
       "working": "Reiniciando…"
     },
     "backToList": "Voltar para bancos de dados",
@@ -3673,7 +3673,7 @@
       "close": "Fechar o acesso remoto",
       "openedByServer": "{name} aceita conexões de outros endereços por causa das configurações do próprio servidor. O painel deixa como está.",
       "confirmTitle": "Fechar o acesso remoto ao {name}?",
-      "confirmBody": "O {name} reinicia, então as aplicações que o usam perdem a conexão por um instante. Depois, só este servidor pode se conectar.",
+      "confirmBody": "! {name} reinicia — as aplicações perdem a conexão por um instante\n+ Depois, só este servidor pode se conectar",
       "confirm": "Reiniciar e fechar",
       "closing": "Fechando…",
       "closed": "O {name} agora só aceita conexões deste servidor.",
@@ -3758,7 +3758,7 @@
       "subtitle": "Cole um token. O {brand} lê os seus repositórios e ramos e adiciona o webhook de deploy — nunca envia código.",
       "scopeHint_github": "Marque os escopos <scope>repo</scope> e <scope>admin:repo_hook</scope>. O segundo permite que o painel adicione o webhook de deploy ao seu repositório para você.",
       "scopeHint_gitlab": "Marque <scope>api</scope> e <scope>read_repository</scope>, e escolha <option>Token antigo</option>.",
-      "scopeHint_bitbucket": "Marque <scope>read:repository:bitbucket</scope>, <scope>read:webhook:bitbucket</scope>, <scope>write:webhook:bitbucket</scope> e <scope>delete:webhook:bitbucket</scope>. Os de webhook permitem que o painel adicione o webhook de deploy para você e o remova quando você desativar o deploy no push.",
+      "scopeHint_bitbucket": "Marque <scope>read:repository:bitbucket</scope>, <scope>read:webhook:bitbucket</scope>, <scope>write:webhook:bitbucket</scope> e <scope>delete:webhook:bitbucket</scope>. Os de webhook deixam o painel adicionar e remover o webhook de deploy.",
       "nameLabel": "Nome",
       "namePlaceholder": "Trabalho {provider}",
       "nameHelp": "Um nome para você. É assim que esta conta aparece ao criar uma aplicação.",
@@ -3782,7 +3782,7 @@
         "gitlab_host": "Apenas para um GitLab auto-hospedado. Deixe em branco para gitlab.com. Use o endereço em que você faz login, como https://gitlab.example.com — não o endereço de um projeto.",
         "bitbucket_workspace": "O ID do workspace do seu endereço Bitbucket: bitbucket.org/workspace-id/repository."
       },
-      "scopeNote_gitlab": "<strong>Por que api?</strong> É a única permissão do GitLab que deixa o painel adicionar o webhook de deploy para você. Ela também dá acesso total à sua conta do GitLab, então crie este token só para o painel e defina uma data de expiração. Prefere menos acesso? Marque <scope>read_repository</scope> e <scope>read_api</scope> e adicione o webhook você mesmo.",
+      "scopeNote_gitlab": "<strong>Por que api?</strong> É a única permissão do GitLab que deixa o painel adicionar o webhook de deploy, mas dá acesso total à conta — crie este token só para o painel, com data de expiração. Ou marque <scope>read_repository</scope> e <scope>read_api</scope> e adicione o webhook você mesmo.",
       "failed": "Não foi possível conectar a conta.",
       "alreadyConnected": "Esta conta git já está ligada como «{label}»."
     },
@@ -3819,8 +3819,8 @@
     },
     "disconnect": {
       "title": "Desconectar {label}?",
-      "description": "Se uma aplicação faz deploy a partir desta conta, ela não conseguirá mais buscar código. A aplicação em si não será excluída.",
-      "stillValid": "Isso remove o token do {brand}. Ele permanece válido no {provider} até você excluí-lo lá.",
+      "description": "! Aplicações que fazem deploy por ela não conseguem buscar código\n+ As aplicações continuam",
+      "stillValid": "O token continua válido no {provider} até você excluí-lo lá.",
       "revokeLink": "Gerenciar seus tokens do {provider}",
       "cancel": "Cancelar",
       "submit": "Desconectar",
@@ -3845,7 +3845,7 @@
       },
       "clear": {
         "title": "Limpar {label}?",
-        "body": "Esvazia o arquivo no servidor. Tudo registrado até agora se foi e não pode ser recuperado — o log continua registrando a partir de agora.",
+        "body": "! Tudo o que foi registrado é perdido\n+ Continua registrando depois",
         "cancel": "Cancelar",
         "submit": "Limpar log",
         "done": "{label} limpo.",
@@ -3906,7 +3906,7 @@
         "restart": "Reiniciar a aplicação após restaurar",
         "done": "Ambiente restaurado.",
         "failed": "Não foi possível restaurar o backup.",
-        "restartHint": "Reinicie a aplicação para que as configurações restauradas entrem em vigor agora. Sem isso, elas passam a valer apenas no próximo reinício."
+        "restartHint": "Sem reiniciar, valem no próximo reinício."
       },
       "history": {
         "title": "Histórico de alterações",
@@ -3958,13 +3958,13 @@
       "tooLarge": "O arquivo pode ter no máximo 256 KB. Remova algo para salvá-lo.",
       "guarded": {
         "title": "Alterar configurações gerenciadas pelo painel?",
-        "description": "Você alterou ou removeu {keys}. O painel configurou esses valores e a aplicação depende deles: uma nova chave de criptografia torna ilegíveis todas as credenciais salvas, e outra porta ou pasta deixa de corresponder ao serviço que o painel executa.",
+        "description": "! Você alterou {keys}, que o painel configurou\n! Credenciais salvas ou o serviço podem quebrar",
         "cancel": "Continuar editando",
         "confirm": "Salvar mesmo assim"
       },
       "preflight": {
         "title": "Salvar com estes avisos?",
-        "description": "Nada foi salvo ainda. Isto pode impedir que a aplicação inicie com este arquivo.",
+        "description": "+ Nada foi salvo ainda\n! Isto pode impedir a aplicação de iniciar",
         "cancel": "Continuar editando",
         "confirm": "Salvar mesmo assim"
       }
@@ -3988,7 +3988,7 @@
       "relink": {
         "action": "Reconectar",
         "title": "Reconectar esta aplicação a uma conta Git",
-        "description": "O repositório e a branch permanecem como estão — {repository}. A conta escolhida é validada contra ele antes de salvar qualquer coisa.",
+        "description": "+ Repositório e branch continuam: {repository}\n- A conta é verificada antes",
         "choose": "Escolha uma conta",
         "cancel": "Cancelar",
         "submit": "Reconectar",
@@ -4274,12 +4274,12 @@
     },
     "delete": {
       "title": "Excluir {name}?",
-      "description": "A configuração da aplicação é removida e {domain} deixa de ser servido. Isso não pode ser desfeito.",
+      "description": "! {domain} deixa de ser servido\n! Não dá para desfazer",
       "removeFiles": "Excluir também os arquivos e backups da aplicação",
-      "removeFilesOn": "O diretório da aplicação e todos os backups dela — incluindo os arquivos no seu storage — serão excluídos.",
-      "removeFilesOff": "Os arquivos permanecem no servidor. Os backups dela vão para Backups → Arquivado, onde você pode baixá-los ou excluí-los.",
-      "filesKept": "Os arquivos não são removidos: sem o usuário do sistema, o painel não sabe onde eles estão. Eles permanecem no servidor.",
-      "systemUserStays": "O usuário do sistema {username} não é removido. Se nenhum outro aplicativo o usa, você pode excluí-lo em Usuários do sistema.",
+      "removeFilesOn": "A pasta e todos os backups, incluindo os arquivos no seu armazenamento, são excluídos.",
+      "removeFilesOff": "Os arquivos ficam. Os backups vão para Backups → Arquivado.",
+      "filesKept": "Os arquivos ficam no servidor — sem o usuário do sistema o painel não os encontra.",
+      "systemUserStays": "{username} continua. Exclua em Usuários do sistema se não for usado.",
       "cronjobsGo": "{count, plural, one {A tarefa cron {names} deste aplicativo também é excluída.} other {As # tarefas cron deste aplicativo também são excluídas: {names}.}}",
       "submit": "Excluir aplicação",
       "deleting": "Excluindo…",
@@ -4290,17 +4290,17 @@
       "copyDomain": "Copiar domínio",
       "removeDatabases": "{count, plural, one {Excluir também o banco de dados desta aplicação} other {Excluir também os # bancos de dados desta aplicação}}",
       "removeDatabasesOn": "{count, plural, one {{databases} será removido do servidor, junto com os usuários que se conectam a ele.} other {{databases} serão removidos do servidor, junto com os usuários que se conectam a eles.}}",
-      "removeDatabasesOff": "{count, plural, one {{databases} permanece no servidor, sem vínculo com qualquer aplicação. Remova-o em Bancos de dados se não precisar mais dele.} other {{databases} permanecem no servidor, sem vínculo com qualquer aplicação. Remova-os em Bancos de dados se não precisar mais deles.}}",
+      "removeDatabasesOff": "{count, plural, one {{databases} fica no servidor, sem vínculo. Exclua em Bancos de dados se não precisar dele.} other {{databases} ficam no servidor, sem vínculo. Exclua em Bancos de dados se não precisar deles.}}",
       "databasesFailed": "A aplicação foi excluída, mas {databases} não puderam ser removidos.",
       "goToDatabases": "Abrir Bancos de dados",
-      "removeFilesHint": "Desligado, a aplicação é removida do painel, mas os arquivos permanecem no servidor. Ligado, os arquivos e suas cópias de segurança são excluídos e não podem ser recuperados.",
+      "removeFilesHint": "Desligado: os arquivos ficam. Ligado: arquivos e backups são excluídos de vez.",
       "removeDocker": "Eliminar também a rede e os volumes Docker desta aplicação ({count})",
       "removeDockerOn": "{names} será eliminado. O que outra aplicação ainda estiver a usar é mantido — o servidor verifica no momento da eliminação, não agora.",
       "removeDockerOff": "{names} permanece no servidor. Os dados sobrevivem e pode removê-los mais tarde na página do Docker.",
       "removeDockerImages": "Eliminar também as suas imagens Docker",
       "removeDockerImagesHint": "Só são eliminadas as imagens que nenhuma outra aplicação usa. São transferidas de novo se forem precisas.",
       "removeSystemUser": "Remover também o usuário do sistema {username}",
-      "removeSystemUserOn": "Ele só é removido se nenhuma outra aplicação o usar e ninguém estiver conectado com ele. Você será avisado se ele for mantido.",
+      "removeSystemUserOn": "Só se nenhum outro app usar e ninguém estiver conectado.",
       "systemUserShared": "{username} também é usado por {count, plural, one {# outra aplicação} other {# outras aplicações}}, por isso é mantido."
     },
     "systemUserMissing": {
@@ -4339,7 +4339,7 @@
       "alreadyRunning": "O processo já está em execução.",
       "notRunning": "O processo não está em execução.",
       "stopTitle": "Parar {name}?",
-      "stopBody": "A aplicação fica offline até ser iniciada de novo, e enquanto isso os visitantes veem uma página de erro.",
+      "stopBody": "A aplicação fica fora do ar até você iniciá-la.",
       "stopping": "Parando…",
       "cancel": "Cancelar",
       "supervisorPm2": "PM2 (do painel antigo)",
@@ -4349,7 +4349,7 @@
       "convert": {
         "action": "Mudar para o novo gerenciador de processos",
         "title": "Mudar “{name}” para o novo gerenciador de processos?",
-        "description": "Esta aplicação ainda é executada pelo PM2 do painel antigo. A mudança a reinicia.",
+        "description": "! Ela reinicia — volta em alguns segundos\n+ Se não responder, volta para o PM2",
         "restarts": "A aplicação reinicia. Normalmente volta em poucos segundos.",
         "rollback": "Se depois não responder, a colocamos de volta no PM2 na hora — por isso uma falha mantém sua aplicação funcionando.",
         "gains": "Dá a esta aplicação o seu próprio limite de memória, números de uso exatos e os logs junto aos arquivos.",
@@ -4407,8 +4407,8 @@
         "dnsNoteIp": "Após adicionar, aponte um registro A para este nome ao seu servidor:",
         "dnsNote": "Após adicionar, aponte um registro A para este nome ao seu servidor para que o HTTPS possa ser emitido.",
         "dnsNoteSecured": "Depois de adicionar, aponte um registo A deste nome para o seu servidor.",
-        "certNotice": "O certificado {current} desta aplicação só cobrirá o novo nome depois de o reemitir. Até lá, quem visitar esse nome recebe um aviso de certificado em vez da sua aplicação.",
-        "certUploadedNotice": "Esta aplicação usa um certificado carregado, que este painel não consegue reemitir. Até carregar um que cubra o novo nome — ou mudar para Let's Encrypt — quem o visitar recebe um aviso de certificado em vez da sua aplicação.",
+        "certNotice": "O certificado {current} só vai cobrir este nome depois que você o reemitir. Até lá, os visitantes veem um aviso de certificado.",
+        "certUploadedNotice": "O certificado enviado não pode ser reemitido aqui. Envie um que cubra este nome ou mude para Let's Encrypt — até lá, os visitantes veem um aviso de certificado.",
         "certNoticeForceHttps": "Forçar HTTPS está ativado, por isso os visitantes vão diretamente para esse aviso, sem forma de o contornar.",
         "redirectStatusOption": {
           "301": "301 — Permanente",
@@ -4442,13 +4442,13 @@
         "body": "Este se torna o endereço canônico da aplicação.",
         "nowLabel": "Atual",
         "afterLabel": "Depois",
-        "keepsServing": "{domain} permanece anexado como alias e continua servindo esta aplicação.",
-        "updatesAddress": "O endereço salvo na própria aplicação é atualizado para {domain}.",
-        "notOnCertificate": "O certificado SSL não abrange {domain}. Quem visitar o novo endereço verá um aviso de segurança até o reemitir."
+        "keepsServing": "{domain} continua como alias.",
+        "updatesAddress": "O endereço da aplicação passa a ser {domain}.",
+        "notOnCertificate": "O certificado não cobre {domain} — os visitantes veem um aviso até você reemitir."
       },
       "removeConfirm": {
         "title": "Remover {domain}?",
-        "body": "A aplicação deixará de responder por este nome. Isso não pode ser desfeito.",
+        "body": "! A aplicação deixa de responder neste nome\n! Não dá para desfazer",
         "onCertificate": "O certificado SSL abrange este nome. Até o reemitir, o certificado deixará de se renovar automaticamente — também para todos os outros nomes que contém."
       },
       "toast": {
@@ -4479,7 +4479,7 @@
         "issuingStuck": "Continua assim ao fim de alguns minutos? Remova-o e tente de novo.",
         "failed": "Não foi possível emitir o certificado",
         "reference": "Referência: {reference}",
-        "rateLimited": "A Let's Encrypt limitou este domínio. Aguarde cerca de uma semana antes de tentar a Let's Encrypt novamente. Enquanto isso, um certificado autoassinado ou enviado continua funcionando.",
+        "rateLimited": "O Let's Encrypt limitou este domínio. Tente de novo em cerca de uma semana, ou use um certificado autoassinado ou enviado enquanto isso.",
         "reissue": "Reemitir",
         "remove": "Remover certificado",
         "active": "HTTPS está ativo",
@@ -4491,7 +4491,7 @@
         "coverageGap": "Enquanto os nomes não coincidirem, este certificado deixará de se renovar automaticamente — incluindo para os que estão bem. Reemita-o para os alinhar.",
         "coverageGapManual": "Quem acessa um nome que não está neste certificado vê um aviso de certificado. Emita-o novamente para cobri-lo.",
         "expired": "Este certificado expirou.",
-        "expiredForcedHttps": "Todos os visitantes são redirecionados para HTTPS e o certificado que encontram expirou — por isso ninguém consegue aceder a esta aplicação. Desligue o redirecionamento para voltar a HTTP simples enquanto resolve o certificado.",
+        "expiredForcedHttps": "O certificado expirou e todos os visitantes são forçados para HTTPS, então ninguém consegue acessar a aplicação. Desative o redirecionamento até corrigir o certificado.",
         "turnOffForceHttps": "Desligar o redirecionamento HTTPS",
         "expiredTitle": "HTTPS não está funcionando",
         "expiresRenew": "Renova automaticamente · expira em {when} ({days} dias)",
@@ -4503,7 +4503,7 @@
         "forceHttpsFailed": "Não foi possível alterar o redirecionamento HTTPS.",
         "deleteFailed": "Não foi possível remover o certificado.",
         "removeTitle": "Remover o certificado?",
-        "removeBody": "A aplicação voltará para HTTP simples e a renovação automática será interrompida. Isso não pode ser desfeito.",
+        "removeBody": "! Volta para HTTP sem criptografia\n! Não dá para desfazer",
         "issueTitle": "Configurar SSL",
         "issueSubtitle": "Proteja esta aplicação via HTTPS.",
         "method": "Método",
@@ -4642,7 +4642,7 @@
         "rotate": "Rotacionar segredo",
         "rotating": "Rotacionando…",
         "rotateConfirmTitle": "Rotacionar o segredo do webhook?",
-        "rotateConfirmBody": "Um novo segredo é gerado e o atual para de funcionar. O auto-deploy fica pausado até você atualizar o segredo no seu provedor Git.",
+        "rotateConfirmBody": "! O segredo atual para de funcionar\n! O deploy automático pausa até você atualizar seu provedor Git",
         "rotated": "Segredo rotacionado.",
         "saved": "Deploy em push atualizado.",
         "disabledDone": "Deploy em push desligado.",
@@ -4666,7 +4666,7 @@
         "disabledBodyNamed": "Ativar isso adiciona um webhook ao seu repositório no {provider}. Se o painel não conseguir adicioná-lo por você, você receberá uma URL e um secret para colar.",
         "added": "Webhook adicionado ao repositório",
         "addedBody": "O painel o adicionou no {provider} para você, então não há nada para colar. Cada push para {branch} faz o deploy automaticamente.",
-        "rotateConfirmBodyRegistered": "Um novo segredo é gerado e o atual para de funcionar. O painel atualiza o webhook no {provider} para você, então o auto-deploy continua funcionando.",
+        "rotateConfirmBodyRegistered": "! O segredo atual para de funcionar\n+ O painel atualiza o {provider} para você",
         "tokenTooShort": "O token de assinatura deve ter pelo menos 16 caracteres.",
         "secretWithheld": "O segredo só aparece para quem pode fazer deploy."
       },
@@ -4852,7 +4852,7 @@
         "save": "Salvar",
         "copy": "Copiar conteúdo",
         "discardTitle": "Descartar alterações não salvas?",
-        "discardDescription": "Suas edições neste arquivo não foram salvas. Fechar agora irá perdê-las.",
+        "discardDescription": "Suas alterações não salvas serão perdidas.",
         "keepEditing": "Continuar editando",
         "discardConfirm": "Descartar alterações",
         "reload": "Recarregar o arquivo",
@@ -4936,7 +4936,7 @@
       "delete": {
         "title": "Excluir \"{name}\"?",
         "description": "Isso move para a lixeira. Você pode recuperá-lo de lá.",
-        "descriptionDir": "A pasta e tudo dentro dela vão para a lixeira. Você pode recuperá-los de lá.",
+        "descriptionDir": "Vai para a lixeira — você pode recuperar.",
         "confirm": "Excluir",
         "done": "\"{name}\" movido para a lixeira.",
         "failed": "Não foi possível excluir este item.",
@@ -4951,7 +4951,7 @@
       "fixPermissions": {
         "action": "Corrigir permissões",
         "title": "Redefinir as permissões de arquivos desta aplicação?",
-        "description": "Redefine o dono e as permissões de cada arquivo e pasta para os padrões.",
+        "description": "Redefine donos e permissões para o padrão.",
         "foldersLabel": "Pastas",
         "filesLabel": "Arquivos",
         "protectedLabel": "Permanece protegido",
@@ -5055,7 +5055,7 @@
         },
         "confirmAll": {
           "title": "Esvaziar a lixeira?",
-          "description": "Tudo aqui é destruído no servidor. Esta é a única ação aqui que não pode ser desfeita, e é assim que o espaço em disco é recuperado."
+          "description": "! Tudo aqui é destruído\n! Não dá para desfazer"
         },
         "confirmBatch": {
           "title": "Excluir {count, plural, one {# item} other {# itens}} definitivamente?",
@@ -5197,7 +5197,7 @@
       "confirm": {
         "stop": {
           "title": "Parar {name}?",
-          "description": "Nada será processado enquanto estiver parado — tudo na fila aguardará até você iniciá-lo novamente."
+          "description": "! Nada é processado enquanto estiver parado\n+ Os jobs na fila esperam"
         }
       },
       "create": {
@@ -5238,7 +5238,7 @@
         "advanced": "Configurações avançadas",
         "directory": "Diretório de trabalho",
         "directoryPlaceholder": "Padrão é a pasta de código da aplicação",
-        "directoryHint": "De onde o comando é executado. Deixe vazio para usar a pasta de código da aplicação — na maioria dos frameworks, essa é a pasta que contém o código da aplicação, não a que o servidor web serve.",
+        "directoryHint": "Onde o comando roda. Deixe vazio para usar a pasta da aplicação (seu código, não a raiz web).",
         "stopWaitSeconds": "Timeout para parar (segundos)",
         "stopWaitSecondsHint": "Quanto tempo deixar ele terminar o que está fazendo antes de forçar a parada.",
         "conflict": {
@@ -5296,7 +5296,7 @@
       "whenToUseBody": "Bom para staging e prévias de clientes. Desative no lançamento.",
       "warning": "Isso bloqueia toda a aplicação, por isso os motores de busca e as verificações de disponibilidade também ficam bloqueados até receberem o acesso.",
       "unencrypted": "Esta aplicação não tem certificado SSL, então a senha é enviada sem criptografia. <link>Adicione um certificado</link> para protegê-la.",
-      "credentialsNote": "Isso cria um novo login apenas para esta aplicação — separado da sua conta {brand}. Os visitantes verão o prompt de login nativo do próprio navegador, e não uma página estilizada.",
+      "credentialsNote": "Um login separado só para esta aplicação. Os visitantes veem a janela de login simples do navegador.",
       "disabledHint": "A aplicação está publicamente acessível — qualquer pessoa pode visualizá-la.",
       "unsupportedForType": "Esta aplicação tem o seu próprio login, por isso não é possível adicionar proteção por senha por cima — ficaria inacessível.",
       "username": "Nome de usuário",
@@ -5426,7 +5426,7 @@
       "categoryHints": {
         "query_string": "Código de ataque escondido na parte de um link após o ?.",
         "request_uri": "Requisições por arquivos e caminhos que só atacantes procuram.",
-        "user_agent": "Visitantes que se identificam como scanners e ferramentas de ataque conhecidos — e também ferramentas de linha de comando e bibliotecas HTTP como curl e Go, então monitores de disponibilidade, scripts e webhooks enviados assim também são bloqueados.",
+        "user_agent": "Ferramentas de ataque conhecidas. Também bloqueia curl e scripts, então monitores de disponibilidade e webhooks podem ser bloqueados.",
         "referrer": "Tráfego que afirma vir de sites de spam e malware.",
         "cookie": "Cookies adulterados usados para passar código pela sua aplicação.",
         "method": "Formas de enviar requisições que um navegador normal nunca usa."
@@ -5434,7 +5434,7 @@
       "lastCategory": "Pelo menos uma verificação precisa permanecer ativa. Para parar de verificar tudo, desligue o firewall.",
       "advanced": "Ajustes finos",
       "exceptionsTitle": "Permitir passagem",
-      "exceptionsHint": "Endereços que ignoram o firewall. Só o caminho do endereço web é comparado. Use pelo menos 4 caracteres e um caminho específico como /api/webhook — uma palavra comum desliga a proteção em muitos lugares.",
+      "exceptionsHint": "Caminhos que pulam o firewall (só o caminho do endereço web conta). Use pelo menos 4 caracteres e um caminho específico como /api/webhook — uma palavra comum desliga a proteção em muitos lugares.",
       "exceptionsPlaceholder": "ex.: meu-plugin",
       "exceptionsEmpty": "Nada está sendo permitido passar.",
       "blocksTitle": "Sempre bloquear",
@@ -5518,7 +5518,7 @@
         },
         "noRecipe": {
           "title": "Este tipo de aplicação ainda não pode ser clonado",
-          "body": "{type} armazena seu endereço dentro do próprio banco de dados, e a receita para reescrevê-lo com segurança ainda não foi construída. Apenas WordPress pode ser copiado com seu banco de dados hoje."
+          "body": "{type} guarda o próprio endereço no banco de dados, que ainda não pode ser reescrito com segurança. Só o WordPress pode ser copiado com o banco de dados."
         },
         "sourceFailed": {
           "title": "Esta aplicação não terminou de ser configurada",
@@ -5674,11 +5674,11 @@
         "openBasedir": "Impede o PHP de ler ou escrever arquivos fora da pasta desta aplicação.",
         "allowUrlFopen": "Permite que o PHP busque URLs remotas. Desativar bloqueia uma forma comum de malware se comunicar.",
         "upload": "Também aumenta o próprio limite do servidor web, que recusa uploads grandes antes do PHP vê-los. Uma aplicação configurada antes pega isso na primeira vez que você salva.",
-        "version": "A versão do PHP na qual esta aplicação roda. Versões mais recentes são mais rápidas e têm melhor suporte, mas uma aplicação muito antiga pode não funcionar nela. Mude e depois verifique se a aplicação ainda carrega.",
+        "version": "A versão do PHP desta aplicação. Mais nova é mais rápida, mas aplicações muito antigas podem quebrar — confira o site depois de mudar.",
         "memory": "Quanta memória um carregamento de página pode usar antes do PHP desistir. Aumente se você vir \"allowed memory size exhausted\".",
         "executionTime": "Quantos segundos o PHP deixa uma página rodar antes de interrompê-la. Aumente para importações e cópias de segurança; mantenha baixo para páginas comuns.",
         "inputVars": "Quantos campos separados um formulário pode enviar. Páginas de configurações grandes e construtores de páginas podem ultrapassar o padrão.",
-        "disableFunctions": "Comandos do PHP que esta aplicação não tem permissão para executar. Os padrões bloqueiam os mais usados em ataques — remova um apenas se a aplicação realmente precisar dele.",
+        "disableFunctions": "Funções PHP que esta aplicação não pode executar. O padrão bloqueia as mais usadas em ataques — remova uma só se a aplicação precisar dela.",
         "children": "Quantas requisições esta aplicação pode responder ao mesmo tempo. Poucas e os visitantes ficam na fila; demais e o servidor fica sem memória.",
         "startServers": "Quantos workers iniciam quando o PHP reinicia. Deixe vazio para automático.",
         "minSpare": "Se houver menos workers ociosos que isso, mais são iniciados.",
@@ -5711,7 +5711,7 @@
         "equation": "{limit} × {workers} processos = {total} em carga total",
         "overDetail": "Todas as aplicações juntas precisam de {required}, mas este servidor tem {total}. Diminua o limite de memória ou o número de workers.",
         "overSelf": "No limite, esta aplicação sozinha poderia usar {required}, mais do que os {total} deste servidor. Diminua o limite de memória ou o número de processos.",
-        "overShared": "Nos limites, todas as aplicações juntas poderiam usar {required}, mais do que os {total} deste servidor. Raramente atingem o pico ao mesmo tempo, por isso é só um aviso."
+        "overShared": "Todas as aplicações no limite poderiam usar {required}; este servidor tem {total}. Raramente acontece — só um aviso."
       },
       "custom": "Personalizado",
       "seconds": "{count}s",
@@ -5797,7 +5797,7 @@
       "autoValue": "Auto · {value}",
       "cronReview": {
         "title": "Passar também as tarefas cron para PHP {version}?",
-        "description": "Esta aplicação agora usa PHP {version}, mas estas tarefas cron ainda usam outra versão. Nada foi alterado ainda. Marque as que deseja passar.",
+        "description": "- Estes cron jobs ainda usam outra versão do PHP\n- Marque os que vão para {version}",
         "fromVersion": "PHP {from} → PHP {to}",
         "fromDefault": "Padrão do servidor → PHP {to}. Deixe desmarcada para continuar seguindo o padrão.",
         "confirm": "{count, plural, =0 {Passar tarefas cron} one {Passar # tarefa cron} other {Passar # tarefas cron}}",
@@ -5834,7 +5834,7 @@
         "toggle": "Editar os ficheiros você mesmo"
       },
       "placeholderNote": "O nome da jail, o caminho do log e o filtro são preenchidos automaticamente. Deixe a linha do filtro como está.",
-      "placeholderLost": "{count, plural, one {{tokens} não está mais no arquivo — o valor que ele representava não será preenchido. Isso só é correto se você o substituiu de propósito.} other {{tokens} não estão mais no arquivo — os valores que eles representavam não serão preenchidos. Isso só é correto se você os substituiu de propósito.}}",
+      "placeholderLost": "{count, plural, one {{tokens} não está mais no arquivo, então o valor dele não será preenchido. Só está certo se você o removeu de propósito.} other {{tokens} não estão mais no arquivo, então os valores deles não serão preenchidos. Só está certo se você os removeu de propósito.}}",
       "unsavedHere": "Alterações não salvas neste arquivo",
       "saveAction": "Salvar e recarregar o fail2ban",
       "saveNote": "Salvar testa os arquivos primeiro. Se o fail2ban os rejeitar, nada é gravado.",
@@ -5847,12 +5847,12 @@
       "testFailed": "O fail2ban rejeitou esta configuração.",
       "removeAction": "Remover proteção",
       "removeTitle": "Remover Fail2ban?",
-      "removeBody": "Os arquivos de jail e filtro são excluídos e o fail2ban para de vigiar esta aplicação. Qualquer endereço já banido é liberado.",
+      "removeBody": "! Para de monitorar esta aplicação\n- Os endereços banidos são liberados",
       "removeConfirm": "Remover",
       "removed": "Fail2ban removido.",
       "removeFailed": "Não foi possível remover.",
       "createAction": "Ativar Fail2ban",
-      "removeBodyDirty": "Os arquivos de jail e filtro são excluídos e o fail2ban para de vigiar esta aplicação. Qualquer endereço já banido é liberado — e {count, plural, one {o arquivo que você editou mas não salvou vai junto} other {os # arquivos que você editou mas não salvou vão junto}}.",
+      "removeBodyDirty": "! Os endereços banidos são liberados\n! {count, plural, one {Sua alteração não salva é perdida} other {Suas # alterações não salvas são perdidas}}",
       "tooLong": "Esta configuração é longa demais. Cada arquivo precisa ter menos de 65.535 caracteres.",
       "invalidConfig": "Esta configuração não pode ser salva. Verifique se os dois arquivos estão preenchidos.",
       "outputShowAll": "Mostrar tudo o que o fail2ban informou",
@@ -5876,7 +5876,7 @@
         "unbanned": "{ip} pode acessar esta aplicação novamente.",
         "unbanFailed": "Não foi possível desbanir o endereço.",
         "unbanTitle": "Desbanir {ip}?",
-        "unbanBody": "Ele poderá acessar esta aplicação imediatamente. Se continuar errando logins, a jail o banirá de novo.",
+        "unbanBody": "- Ele volta a acessar esta aplicação agora\n+ É banido de novo se continuar errando",
         "cancel": "Cancelar"
       },
       "loginRule": {
@@ -5951,7 +5951,7 @@
           "database": {
             "label": "Apenas banco de dados",
             "summary": "Conteúdo e configurações. Os arquivos não são alterados.",
-            "consequence": "Tudo que foi escrito em produção desde a cópia — pedidos, comentários, posts — é substituído. A produção também precisa dos mesmos plugins e temas do staging, ou a aplicação pode ficar em branco."
+            "consequence": "Tudo que foi escrito em produção desde a cópia — pedidos, comentários, posts — é substituído. A produção precisa dos mesmos plugins e temas do staging, ou pode ficar em branco."
           },
           "full": {
             "label": "Arquivos e banco de dados",
@@ -5992,7 +5992,7 @@
           "database": {
             "label": "Apenas banco de dados",
             "summary": "Conteúdo e configurações. Os arquivos do staging não são alterados.",
-            "consequence": "Tudo o que foi escrito no staging desde que ele foi criado (posts, páginas, configurações) é substituído pelo da produção. O staging precisa dos mesmos plugins e temas da produção, ou pode ficar em branco."
+            "consequence": "Tudo que foi escrito no staging desde a cópia (posts, páginas, configurações) é substituído. O staging precisa dos mesmos plugins e temas da produção, ou pode ficar em branco."
           },
           "full": {
             "label": "Arquivos e banco de dados",
@@ -6015,7 +6015,7 @@
       },
       "isCopy": {
         "title": "Esta aplicação é uma cópia de staging",
-        "body": "Foi feita como cópia de outra aplicação, então não tem uma área de staging própria. Envie para produção, ou atualize a partir da produção, pela aplicação de origem.",
+        "body": "Esta é uma cópia de staging, então não tem staging próprio. Envie ou atualize a partir da aplicação original.",
         "action": "Ir para a aplicação original"
       },
       "copyAge": "Cópia feita {age}",
@@ -6225,7 +6225,7 @@
       "cancel": "Cancelar",
       "done": "{name} agora é usado por esta aplicação.",
       "failed": "Não foi possível anexar esse banco de dados.",
-      "hint": "Define o que os backups desta aplicação conterão. Não muda como sua aplicação conecta — a aplicação continua usando o que sua própria configuração diz."
+      "hint": "Define o que os backups desta aplicação incluem. Não muda como a aplicação se conecta."
     },
     "unavailableDatabase": {
       "missing": "Precisa de {engines}. Não instalado neste servidor.",
@@ -6240,10 +6240,10 @@
       "confirm": "Pausar aplicação",
       "cancel": "Cancelar",
       "title": "Pausar {name}?",
-      "description": "Os visitantes verão uma página curta dizendo que a aplicação está temporariamente indisponível, até você retomá-la.",
+      "description": "- Os visitantes veem uma página de \"temporariamente indisponível\"\n+ Nada é excluído — retome quando quiser",
       "keeps": "Nada é excluído. Arquivos, banco de dados, backups, cron jobs e certificados continuam exatamente como estão.",
       "reversible": "Você pode retomá-lo a qualquer momento neste mesmo menu.",
-      "seo": "Os buscadores são avisados de que a aplicação está temporariamente indisponível (503, tentar de novo em uma hora), então uma pausa curta não prejudica o ranking. Uma pausa de semanas pode prejudicar.",
+      "seo": "Os buscadores são avisados de que é temporário, então uma pausa curta não prejudica o ranking. Semanas, sim.",
       "paused": "{name} está pausado.",
       "resumed": "{name} está online novamente.",
       "failed": "Não conseguimos pausar a aplicação.",
@@ -6349,9 +6349,9 @@
       "applied": "Esta aplicação agora é tratada como {type}.",
       "failed": "Não foi possível alterar o tipo da aplicação.",
       "changesLabel": "O que muda",
-      "changesBody": "O painel passará a oferecer as telas que mantém para aplicações {type}.",
+      "changesBody": "O painel mostra as telas de {type}.",
       "unchangedLabel": "O que permanece igual",
-      "unchangedBody": "Seus arquivos, o banco de dados e as configurações. Nada é instalado, baixado ou movido.",
+      "unchangedBody": "Arquivos, banco de dados e configurações. Nada é instalado nem movido.",
       "reversible": "Você pode voltar para {from} a qualquer momento.",
       "reviewAction": "Revisar",
       "detectAction": "Verificar o que está instalado",
@@ -6366,11 +6366,11 @@
       "locking": "Bloqueando…",
       "done": "Pasta do site bloqueada.",
       "failed": "Não foi possível bloquear a pasta do site.",
-      "intro": "A pasta fica configurada como o painel configura toda aplicação que cria.",
+      "intro": "Prepara a pasta como em toda aplicação nova.",
       "folderLabel": "Pasta",
-      "effectOwner": "Passa a pertencer ao root e fica protegida, para não ser renomeada ou apagada por engano.",
-      "effectNoChanges": "O usuário do sistema não poderá mais adicionar, apagar ou renomear itens diretamente nesta pasta.",
-      "effectPublic": "Tudo dentro de public_html continua funcionando exatamente como antes."
+      "effectOwner": "Pertence ao root, então não pode ser renomeado ou removido por engano.",
+      "effectNoChanges": "O usuário do sistema não pode adicionar, excluir ou renomear itens direto nela.",
+      "effectPublic": "public_html funciona como antes."
     },
     "deploying": "Fazendo deploy",
     "processStoppedBadge": "Parada",
@@ -6385,9 +6385,9 @@
       "noNetworksLink": "Crie uma rede na página do Docker.",
       "missingOption": "{name} (já não está neste servidor)",
       "missingTitle": "Esta rede já não existe",
-      "missingBody": "A aplicação está configurada para se juntar a {name} e este servidor já não a tem. O contentor não arranca até escolher uma rede existente ou recriar essa.",
+      "missingBody": "A rede {name} não existe mais. Escolha outra rede ou recrie-a, senão o contêiner não inicia.",
       "reachableTitle": "Como outros contentores alcançam esta aplicação",
-      "reachableBody": "Use o nome de host {alias} — por exemplo http://{alias} a partir de outro contentor na mesma rede. Evite “app”: todas as aplicações criadas pelo painel respondem a esse nome, por isso aponta para uma qualquer.",
+      "reachableBody": "Outros contêineres na mesma rede podem usar http://{alias}. Não use “app” — todas as aplicações do painel respondem a esse nome.",
       "containerPort": "Porta do contentor",
       "containerPortHint": "A porta em que a sua aplicação escuta dentro do contentor.",
       "memoryLimit": "Limite de memória",
@@ -6672,7 +6672,7 @@
         "title": "Desligar o login no contentor para {username}?",
         "body": "Entrar como {username} não vai mais abrir o contentor desta aplicação.",
         "alsoSsh": "Desligar também o login SSH de {username} no servidor",
-        "alsoSshHint": "Isso vale para {username} no servidor inteiro: SSH e SFTP deixam de funcionar para todas as aplicações dele.",
+        "alsoSshHint": "SSH e SFTP param para todas as aplicações de {username}.",
         "notEnforced": "As regras de login SSH estão desligadas neste servidor, então o painel não consegue impedir que {username} entre por SSH. Ligue-as em <link>Acesso e segurança</link>.",
         "submit": "Desligar"
       },
@@ -6690,7 +6690,7 @@
         "passwordHint": "Usada quando você entra sem chave.",
         "passwordReplaces": "Deixe vazio para manter a senha atual de {username}.",
         "keyRequired": "O login com senha está desligado neste servidor, então é preciso uma chave SSH. Você pode mudar isso em <link>Acesso e segurança</link>.",
-        "otherApps": "{username} também é dono de {count, plural, one {# outra aplicação} other {# outras aplicações}}. Depois disso, o login SSH dele abre só este contentor, e o SSH e o SFTP normais deixam de funcionar para ele. Para SSH normal no servidor, crie um usuário do sistema separado.",
+        "otherApps": "{username} também é dono de {count, plural, one {# outra aplicação} other {# outras aplicações}}. O login SSH dele vai abrir só este contêiner — o SSH e o SFTP normais param. Use outro usuário do sistema para isso.",
         "confirm": "Entendo que {username} vai entrar só neste contentor",
         "submit": "Ligar o login no contentor",
         "done": "O login no contentor está ligado para {username}",
@@ -6703,7 +6703,7 @@
         "exec": "Executar um comando",
         "logs": "Ver logs",
         "appCommands": "Comandos da aplicação",
-        "note": "Não precisa de sudo. Com uma chave SSH não há pedido de senha; caso contrário, a senha de {username} é pedida uma vez. <link>Para SSH normal no servidor, crie um usuário do sistema separado.</link>",
+        "note": "Não precisa de sudo. Sem chave SSH, a senha de {username} é pedida uma vez. <link>Para SSH normal no servidor, crie um usuário do sistema separado.</link>",
         "turnOff": "Desligar",
         "turnedOff": "O login no contentor está desligado para {username}",
         "turnedOffHostSsh": "O login no contentor está desligado. {username} ainda pode usar SSH no servidor.",
@@ -6762,7 +6762,7 @@
       "newerMajor": "{version} é uma nova versão principal. Ela não é instalada por aqui, porque passar para uma versão principal pode exigir mudanças na aplicação.",
       "confirm": {
         "title": "Atualizar {app} {from} → {to}?",
-        "description": "O código da aplicação é substituído pela nova versão; suas configurações e dados são mantidos. Isso pode levar alguns minutos.",
+        "description": "+ Configurações e dados são mantidos\n- Leva alguns minutos",
         "cancel": "Cancelar",
         "confirm": "Atualizar agora",
         "backupFresh": "Último backup: {when}.",
@@ -6792,7 +6792,7 @@
     "restart": {
       "action": "Reiniciar",
       "title": "Reiniciar {name}?",
-      "description": "Todos os contentores desta aplicação são reiniciados no lugar.",
+      "description": "! Fica indisponível por alguns segundos\n+ Nada é excluído nem baixado de novo",
       "keeps": "Nada é excluído nem baixado de novo. Dados, volumes e configurações continuam como estão.",
       "brief": "A aplicação fica indisponível por alguns segundos enquanto os contentores voltam a funcionar.",
       "confirm": "Reiniciar",
@@ -6840,8 +6840,8 @@
       "compareNote": "Vermelho: o padrão do painel. Verde: sua versão.",
       "reset": "Restaurar padrão",
       "resetTitle": "Restaurar o padrão do painel?",
-      "resetBody": "O painel escreve de novo a própria configuração e recarrega o servidor web. Sua versão fica no histórico.",
-      "resetBodyDirty": "O painel escreve de novo a própria configuração e recarrega o servidor web. As alterações não salvas são perdidas; sua versão salva fica no histórico.",
+      "resetBody": "Sua versão fica no histórico.",
+      "resetBodyDirty": "! Suas alterações não salvas são perdidas\n+ Sua versão salva fica no histórico",
       "resetConfirm": "Redefinir",
       "resetDone": "De volta ao padrão do painel.",
       "resetFailed": "Não foi possível restaurar o padrão.",
@@ -6881,7 +6881,7 @@
         "changedHere": "Alterado neste arquivo",
         "loadFailed": "Não foi possível carregar esta versão.",
         "restoreTitle": "Restaurar esta versão?",
-        "restoreBody": "Ela é testada primeiro. Se o servidor web recusar, nada muda. A versão em uso fica no histórico.",
+        "restoreBody": "+ Testada antes — se falhar, nada muda\n+ A versão atual fica no histórico",
         "restoreConfirm": "Restaurar",
         "restored": "Versão restaurada. O servidor web agora a usa.",
         "restoreFailed": "Não foi possível restaurar esta versão.",
@@ -6895,7 +6895,7 @@
       },
       "guard": {
         "title": "Substituir sua configuração web personalizada?",
-        "body": "Esta aplicação tem a própria configuração web. Se continuar, ela é substituída pela versão do painel. Sua versão fica em Configuração web → Histórico.",
+        "body": "! Substitui a configuração web própria desta aplicação\n+ Sua versão fica no histórico",
         "confirm": "Continuar"
       }
     },
@@ -6939,7 +6939,7 @@
     "couldNotCheck": "Não foi possível verificar atualizações",
     "couldNotCheckBody": "O servidor de releases estava indisponível. Seu painel está ok — tente novamente em instantes.",
     "confirmTitle": "Atualizar o painel?",
-    "confirmBody": "O painel fica offline por alguns minutos durante a atualização e depois reinicia. As aplicações hospedadas não são afetadas.",
+    "confirmBody": "! O painel fica fora do ar por alguns minutos\n+ As aplicações hospedadas continuam rodando",
     "cancel": "Cancelar",
     "working": "Trabalhando…",
     "stepCount": "Passo {step} de {total}",
@@ -7109,7 +7109,7 @@
       "subtitle": "Para onde este servidor pode enviar backups: um bucket S3, um servidor FTP ou SFTP, o Google Drive ou uma pasta neste servidor.",
       "add": "Adicionar destino",
       "whatTestDoes": "O que o Teste faz?",
-      "testExplained": "Ele grava um arquivo pequeno no destino, lê de volta e apaga. Isso prova que o acesso funciona E pode gravar — uma conta somente leitura sempre falha."
+      "testExplained": "Grava um arquivo pequeno, lê de volta e exclui — prova que o login funciona e pode gravar. Uma conta só de leitura falha."
     },
     "empty": {
       "title": "Nenhum armazenamento conectado ainda",
@@ -7117,7 +7117,7 @@
       "reassurance": "As chaves são armazenadas criptografadas e são usadas somente para enviar os backups deste servidor e remover os antigos.",
       "stepsTitle": "Para começar, siga estes três passos:",
       "step1": "Escolha para onde vão os backups:",
-      "step2": "Obtenha um acesso que possa enviar, baixar e apagar arquivos lá, como uma chave de acesso ou usuário e senha. O Google Drive entra com sua conta Google; este servidor não precisa de nenhum.",
+      "step2": "Consiga um login que possa enviar, baixar e excluir lá, como uma chave de acesso ou usuário e senha. O Google Drive usa sua conta Google; este servidor não precisa de nenhum.",
       "step3": "Insira esses dados no formulário aqui.",
       "otherS3": "Outro compatível com S3",
       "addNamed": "Adicionar {name}"
@@ -7229,7 +7229,7 @@
         "passphrase": "Só é necessária se a própria chave privada estiver criptografada.",
         "service_account_json": "Cole o arquivo JSON completo da conta de serviço.",
         "folder_id": "A parte da URL da pasta depois de /folders/ — não o link inteiro.",
-        "drive_shared_only": "Só funciona uma unidade compartilhada do Google Workspace: compartilhe a pasta com a conta de serviço e cole a chave abaixo. Usa Gmail pessoal? Escolha Backblaze B2 ou Cloudflare R2.",
+        "drive_shared_only": "Só funciona um Drive compartilhado do Google Workspace: compartilhe a pasta dele com a conta de serviço e cole a chave abaixo. Gmail pessoal? Use Backblaze B2 ou Cloudflare R2.",
         "bucket": "O nome do bucket onde armazenar as cópias de segurança. Ele já deve existir — nós não o criamos para você.",
         "region": "A região em que o bucket está. Ela precisa corresponder, caso contrário a conexão será recusada.",
         "access_key": "A parte pública das credenciais desta conta de armazenamento.",
@@ -7271,9 +7271,9 @@
       "added": "Destino adicionado.",
       "testPassed": "Conexão testada — funciona.",
       "testFailed": "Salvo, mas o teste de conexão falhou. Verifique os dados de acesso e o destino.",
-      "permissionsNote": "A chave precisa de permissão para enviar, baixar e excluir objetos neste bucket. Excluir também é importante — os backups removem arquivos antigos ao ultrapassarem o limite de retenção que você definir.",
+      "permissionsNote": "A chave precisa de permissão para enviar, baixar e excluir neste bucket. Excluir é necessário para remover backups antigos.",
       "keyDocs": "Onde encontro essas chaves?",
-      "permissionsNoteRemote": "A conta precisa criar, ler e excluir arquivos nesse diretório — os backups removem arquivos antigos ao passar do limite de retenção, então acesso somente leitura não funciona.",
+      "permissionsNoteRemote": "A conta precisa de permissão para criar, ler e excluir nessa pasta. Excluir é necessário para remover backups antigos.",
       "addedNeedsConnect": "Destino adicionado. Aprove o acesso à sua conta Google para concluir — use Conectar na linha abaixo.",
       "failed": "Não foi possível adicionar o destino.",
       "testNotRun": "Salvo, mas o teste de conexão não foi executado. Clique em Testar no destino para tentar de novo.",
@@ -7306,7 +7306,7 @@
     },
     "delete": {
       "titleNamed": "Excluir {name}?",
-      "description": "Ele é removido do painel. Nada é apagado do armazenamento em si.",
+      "description": "Nada é excluído do armazenamento em si.",
       "warning": "Um destino só pode ser excluído quando nenhuma aplicação ou banco de dados faz backup nele e ele não guarda mais nenhum backup.",
       "cancel": "Cancelar",
       "confirm": "Excluir destino",
@@ -7354,12 +7354,12 @@
         },
         "step4": {
           "title": "Crie o cliente OAuth",
-          "body": "Crie credenciais, escolha \"OAuth client ID\" e o tipo \"Web application\". Adicione o endereço abaixo em \"Authorized redirect URIs\" — o Google compara exatamente, então copie.",
+          "body": "Criar credenciais → \"OAuth client ID\" → \"Web application\". Adicione o endereço abaixo em \"Authorized redirect URIs\", exatamente como está.",
           "link": "Abrir credenciais"
         },
         "step5": {
           "title": "Cole abaixo e conecte",
-          "body": "Copie o ID de cliente e o segredo nos campos abaixo e salve. Depois clique em Conectar no destino para aprovar o acesso — o painel cria a própria pasta no seu Drive, não há ID de pasta para procurar."
+          "body": "Cole o ID do cliente e o segredo abaixo e salve. Depois clique em Conectar no destino para aprovar — o painel cria sua própria pasta no Drive."
         },
         "scope": "O painel só enxerga os arquivos que ele criou. Não consegue ler o resto do seu Drive nem ver backups enviados por outro painel."
       }
@@ -7615,7 +7615,7 @@
       "clear": {
         "action": "Limpar execução travada",
         "title": "Limpar este backup travado?",
-        "description": "Use isso somente se o backup de {name} não estiver mais em execução. Isso não interrompe um worker ativo; o servidor recusará se a execução ainda estiver ativa.",
+        "description": "! Só se o backup de {name} não estiver mais rodando\n+ O servidor recusa se ele ainda puder estar ativo",
         "cancel": "Continuar aguardando",
         "confirm": "Limpar execução travada",
         "done": "O backup travado de {name} foi marcado como falho.",
@@ -7632,7 +7632,7 @@
         "selectAll": "Selecionar todos os backups",
         "selectRow": "Selecionar backup",
         "title": "Excluir {count, plural, one {este backup} other {# backups}}?",
-        "description": "O arquivo é removido do armazenamento e também o registro. Isso não pode ser desfeito.",
+        "description": "! O arquivo é excluído do armazenamento\n! Não dá para desfazer",
         "safetyWarning": "{count, plural, one {Um deles é uma cópia de segurança} other {# deles são cópias de segurança}} feitas automaticamente antes de uma restauração.",
         "confirm": "Excluir",
         "deleting": "Excluindo…",
@@ -7645,7 +7645,7 @@
           "unknownBackup": "Um backup nesta seleção",
           "reason": {
             "running": "Ainda sendo gravado. Tente novamente quando terminar.",
-            "artifact": "O arquivo não pôde ser removido do seu armazenamento. Ainda está lá — e ainda gerando custo. O registro é mantido para que você possa encontrá-lo.",
+            "artifact": "Não foi possível remover do seu armazenamento — ainda está lá. O registro foi mantido.",
             "failed": "O servidor recusou este e não disse o motivo."
           }
         }
@@ -7655,10 +7655,10 @@
       "uploadProgressBare": "{done} enviados",
       "retryConfirm": {
         "title": "Iniciar uma nova cópia de segurança de {name}?",
-        "description": "Isto não repete a restauração. Cria uma cópia de segurança completamente nova de {name} e envia-a — o último arquivo tinha {size}, por isso numa ligação lenta pode demorar horas e ocupará esse espaço no destino.",
+        "description": "! Isto não repete a restauração — faz um novo backup de {name}\n- O último tinha {size}; pode levar horas",
         "cancel": "Cancelar",
         "confirm": "Iniciar nova cópia",
-        "descriptionNoSize": "Isto não repete a restauração. Cria uma cópia de segurança completamente nova de {name} e envia-a. Em uma conexão lenta, uma aplicação grande pode demorar."
+        "descriptionNoSize": "! Isto não repete a restauração — faz um novo backup de {name}\n- Uma aplicação grande pode demorar"
       },
       "subject": {
         "database": "Banco de dados",
@@ -7732,13 +7732,13 @@
       "reference": "Referência: {reference}",
       "unknownReason": "O motivo não foi registrado.",
       "stalled": "Esta restauração não avança há um tempo",
-      "stalledBody": "Não há progresso há 20 minutos. Pode ainda estar em execução no servidor, ou o job pode ter parado. Verifique novamente ou peça a quem administra este servidor para conferir.",
+      "stalledBody": "Sem progresso há 20 minutos. Pode ainda estar rodando ou ter parado. Verifique de novo ou fale com o administrador do servidor.",
       "checkAgain": "Verificar novamente",
       "hide": "Ocultar",
       "queued": "Restauração na fila",
       "queuedBody": "Aguardando o servidor pegá-la. Nada na aplicação foi alterado ainda.",
       "stalledQueued": "Esta restauração não foi iniciada",
-      "stalledQueuedBody": "Está aguardando há alguns minutos para o servidor pegá-la. Nada na aplicação foi alterado. O job pode não estar em execução — verifique novamente ou peça a quem administra este servidor para conferir.",
+      "stalledQueuedBody": "Ainda esperando o servidor começar. Nada mudou na aplicação. Verifique de novo ou fale com o administrador do servidor.",
       "undone": "A restauração foi desfeita",
       "undoneBody": "A aplicação voltou ao estado anterior à restauração. Verifique a aplicação e depois descarte.",
       "checkFailed": "Não foi possível verificar esta restauração. Tente novamente em instantes."
@@ -8004,12 +8004,12 @@
         "undoHint": "Restaura a cópia de segurança feita logo antes desta execução — o banco de dados como estava antes da restauração.",
         "failedSafe": "Uma cópia de segurança foi feita antes, então o banco de dados pode ser devolvido ao estado anterior.",
         "queuedBody": "Aguardando o servidor pegá-la. Nada no banco de dados foi alterado ainda.",
-        "stalledQueuedBody": "Está aguardando há alguns minutos para o servidor pegá-la. Nada no banco de dados foi alterado. O job pode não estar em execução — verifique novamente ou peça a quem administra este servidor para conferir.",
+        "stalledQueuedBody": "Ainda esperando o servidor começar. Nada mudou no banco de dados. Verifique de novo ou fale com o administrador do servidor.",
         "undoneBody": "O banco de dados voltou ao estado anterior à restauração. Verifique o banco de dados e depois descarte."
       }
     },
     "archivedTab": {
-      "intro": "Backups mantidos após a exclusão da aplicação ou do banco de dados. Baixe-os ou exclua-os aqui. Para devolver uma cópia de banco de dados, abra a aba de backups do banco de dados que deve recebê-la.",
+      "intro": "Backups de aplicações e bancos de dados excluídos. Para restaurar uma cópia de banco de dados, use a aba de backups desse banco.",
       "loadFailed": "Não foi possível carregar os backups arquivados.",
       "empty": {
         "title": "Nenhum backup arquivado",
@@ -8051,7 +8051,7 @@
     },
     "empty": {
       "title": "Este servidor ainda não foi examinado",
-      "description": "Uma varredura procura neste servidor aplicações, usuários, certificados e configurações que o painel desconhece. Apenas lê — nada é alterado até você optar por adicionar.",
+      "description": "Encontra aplicações, usuários e configurações que o painel ainda não conhece. Só lê — nada muda até você adicionar.",
       "nothingFound": "Nada novo foi encontrado",
       "nothingFoundHint": "Tudo neste servidor já está no painel ou foi dispensado."
     },
@@ -8132,14 +8132,14 @@
     },
     "adopt": {
       "title": "Adicionar estes ao painel?",
-      "description": "Tudo encontrado é adicionado, exceto o que você dispensou. Desmarque um tipo para excluí-lo totalmente.",
+      "description": "- Tudo o que foi encontrado é adicionado, exceto o descartado\n- Desmarque um tipo para deixá-lo de fora",
       "typesLegend": "O que adicionar",
       "includeFirewall": "Adicionar também regras de firewall",
-      "firewallWarning": "Quando o painel passa a gerenciar suas regras de firewall, uma alteração futura aqui pode fechar a porta pela qual você se conecta. Deixe desativado a menos que tenha certeza.",
-      "unmetDependency": "{types} precisam que {requires} também seja adicionado. Sem isso, todos eles serão ignorados.",
+      "firewallWarning": "Uma mudança de regra depois pode fechar a porta pela qual você se conecta. Deixe desligado se tiver dúvida.",
+      "unmetDependency": "{types} também precisam de {requires}, senão são ignorados.",
       "summary": "{count, plural, =0 {Nada será adicionado.} one {# item será adicionado em {types, plural, one {# tipo} other {# tipos}}.} other {# itens serão adicionados em {types, plural, one {# tipo} other {# tipos}}.}}",
       "summaryIgnored": "{count, plural, one {# item dispensado será deixado de lado} other {# itens dispensados serão deixados de lado}}.",
-      "summaryIrreversible": "Não há como desfazer — itens adicionados precisam ser removidos um a um.",
+      "summaryIrreversible": "Sem desfazer — os itens adicionados saem um por um.",
       "confirm": "{count, plural, =0 {Adicionar ao painel} one {Adicionar # item} other {Adicionar # itens}}",
       "afterApplications": "depois das aplicações"
     },
@@ -8208,12 +8208,12 @@
     },
     "confirmRegenerate": {
       "title": "Gerar uma nova chave?",
-      "description": "A chave atual para de funcionar imediatamente. O Central perderá o acesso a este servidor até que você cole a nova chave nele.",
+      "description": "! A chave atual para de funcionar agora\n- Cole a nova chave no Central",
       "submit": "Gerar uma nova chave"
     },
     "confirmDisconnect": {
       "title": "Desconectar o Central?",
-      "description": "O Central perde o acesso a este servidor imediatamente, e tudo o que estiver fazendo agora vai falhar. Você pode reconectar depois, mas precisará de uma nova chave.",
+      "description": "! O Central perde o acesso agora\n- Reconectar exige uma nova chave",
       "submit": "Desconectar"
     },
     "errors": {
@@ -8270,7 +8270,7 @@
       "created": "Rede {name} criada.",
       "removed": "Rede {name} removida.",
       "removeTitle": "Remover a rede {name}?",
-      "removeBody": "Não há nada ligado. Contentores que a esperem mais tarde não arrancarão até ser recriada.",
+      "removeBody": "+ Nada está conectado a ela\n! Contêineres que a esperarem depois não vão iniciar",
       "removeBusy": "Ainda há contentores ligados a esta rede. Pare-os ou desligue-os primeiro.",
       "removeUsedBySites": "Estas aplicações estão configuradas para se juntar a esta rede: {sites}. Altere primeiro a rede delas — removê-la agora impediria que arrancassem.",
       "noPorts": "Sem portas",
@@ -8294,7 +8294,7 @@
       "created": "Volume {name} criado.",
       "removed": "Volume {name} removido.",
       "removeTitle": "Remover o volume {name}?",
-      "removeBody": "Isto apaga os dados lá dentro. Neste momento nada o usa, mas um contentor parado pode ainda precisar dele.",
+      "removeBody": "! Os dados dentro dele são excluídos\n- Um contêiner parado ainda pode esperá-lo",
       "removeBusy": "Um contentor em execução está a usar este volume. Removê-lo apagaria dados que algo ainda está a escrever.",
       "removeUsedBySites": "Estas aplicações montam este volume: {sites}. Remova primeiro a montagem — apagá-lo agora destrói os dados que lá guardam.",
       "createAction": "Criar volume",
@@ -8365,13 +8365,13 @@
       },
       "confirm": {
         "title": "Remover {name}?",
-        "body": "A credencial é eliminada deste servidor. Nenhuma aplicação a está a usar.",
-        "bodyInUse": "{count, plural, one {# aplicação está configurada} other {# aplicações estão configuradas}} para obter imagens com esta credencial. Não são eliminadas e continuam a funcionar, mas a próxima obtenção será anónima e falhará se a imagem for privada."
+        "body": "Nenhuma aplicação usa esta credencial.",
+        "bodyInUse": "! {count, plural, one {# aplicação usa} other {# aplicações usam}} — imagens privadas não poderão ser baixadas\n+ Elas continuam rodando"
       },
       "emptyTitle": "Ainda não há credenciais de registo",
       "emptyBody": "Só precisa de uma para executar uma imagem privada. Tenha à mão o seu utilizador do registo e um token de acesso — não a palavra-passe da conta. As imagens públicas não precisam de nada aqui.",
       "registryHint": "Apenas o host — sem https://, sem namespace, sem repositório. Acrescente uma porta se o seu usar uma.",
-      "temporaryToken": "Este registo emite credenciais de curta duração — as do AWS ECR duram doze horas. Um token colado aqui funcionará agora e começará a falhar quando expirar, porque o painel não o renova. Use um registo com token de longa duração, ou conte com atualizá-lo à mão.",
+      "temporaryToken": "Os tokens deste registro expiram (AWS ECR: 12 horas) e o painel não os renova. Use um token de longa duração ou atualize-o manualmente.",
       "providers": {
         "dockerhub": {
           "label": "Docker Hub",

@@ -46,12 +46,6 @@ export function ConvertSupervisorDialog({ application, open, onOpenChange }) {
       pending={pending}
       onConfirm={confirm}
       error={error}
-    >
-      <ul className="list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
-        <li>{t("restarts")}</li>
-        <li>{t("rollback")}</li>
-        <li>{t("gains")}</li>
-      </ul>
-    </ConfirmDialog>
+    />
   );
 }

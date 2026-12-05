@@ -175,5 +175,6 @@ test("each settings place has the switch, on by default, with the red warning wh
   assert.doesNotMatch(JSON.parse(read("messages/en.json")).php.ini.description, /backed up|backup/i);
   const en = JSON.parse(read("messages/en.json"));
   assert.equal(en.common.keepSettingsCopy, "Keep a copy of the current settings");
-  assert.equal(en.common.keepSettingsCopyOff, "Without a copy, the old settings are only kept in memory while the new ones are checked. If the panel stops during the save, they can't be put back.");
+  // One line since 5 Dec (points/short-copy pass); the risk it names is still the crash mid-save.
+  assert.equal(en.common.keepSettingsCopyOff, "Without a copy, a crash mid-save can't be put back.");
 });

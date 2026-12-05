@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { Loader2, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { PointList, isPointText } from "@/components/ui/point-list";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -70,7 +71,11 @@ export function ConfirmDialog({
             ) : null}
             <AlertDialogTitle>{title}</AlertDialogTitle>
           </div>
-          {description ? (
+          {isPointText(description) ? (
+            <AlertDialogDescription asChild className="pt-1 text-pretty">
+              <PointList text={description} />
+            </AlertDialogDescription>
+          ) : description ? (
             <AlertDialogDescription className="pt-1">
               {description}
             </AlertDialogDescription>
