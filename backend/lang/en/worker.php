@@ -19,6 +19,7 @@ return [
         'running' => 'Running',
         'degraded' => 'Partly running',
         'stopped' => 'Stopped',
+        'starting' => 'Starting',
     ],
 
     'presets' => [

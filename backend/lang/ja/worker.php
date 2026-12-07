@@ -11,6 +11,7 @@ return [
         'running' => '実行中',
         'degraded' => '一部のみ実行中',
         'stopped' => '停止中',
+        'starting' => '起動中',
     ],
 
     'presets' => [

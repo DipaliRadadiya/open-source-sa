@@ -11,6 +11,7 @@ return [
         'running' => 'Em execução',
         'degraded' => 'Parcialmente em execução',
         'stopped' => 'Parado',
+        'starting' => 'A iniciar',
     ],
 
     'presets' => [

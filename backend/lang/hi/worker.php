@@ -11,6 +11,7 @@ return [
         'running' => 'चल रहा है',
         'degraded' => 'आंशिक रूप से चल रहा है',
         'stopped' => 'रुका हुआ',
+        'starting' => 'शुरू हो रहा है',
     ],
 
     'presets' => [

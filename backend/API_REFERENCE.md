@@ -3565,7 +3565,7 @@ Workers are **supervisord programs** — one `[program:{program}]` block per wor
 ]}
 ```
 
-**`running` and `state` are read from supervisord on every request and never stored.** `state` is `running` (all processes up), `degraded` (some up), or `stopped` (none) — "3 of 4 running" is a real condition that a single green dot would hide, so show `running` against `processes`.
+**`running` and `state` are read from supervisord on every request and never stored.** `state` is `running` (all processes up), `starting` (supervisor is still starting them: none up yet, or the rest coming up — a few seconds after a save, start or restart), `degraded` (some up), or `stopped` (none) — "3 of 4 running" is a real condition that a single green dot would hide, so show `running` against `processes`.
 
 `enabled: false` means the program block is kept but not started — disabling is not deleting.
 

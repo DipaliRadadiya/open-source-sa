@@ -355,6 +355,43 @@ it('accepts a stop wait up to an hour, and no more', function () {
         ->assertJsonValidationErrors('stop_wait_seconds');
 });
 
+it('reports a pool supervisor is still starting as starting, not stopped (RC-52)', function (array $states, int $requested, string $expected) {
+    fakeWorkerSupervisor();
+    $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload(['processes' => $requested]));
+    $worker = Worker::first()->load('application.systemUser');
+
+    // Real `supervisorctl status` lines; exit 3 is "some processes are not running".
+    $lines = [];
+    foreach ($states as $i => $state) {
+        $lines[] = sprintf('%s:%s_%02d   %-9s %s', $worker->program, $worker->program, $i, $state, $state === 'RUNNING' ? 'pid 12'.$i.', uptime 0:00:05' : '');
+    }
+    Process::fake(fn () => Process::result(output: implode("\n", $lines), exitCode: in_array('RUNNING', $states, true) && count(array_unique($states)) === 1 ? 0 : 3));
+
+    $status = app(WorkerSupervisor::class)->status($worker);
+
+    expect($status['state'])->toBe($expected)
+        ->and(__('worker.states.'.$status['state']))->not->toStartWith('worker.states.');
+})->with([
+    // Right after saving 1 -> 2 processes: both STARTING for ~3 s. Was "stopped".
+    'all starting' => [['STARTING', 'STARTING'], 2, 'starting'],
+    'one up, the other coming' => [['RUNNING', 'STARTING'], 2, 'starting'],
+    'all up' => [['RUNNING', 'RUNNING'], 2, 'running'],
+    // A crashing program being retried is not "starting": it must not hide behind a spinner.
+    'crash loop' => [['BACKOFF'], 1, 'stopped'],
+    'one up, one crashing' => [['RUNNING', 'BACKOFF'], 2, 'degraded'],
+    'one up, one gave up' => [['RUNNING', 'FATAL'], 2, 'degraded'],
+    'starting while another gave up' => [['STARTING', 'FATAL'], 2, 'starting'],
+    'all stopped' => [['STOPPED', 'STOPPED'], 2, 'stopped'],
+]);
+
+it('has a title for every worker state in every language', function () {
+    foreach (['en', 'es', 'fr', 'de', 'hi', 'ja', 'pt', 'ru'] as $locale) {
+        foreach (['running', 'starting', 'degraded', 'stopped'] as $state) {
+            expect(__("worker.states.{$state}", [], $locale))->not->toBe("worker.states.{$state}", "{$state} missing in {$locale}");
+        }
+    }
+});
+
 it('reports a partly-running pool as its own state', function () {
     fakeWorkerSupervisor();
     $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload(['processes' => 3]));

@@ -572,12 +572,15 @@ class WorkerSupervisor
         );
 
         $running = 0;
+        $starting = 0;
 
         foreach (preg_split('/\R/', trim($result->output())) ?: [] as $line) {
             // `sv-worker-shop-queue:sv-worker-shop-queue_00   RUNNING   pid 123, uptime 0:04:11`
             // Matched on the word, not split by whitespace: `RUNNING` is unambiguous either way.
             if (preg_match('/^\S+\s+RUNNING\b/', trim($line)) === 1) {
                 $running++;
+            } elseif (preg_match('/^\S+\s+STARTING\b/', trim($line)) === 1) {
+                $starting++;
             }
         }
 
@@ -585,9 +588,13 @@ class WorkerSupervisor
             'running' => $running,
             'requested' => $worker->processes,
             'state' => match (true) {
+                $running >= $worker->processes => 'running',
+                // Right after a save, start or restart supervisor reports STARTING for a few seconds;
+                // read as "stopped", the row flashed red (RC-52). STARTING only: BACKOFF is a program
+                // that crashed and is being retried, and calling that "starting" would hide it.
+                $starting > 0 && ($running === 0 || $running + $starting >= $worker->processes) => 'starting',
                 $running === 0 => 'stopped',
-                $running < $worker->processes => 'degraded',
-                default => 'running',
+                default => 'degraded',
             },
         ];
     }
