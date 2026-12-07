@@ -12,6 +12,7 @@ use App\Enums\WafMode;
 use App\Exceptions\Server\Application\SystemUserMissingException;
 use App\Rules\ContainerMountPath;
 use App\Services\Applications\SiteTypeManager;
+use App\Services\Server\Applications\ContainerEnvFile;
 use App\Services\Server\WebServers\WebServerManager;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -325,6 +326,12 @@ class Application extends Model
         // user's choice is recorded, so a site serving no PHP is not offered the PHP screen.
         if ($this->serving_profile !== 'php') {
             $features = array_values(array_diff($features, ['app_php']));
+        }
+
+        // A container created from an image (or a compose file that loads the same file) reads its
+        // variables from the site's `.env`; edited anywhere else they would never reach it.
+        if (! in_array('app_environment', $features, true) && app(ContainerEnvFile::class)->loadedBy($this)) {
+            $features[] = 'app_environment';
         }
 
         return $features;

@@ -55,7 +55,9 @@ class ApplicationEnvironmentResource extends JsonResource
             'framework_title' => __('environment.frameworks.'.$framework),
 
             // The two ways a save can appear to do nothing, so the button can say what it will do.
-            'requires_restart' => app(ProcessSupervisor::class)->runs($application),
+            // A container takes new values only when it is recreated, which a save does on `restart`.
+            'requires_restart' => $application->serving_profile === 'docker'
+                || app(ProcessSupervisor::class)->runs($application),
             'requires_apply' => $detector->requiresApply($application, $framework),
 
             // The whole file only for someone who may edit it: a view-only role must not read

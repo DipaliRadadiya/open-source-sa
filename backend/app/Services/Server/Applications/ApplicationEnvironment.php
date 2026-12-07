@@ -66,6 +66,13 @@ class ApplicationEnvironment
     private function resolve(Application $application): string
     {
         $preferred = $application->envPath();
+
+        // A container reads exactly the file its compose `env_file` names, which is this one. A
+        // `.env` among the site's files is not loaded by anything; editing it would change nothing.
+        if ($application->serving_profile === 'docker') {
+            return $preferred;
+        }
+
         $beside = $application->codePath().'/.env';
 
         if ($beside === $preferred) {

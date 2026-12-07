@@ -542,14 +542,16 @@ it('offers it for no other site type', function () {
     // for a container, not universally.
 });
 
-it('does not offer Environment on a container, since the file replaced it', function () {
+it('offers Environment beside the compose file on a container created from an image', function () {
+    // Its generated compose file loads the site's `.env` (`env_file`), where the create form's
+    // variables are written. See ContainerEnvironmentTest.
     $items = collect(
         $this->withHeaders(composeHeaders())
             ->getJson('/api/permissions?level=application&application_id='.$this->application->id)
             ->json('permissions')
     )->pluck('name');
 
-    expect($items)->not->toContain('app_environment')->toContain('app_compose');
+    expect($items)->toContain('app_environment')->toContain('app_compose');
 });
 
 it('has the sidebar label translated in every locale', function () {
@@ -626,8 +628,8 @@ it('offers both container screens to every container-served type', function (str
     $features = $siteType->features();
 
     expect($features)->toContain('app_container')->toContain('app_compose')
-        // And never the Environment screen: a container's variables live in the
-        // compose file, which is why that screen is replaced rather than joined.
+        // Not from the type: a one-click app keeps its variables in its compose file, and a site
+        // created from an image gets Environment per row (`Application::features()`).
         ->and($features)->not->toContain('app_environment');
 })->with(['docker', 'ghost', 'matomo', 'gitea', 'vaultwarden', 'metabase']);
 

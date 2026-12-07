@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Server;
 
+use App\Exceptions\Server\Application\ProvisioningFailedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\Application\RestoreEnvironmentRequest;
 use App\Http\Requests\Server\Application\SaveEnvironmentRequest;
@@ -10,6 +11,9 @@ use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Services\ActivityLogger;
 use App\Services\Server\Applications\ApplicationEnvironment;
+use App\Services\Server\Applications\ApplicationProvisioner;
+use App\Services\Server\Applications\ApplicationRuns;
+use App\Services\Server\Applications\ContainerSupervisor;
 use App\Services\Server\Applications\EnvironmentDiff;
 use App\Services\Server\Applications\EnvironmentHistory;
 use App\Services\Server\Applications\EnvironmentInspector;
@@ -83,6 +87,8 @@ class ApplicationEnvironmentController extends Controller
         FrameworkDetector $detector,
         ActivityLogger $activity,
     ): JsonResponse {
+        $this->refuseWhileRedeploying($application);
+
         $raw = (string) $request->validated('raw');
         $framework = $detector->detect($application);
 
@@ -199,6 +205,8 @@ class ApplicationEnvironmentController extends Controller
         FrameworkDetector $detector,
         ActivityLogger $activity,
     ): JsonResponse {
+        $this->refuseWhileRedeploying($application);
+
         $name = (string) $request->validated('backup');
 
         // An older copy can undo a key change just as typed text can.
@@ -253,6 +261,12 @@ class ApplicationEnvironmentController extends Controller
 
     private function restart(Application $application, bool $requested): bool
     {
+        // A container reads `env_file` only when it is created: `docker compose restart` keeps the
+        // old values. `apply()` runs `compose up -d`, which recreates it because its config changed.
+        if ($application->serving_profile === 'docker') {
+            return $requested && $this->recreateContainer($application);
+        }
+
         $processes = app(ProcessSupervisor::class);
 
         if (! $requested || ! $processes->runs($application)) {
@@ -260,6 +274,38 @@ class ApplicationEnvironmentController extends Controller
         }
 
         return $processes->restart($application)->ok;
+    }
+
+    /**
+     * Recreate a container on its new variables. Reported, not thrown: the file is already saved,
+     * and the Container screen shows why it did not start.
+     */
+    private function recreateContainer(Application $application): bool
+    {
+        try {
+            app(ContainerSupervisor::class)->apply(
+                $application,
+                app(ApplicationProvisioner::class)->documentRoot($application),
+            );
+        } catch (ProvisioningFailedException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * A save recreates the container; during a Pull and redeploy that would race the `compose up`
+     * in its job, as a Container settings save would.
+     */
+    private function refuseWhileRedeploying(Application $application): void
+    {
+        abort_if(
+            $application->serving_profile === 'docker'
+                && app(ApplicationRuns::class)->redeployInFlight($application) !== null,
+            409,
+            __('errors/application.container_redeploy_running', ['name' => $application->name]),
+        );
     }
 
     /**

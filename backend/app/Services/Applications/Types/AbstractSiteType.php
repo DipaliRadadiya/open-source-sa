@@ -84,8 +84,9 @@ abstract class AbstractSiteType implements SiteType
 
         // Anything a container serves (BYO-image and one-click apps alike) has a container
         // and compose file to configure. Declared here, not on `DockerSiteType` only, or the
-        // credentials endpoint 404s for one-click apps. A container gets no `app_environment`:
-        // its variables live in the compose file.
+        // credentials endpoint 404s for one-click apps. `app_environment` is not added here: a
+        // one-click app keeps its variables in its compose file, and a site created from an image
+        // gets it per row, where the compose file is known ({@see Application::features()}).
         if ($this->servingProfile() === 'docker') {
             $features[] = 'app_container';
             $features[] = 'app_compose';
