@@ -631,6 +631,36 @@ describe('discovering applications', function () {
             ->and($item->reason)->toBe('vhost_unparsed');
     });
 
+    it('leaves the HTTPS copy certbot makes of a tracked proxy site alone (RC-51)', function () {
+        // A Node site has no DocumentRoot, so its `<slug>-le-ssl` copy was listed as "unparsed".
+        Application::forceCreate([
+            'system_user_id' => $this->owner->id, 'name' => 'Kuma', 'slug' => 'qa-kuma',
+            'domain' => 'kuma.example.com', 'site_type' => 'uptimekuma', 'serving_profile' => 'node',
+            'status' => 'active', 'web_root' => '/',
+        ]);
+
+        fakeVhosts([
+            'qa-kuma' => "<VirtualHost *:80>\n  ServerName kuma.example.com\n  ProxyPass / http://127.0.0.1:3000/\n</VirtualHost>\n",
+            'qa-kuma-le-ssl' => "<IfModule mod_ssl.c>\n<VirtualHost *:443>\n  ServerName kuma.example.com\n  ProxyPass / http://127.0.0.1:3000/\n</VirtualHost>\n</IfModule>\n",
+            // Not a copy of anything the panel tracks: still reported.
+            'stray-le-ssl' => "# nothing this parser understands\n",
+        ]);
+
+        $items = runSync()->items()->where('resource_type', 'application')->get();
+
+        expect($items->pluck('resource_key')->all())->toBe(['stray-le-ssl'])
+            ->and($items->first()->reason)->toBe('vhost_unparsed');
+    });
+
+    it('does not list the panel\'s own catch-all as a site (RC-51)', function () {
+        $catchAll = view('server.vhosts.apache._catch-all', ['section' => 'main'])->render();
+
+        fakeVhosts(['000-default' => $catchAll, '000-default-ssl' => $catchAll, 'shop' => nginxVhost('shop.example.com')]);
+
+        expect(runSync()->items()->where('resource_type', 'application')->pluck('resource_key')->all())
+            ->toBe(['shop.example.com']);
+    });
+
     it('reads an Apache vhost too', function () {
         fakeVhosts(['shop' => "<VirtualHost *:80>\n  ServerName shop.example.com\n  ServerAlias www.shop.example.com\n  DocumentRoot /home/siteowner/shop/public_html\n</VirtualHost>\n"]);
 
