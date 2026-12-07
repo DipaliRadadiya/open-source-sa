@@ -199,6 +199,8 @@ export function groupNavItems(items) {
     if (group.key === "catalog:server" || group.key === "catalog:application") {
       group.title = null;
     }
+    // A heading over one link is an extra click, and its name can promise more than is there.
+    if (group.named && group.items.length === 1) group.named = false;
   }
   return groups.sort((a, b) => rank(a) - rank(b));
 }
