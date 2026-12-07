@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { changeApplicationSiteType } from "@/lib/api/applications";
 import { apiMessage } from "@/lib/api/error-message";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PointList } from "@/components/ui/point-list";
 import { SiteTypeLogo } from "@/components/applications/site-type-logo";
 import { HoverHint } from "@/components/ui/hover-hint";
 
@@ -54,6 +55,7 @@ export function SiteTypeRelabelDialog({
   matched = null,
 }) {
   const t = useTranslations("applications.siteTypeDetection");
+  const tg = useTranslations("applications.webConfig.guard");
   const { refreshAndWait } = useRefresh();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
@@ -112,6 +114,10 @@ export function SiteTypeRelabelDialog({
             {t("unchangedBody")}
           </Consequence>
         </dl>
+
+        {application.web_config_mode === "custom" ? (
+          <PointList text={tg("body")} className="text-sm text-muted-foreground" />
+        ) : null}
 
         {matched ? (
           <p className="text-xs text-muted-foreground">
