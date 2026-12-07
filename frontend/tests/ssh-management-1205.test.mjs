@@ -51,7 +51,7 @@ test("fingerprints are shortened at both ends, private keys get the OpenSSH file
   assert.equal(privateKeyFileName("ed25519"), "id_ed25519");
 });
 
-test("the add form: paste needs a real public key and a user; generate needs neither; passphrase 8+", () => {
+test("the add form: paste needs a real public key; both ways need a user; passphrase 8+", () => {
   const base = { name: "laptop", type: "ed25519", passphrase: "", system_user_ids: [1] };
   assert.ok(addSshKeyFormSchema.safeParse({ ...base, mode: "paste", public_key: "ssh-ed25519 AAAAC3Nza" }).success);
   const bad = addSshKeyFormSchema.safeParse({ ...base, mode: "paste", public_key: "-----BEGIN OPENSSH PRIVATE KEY-----" });
@@ -60,8 +60,8 @@ test("the add form: paste needs a real public key and a user; generate needs nei
   assert.ok(addSshKeyFormSchema.safeParse({ ...base, mode: "generate", public_key: "" }).success);
   assert.equal(addSshKeyFormSchema.safeParse({ ...base, mode: "generate", passphrase: "short" }).error.issues[0].message, "min8");
   assert.ok(addSshKeyFormSchema.safeParse({ ...base, mode: "generate", passphrase: "longenough" }).success);
-  // Krishna, 5 Dec: a pair can be generated for use elsewhere, so users are optional there; a pasted key needs someone.
-  assert.ok(addSshKeyFormSchema.safeParse({ ...base, mode: "generate", system_user_ids: [] }).success);
+  // Dipali, 7 Dec (Krishna agreed): generating needs a user too — a key on nobody can't log in and no copy is kept.
+  assert.equal(addSshKeyFormSchema.safeParse({ ...base, mode: "generate", system_user_ids: [] }).error.issues[0].message, "pickSystemUsers");
   assert.equal(
     addSshKeyFormSchema.safeParse({ ...base, mode: "paste", public_key: "ssh-ed25519 AAAAC3Nza", system_user_ids: [] }).error.issues[0].message,
     "pickSystemUsers",
@@ -148,15 +148,13 @@ test("the page is called SSH Keys: it holds only keys (Krishna, 5 Dec)", () => {
   assert.equal(JSON.parse(read("messages/en.json")).ssh.title, "SSH Keys");
 });
 
-test("a key made for use elsewhere ends with its public key to copy, and the Key type explains both types", () => {
+test("each key type explains itself in its own (i)", () => {
   const dialog = read("components/ssh/add-ssh-key-dialog.jsx");
-  assert.match(dialog, /standalone: system_user_ids\.length === 0/);
-  assert.match(dialog, /outcome\.standalone && outcome\.publicKey \?/);
+  assert.doesNotMatch(dialog, /standalone|usersOptional/);
   // Krishna, 7 Dec: each type has its own (i) inside its card, none on the "Key type" label.
   assert.match(dialog, /<TypeLabel name="Ed25519" info=\{t\("typeInfo\.ed25519"\)\} \/>/);
   assert.match(dialog, /<TypeLabel name="RSA 4096" info=\{t\("typeInfo\.rsa"\)\} \/>/);
   assert.match(dialog, /<FormLabel>\{t\("type"\)\}<\/FormLabel>/);
   assert.match(dialog, /hint: t\("typeEd25519"\)/);
   assert.match(dialog, /hint: t\("typeRsa"\)/);
-  assert.match(read("lib/api/ssh-keys.js"), /\.\.\.\(system_user_ids\?\.length \? \{ system_user_ids \} : \{\}\)/);
 });

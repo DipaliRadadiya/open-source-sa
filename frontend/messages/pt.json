@@ -8584,10 +8584,6 @@
       "ed25519": "Um tipo de chave mais novo: curto e rápido. Funciona com GitHub, GitLab e qualquer ferramenta SSH atual.",
       "rsa": "Um tipo de chave mais antigo e bem mais longo. Escolha só se uma ferramenta ou serviço antigo não aceitar Ed25519.",
       "about": "Sobre {type}"
-    },
-    "usersOptional": "opcional",
-    "stepPublicKey": "Copie a chave pública",
-    "notOnServer": "Esta chave não é adicionada a nenhum usuário aqui, então não aparece em Chaves SSH.",
-    "saveDescriptionStandalone": "Salve a chave privada e depois copie a chave pública para onde você vai usá-la."
+    }
   }
 }

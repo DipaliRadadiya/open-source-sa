@@ -115,8 +115,6 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
           results: parsed.results,
           warnings: parsed.warnings,
           usernames: users.filter((u) => system_user_ids.includes(u.id)).map((u) => u.username),
-          // Made only to use elsewhere: on nobody here, so the list won't show it.
-          standalone: system_user_ids.length === 0,
         });
         return;
       }
@@ -168,9 +166,7 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
         ? t("addToTitle", { name: sshKey.name })
         : t("addTitle");
   const description = holdsPrivateKey
-    ? outcome.standalone
-      ? t("saveDescriptionStandalone")
-      : t("saveDescription")
+    ? t("saveDescription")
     : outcome
       ? null
       : sshKey
@@ -337,10 +333,7 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
                   return (
                     <FormItem>
                       <fieldset className="space-y-2" disabled={busy}>
-                        <legend className="mb-1 text-sm font-medium">
-                          {t("users")}
-                          {mode === "generate" ? <span className="font-normal text-muted-foreground"> · {t("usersOptional")}</span> : null}
-                        </legend>
+                        <legend className="mb-1 text-sm font-medium">{t("users")}</legend>
                         <label className="flex items-center gap-2 text-sm font-medium">
                           <ReasonTooltip reason={available.length === 0 ? t("actions.everyoneHasIt") : null}>
                             <Checkbox
@@ -457,17 +450,7 @@ function Outcome({ outcome, canOpenFirewall, login, saved, onSaved }) {
               <CopyButton text value={outcome.privateKey} label={t("copy")} onCopied={onSaved} />
             </div>
           </Step>
-          {outcome.standalone && outcome.publicKey ? (
-            <Step number={2} title={t("stepPublicKey")}>
-              <div className="flex items-center gap-1 rounded-md border bg-muted/40 pr-1 pl-3">
-                <TruncatedText as="p" className="min-w-0 flex-1 py-2 font-mono text-xs">
-                  {outcome.publicKey}
-                </TruncatedText>
-                <CopyButton value={outcome.publicKey} label={t("actions.copyPublicKey")} className="size-7" />
-              </div>
-              <p className="text-xs text-muted-foreground">{t("notOnServer")}</p>
-            </Step>
-          ) : command ? (
+          {command ? (
             <Step number={2} title={t("stepLogin")}>
               <div className="flex items-center gap-1 rounded-md border bg-muted/40 pr-1 pl-3">
                 <code className="min-w-0 flex-1 truncate py-2 font-mono text-xs">{command}</code>
