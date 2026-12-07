@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Application;
+use App\Models\SystemUser;
 use App\Services\Server\Applications\ComposeValidator;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
@@ -547,6 +549,30 @@ it('keeps an env file of the application\'s own', function () {
     ]]]);
 
     expect((new ComposeValidator($ops))->validate('...', ROOT)['ok'])->toBeTrue();
+});
+
+it('keeps the site\'s own .env, which sits beside the document root and the generated file loads', function () {
+    // Found live: the panel's own compose file for a site created from an image names
+    // `{site}/.env`, one level above the document root, so every save in the editor was refused.
+    $user = SystemUser::create(['username' => 'envy', 'home_path' => '/home/envy']);
+    $site = Application::forceCreate([
+        'system_user_id' => $user->id, 'name' => 'Envy', 'slug' => 'envy', 'domain' => 'envy.test',
+        'site_type' => 'docker', 'serving_profile' => 'docker', 'web_root' => '',
+        'image' => 'nginx', 'container_port' => 80, 'app_port' => 20031, 'status' => 'active',
+    ]);
+    $root = $site->documentRoot();
+
+    $verdict = fn (string $path, ?int $id) => (new ComposeValidator(composeOps(['services' => ['web' => [
+        'image' => 'nginx', 'env_file' => [['path' => $path]],
+    ]]])))->validate('...', $root, $id);
+
+    expect($site->envPath())->not->toStartWith($root.'/')
+        ->and($verdict($site->envPath(), $site->id)['ok'])->toBeTrue()
+        // Exactly that file: its neighbours stay outside, and with no site (a create) nothing is known.
+        ->and($verdict(dirname($site->envPath()).'/other.env', $site->id)['ok'])->toBeFalse()
+        ->and($verdict($site->envPath(), null)['ok'])->toBeFalse()
+        // Nor does another site's id unlock it.
+        ->and($verdict($site->envPath(), $site->id + 1)['ok'])->toBeFalse();
 });
 
 it('asks Docker for env file paths instead of their contents', function () {

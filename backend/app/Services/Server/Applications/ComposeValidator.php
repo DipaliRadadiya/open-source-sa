@@ -143,7 +143,7 @@ class ComposeValidator
             $errors = array_merge(
                 $errors,
                 $this->bindMountErrors((string) $name, $service, $documentRoot),
-                $this->serviceFileErrors((string) $name, $service, $documentRoot),
+                $this->serviceFileErrors((string) $name, $service, $documentRoot, $this->ownEnvFile($applicationId)),
             );
         }
 
@@ -386,7 +386,7 @@ class ComposeValidator
      * @param  array<string, mixed>  $service
      * @return list<string>
      */
-    private function serviceFileErrors(string $name, array $service, string $documentRoot): array
+    private function serviceFileErrors(string $name, array $service, string $documentRoot, ?string $ownEnvFile = null): array
     {
         $errors = [];
         $root = rtrim($documentRoot, '/');
@@ -395,6 +395,12 @@ class ComposeValidator
             foreach ((array) ($service[$key] ?? []) as $entry) {
                 // `env_file` resolves to `{path, required}`, `label_file` to a plain string.
                 $path = is_array($entry) ? (string) ($entry['path'] ?? '') : (string) $entry;
+
+                // The site's own `.env` sits beside the document root, not in it, and the generated
+                // file loads it: refusing it refused every save of a file the panel wrote itself.
+                if ($key === 'env_file' && $ownEnvFile !== null && $this->normalise($path, $root) === $ownEnvFile) {
+                    continue;
+                }
 
                 if (! $this->inside($path, $root)) {
                     $errors[] = __('errors/application.compose_file_outside', ['name' => $name, 'path' => $path]);
@@ -521,6 +527,16 @@ class ComposeValidator
     }
 
     /** Whether a path, resolved against the root, stays in it (the root itself included). */
+    /** The `.env` the site's generated compose file loads; null at create, before the site exists. */
+    private function ownEnvFile(?int $applicationId): ?string
+    {
+        if ($applicationId === null) {
+            return null;
+        }
+
+        return rescue(fn (): ?string => Application::query()->find($applicationId)?->envPath(), null, report: false);
+    }
+
     private function inside(string $path, string $root): bool
     {
         // Separator appended to both sides: otherwise `/home/shop-evil` passes for `/home/shop`.
