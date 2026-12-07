@@ -176,7 +176,8 @@ test("file: the row shows the date; the file name is in a hover hint", async () 
   mount(KINDS[1]);
   assert.doesNotMatch(option(0).textContent, /\.env\.bak/);
   assert.match(option(0).textContent, /2026/);
-  const date = option(0).firstElementChild;
+  // The date, not the radio circle drawn before it (7 Dec).
+  const date = [...option(0).children].find((el) => /2026/.test(el.textContent));
   fireEvent.pointerMove(date, { pointerType: "mouse" });
   assert.ok((await screen.findAllByText(BACKUPS[0].name)).length > 0);
 });

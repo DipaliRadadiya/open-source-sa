@@ -15,3 +15,16 @@ test("PHP Settings tabs wrap to a second row on phones instead of hiding off-scr
   assert.match(panel, /<TabsList className="!h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit sm:flex-nowrap">/);
   assert.match(panel, /<Icon className="hidden size-4 shrink-0 sm:block" \/>/);
 });
+
+// Sagar, 7 Dec: the restore list showed 5 copies with no word that older ones are deleted.
+test("the restore list says how many saved copies are kept", async () => {
+  const { KEPT_FILE_COPIES, KEPT_ENV_COPIES } = await import("../lib/applications/kept-copies.js");
+  assert.equal(KEPT_FILE_COPIES, 5);
+  assert.equal(KEPT_ENV_COPIES, 20);
+  assert.match(read("components/applications/files/restore-file-backup-dialog.jsx"), /keptCount=\{KEPT_FILE_COPIES\}/);
+  assert.match(read("components/applications/environment/restore-backup-dialog.jsx"), /keptCount=\{KEPT_ENV_COPIES\}/);
+  assert.match(read("components/backups/restore-version-dialog.jsx"), /tc\("keptCopies", \{ count: keptCount \}\)/);
+  for (const locale of ["en", "es", "de", "fr", "hi", "pt", "ja", "ru"]) {
+    assert.match(JSON.parse(read(`messages/${locale}.json`)).common.keptCopies, /\{count, plural/, locale);
+  }
+});

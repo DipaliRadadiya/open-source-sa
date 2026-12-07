@@ -107,7 +107,8 @@
     "keepSettingsCopyOff": "Sans copie, un plantage en plein enregistrement ne peut pas être réparé.",
     "on": "Activé",
     "off": "Désactivé",
-    "remoteNeedsPassword": "Cet utilisateur a besoin d'un nouveau mot de passe pour être joint depuis une adresse."
+    "remoteNeedsPassword": "Cet utilisateur a besoin d'un nouveau mot de passe pour être joint depuis une adresse.",
+    "keptCopies": "{count, plural, one {Seul le dernier enregistrement est conservé. Les versions plus anciennes ne sont que dans vos sauvegardes.} other {Seuls les # derniers enregistrements sont conservés. Les versions plus anciennes ne sont que dans vos sauvegardes.}}"
   },
   "systemUsers": {
     "title": "Utilisateurs système",

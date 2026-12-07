@@ -107,7 +107,8 @@
     "keepSettingsCopyOff": "Without a copy, a crash mid-save can't be put back.",
     "on": "On",
     "off": "Off",
-    "remoteNeedsPassword": "This user needs a new password to be reached from one address."
+    "remoteNeedsPassword": "This user needs a new password to be reached from one address.",
+    "keptCopies": "{count, plural, one {Only the latest save is kept. Older versions are only in your backups.} other {Only the # latest saves are kept. Older versions are only in your backups.}}"
   },
   "systemUsers": {
     "title": "System Users",

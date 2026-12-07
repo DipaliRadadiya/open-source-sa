@@ -107,7 +107,8 @@
     "keepSettingsCopyOff": "Sin copia, un fallo a mitad del guardado no se puede revertir.",
     "on": "Activado",
     "off": "Desactivado",
-    "remoteNeedsPassword": "Este usuario necesita una contraseña nueva para acceder desde una dirección."
+    "remoteNeedsPassword": "Este usuario necesita una contraseña nueva para acceder desde una dirección.",
+    "keptCopies": "{count, plural, one {Solo se guarda la última versión. Las anteriores solo están en tus copias de seguridad.} other {Solo se guardan las # últimas versiones. Las anteriores solo están en tus copias de seguridad.}}"
   },
   "systemUsers": {
     "title": "Usuarios del sistema",

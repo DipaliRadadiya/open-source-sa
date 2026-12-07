@@ -107,7 +107,8 @@
     "keepSettingsCopyOff": "コピーがないと、保存中にクラッシュした場合に元に戻せません。",
     "on": "オン",
     "off": "オフ",
-    "remoteNeedsPassword": "1 つのアドレスからアクセスするには、このユーザーに新しいパスワードが必要です。"
+    "remoteNeedsPassword": "1 つのアドレスからアクセスするには、このユーザーに新しいパスワードが必要です。",
+    "keptCopies": "{count, plural, other {保存されるのは直近 # 回分だけです。それより古いバージョンはバックアップにしかありません。}}"
   },
   "systemUsers": {
     "title": "システムユーザー",

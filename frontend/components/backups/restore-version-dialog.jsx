@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { History, Check } from "lucide-react";
+import { History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiMessage } from "@/lib/api/error-message";
 import { parseApiWallClock } from "@/lib/format/api-date";
@@ -24,6 +24,8 @@ export function RestoreVersionDialog({
   safetyCopyId,
   nameOnHover = false,
   restartOption = false,
+  // How many copies are kept: said under the list, so nobody looks for an older one that is gone.
+  keptCount = null,
 }) {
   const tx = useTranslations(namespace);
   const tc = useTranslations("common");
@@ -72,10 +74,12 @@ export function RestoreVersionDialog({
       onConfirm={onRestore}
       className="sm:!max-w-lg"
     >
+      <div className="space-y-1.5">
+      {/* No negative bottom margin: it would cancel the gap above the note below. */}
       <div
         role="radiogroup"
         aria-label={tx("restore.title")}
-        className="-m-1 max-h-[min(20rem,45dvh)] space-y-2 overflow-y-auto p-1"
+        className="-mx-1 -mt-1 max-h-[min(20rem,45dvh)] space-y-2 overflow-y-auto p-1"
       >
         {backups.map((backup) => {
           const active = selected === backup.name;
@@ -91,13 +95,25 @@ export function RestoreVersionDialog({
               aria-checked={active}
               onClick={() => setSelected(backup.name)}
               className={cn(
-                "flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition-colors",
-                active ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+                "flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                active ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:border-input hover:bg-muted/40",
               )}
             >
+              {/* Drawn like the panel's radio (ChoiceField), so the rows read as a choice. */}
+              <span
+                aria-hidden
+                className={cn(
+                  "relative flex size-4 shrink-0 rounded-full border",
+                  active ? "border-primary bg-primary" : "border-input dark:bg-input/30",
+                )}
+              >
+                {active ? (
+                  <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
+                ) : null}
+              </span>
               {nameOnHover ? (
                 <HoverHint content={backup.name}>
-                  <span className="min-w-0 text-sm">{date ?? backup.name}</span>
+                  <span className={cn("min-w-0 text-sm", active && "font-medium")}>{date ?? backup.name}</span>
                 </HoverHint>
               ) : (
                 <span className="min-w-0">
@@ -105,10 +121,11 @@ export function RestoreVersionDialog({
                   <span className="block truncate font-mono text-xs text-muted-foreground">{backup.name}</span>
                 </span>
               )}
-              {active ? <Check className="size-4 shrink-0 text-primary" /> : null}
             </button>
           );
         })}
+      </div>
+      {keptCount ? <p className="text-xs text-muted-foreground">{tc("keptCopies", { count: keptCount })}</p> : null}
       </div>
 
       <SafetyCopySwitch

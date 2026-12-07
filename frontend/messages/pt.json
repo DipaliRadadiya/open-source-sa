@@ -107,7 +107,8 @@
     "keepSettingsCopyOff": "Sem cópia, uma falha no meio do salvamento não pode ser revertida.",
     "on": "Ligado",
     "off": "Desligado",
-    "remoteNeedsPassword": "Este usuário precisa de uma nova senha para ser acessado a partir de um endereço."
+    "remoteNeedsPassword": "Este usuário precisa de uma nova senha para ser acessado a partir de um endereço.",
+    "keptCopies": "{count, plural, one {Só a última versão salva é mantida. As anteriores estão apenas nos seus backups.} other {Só as # últimas versões salvas são mantidas. As anteriores estão apenas nos seus backups.}}"
   },
   "systemUsers": {
     "title": "Usuários do sistema",

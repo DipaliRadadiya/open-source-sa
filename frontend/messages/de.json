@@ -107,7 +107,8 @@
     "keepSettingsCopyOff": "Ohne Kopie lässt sich ein Absturz mitten im Speichern nicht rückgängig machen.",
     "on": "An",
     "off": "Aus",
-    "remoteNeedsPassword": "Dieser Benutzer braucht ein neues Passwort, um von einer Adresse erreichbar zu sein."
+    "remoteNeedsPassword": "Dieser Benutzer braucht ein neues Passwort, um von einer Adresse erreichbar zu sein.",
+    "keptCopies": "{count, plural, one {Nur die letzte Speicherung wird behalten. Ältere Versionen gibt es nur in deinen Backups.} other {Nur die letzten # Speicherungen werden behalten. Ältere Versionen gibt es nur in deinen Backups.}}"
   },
   "systemUsers": {
     "title": "Systembenutzer",
