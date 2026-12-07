@@ -10,22 +10,22 @@
 return [
     'bash' => [
         'title' => 'Acceso completo al shell (bash)',
-        'description' => 'El shell estándar de Linux. El usuario puede iniciar sesión por SSH y ejecutar comandos.',
+        'description' => 'Puede iniciar sesión y subir archivos. Lo mejor para la mayoría.',
     ],
     'sh' => [
         'title' => 'Shell básico (sh)',
-        'description' => 'Un shell mínimo. El usuario puede iniciar sesión y ejecutar comandos, con menos comodidades que bash.',
+        'description' => 'Puede iniciar sesión y subir archivos, pero escribir comandos es menos cómodo. Use bash.',
     ],
     'zsh' => [
         'title' => 'Acceso completo al shell (zsh)',
-        'description' => 'Como bash, con otras comodidades. El usuario puede iniciar sesión y ejecutar comandos.',
+        'description' => 'Funciona como bash. Elíjalo solo si prefiere zsh.',
     ],
     'nologin' => [
         'title' => 'Sin inicio de sesión',
-        'description' => 'El usuario posee sus archivos y ejecuta la aplicación, pero no puede iniciar sesión. Recomendado para aplicaciones que no necesitan acceso por shell. SFTP/FileZilla tampoco funciona.',
+        'description' => 'No puede iniciar sesión ni subir archivos. El sitio web sigue funcionando. La opción más segura.',
     ],
     'false' => [
         'title' => 'Sin inicio de sesión (heredado)',
-        'description' => 'El inicio de sesión se rechaza de inmediato. Mismo efecto que «Sin inicio de sesión»; se mantiene para servidores que ya lo usan. SFTP/FileZilla tampoco funciona.',
+        'description' => 'Funciona como «Sin inicio de sesión». Se mantiene para servidores antiguos.',
     ],
 ];

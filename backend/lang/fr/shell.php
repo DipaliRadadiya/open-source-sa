@@ -10,22 +10,22 @@
 return [
     'bash' => [
         'title' => 'Accès shell complet (bash)',
-        'description' => 'Le shell Linux standard. L\'utilisateur peut se connecter en SSH et exécuter des commandes.',
+        'description' => 'Peut se connecter et envoyer des fichiers. Le meilleur choix pour la plupart.',
     ],
     'sh' => [
         'title' => 'Shell basique (sh)',
-        'description' => 'Un shell minimal. Connexion et commandes possibles, avec moins de confort que bash.',
+        'description' => 'Peut se connecter et envoyer des fichiers, mais taper des commandes est moins pratique. Préférez bash.',
     ],
     'zsh' => [
         'title' => 'Accès shell complet (zsh)',
-        'description' => 'Comme bash, avec d\'autres facilités. L\'utilisateur peut se connecter et exécuter des commandes.',
+        'description' => 'Fonctionne comme bash. À choisir seulement si vous préférez zsh.',
     ],
     'nologin' => [
         'title' => 'Pas de connexion',
-        'description' => 'L\'utilisateur possède ses fichiers et fait tourner l’application, mais ne peut pas se connecter. Recommandé pour les applications sans besoin d\'accès shell. SFTP/FileZilla ne fonctionne pas non plus.',
+        'description' => 'Ne peut ni se connecter ni envoyer de fichiers. Le site continue de fonctionner. Le choix le plus sûr.',
     ],
     'false' => [
         'title' => 'Pas de connexion (ancien)',
-        'description' => 'La connexion est refusée immédiatement. Même effet que « Pas de connexion » ; conservé pour les serveurs qui l\'utilisent déjà. SFTP/FileZilla ne fonctionne pas non plus.',
+        'description' => 'Fonctionne comme « Pas de connexion ». Conservé pour les anciens serveurs.',
     ],
 ];

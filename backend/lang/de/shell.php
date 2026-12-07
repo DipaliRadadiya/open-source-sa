@@ -10,22 +10,22 @@
 return [
     'bash' => [
         'title' => 'Voller Shell-Zugriff (bash)',
-        'description' => 'Die Standard-Linux-Shell. Der Benutzer kann sich per SSH anmelden und Befehle ausführen.',
+        'description' => 'Kann sich anmelden und Dateien hochladen. Für die meisten die beste Wahl.',
     ],
     'sh' => [
         'title' => 'Einfache Shell (sh)',
-        'description' => 'Eine minimale Shell. Anmeldung und Befehle sind möglich, mit weniger Komfort als bash.',
+        'description' => 'Kann sich anmelden und Dateien hochladen, aber Befehle tippen ist weniger bequem. Besser bash nutzen.',
     ],
     'zsh' => [
         'title' => 'Voller Shell-Zugriff (zsh)',
-        'description' => 'Wie bash, mit anderem Komfort. Der Benutzer kann sich anmelden und Befehle ausführen.',
+        'description' => 'Funktioniert wie bash. Nur wählen, wenn Sie zsh bevorzugen.',
     ],
     'nologin' => [
         'title' => 'Keine Anmeldung',
-        'description' => 'Der Benutzer besitzt seine Dateien und betreibt die Website, kann sich aber nicht anmelden. Empfohlen für Websites ohne Shell-Bedarf. SFTP/FileZilla funktioniert ebenfalls nicht.',
+        'description' => 'Kann sich weder anmelden noch Dateien hochladen. Die Website läuft weiter. Die sicherste Wahl.',
     ],
     'false' => [
         'title' => 'Keine Anmeldung (veraltet)',
-        'description' => 'Die Anmeldung wird sofort abgelehnt. Gleiche Wirkung wie „Keine Anmeldung“; für Server beibehalten, die es bereits nutzen. SFTP/FileZilla funktioniert ebenfalls nicht.',
+        'description' => 'Funktioniert wie „Keine Anmeldung“. Für ältere Server beibehalten.',
     ],
 ];

@@ -10,22 +10,22 @@
 return [
     'bash' => [
         'title' => 'Full shell access (bash)',
-        'description' => 'The standard Linux shell. The user can log in over SSH and run commands.',
+        'description' => 'Can log in and upload files. Best for most users.',
     ],
     'sh' => [
         'title' => 'Basic shell (sh)',
-        'description' => 'A minimal shell. The user can log in and run commands, with fewer conveniences than bash.',
+        'description' => 'Can log in and upload files, but typing commands is less comfortable. Use bash instead.',
     ],
     'zsh' => [
         'title' => 'Full shell access (zsh)',
-        'description' => 'Like bash, with a different set of conveniences. The user can log in and run commands.',
+        'description' => 'Works like bash. Choose only if you prefer zsh.',
     ],
     'nologin' => [
         'title' => 'No login',
-        'description' => 'The user owns its files and runs the application, but cannot log in. Recommended for applications that nobody needs shell access to. SFTP/FileZilla does not work either.',
+        'description' => 'Cannot log in or upload files. The website keeps working. Safest choice.',
     ],
     'false' => [
         'title' => 'No login (legacy)',
-        'description' => 'Login is refused immediately. Same effect as “No login”; kept for servers that already use it. SFTP/FileZilla does not work either.',
+        'description' => 'Works like No login. Kept for older servers.',
     ],
 ];
