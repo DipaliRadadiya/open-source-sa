@@ -22,10 +22,10 @@ return [
     ],
     'nologin' => [
         'title' => 'Pas de connexion',
-        'description' => 'L\'utilisateur possède ses fichiers et fait tourner l’application, mais ne peut pas se connecter. Recommandé pour les applications sans besoin d\'accès shell.',
+        'description' => 'L\'utilisateur possède ses fichiers et fait tourner l’application, mais ne peut pas se connecter. Recommandé pour les applications sans besoin d\'accès shell. SFTP/FileZilla ne fonctionne pas non plus.',
     ],
     'false' => [
         'title' => 'Pas de connexion (ancien)',
-        'description' => 'La connexion est refusée immédiatement. Même effet que « Pas de connexion » ; conservé pour les serveurs qui l\'utilisent déjà.',
+        'description' => 'La connexion est refusée immédiatement. Même effet que « Pas de connexion » ; conservé pour les serveurs qui l\'utilisent déjà. SFTP/FileZilla ne fonctionne pas non plus.',
     ],
 ];

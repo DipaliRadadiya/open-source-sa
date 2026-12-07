@@ -22,10 +22,10 @@ return [
     ],
     'nologin' => [
         'title' => 'Keine Anmeldung',
-        'description' => 'Der Benutzer besitzt seine Dateien und betreibt die Website, kann sich aber nicht anmelden. Empfohlen für Websites ohne Shell-Bedarf.',
+        'description' => 'Der Benutzer besitzt seine Dateien und betreibt die Website, kann sich aber nicht anmelden. Empfohlen für Websites ohne Shell-Bedarf. SFTP/FileZilla funktioniert ebenfalls nicht.',
     ],
     'false' => [
         'title' => 'Keine Anmeldung (veraltet)',
-        'description' => 'Die Anmeldung wird sofort abgelehnt. Gleiche Wirkung wie „Keine Anmeldung“; für Server beibehalten, die es bereits nutzen.',
+        'description' => 'Die Anmeldung wird sofort abgelehnt. Gleiche Wirkung wie „Keine Anmeldung“; für Server beibehalten, die es bereits nutzen. SFTP/FileZilla funktioniert ebenfalls nicht.',
     ],
 ];

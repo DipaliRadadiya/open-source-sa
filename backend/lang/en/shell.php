@@ -22,10 +22,10 @@ return [
     ],
     'nologin' => [
         'title' => 'No login',
-        'description' => 'The user owns its files and runs the application, but cannot log in. Recommended for applications that nobody needs shell access to.',
+        'description' => 'The user owns its files and runs the application, but cannot log in. Recommended for applications that nobody needs shell access to. SFTP/FileZilla does not work either.',
     ],
     'false' => [
         'title' => 'No login (legacy)',
-        'description' => 'Login is refused immediately. Same effect as “No login”; kept for servers that already use it.',
+        'description' => 'Login is refused immediately. Same effect as “No login”; kept for servers that already use it. SFTP/FileZilla does not work either.',
     ],
 ];

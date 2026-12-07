@@ -22,10 +22,10 @@ return [
     ],
     'nologin' => [
         'title' => 'Sin inicio de sesión',
-        'description' => 'El usuario posee sus archivos y ejecuta la aplicación, pero no puede iniciar sesión. Recomendado para aplicaciones que no necesitan acceso por shell.',
+        'description' => 'El usuario posee sus archivos y ejecuta la aplicación, pero no puede iniciar sesión. Recomendado para aplicaciones que no necesitan acceso por shell. SFTP/FileZilla tampoco funciona.',
     ],
     'false' => [
         'title' => 'Sin inicio de sesión (heredado)',
-        'description' => 'El inicio de sesión se rechaza de inmediato. Mismo efecto que «Sin inicio de sesión»; se mantiene para servidores que ya lo usan.',
+        'description' => 'El inicio de sesión se rechaza de inmediato. Mismo efecto que «Sin inicio de sesión»; se mantiene para servidores que ya lo usan. SFTP/FileZilla tampoco funciona.',
     ],
 ];
