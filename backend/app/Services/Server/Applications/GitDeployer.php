@@ -12,6 +12,7 @@ use App\Services\Server\Runtimes\NodeRuntime;
 use App\Services\Server\Runtimes\PhpRuntime;
 use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
+use App\Services\Server\WebConfig\WebConfigFiles;
 use App\Services\Server\WebServers\WebServerManager;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -157,7 +158,9 @@ class GitDeployer
                 $this->supervisor->apply($application, $documentRoot);
 
                 // The vhost must follow the port the process now listens on, or visitors get a 502.
-                if ($application->app_port) {
+                // A custom vhost (Web Configuration) that already points at that port is left alone:
+                // rewriting it replaced the user's edit on every deploy, without a word (2026-12-07).
+                if ($application->app_port && ! $this->customVhostServesPort($application)) {
                     $this->republishVhost($application, $documentRoot);
                 }
 
@@ -1025,6 +1028,38 @@ class GitDeployer
         }
 
         return $workers->count();
+    }
+
+    /**
+     * Whether the site keeps a custom vhost that already proxies to its port.
+     *
+     * Only then may a deploy skip the rewrite. A changed port must still reach the vhost (502
+     * otherwise), and the panel's write keeps the custom version in History as any other screen
+     * does. A vhost that cannot be read counts as not following: the rewrite is the safe side.
+     */
+    private function customVhostServesPort(Application $application): bool
+    {
+        if (! $application->hasCustomVhost()) {
+            return false;
+        }
+
+        $current = app(WebConfigFiles::class)->current($application);
+
+        if ($current === null || $current === []) {
+            return false;
+        }
+
+        // `127.0.0.1:3015`, `localhost:3015`, `[::1]:3015`, as nginx, Apache and OpenLiteSpeed write
+        // it; not followed by a digit, so 3015 does not match 30150.
+        $pattern = '/(?:127\.0\.0\.1|localhost|\[::1\]):'.(int) $application->app_port.'(?!\d)/';
+
+        foreach ($current as $contents) {
+            if (preg_match($pattern, $contents) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Rewrite the vhost and reload, refusing a config the web server rejects. */

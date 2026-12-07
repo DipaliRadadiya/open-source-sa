@@ -6,6 +6,7 @@ use App\Models\GitAccount;
 use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Models\WebConfiguration;
 use App\Services\ActivityLogger;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\DeploymentRecorder;
@@ -586,6 +587,36 @@ it('points the vhost at the port the app now listens on, on the same deploy', fu
         ->and($reload)->not->toBeFalse()
         ->and($test)->toBeLessThan($reload);
 });
+
+it('keeps a custom web configuration on deploy when it already points at the app\'s port', function (int $livePort, bool $rewritten) {
+    // Web Configuration (2026-12-07): every deploy of a Node app rewrote the vhost, replacing the
+    // user's custom one without a word. Now only a changed port, which would 502, rewrites it.
+    $ran = new ArrayObject;
+    Process::fake(function ($process) use ($ran, $livePort) {
+        $ran[] = ['command' => $process->command, 'input' => (string) $process->input];
+
+        return match (true) {
+            $process->command[0] === 'test' => Process::result(exitCode: 1),
+            $process->command[0] === 'cat' && str_contains($process->command[1] ?? '', 'sites-available') => Process::result(output: "server {\n    # my own tweak\n    location / { proxy_pass http://127.0.0.1:{$livePort}; }\n}\n"),
+            in_array('rev-parse', $process->command, true) => Process::result(output: "abc123def456\n"),
+            $process->command[0] === 'curl' => Process::result(output: '200'),
+            default => Process::result(exitCode: 0),
+        };
+    });
+
+    $app = gitApp(['serving_profile' => 'node', 'php_version' => null, 'node_version' => '20.11.0', 'app_port' => 3015, 'start_command' => 'node server.js']);
+    WebConfiguration::create(['application_id' => $app->id, 'mode' => WebConfiguration::CUSTOM]);
+    runDeploy($app);
+
+    $wrote = collect($ran)->contains(fn ($r) => ($r['command'][0] ?? '') === 'tee' && str_contains($r['command'][1] ?? '', 'sites-available'));
+
+    expect($wrote)->toBe($rewritten)
+        ->and($app->fresh()->failed_step)->toBeNull();
+})->with([
+    'same port: kept' => [3015, false],
+    // 30150 must not count as 3015.
+    'port changed: rewritten, or visitors get a 502' => [30150, true],
+]);
 
 it('does not reload into a vhost the web server rejects', function () {
     Process::fake(fn ($process) => match (true) {
