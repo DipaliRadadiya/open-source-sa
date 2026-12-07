@@ -8449,11 +8449,10 @@
       "failed": "विफल {time}"
     },
     "queue": {
-      "next": "कतार में अगला",
-      "position": "कतार में नंबर {position}",
-      "behind": "इसके आगे: {job}, {when} शुरू हुआ",
-      "behindNoTime": "इसके आगे: {job}",
-      "behindHidden": "इसके आगे कोई दूसरा काम चल रहा है"
+      "next": "अगला यही शुरू होगा",
+      "position": "{count, plural, one {आगे # काम} other {आगे # काम}}",
+      "behind": "अभी चल रहा है: {job}",
+      "behindHidden": "दूसरा काम चल रहा है"
     },
     "toast": {
       "done": "{job} पूरा हुआ",

@@ -8449,11 +8449,10 @@
       "failed": "Failed {time}"
     },
     "queue": {
-      "next": "Next in line",
-      "position": "Number {position} in line",
-      "behind": "Behind: {job}, started {when}",
-      "behindNoTime": "Behind: {job}",
-      "behindHidden": "Behind another job"
+      "next": "Starts next",
+      "position": "{count, plural, one {# job ahead} other {# jobs ahead}}",
+      "behind": "Now running: {job}",
+      "behindHidden": "Another job is running"
     },
     "toast": {
       "done": "{job} finished",

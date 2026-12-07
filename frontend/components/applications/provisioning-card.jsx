@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CircleAlert, Clock, Loader2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,6 @@ export function ProvisioningCard({ application, canManage = false }) {
 
   // Queued behind other work (one worker): say where it stands, so a long wait doesn't read as stuck.
   const tOps = useTranslations("operations");
-  const format = useFormatter();
   const queued = application.status === "pending";
   const [queueRow, setQueueRow] = useState(null);
   useEffect(() => {
@@ -63,8 +62,7 @@ export function ProvisioningCard({ application, canManage = false }) {
       window.clearInterval(id);
     };
   }, [queued, application.id]);
-  const queue = queued && queueRow ? queueText(tOps, format, queueRow) : null;
-  const queueLine = queue ? [queue.place, queue.behind].filter(Boolean).join(" · ") : null;
+  const queue = queued && queueRow ? queueText(tOps, queueRow) : null;
 
   useEffect(() => {
     if (!working) return undefined;
@@ -131,9 +129,13 @@ export function ProvisioningCard({ application, canManage = false }) {
           )}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="font-medium">{headline}</p>
-          <p className="text-sm text-muted-foreground">{body}</p>
-          {queueLine ? <p className="text-sm font-medium">{queueLine}</p> : null}
+          <p className="font-medium">
+            {headline}
+            {queue?.place ? <span className="font-normal whitespace-nowrap text-muted-foreground"> · {queue.place}</span> : null}
+          </p>
+          {/* The queue lines say it better than the generic "Queued" sentence. */}
+          {queue?.place ? null : <p className="text-sm text-muted-foreground">{body}</p>}
+          {queue?.behind ? <p className="text-sm text-muted-foreground">{queue.behind}</p> : null}
         </div>
       </div>
 

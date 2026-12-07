@@ -8449,11 +8449,10 @@
       "failed": "Échec {time}"
     },
     "queue": {
-      "next": "Prochaine dans la file",
-      "position": "N° {position} dans la file",
-      "behind": "Après : {job}, lancée {when}",
-      "behindNoTime": "Après : {job}",
-      "behindHidden": "Après une autre tâche"
+      "next": "Démarre ensuite",
+      "position": "{count, plural, one {# tâche avant} other {# tâches avant}}",
+      "behind": "En cours : {job}",
+      "behindHidden": "Une autre tâche est en cours"
     },
     "toast": {
       "done": "{job} terminée",

@@ -8449,11 +8449,10 @@
       "failed": "Fehlgeschlagen {time}"
     },
     "queue": {
-      "next": "Als Nächstes dran",
-      "position": "Platz {position} in der Warteschlange",
-      "behind": "Wartet auf: {job}, gestartet {when}",
-      "behindNoTime": "Wartet auf: {job}",
-      "behindHidden": "Wartet auf eine andere Aufgabe"
+      "next": "Startet als Nächstes",
+      "position": "{count, plural, one {# Aufgabe davor} other {# Aufgaben davor}}",
+      "behind": "Läuft gerade: {job}",
+      "behindHidden": "Eine andere Aufgabe läuft"
     },
     "toast": {
       "done": "{job} beendet",

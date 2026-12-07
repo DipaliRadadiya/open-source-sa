@@ -8449,11 +8449,10 @@
       "failed": "Falhou {time}"
     },
     "queue": {
-      "next": "A seguir na fila",
-      "position": "Número {position} na fila",
-      "behind": "Atrás de: {job}, iniciada {when}",
-      "behindNoTime": "Atrás de: {job}",
-      "behindHidden": "Atrás de outra tarefa"
+      "next": "Começa a seguir",
+      "position": "{count, plural, one {# tarefa à frente} other {# tarefas à frente}}",
+      "behind": "Em curso: {job}",
+      "behindHidden": "Outra tarefa está em curso"
     },
     "toast": {
       "done": "{job} concluída",

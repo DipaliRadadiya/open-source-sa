@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/ui/app-link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   ArchiveRestore,
@@ -229,11 +229,10 @@ function Group({ title, children }) {
 
 function Row({ operation, label, href, onNavigate }) {
   const t = useTranslations("operations");
-  const format = useFormatter();
   const Icon = ICONS[operation.kind] ?? Clock;
   const failed = operation.state === "failed";
   const waiting = operation.state === "waiting";
-  const queue = waiting ? queueText(t, format, operation) : null;
+  const queue = waiting ? queueText(t, operation) : null;
   const status =
     waiting
       ? [t("state.waiting"), queue.place].filter(Boolean).join(" · ")

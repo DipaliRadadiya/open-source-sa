@@ -5,33 +5,36 @@ import path from "node:path";
 import { queueText, jobLabel } from "../lib/operations/queue-line.js";
 import { operationSchema } from "../lib/schemas/operation.js";
 import { locales } from "../i18n/routing.js";
+import { IntlMessageFormat } from "intl-messageformat";
 
 const root = path.join(import.meta.dirname, "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const en = JSON.parse(read("messages/en.json")).operations;
 
-// A tiny stand-in for next-intl's t(): looks the key up in en.json and fills {placeholders}.
+// A stand-in for next-intl's t(): looks the key up in en.json and formats it as ICU.
 const t = (key, values = {}) => {
   const text = key.split(".").reduce((node, part) => node?.[part], en);
-  return text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  return new IntlMessageFormat(text, "en").format(values);
 };
 t.has = (key) => key.split(".").reduce((node, part) => node?.[part], en) !== undefined;
-const format = { relativeTime: () => "3 minutes ago" };
 
 const waiting = (extra) => ({ kind: "application_install", id: 2, state: "waiting", subject: { type: "application", id: 9, name: "phpMyAdmin" }, ...extra });
 
-test("a waiting job says its place in line, and 1 reads as next", () => {
-  assert.equal(queueText(t, format, waiting({ queue_position: 1, waiting_for: null })).place, "Next in line");
-  assert.equal(queueText(t, format, waiting({ queue_position: 3, waiting_for: null })).place, "Number 3 in line");
-  assert.equal(queueText(t, format, waiting({ queue_position: null, waiting_for: null })).place, null);
+test("a waiting job says how many jobs are ahead, and 1 reads as next (Krishna, 7 Dec: short and plain)", () => {
+  assert.equal(queueText(t, waiting({ queue_position: 1, waiting_for: null })).place, "Starts next");
+  assert.equal(queueText(t, waiting({ queue_position: 3, waiting_for: null })).place, "2 jobs ahead");
+  const running = { kind: "application_install", subject: { name: "n8n" }, started_at: null };
+  assert.equal(queueText(t, waiting({ queue_position: 2, waiting_for: running })).place, "2 jobs ahead");
+  assert.equal(queueText(t, waiting({ queue_position: 2, waiting_for: null })).place, "1 job ahead");
+  assert.equal(queueText(t, waiting({ queue_position: 1, waiting_for: running })).place, "Starts next");
+  assert.equal(queueText(t, waiting({ queue_position: null, waiting_for: null })).place, null);
 });
 
 test("it names what holds the worker, hides what the role can't see, and says nothing when unknown", () => {
   const holder = { kind: "application_install", subject: { type: "application", id: 4, name: "n8n" }, started_at: "03-12-2026 08:00:00" };
-  assert.equal(queueText(t, format, waiting({ queue_position: 1, waiting_for: holder })).behind, "Behind: Application install · n8n, started 3 minutes ago");
-  assert.equal(queueText(t, format, waiting({ queue_position: 1, waiting_for: { ...holder, started_at: null } })).behind, "Behind: Application install · n8n");
-  assert.equal(queueText(t, format, waiting({ queue_position: 1, waiting_for: { ...holder, subject: null } })).behind, "Behind another job");
-  assert.equal(queueText(t, format, waiting({ queue_position: 1, waiting_for: null })).behind, null);
+  assert.equal(queueText(t, waiting({ queue_position: 1, waiting_for: holder })).behind, "Now running: Application install · n8n");
+  assert.equal(queueText(t, waiting({ queue_position: 1, waiting_for: { ...holder, subject: null } })).behind, "Another job is running");
+  assert.equal(queueText(t, waiting({ queue_position: 1, waiting_for: null })).behind, null);
   assert.equal(jobLabel(t, { kind: "runtime_install", subject: { name: "PHP 8.3" } }), "Software install · PHP 8.3");
 });
 
@@ -55,7 +58,8 @@ test("an app waiting to be installed shows its place on its own setup card", () 
   const card = read("components/applications/provisioning-card.jsx");
   assert.match(card, /row\.kind === "application_install" && row\.state === "waiting" && String\(row\.subject\?\.id\) === String\(application\.id\)/);
   assert.match(card, /const queued = application\.status === "pending";/);
-  assert.match(card, /\{queueLine \? <p/);
+  assert.match(card, /<span className="font-normal whitespace-nowrap text-muted-foreground"> · \{queue\.place\}<\/span>/);
+  assert.match(card, /\{queue\?\.behind \? <p/);
 });
 
 test("the queue strings exist in every locale with their placeholders", () => {
