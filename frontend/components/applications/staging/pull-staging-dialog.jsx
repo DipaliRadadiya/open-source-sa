@@ -39,7 +39,8 @@ export function PullStagingDialog({ appId, production, staging, open, onOpenChan
   const t = useTranslations("applications.staging.pullDialog");
   const router = useRouter();
   const { refreshAndWait } = useRefresh();
-  const [mode, setMode] = useState(null);
+  // Same default as Push: files only, which never touches a database.
+  const [mode, setMode] = useState("files");
   const [pending, setPending] = useState(false);
   const [safetyCopy, setSafetyCopy] = useState(true);
   const replacesDatabase = mode === "database" || mode === "full";

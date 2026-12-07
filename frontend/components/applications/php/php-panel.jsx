@@ -509,10 +509,15 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
           <Tabs key={resetKey} value={tab} onValueChange={setTab} className="gap-0">
             <div className="border-b px-5 py-3">
               <ScrollFade className="-mx-1 px-1 pb-1">
-                <TabsList className="!h-auto w-fit gap-1 p-1">
+                {/* Phones: tabs wrap to a second row instead of hiding off-screen. */}
+                <TabsList className="!h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit sm:flex-nowrap">
                   {TABS.map(({ key, icon: Icon }) => (
-                    <TabsTrigger key={key} value={key} className="gap-2 px-3 py-1.5">
-                      <Icon className="size-4" />
+                    <TabsTrigger
+                      key={key}
+                      value={key}
+                      className="flex-none gap-2 px-3 py-1.5"
+                    >
+                      <Icon className="hidden size-4 shrink-0 sm:block" />
                       {t(`tabs.${key}`)}
                       {errorTabs.includes(key) ? (
                         <span
