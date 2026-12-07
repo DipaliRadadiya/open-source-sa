@@ -11,6 +11,7 @@ use App\Models\SystemUser;
 use App\Services\Applications\SiteTypeDetector;
 use App\Services\Server\ServerOps;
 use App\Services\Server\WebServers\OlsVhostLayout;
+use App\Services\Server\WebServers\SharedConfigFile;
 use App\Services\Server\WebServers\VhostParser;
 use App\Services\Server\WebServers\WebServerManager;
 use RuntimeException;
@@ -109,6 +110,13 @@ class ApplicationDiscoverer implements Discoverable
                 continue;
             }
 
+            // certbot's Apache plugin serves HTTPS from a copy named `<slug>-le-ssl`. A tracked site's
+            // copy is that site, not a new one: a proxy site (Node, no DocumentRoot) would otherwise be
+            // reported "unparsed" (RC-51). An untracked `<x>-le-ssl` is still looked at like any file.
+            if (str_ends_with($name, '-le-ssl') && in_array(strtolower(substr($name, 0, -strlen('-le-ssl'))), $trackedSlugs, true)) {
+                continue;
+            }
+
             $contents = $this->serverOps->run(
                 ['cat', $path],
                 ['feature' => 'sync', 'op' => 'read_vhost'],
@@ -118,6 +126,12 @@ class ApplicationDiscoverer implements Discoverable
             if ($contents->failed()) {
                 $found[] = ['key' => $name, 'skip' => 'vhost_unreadable', 'evidence' => ['path' => $path]];
 
+                continue;
+            }
+
+            // A file the panel wrote for itself (the catch-all `000-default`, `000-default-ssl`): its
+            // first line is the panel's marker, which no site's config carries (RC-51).
+            if (str_starts_with(ltrim($contents->output()), SharedConfigFile::MARKER)) {
                 continue;
             }
 
