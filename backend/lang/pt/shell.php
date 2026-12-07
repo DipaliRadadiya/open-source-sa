@@ -22,10 +22,10 @@ return [
     ],
     'nologin' => [
         'title' => 'Sem início de sessão',
-        'description' => 'O utilizador é dono dos ficheiros e executa a aplicação, mas não pode iniciar sessão. Recomendado para aplicações que não precisam de acesso por shell.',
+        'description' => 'O utilizador é dono dos ficheiros e executa a aplicação, mas não pode iniciar sessão. Recomendado para aplicações que não precisam de acesso por shell. O SFTP/FileZilla também não funciona.',
     ],
     'false' => [
         'title' => 'Sem início de sessão (legado)',
-        'description' => 'O início de sessão é recusado de imediato. Mesmo efeito que «Sem início de sessão»; mantido para servidores que já o usam.',
+        'description' => 'O início de sessão é recusado de imediato. Mesmo efeito que «Sem início de sessão»; mantido para servidores que já o usam. O SFTP/FileZilla também não funciona.',
     ],
 ];
