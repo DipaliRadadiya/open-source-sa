@@ -2,6 +2,11 @@
 
 // English string → why it may be translated differently. locales omitted: the English has several meanings. Listed: only those languages need to inflect it.
 export const MANY_MEANINGS = {
+  Starting: {
+    locales: ["ja"],
+    reason:
+      "A task beginning (開始中, e.g. an extension install) and a program booting (起動中, a worker's processes) — Japanese uses different verbs, and the worker word matches the API's own state title.",
+  },
   "Up to date": {
     locales: ["ru"],
     reason:

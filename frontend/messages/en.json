@@ -182,7 +182,6 @@
       "submit": "Create user",
       "more": "More options",
       "shell": "Login shell",
-      "shellHint": "Leave as bash unless this account should not be able to log in.",
       "sudo": "Allow sudo",
       "sudoHint": "Lets this account run commands as root. You can change it later.",
       "sshAccess": "Allow SSH login",
@@ -5162,6 +5161,7 @@
       },
       "state": {
         "running": "Running",
+        "starting": "Starting",
         "degraded": "Partly running",
         "stopped": "Stopped"
       },
@@ -5191,6 +5191,7 @@
         "stop": "Stopping {name}…",
         "restart": "Restarting {name}…",
         "running": "{name} is running.",
+        "stillStarting": "{name} is starting. Its status updates in a few seconds.",
         "degraded": "{name} is running on {running} of {processes} processes.",
         "notRunning": "{name} did not stay running. Check its command and logs.",
         "stopped": "{name} is stopped.",
@@ -6907,7 +6908,7 @@
       },
       "guard": {
         "title": "Replace your custom web configuration?",
-        "body": "! Replaces this application's own web configuration\n+ Your version stays in History",
+        "body": "! The panel's default web configuration replaces the one you edited\n+ Your edited version stays in History, so you can restore it",
         "confirm": "Continue"
       }
     },

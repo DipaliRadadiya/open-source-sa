@@ -1,9 +1,11 @@
 import { useTranslations } from "next-intl";
 import { CircleCheck, TriangleAlert, CircleMinus, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 const STATE_META = {
   running: { icon: CircleCheck, variant: "success" },
+  starting: { icon: Loader2, variant: "outline", spin: true },
   degraded: { icon: TriangleAlert, variant: "warning" },
   stopped: { icon: CircleMinus, variant: "outline" },
 };
@@ -22,12 +24,12 @@ export function WorkerStatusBadge({ worker, busyAction }) {
 
   const meta = STATE_META[worker.state] ?? STATE_META.stopped;
   const Icon = meta.icon;
-  const showCount = worker.processes > 1 && (worker.state === "running" || worker.state === "degraded");
+  const showCount = worker.processes > 1 && worker.state !== "stopped";
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <Badge variant={meta.variant} className="gap-1.5 font-normal">
-        <Icon className="size-3" />
+      <Badge variant={meta.variant} className={cn("gap-1.5 font-normal", meta.spin && "text-muted-foreground")}>
+        <Icon className={cn("size-3", meta.spin && "animate-spin")} />
         {worker.state_title ?? t(`state.${worker.state}`)}
         {showCount ? (
           <span className="tabular-nums opacity-90">

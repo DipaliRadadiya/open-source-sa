@@ -20,6 +20,7 @@ const SLOTS = [["start", "restart"], ["stop"]];
 
 const BY_STATE = {
   running: ["restart", "stop"],
+  starting: ["restart", "stop"],
   degraded: ["restart", "stop"],
   stopped: ["start"],
 };
@@ -51,6 +52,8 @@ export function WorkerActions({ worker, appId, canManage, onBusyChange, onUpdate
     }
     if (next.state === "running") {
       toast.success(t("toast.running", { name }), { id });
+    } else if (next.state === "starting") {
+      toast.info(t("toast.stillStarting", { name }), { id });
     } else if (next.state === "degraded") {
       toast.warning(
         t("toast.degraded", { name, running: next.running, processes: next.processes }),

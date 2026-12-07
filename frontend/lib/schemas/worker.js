@@ -132,7 +132,7 @@ export const workerSchema = z.object({
   kind_title: z.string().nullish(),
   processes: z.number(),
   running: z.number(),
-  state: z.enum(["running", "degraded", "stopped"]).catch("stopped"),
+  state: z.enum(["running", "starting", "degraded", "stopped"]).catch("stopped"),
   state_title: z.string().nullish(),
   directory: z.string().nullish(),
   user: z.string().nullish(),

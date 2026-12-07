@@ -15,6 +15,7 @@ import { ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { apiMessage } from "@/lib/api/error-message";
 import { useRefresh } from "@/hooks/use-refresh";
 import { offeredShells } from "@/lib/system-users/offered-shells";
+import { ShellOption } from "@/components/system-users/shell-option";
 
 export function ShellSelect({ user, shells = [], canManage = true, className }) {
   const t = useTranslations("systemUsers");
@@ -66,18 +67,13 @@ export function ShellSelect({ user, shells = [], canManage = true, className }) 
         <SelectValue>{label}</SelectValue>
         {busy ? <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : null}
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="max-w-[min(26rem,calc(100vw-2rem))]">
         {options.map((shell) => {
           const blocked = user.ssh_access && shell.allows_login === false;
           return (
             <ReasonTooltip key={shell.value} reason={blocked ? t("shellNeedsLogin") : null}>
-              <SelectItem value={shell.value} disabled={blocked} className="text-xs">
-                <span className="flex flex-col">
-                  <span>{shell.title}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {shell.value}
-                  </span>
-                </span>
+              <SelectItem value={shell.value} disabled={blocked}>
+                <ShellOption shell={shell} />
               </SelectItem>
             </ReasonTooltip>
           );

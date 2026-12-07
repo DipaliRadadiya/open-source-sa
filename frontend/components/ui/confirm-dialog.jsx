@@ -54,10 +54,10 @@ export function ConfirmDialog({
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
-        className={cn(children ? "data-[size=default]:sm:max-w-md" : null, className)}
+        className={cn("data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-md", className)}
         onCloseAutoFocus={onCloseAutoFocus}
       >
-        <AlertDialogHeader className="min-w-0">
+        <AlertDialogHeader className="min-w-0 place-items-start text-left">
           <div className="flex min-w-0 items-center gap-3">
             {Icon ? (
               <span

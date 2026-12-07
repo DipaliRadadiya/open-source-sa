@@ -182,7 +182,6 @@
       "submit": "Criar usuário",
       "more": "Mais opções",
       "shell": "Shell de login",
-      "shellHint": "Mantenha como bash, a menos que esta conta não deva conseguir fazer login.",
       "sudo": "Permitir sudo",
       "sudoHint": "Permite que esta conta execute comandos como root. Você pode alterar depois.",
       "sshAccess": "Permitir login SSH",
@@ -5162,6 +5161,7 @@
       },
       "state": {
         "running": "Em execução",
+        "starting": "Iniciando",
         "degraded": "Em execução parcial",
         "stopped": "Parado"
       },
@@ -5191,6 +5191,7 @@
         "stop": "Parando {name}…",
         "restart": "Reiniciando {name}…",
         "running": "{name} está em execução.",
+        "stillStarting": "{name} está sendo iniciado. O status é atualizado em alguns segundos.",
         "degraded": "{name} está em execução com {running} de {processes} processos.",
         "notRunning": "{name} não permaneceu em execução. Verifique o comando e os logs.",
         "stopped": "{name} está parado.",
@@ -6907,7 +6908,7 @@
       },
       "guard": {
         "title": "Substituir sua configuração web personalizada?",
-        "body": "! Substitui a configuração web própria desta aplicação\n+ Sua versão fica no histórico",
+        "body": "! A configuração web padrão do painel substitui a que você editou\n+ Sua versão fica no histórico e pode ser restaurada",
         "confirm": "Continuar"
       }
     },

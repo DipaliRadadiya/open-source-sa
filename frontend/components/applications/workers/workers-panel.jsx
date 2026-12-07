@@ -19,9 +19,12 @@ import { WorkerSiteProvider } from "@/components/applications/workers/worker-sit
 import { workerStarters } from "@/lib/applications/worker-kind";
 
 const POLL_MS = 15000;
+// Supervisor takes a few seconds to bring processes up; check again soon.
+const STARTING_POLL_MS = 3000;
 
 const STATE_DOT = {
   running: "bg-success",
+  starting: "bg-primary/60",
   degraded: "bg-warning",
   stopped: "bg-muted-foreground/50",
 };
@@ -56,6 +59,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
 
   // Paused while an action runs so a poll can't overwrite its newer response.
   const anyBusy = Object.values(busy).some(Boolean);
+  const anyStarting = workers.some((w) => w.state === "starting");
 
   useEffect(() => {
     if (anyBusy) return undefined;
@@ -75,14 +79,14 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
       }
     }
 
-    const id = setInterval(tick, POLL_MS);
+    const id = setInterval(tick, anyStarting ? STARTING_POLL_MS : POLL_MS);
     document.addEventListener("visibilitychange", tick);
     return () => {
       active = false;
       clearInterval(id);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [appId, anyBusy]);
+  }, [appId, anyBusy, anyStarting]);
 
   const addButton = (
     <ReasonTooltip reason={canManage ? null : DENIED}>
@@ -99,7 +103,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
       acc[w.state] = (acc[w.state] ?? 0) + 1;
       return acc;
     }, {});
-    summaryParts = ["running", "degraded", "stopped"]
+    summaryParts = ["running", "starting", "degraded", "stopped"]
       .filter((state) => counts[state])
       .map((state) => ({ state, count: counts[state] }));
   }

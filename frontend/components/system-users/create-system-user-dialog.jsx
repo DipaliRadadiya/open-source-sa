@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyablePasswordInput } from "@/components/system-users/copyable-password-input";
+import { ShellOption } from "@/components/system-users/shell-option";
 import { FormModal } from "@/components/ui/form-modal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -32,6 +33,7 @@ import {
   FormItem,
   FormLabel,
   FormControl,
+  FormDescription,
   FormMessage,
 } from "@/components/ui/form";
 
@@ -260,7 +262,7 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
                 name="shell"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel hint={t("create.shellHint")}>{t("create.shell")}</FormLabel>
+                    <FormLabel>{t("create.shell")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger className="w-full text-xs">
@@ -270,22 +272,20 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
                           </SelectValue>
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
+                      <SelectContent className="max-w-(--radix-select-trigger-width)">
                         {(shells.length
                           ? offeredShells(shells, field.value)
                           : [{ value: DEFAULT_SHELL, title: DEFAULT_SHELL }]
                         ).map((shell) => (
-                          <SelectItem key={shell.value} value={shell.value} className="text-xs">
-                            <span className="flex flex-col">
-                              <span>{shell.title}</span>
-                              <span className="font-mono text-xs text-muted-foreground">
-                                {shell.value}
-                              </span>
-                            </span>
+                          <SelectItem key={shell.value} value={shell.value}>
+                            <ShellOption shell={shell} />
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
+                    {chosenShellEntry?.description ? (
+                      <FormDescription>{chosenShellEntry.description}</FormDescription>
+                    ) : null}
                     <FormMessage />
                   </FormItem>
                 )}

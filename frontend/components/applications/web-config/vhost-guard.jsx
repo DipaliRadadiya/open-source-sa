@@ -30,6 +30,7 @@ export function VhostGuardProvider({ custom = false, children }) {
         open={Boolean(asking)}
         onOpenChange={(open) => !open && answer(false)}
         icon={FileCog}
+        tone="warning"
         title={t("title")}
         description={t("body")}
         confirmLabel={t("confirm")}
