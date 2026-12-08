@@ -1,11 +1,12 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Eye, GitCompare, History, Loader2, MoreHorizontal, RotateCcw, Trash2 } from "lucide-react";
 import { deleteWebConfigRevision, getWebConfigRevision, restoreWebConfigRevision } from "@/lib/api/web-config";
 import { webConfigRevisionResponseSchema } from "@/lib/schemas/web-config";
 import { apiMessage } from "@/lib/api/error-message";
+import { parseApiWallClock } from "@/lib/format/api-date";
 import { useRefresh } from "@/hooks/use-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,12 @@ const CodeEditor = dynamic(() => import("@/components/applications/files/code-ed
 
 export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
   const t = useTranslations("applications.webConfig.history");
+  const format = useFormatter();
+  // A date, not "15 hours ago": a list of versions from the same day all read alike otherwise.
+  const savedAt = (revision) => {
+    const date = parseApiWallClock(revision.created_at);
+    return date ? format.dateTime(date, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) : revision.created_at_human;
+  };
   const { refreshAndWait } = useRefresh();
   // { mode: "view" | "compare", revision, files | null, failed }
   const [open, setOpen] = useState(null);
@@ -72,7 +79,7 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
     if (!revision.restored_from_id) return null;
     const source = revisions.find((other) => other.id === revision.restored_from_id);
     return source
-      ? t("restoredFrom", { version: [source.source_title ?? source.source, source.created_at_human].filter(Boolean).join(" · ") })
+      ? t("restoredFrom", { version: [source.source_title ?? source.source, savedAt(source)].filter(Boolean).join(" · ") })
       : t("restoredFromGone");
   }
 
@@ -96,7 +103,7 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {/* File names only when they differ from the version in use, e.g. one from before SSL. */}
-                  {[who(revision), revision.created_at_human, sameFiles(revision) ? null : revision.file_names.join(", ")].filter(Boolean).join(" · ")}
+                  {[who(revision), savedAt(revision), sameFiles(revision) ? null : revision.file_names.join(", ")].filter(Boolean).join(" · ")}
                 </p>
                 {restoredFrom(revision) ? <p className="mt-0.5 text-xs text-muted-foreground">{restoredFrom(revision)}</p> : null}
               </div>
@@ -182,7 +189,7 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
             <DialogDescription>
               {open?.mode === "compare"
                 ? t("compareNote")
-                : [open ? who(open.revision) : null, open?.revision.created_at_human].filter(Boolean).join(" · ")}
+                : [open ? who(open.revision) : null, open ? savedAt(open.revision) : null].filter(Boolean).join(" · ")}
             </DialogDescription>
           </DialogHeader>
           {files.length > 1 ? (
