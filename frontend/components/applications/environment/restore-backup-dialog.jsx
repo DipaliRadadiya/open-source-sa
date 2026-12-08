@@ -10,6 +10,7 @@ export function RestoreBackupDialog({ appId, requiresRestart = false, onRestored
       namespace="applications.environment"
       safetyCopyId="env-restore-safety-copy"
       restartOption={requiresRestart}
+      restartByDefault={requiresRestart}
       restore={(choice) => restoreEnvironment(appId, choice)}
       onRestored={(data) => onRestored?.(data?.environment ?? null)}
     />

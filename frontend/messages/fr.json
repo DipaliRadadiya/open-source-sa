@@ -3978,7 +3978,8 @@
         "description": "+ Rien n’est encore enregistré\n! Cela peut empêcher l’application de démarrer",
         "cancel": "Continuer à modifier",
         "confirm": "Enregistrer quand même"
-      }
+      },
+      "frameworkDocker": "Docker"
     },
     "title": "Applications",
     "loadFailed": "Impossible de charger les applications.",

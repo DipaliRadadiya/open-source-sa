@@ -73,6 +73,7 @@ export default async function ApplicationEnvironmentPage({ params }) {
             appId={id}
             initialEnv={envResult.environment}
             canManage={canManage}
+            isContainer={application.serving_profile === "docker"}
           />
           <EnvironmentHistoryCard
             appId={id}

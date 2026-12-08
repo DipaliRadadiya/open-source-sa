@@ -3978,7 +3978,8 @@
         "description": "+ Nothing is saved yet\n! These may stop the application from starting",
         "cancel": "Keep editing",
         "confirm": "Save anyway"
-      }
+      },
+      "frameworkDocker": "Docker"
     },
     "title": "Applications",
     "loadFailed": "We could not load applications.",

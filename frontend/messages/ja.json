@@ -3978,7 +3978,8 @@
         "description": "+ まだ何も保存されていません\n! アプリケーションが起動しなくなる可能性があります",
         "cancel": "編集を続ける",
         "confirm": "それでも保存"
-      }
+      },
+      "frameworkDocker": "Docker"
     },
     "title": "アプリケーション",
     "loadFailed": "アプリケーションを読み込めませんでした。",

@@ -3978,7 +3978,8 @@
         "description": "+ Aún no se ha guardado nada\n! Esto puede impedir que la aplicación arranque",
         "cancel": "Seguir editando",
         "confirm": "Guardar de todos modos"
-      }
+      },
+      "frameworkDocker": "Docker"
     },
     "title": "Aplicaciones",
     "loadFailed": "No pudimos cargar las aplicaciones.",

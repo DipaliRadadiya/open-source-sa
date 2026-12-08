@@ -58,9 +58,10 @@ test("the confirm no longer claims the app is already running the restored value
   // The true half — it is undoable — is kept.
   assert.match(messages.en.applications.environment.history.confirmBody, /backed up first/i);
 
-  // Ticking the box and then abandoning the dialog must not carry over.
+  // Changing the box and then abandoning the dialog must not carry over: it goes back to its
+  // default, which is ticked when the app needs a restart (8 Dec).
   const history = read("components/applications/environment/environment-history-card.jsx");
-  assert.match(history, /setPending\(null\);\s*[\s\S]{0,200}?setRestart\(false\);/);
+  assert.match(history, /setPending\(null\);\s*[\s\S]{0,200}?setRestart\(requiresRestart\);/);
 });
 
 /* ---------------------------------------------------------------------------

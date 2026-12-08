@@ -24,6 +24,8 @@ export function RestoreVersionDialog({
   safetyCopyId,
   nameOnHover = false,
   restartOption = false,
+  // Ticked when not restarting would leave the old values running (a container keeps them until recreated).
+  restartByDefault = false,
   // How many copies are kept: said under the list, so nobody looks for an older one that is gone.
   keptCount = null,
 }) {
@@ -31,7 +33,7 @@ export function RestoreVersionDialog({
   const tc = useTranslations("common");
   const format = useFormatter();
   const [selected, setSelected] = useState(null);
-  const [restart, setRestart] = useState(false);
+  const [restart, setRestart] = useState(restartByDefault);
   const [safetyCopy, setSafetyCopy] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -39,7 +41,7 @@ export function RestoreVersionDialog({
     if (busy) return;
     if (!next) {
       setSelected(null);
-      setRestart(false);
+      setRestart(restartByDefault);
       setSafetyCopy(true);
     }
     onOpenChange?.(next);

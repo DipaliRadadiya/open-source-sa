@@ -46,7 +46,8 @@ export function EnvironmentHistoryCard({
   const { pending: refreshing, refreshThen } = useRefresh();
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [restart, setRestart] = useState(false);
+  // A restore the app does not pick up until it restarts: ticked, so the old values do not keep running.
+  const [restart, setRestart] = useState(requiresRestart);
   const [safetyCopy, setSafetyCopy] = useState(true);
   const tc = useTranslations("common");
 
@@ -81,7 +82,7 @@ export function EnvironmentHistoryCard({
       refreshThen(() => {
         toast.success(t("restored"));
         setPending(null);
-        setRestart(false);
+        setRestart(requiresRestart);
         setSafetyCopy(true);
       });
     } catch (error) {
@@ -129,7 +130,7 @@ export function EnvironmentHistoryCard({
         onOpenChange={(next) => {
           if (next) return;
           setPending(null);
-          setRestart(false);
+          setRestart(requiresRestart);
           setSafetyCopy(true);
         }}
         icon={RotateCcw}

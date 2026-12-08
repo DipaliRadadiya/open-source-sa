@@ -65,7 +65,7 @@ function editable(raw) {
   return (raw ?? "").trim() ? raw : "";
 }
 
-export function EnvironmentEditor({ appId, initialEnv, canManage = false }) {
+export function EnvironmentEditor({ appId, initialEnv, canManage = false, isContainer = false }) {
   const t = useTranslations("applications.environment");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -254,12 +254,13 @@ export function EnvironmentEditor({ appId, initialEnv, canManage = false }) {
               <span className="truncate font-mono text-xs text-console-muted">
                 {env.path ?? t("pathUnknown")}
               </span>
-              {env.framework_title ? (
+              {/* A container's file is read by Docker, not a framework: the backend has none to name ("Unknown"). */}
+              {isContainer || env.framework_title ? (
                 <Badge
                   variant="outline"
                   className="border-console-border/60 font-normal text-console-muted"
                 >
-                  {env.framework_title}
+                  {isContainer ? t("frameworkDocker") : env.framework_title}
                 </Badge>
               ) : null}
             </span>

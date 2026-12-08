@@ -3978,7 +3978,8 @@
         "description": "+ Nada foi salvo ainda\n! Isto pode impedir a aplicação de iniciar",
         "cancel": "Continuar editando",
         "confirm": "Salvar mesmo assim"
-      }
+      },
+      "frameworkDocker": "Docker"
     },
     "title": "Aplicações",
     "loadFailed": "Não foi possível carregar as aplicações.",

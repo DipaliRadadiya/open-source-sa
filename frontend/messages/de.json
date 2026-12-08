@@ -3978,7 +3978,8 @@
         "description": "+ Noch ist nichts gespeichert\n! Diese können den Start der Anwendung verhindern",
         "cancel": "Weiter bearbeiten",
         "confirm": "Trotzdem speichern"
-      }
+      },
+      "frameworkDocker": "Docker"
     },
     "title": "Anwendungen",
     "loadFailed": "Die Anwendungen konnten nicht geladen werden.",

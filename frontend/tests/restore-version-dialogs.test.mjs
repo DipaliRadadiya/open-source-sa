@@ -210,13 +210,14 @@ test("a backup with no readable date shows its file name", () => {
   assert.equal(option(0).textContent, ".env.bak-old");
 });
 
-test("environment: the restart choice appears only when the app needs it, and is sent", async () => {
+test("environment: the restart choice appears only when the app needs it, ticked, and is sent", async () => {
   mount(KINDS[0]);
   assert.equal(screen.queryByRole("checkbox"), null);
   cleanup();
   mount(KINDS[0], { requiresRestart: true });
   const box = screen.getByRole("checkbox", { name: messages.applications.environment.restore.restart });
-  fireEvent.click(box);
+  // Unticked, a container would keep running the old values after the restore.
+  assert.equal(box.getAttribute("aria-checked"), "true");
   fireEvent.click(option(0));
   await settle();
   fireEvent.click(restoreButton(KINDS[0]));
@@ -225,7 +226,17 @@ test("environment: the restart choice appears only when the app needs it, and is
   assert.deepEqual(restored, [[{ raw: "APP_ENV=production" }]]);
 });
 
-test("environment: closing unticks restart", async () => {
+test("environment: unticked by hand, restart is not sent", async () => {
+  mount(KINDS[0], { requiresRestart: true });
+  fireEvent.click(screen.getByRole("checkbox", { name: messages.applications.environment.restore.restart }));
+  fireEvent.click(option(0));
+  await settle();
+  fireEvent.click(restoreButton(KINDS[0]));
+  await waitFor(() => assert.equal(calls.length, 1));
+  assert.deepEqual(calls[0].args, [5, { backup: BACKUPS[0].name, restart: false, safetyCopy: true }]);
+});
+
+test("environment: closing puts restart back to ticked", async () => {
   const view = mount(KINDS[0], { requiresRestart: true });
   fireEvent.click(screen.getByRole("checkbox", { name: messages.applications.environment.restore.restart }));
   fireEvent.click(screen.getByRole("button", { name: messages.applications.environment.cancel }));
@@ -234,7 +245,7 @@ test("environment: closing unticks restart", async () => {
   await waitFor(() =>
     assert.equal(
       screen.getByRole("checkbox", { name: messages.applications.environment.restore.restart }).getAttribute("aria-checked"),
-      "false",
+      "true",
     ),
   );
 });
