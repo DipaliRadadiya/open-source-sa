@@ -12,9 +12,10 @@ test("a single port is not a range from 0: no SMTP/Docker warning on port 3004",
   const risky = [{ port: 25, label: "SMTP" }, { port: 2375, label: "Docker" }, { port: 3306, label: "mariadb" }];
   // parsePorts gives `to: null` for one port.
   assert.equal(riskyExposure({ port: 3004, portTo: null, riskyPorts: risky }), null);
-  assert.equal(riskyExposure({ port: 3306, portTo: null, riskyPorts: risky }), "mariadb");
-  assert.equal(riskyExposure({ port: 3306, portTo: "", riskyPorts: risky }), "mariadb");
-  assert.equal(riskyExposure({ port: 20, portTo: 30, riskyPorts: risky }), "SMTP");
+  const labels = (args) => riskyExposure(args)?.map((entry) => entry.label).join(", ");
+  assert.equal(labels({ port: 3306, portTo: null, riskyPorts: risky }), "mariadb");
+  assert.equal(labels({ port: 3306, portTo: "", riskyPorts: risky }), "mariadb");
+  assert.equal(labels({ port: 20, portTo: 30, riskyPorts: risky }), "SMTP");
 });
 
 test("Quick add is gone: the add form's service list covers it, the blocked note has the actions", () => {

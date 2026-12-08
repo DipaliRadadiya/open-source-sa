@@ -9,9 +9,8 @@ export function riskyExposure({ port, portTo, action = "allow", source, riskyPor
   const low = Math.min(a, b);
   const high = Math.max(a, b);
 
-  const hit = riskyPorts
-    .filter((entry) => entry.port >= low && entry.port <= high)
-    .map((entry) => entry.label);
+  // The matching entries: each carries its own reason (a database is not an SMTP server).
+  const hit = riskyPorts.filter((entry) => entry.port >= low && entry.port <= high);
 
-  return hit.length ? hit.join(", ") : null;
+  return hit.length ? hit : null;
 }

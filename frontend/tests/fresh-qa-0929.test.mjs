@@ -386,7 +386,12 @@ test("Deleting a Block rule does not say it will block things", async () => {
 });
 
 test("The add form warns before opening a database to everyone (Quick add removed 9 Oct)", () => {
-  assert.match(read("components/firewall/add-rule-dialog.jsx"), /t\("add\.riskyExposure", \{ name: risky \}\)/);
+  // 8 Dec: the warning uses each port's own reason (SMTP is not a database); the name sentence is the fallback.
+  const dialog = read("components/firewall/add-rule-dialog.jsx");
+  assert.match(dialog, /risky\.map\(\(entry\) => entry\.reason\)/);
+  assert.match(dialog, /t\("add\.riskyExposure", \{ name: risky\.map\(\(entry\) => entry\.label\)\.join\(", "\) \}\)/);
+  assert.match(dialog, /t\("add\.riskyLimit"\)/);
+  for (const l of locales) assert.doesNotMatch(JSON.parse(read(`messages/${l}.json`)).firewall.add.riskyExposure, /Databases|bases de datos|Datenbanken|bases de données|डेटाबेस|Bancos de dados|データベース|Базы данных/, l);
   for (const l of locales) assert.ok(JSON.parse(read(`messages/${l}.json`)).firewall.add.riskyExposure.includes("{name}"), l);
 });
 

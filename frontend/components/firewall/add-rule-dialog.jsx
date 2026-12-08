@@ -268,7 +268,12 @@ export function AddRuleDialog({
           {risky ? (
             <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2.5 text-xs leading-relaxed text-warning">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              {t("add.riskyExposure", { name: risky })}
+              <span>
+                {[
+                  ...new Set(risky.map((entry) => entry.reason).filter(Boolean)),
+                ].join(" ") || t("add.riskyExposure", { name: risky.map((entry) => entry.label).join(", ") })}{" "}
+                {t("add.riskyLimit")}
+              </span>
             </p>
           ) : null}
 
