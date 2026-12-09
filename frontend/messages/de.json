@@ -7465,6 +7465,7 @@
       "failed": "Diese Einstellungen konnten nicht gespeichert werden.",
       "savedTitle": "Backups sind für {name} an",
       "savedScheduled": "Der Zeitplan ist gespeichert und läuft von jetzt an von selbst.",
+      "savedFirstSoon": "Das erste Backup startet in etwa einer Minute.",
       "savedManual": "Gespeichert. Backups laufen nur, wenn Sie „Jetzt sichern“ drücken.",
       "done": "Fertig",
       "backUpNow": "Jetzt sichern",
@@ -7499,6 +7500,7 @@
       "discardKeep": "Weiter bearbeiten",
       "discardConfirm": "Änderungen verwerfen",
       "savedChanges": "Backup-Einstellungen gespeichert.",
+      "savedDueSoon": "Gespeichert. Ein Backup startet in etwa einer Minute.",
       "verifyHintManual": "Führen Sie jetzt eines aus, um zu prüfen, ob die Speicherschlüssel funktionieren."
     },
     "form": {

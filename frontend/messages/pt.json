@@ -7465,6 +7465,7 @@
       "failed": "Não foi possível salvar essas configurações.",
       "savedTitle": "Backups ativados para {name}",
       "savedScheduled": "O agendamento foi salvo e será executado automaticamente a partir de agora.",
+      "savedFirstSoon": "O primeiro backup começa em cerca de um minuto.",
       "savedManual": "Salvo. Os backups só serão executados quando você clicar em Fazer backup agora.",
       "done": "Concluído",
       "backUpNow": "Fazer backup agora",
@@ -7499,6 +7500,7 @@
       "discardKeep": "Continuar editando",
       "discardConfirm": "Descartar alterações",
       "savedChanges": "Configurações de backup salvas.",
+      "savedDueSoon": "Salvo. Um backup começa em cerca de um minuto.",
       "verifyHintManual": "Execute um agora para verificar se as chaves de armazenamento funcionam."
     },
     "form": {

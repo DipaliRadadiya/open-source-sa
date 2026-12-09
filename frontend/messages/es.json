@@ -7465,6 +7465,7 @@
       "failed": "No se pudieron guardar esos ajustes.",
       "savedTitle": "Las copias están activas para {name}",
       "savedScheduled": "La programación está guardada y se ejecutará sola a partir de ahora.",
+      "savedFirstSoon": "La primera copia empieza en un minuto aproximadamente.",
       "savedManual": "Guardado. Las copias solo se harán cuando pulses Copiar ahora.",
       "done": "Listo",
       "backUpNow": "Hacer copia ahora",
@@ -7499,6 +7500,7 @@
       "discardKeep": "Seguir editando",
       "discardConfirm": "Descartar cambios",
       "savedChanges": "Ajustes de copia guardados.",
+      "savedDueSoon": "Guardado. Una copia empieza en un minuto aproximadamente.",
       "verifyHintManual": "Ejecuta una ahora para comprobar que las claves de almacenamiento funcionan."
     },
     "form": {

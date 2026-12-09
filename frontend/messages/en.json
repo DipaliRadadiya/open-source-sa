@@ -7465,6 +7465,7 @@
       "failed": "Those settings could not be saved.",
       "savedTitle": "Backups are on for {name}",
       "savedScheduled": "The schedule is saved and will run on its own from now on.",
+      "savedFirstSoon": "The first backup starts in about a minute.",
       "savedManual": "Saved. Backups will only run when you press Back up now.",
       "done": "Done",
       "backUpNow": "Back up now",
@@ -7499,6 +7500,7 @@
       "discardKeep": "Keep editing",
       "discardConfirm": "Discard changes",
       "savedChanges": "Backup settings saved.",
+      "savedDueSoon": "Saved. A backup starts in about a minute.",
       "verifyHintManual": "Run one now to check the storage keys work."
     },
     "form": {

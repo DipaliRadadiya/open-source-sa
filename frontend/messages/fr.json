@@ -7465,6 +7465,7 @@
       "failed": "Ces paramètres n'ont pas pu être enregistrés.",
       "savedTitle": "Les sauvegardes sont activées pour {name}",
       "savedScheduled": "La planification est enregistrée et s'exécutera automatiquement.",
+      "savedFirstSoon": "La première sauvegarde démarre dans une minute environ.",
       "savedManual": "Enregistré. Les sauvegardes ne s'exécuteront que lorsque vous cliquerez sur Sauvegarder maintenant.",
       "done": "Terminé",
       "backUpNow": "Sauvegarder maintenant",
@@ -7499,6 +7500,7 @@
       "discardKeep": "Continuer à modifier",
       "discardConfirm": "Abandonner les modifications",
       "savedChanges": "Paramètres de sauvegarde enregistrés.",
+      "savedDueSoon": "Enregistré. Une sauvegarde démarre dans une minute environ.",
       "verifyHintManual": "Lancez-en une maintenant pour vérifier que les clés de stockage fonctionnent."
     },
     "form": {

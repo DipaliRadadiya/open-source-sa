@@ -7465,6 +7465,7 @@
       "failed": "設定を保存できませんでした。",
       "savedTitle": "{name} のバックアップが有効です",
       "savedScheduled": "スケジュールが保存され、今後は自動的に実行されます。",
+      "savedFirstSoon": "最初のバックアップは約 1 分後に始まります。",
       "savedManual": "保存しました。「今すぐバックアップ」を押したときだけ実行されます。",
       "done": "完了",
       "backUpNow": "今すぐバックアップ",
@@ -7499,6 +7500,7 @@
       "discardKeep": "編集を続ける",
       "discardConfirm": "変更を破棄",
       "savedChanges": "バックアップ設定を保存しました。",
+      "savedDueSoon": "保存しました。約 1 分後にバックアップが始まります。",
       "verifyHintManual": "ストレージキーが機能するか、今すぐ1回実行して確認しましょう。"
     },
     "form": {

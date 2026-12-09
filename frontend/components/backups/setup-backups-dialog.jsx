@@ -108,7 +108,7 @@ export function SetupBackupsDialog({
         ...(timeUsage(options, values.frequency) ? { schedule_time: values.schedule_time } : null),
         enabled: values.enabled,
       };
-      await (database
+      const { data } = await (database
         ? saveDatabaseBackupTarget(database.id, common)
         : saveBackupTarget(values.application_id, {
             ...common,
@@ -118,8 +118,14 @@ export function SetupBackupsDialog({
           }));
 
       if (target && Number(values.storage_destination_id) === Number(target.storage_destination_id)) {
+        // Turned back on (or manual → automatic) with a slot missed: the server catches up within a minute.
+        const dueNow = data?.backup_target?.is_due === true;
+        if (dueNow) {
+          markBackupStarted();
+          onStarted?.();
+        }
         await finish();
-        toast.success(t("savedChanges"));
+        toast.success(t(dueNow ? "savedDueSoon" : "savedChanges"));
         return;
       }
 
@@ -130,6 +136,7 @@ export function SetupBackupsDialog({
         id: Number(values.application_id),
         name: application?.name ?? applicationName ?? "",
         ...values,
+        due: typeof data?.backup_target?.is_due === "boolean" ? data.backup_target.is_due : null,
       });
     } catch (error) {
       if (error.response?.data?.errors) {
@@ -230,6 +237,15 @@ export function SetupBackupsDialog({
               : null;
 
   if (saved) {
+    // A due schedule (a new one that has never run, or one whose slot passed while it was off)
+    // runs on the next scheduler tick, so "Back up now" here would make a second backup.
+    const firstRunsSoon =
+      saved.due ?? (!target && saved.enabled && saved.frequency !== "manual");
+    const doneFirst = () => {
+      markBackupStarted();
+      onStarted?.();
+      finish();
+    };
     return (
       <FormModal
         open={open}
@@ -241,9 +257,15 @@ export function SetupBackupsDialog({
             : t(saved.enabled ? "savedTitleNoName" : "savedTitleManualNoName")
         }
         description={
-          saved.enabled ? t("savedScheduled") : t("savedManual")
+          firstRunsSoon ? t("savedFirstSoon") : saved.enabled ? t("savedScheduled") : t("savedManual")
         }
         footer={
+          firstRunsSoon ? (
+            <Button type="button" onClick={doneFirst} disabled={finishing}>
+              {finishing ? <Loader2 className="size-4 animate-spin" /> : null}
+              {t("done")}
+            </Button>
+          ) : (
           <>
             <Button type="button" variant="outline" onClick={finish} disabled={running || finishing}>
               {finishing ? <Loader2 className="size-4 animate-spin" /> : null}
@@ -254,9 +276,12 @@ export function SetupBackupsDialog({
               {t("backUpNow")}
             </Button>
           </>
+          )
         }
       >
-        <p className="text-sm text-muted-foreground">{saved.enabled ? t("verifyHint") : t("verifyHintManual")}</p>
+        {firstRunsSoon ? null : (
+          <p className="text-sm text-muted-foreground">{saved.enabled ? t("verifyHint") : t("verifyHintManual")}</p>
+        )}
       </FormModal>
     );
   }
