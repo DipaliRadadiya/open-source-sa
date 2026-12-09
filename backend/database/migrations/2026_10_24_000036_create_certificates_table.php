@@ -59,6 +59,12 @@ return new class extends Migration
             // cannot renew at all.
             $table->boolean('auto_renew')->default(true);
 
+            // Whether browsers trust an uploaded certificate (checked against who signed it, not
+            // just its key and dates). Null = not known: uploads checked before this existed and
+            // certificates adopted from the server. Let's Encrypt and the panel's own
+            // self-signed certificates do not use it: their type says it.
+            $table->boolean('trusted')->nullable();
+
             $table->timestamp('issued_at')->nullable();
             $table->timestamp('expires_at')->nullable();
 

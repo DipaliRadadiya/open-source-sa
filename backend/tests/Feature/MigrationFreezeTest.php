@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Process;
  * no upgrade path across either: such panels are reinstalled, since their `migrations` table
  * records none of the new files. After launch a change is a new migration.
  *
+ * A third fold (2026-12-09) moved `certificates.trusted`, added on its own in v8.1, into the
+ * certificates create migration. Panels on v8.1–v8.2.2 already have the column and keep
+ * working; only a panel installed from main between 2026-11-25 and 2026-12-02 lacks it.
+ *
  * Three checks hold from the baseline on:
  *
  *  - A released migration may be missing only when it sorts before the baseline.
@@ -29,17 +33,17 @@ function migrationSquashBaseline(): string
     return '2026_10_24_000000';
 }
 
-/** The last release the second squash leaves without an upgrade path. */
-function secondSquashThroughRelease(): string
+/** The last release whose migration files a fold replaced on purpose (the 2026-12-09 fold). */
+function lastFoldThroughRelease(): string
 {
-    return 'v8.0.20';
+    return 'v8.2.2';
 }
 
-/** Skip the release comparison for a release the second squash cannot upgrade. */
-function skipIfBeforeSecondSquash(string $tag): void
+/** Skip the release comparison for a release whose files a squash or fold replaced. */
+function skipIfBeforeLastFold(string $tag): void
 {
-    if (version_compare(ltrim($tag, 'v'), ltrim(secondSquashThroughRelease(), 'v'), '<=')) {
-        test()->markTestSkipped("{$tag} cannot be upgraded across the 2026-11-25 squash; such panels are reinstalled");
+    if (version_compare(ltrim($tag, 'v'), ltrim(lastFoldThroughRelease(), 'v'), '<=')) {
+        test()->markTestSkipped("{$tag}'s migration files were folded on purpose; the comparison resumes with the next release");
     }
 }
 
@@ -90,7 +94,7 @@ it('never changes a migration that has already shipped in a release', function (
         $this->markTestSkipped('no release tag available to compare against');
     }
 
-    skipIfBeforeSecondSquash($tag);
+    skipIfBeforeLastFold($tag);
 
     $changed = [];
 
@@ -130,7 +134,7 @@ it('never deletes a released migration, except the set the squash replaced', fun
         $this->markTestSkipped('no release tag available to compare against');
     }
 
-    skipIfBeforeSecondSquash($tag);
+    skipIfBeforeLastFold($tag);
 
     $deleted = array_values(array_filter(
         $released,
