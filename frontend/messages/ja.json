@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "スケジュールを選択",
       "scheduleTime": "実行時刻",
       "scheduleTimeHint": "お使いのコンピュータの時刻ではありません。",
-      "retention": "保持する件数",
-      "retentionHint": "約 {days, plural, one {# 日} other {# 日}} 分の履歴を保持します。古いものは削除されます。",
+      "retention": "保持するバックアップ数",
       "fileExcludes": "ファイルとフォルダ",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "データベース",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "再試行",
       "scheduleMinute": "実行する分",
       "scheduleMinuteHint": "毎時の何分に実行するか（0〜59）。",
-      "retentionHintHours": "約 {hours, plural, one {# 時間} other {# 時間}} 分の履歴を保持します。古いものは削除されます。",
-      "retentionHintCount": "最新の {count, plural, one {# 件} other {# 件}} を保持します。古いものは削除されます。",
+      "retentionHintCount": "最新の {count, plural, one {# 件} other {# 件}} のバックアップを保持します（手動のものも含む）。",
       "excludeLineError": "{line} 行目: {message}"
     },
     "history": {

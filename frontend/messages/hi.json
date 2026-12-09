@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "एक शेड्यूल चुनें",
       "scheduleTime": "किस समय",
       "scheduleTimeHint": "आपके कंप्यूटर की घड़ी नहीं।",
-      "retention": "कितने रखने हैं",
-      "retentionHint": "लगभग {days, plural, one {# दिन} other {# दिन}} का इतिहास। पुराने हट जाते हैं।",
+      "retention": "कितने बैकअप रखने हैं",
       "fileExcludes": "फ़ाइलें और फ़ोल्डर",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "डेटाबेस",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "फिर से कोशिश करें",
       "scheduleMinute": "किस मिनट पर",
       "scheduleMinuteHint": "हर घंटे के बाद के मिनट, 0 से 59।",
-      "retentionHintHours": "लगभग {hours, plural, one {# घंटे} other {# घंटे}} का इतिहास। पुराने हट जाते हैं।",
-      "retentionHintCount": "सबसे नए {count, plural, one {# बैकअप} other {# बैकअप}} रखता है। पुराने हट जाते हैं।",
+      "retentionHintCount": "सबसे नए {count, plural, one {# बैकअप} other {# बैकअप}} रखता है, हाथ से बनाए बैकअप भी गिने जाते हैं।",
       "excludeLineError": "पंक्ति {line}: {message}"
     },
     "history": {

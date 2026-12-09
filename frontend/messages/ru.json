@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "Выберите расписание",
       "scheduleTime": "В какое время",
       "scheduleTimeHint": "Не по часам вашего компьютера.",
-      "retention": "Сколько хранить",
-      "retentionHint": "История примерно за {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}. Более старые копии удаляются.",
+      "retention": "Сколько копий хранить",
       "fileExcludes": "Файлы и папки",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "Базы данных",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "Повторить",
       "scheduleMinute": "В какую минуту",
       "scheduleMinuteHint": "Минуты после начала каждого часа, от 0 до 59.",
-      "retentionHintHours": "История примерно за {hours, plural, one {# час} few {# часа} many {# часов} other {# часа}}. Более старые копии удаляются.",
-      "retentionHintCount": "Хранятся {count, plural, one {# последняя копия} few {# последние копии} many {# последних копий} other {# последней копии}}. Более старые удаляются.",
+      "retentionHintCount": "Хранятся {count, plural, one {# последняя копия} few {# последние копии} many {# последних копий} other {# последней копии}}, включая ручные.",
       "excludeLineError": "Строка {line}: {message}"
     },
     "history": {

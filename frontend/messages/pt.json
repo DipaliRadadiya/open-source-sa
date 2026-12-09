@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "Escolha um agendamento",
       "scheduleTime": "Em que horário",
       "scheduleTimeHint": "Não é o relógio do seu computador.",
-      "retention": "Quantos manter",
-      "retentionHint": "Cerca de {days, plural, one {# dia} other {# dias}} de histórico. Os mais antigos são excluídos.",
+      "retention": "Backups a manter",
       "fileExcludes": "Arquivos e pastas",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "Bancos de dados",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "Tentar novamente",
       "scheduleMinute": "Em que minuto",
       "scheduleMinuteHint": "Minutos depois de cada hora, de 0 a 59.",
-      "retentionHintHours": "Cerca de {hours, plural, one {# hora} other {# horas}} de histórico. Os mais antigos são excluídos.",
-      "retentionHintCount": "Mantém {count, plural, one {o backup mais recente} other {os # backups mais recentes}}. Os mais antigos são excluídos.",
+      "retentionHintCount": "Mantém {count, plural, one {o último backup} other {os # últimos backups}}, incluindo os manuais.",
       "excludeLineError": "Linha {line}: {message}"
     },
     "history": {

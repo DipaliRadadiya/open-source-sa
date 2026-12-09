@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "Zeitplan wählen",
       "scheduleTime": "Zu welcher Zeit",
       "scheduleTimeHint": "Nicht die Uhr Ihres Rechners.",
-      "retention": "Wie viele behalten",
-      "retentionHint": "Etwa {days, plural, one {# Tag} other {# Tage}} Verlauf. Ältere werden gelöscht.",
+      "retention": "Anzahl zu behaltender Backups",
       "fileExcludes": "Dateien und Ordner",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "Datenbanken",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "Erneut versuchen",
       "scheduleMinute": "Zu welcher Minute",
       "scheduleMinuteHint": "Minuten nach jeder vollen Stunde, 0 bis 59.",
-      "retentionHintHours": "Etwa {hours, plural, one {# Stunde} other {# Stunden}} Verlauf. Ältere werden gelöscht.",
-      "retentionHintCount": "Behält {count, plural, one {das neueste Backup} other {die neuesten # Backups}}. Ältere werden gelöscht.",
+      "retentionHintCount": "Behält {count, plural, one {das neueste Backup} other {die neuesten # Backups}}, manuelle eingeschlossen.",
       "excludeLineError": "Zeile {line}: {message}"
     },
     "history": {

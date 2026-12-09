@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "Choisir une planification",
       "scheduleTime": "À quelle heure",
       "scheduleTimeHint": "Pas l’horloge de votre ordinateur.",
-      "retention": "Combien en conserver",
-      "retentionHint": "Environ {days, plural, one {# jour} other {# jours}} d'historique. Les plus anciennes sont supprimées.",
+      "retention": "Sauvegardes à conserver",
       "fileExcludes": "Fichiers et dossiers",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "Bases de données",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "Réessayer",
       "scheduleMinute": "À quelle minute",
       "scheduleMinuteHint": "Minutes après chaque heure, de 0 à 59.",
-      "retentionHintHours": "Environ {hours, plural, one {# heure} other {# heures}} d'historique. Les plus anciennes sont supprimées.",
-      "retentionHintCount": "Conserve {count, plural, one {la sauvegarde la plus récente} other {les # sauvegardes les plus récentes}}. Les plus anciennes sont supprimées.",
+      "retentionHintCount": "Conserve {count, plural, one {la dernière sauvegarde} other {les # dernières sauvegardes}}, manuelles comprises.",
       "excludeLineError": "Ligne {line} : {message}"
     },
     "history": {

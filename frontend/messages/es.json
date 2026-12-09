@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "Elige una programación",
       "scheduleTime": "A qué hora",
       "scheduleTimeHint": "No es el reloj de tu ordenador.",
-      "retention": "Cuántas conservar",
-      "retentionHint": "{days, plural, one {Un día} other {Unos # días}} de historial. Las más antiguas se eliminan.",
+      "retention": "Copias que conservar",
       "fileExcludes": "Archivos y carpetas",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "Bases de datos",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "Reintentar",
       "scheduleMinute": "En qué minuto",
       "scheduleMinuteHint": "Minutos después de cada hora, de 0 a 59.",
-      "retentionHintHours": "{hours, plural, one {Una hora} other {Unas # horas}} de historial. Las más antiguas se eliminan.",
-      "retentionHintCount": "Conserva {count, plural, one {la copia más reciente} other {las # copias más recientes}}. Las más antiguas se eliminan.",
+      "retentionHintCount": "Conserva {count, plural, one {la última copia} other {las últimas # copias}}, incluidas las manuales.",
       "excludeLineError": "Línea {line}: {message}"
     },
     "history": {

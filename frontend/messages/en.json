@@ -7530,8 +7530,7 @@
       "frequencyPlaceholder": "Choose a schedule",
       "scheduleTime": "At what time",
       "scheduleTimeHint": "Not your computer's clock.",
-      "retention": "How many to keep",
-      "retentionHint": "About {days, plural, one {# day} other {# days}} of history. Older ones are deleted.",
+      "retention": "Backups to keep",
       "fileExcludes": "Files and folders",
       "fileExcludesPlaceholder": "node_modules\nstorage/logs",
       "databaseExcludes": "Databases",
@@ -7570,8 +7569,7 @@
       "optionsRetry": "Try again",
       "scheduleMinute": "At what minute",
       "scheduleMinuteHint": "Minutes past each hour, 0 to 59.",
-      "retentionHintHours": "About {hours, plural, one {# hour} other {# hours}} of history. Older ones are deleted.",
-      "retentionHintCount": "Keeps the newest {count, plural, one {# backup} other {# backups}}. Older ones are deleted.",
+      "retentionHintCount": "Keeps {count, plural, one {the latest backup} other {the latest # backups}}, manual ones included.",
       "excludeLineError": "Line {line}: {message}"
     },
     "history": {

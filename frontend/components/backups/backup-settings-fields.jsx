@@ -17,7 +17,6 @@ import {
 import { cn } from "@/lib/utils";
 import {
   frequencyOption,
-  historySpan,
   minuteOf,
   orderedTypes,
   scheduledFrequencies,
@@ -116,7 +115,6 @@ export function BackupSettingsFields({
     });
   };
   const usage = timeUsage(options, frequency);
-  const span = historySpan(frequency, Number(retention));
 
   const destinationId = useWatch({ control: form.control, name: "storage_destination_id" });
 
@@ -380,11 +378,7 @@ export function BackupSettingsFields({
                   </FormControl>
                   {form.formState.errors.retention_count || !retentionInRange ? null : (
                     <FormDescription>
-                      {span?.unit === "hours"
-                        ? t("retentionHintHours", { hours: span.amount })
-                        : span
-                          ? t("retentionHint", { days: span.amount })
-                          : t("retentionHintCount", { count: Number(retention) || 0 })}
+                      {t("retentionHintCount", { count: Number(retention) || 0 })}
                     </FormDescription>
                   )}
                   <FormMessage>
