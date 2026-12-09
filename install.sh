@@ -2920,6 +2920,37 @@ fetch_source_body() {
     # the tree make every later `sudo -u ${APP_USER} git fetch` fail with "Permission denied".
     run sudo -u "${APP_USER}" -H git -C "$APP_DIR" config core.fileMode false
     ok "git mode tracking disabled (storage permissions are not source control)"
+
+    fetch_release_tags
+}
+
+# The release tags, and the history back to the newest one, so the panel can name its version
+# (`git describe --tags`) on a one-commit clone of a branch. Without them a branch install falls
+# back to the VERSION file, which only a manual bump keeps current. Never fails the install: the
+# VERSION file still gives the update check something to compare.
+# As ${APP_USER}, like every fetch here: a root fetch leaves root-owned files in .git.
+fetch_release_tags() {
+    (( DRY_RUN )) && return 0
+    local -a git=(sudo -u "${APP_USER}" -H git -C "$APP_DIR")
+    local release
+
+    if ! "${git[@]}" fetch --quiet --depth 1 --tags origin >>"$LOG_FILE" 2>&1; then
+        warn "could not download the release tags; the panel shows its version after its first update"
+        return 0
+    fi
+
+    # 50 commits a round, 20 rounds at most: usually the first round reaches the release.
+    for _ in {1..20}; do
+        if release="$("${git[@]}" describe --tags --abbrev=0 2>/dev/null)"; then
+            ok "panel release ${release}"
+            return 0
+        fi
+        "${git[@]}" fetch --quiet --deepen=50 origin \
+            "+refs/heads/${REPO_BRANCH}:refs/remotes/origin/${REPO_BRANCH}" >>"$LOG_FILE" 2>&1 || break
+    done
+
+    warn "no release found near this code; the panel shows its version after its first update"
+    return 0
 }
 
 # Sets a key in an .env file, preserving every other line. Written to a temp file and moved,

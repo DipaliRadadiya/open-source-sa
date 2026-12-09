@@ -15,10 +15,12 @@ use Illuminate\Support\Facades\Process;
  * from HEAD when this is a development build ahead of a release. Only a clone
  * with no reachable tags falls back to the `VERSION` file.
  *
- * Git is asked before the `VERSION` file: a fresh install is a `--depth 1` clone with no
- * tags (hence the file fallback), but an update fetches and checks out its tag, so HEAD is
- * exactly on it. The file is maintained by hand and gets forgotten, and the update's health
- * check asserts the installed version is the one answering.
+ * Git is asked before the `VERSION` file: a fresh install is a `--depth 1` clone, and
+ * install.sh's fetch_release_tags() then brings the tags and the history back to the newest
+ * one; an update fetches and checks out its tag, so HEAD is exactly on it. The file is only
+ * the fallback when that fetch failed (installs from before it had no tags at all): it is
+ * maintained by hand and gets forgotten, and the update's health check asserts the installed
+ * version is the one answering.
  *
  * `APP_VERSION` in the environment still wins when set.
  *
