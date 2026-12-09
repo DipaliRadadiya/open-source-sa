@@ -302,13 +302,20 @@ class ServiceManager
      * `postgresql` is a meta unit with no process of its own (MemoryCurrent is "[not set]"), so a
      * service whose catalog entry names its instances reports their sum.
      *
-     * @param  array{unit: string, instances?: string}  $service
+     * `usage_instances` does the same for the figures alone; the instances are never acted on
+     * (Postfix: the master runs in `postfix@-`, but enabling that unit starts a second master).
+     * When no instance reports a figure (a stopped instance, as 26.04 ships), the service's own
+     * figures are kept rather than replaced by nothing.
+     *
+     * @param  array{unit: string, instances?: string, usage_instances?: string}  $service
      * @param  array<string, string|null>  $properties
      * @return array<string, string|null>
      */
     private function usageProperties(array $service, array $properties): array
     {
-        if (! isset($service['instances']) || ($units = $this->instances($service['instances'])) === []) {
+        $pattern = $service['instances'] ?? $service['usage_instances'] ?? null;
+
+        if ($pattern === null || ($units = $this->instances($pattern)) === []) {
             return $properties;
         }
 
@@ -323,6 +330,10 @@ class ServiceManager
                     $sum[$key] = (string) ((int) $sum[$key] + (int) $value);
                 }
             }
+        }
+
+        if (array_filter($sum, fn (?string $value) => $value !== null) === []) {
+            return $properties;
         }
 
         return array_map(fn (?string $value) => $value, $sum + $properties);

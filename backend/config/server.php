@@ -2107,7 +2107,9 @@ return [
         // The server's own mail relay; install.sh sets it up (configure_mail). Shown only where the
         // unit exists. No `instances`: 26.04 ships a postfix@ template next to postfix.service, so
         // the pattern matched a dead unit and "Start on boot" would have enabled a second master.
-        ['key' => 'postfix', 'unit' => 'postfix', 'label' => 'Postfix', 'packages' => ['postfix']],
+        // `usage_instances` is read for the figures only, never acted on: on 24.04 `postfix.service`
+        // is a oneshot `/bin/true` holding no process, and the master runs in `postfix@-`.
+        ['key' => 'postfix', 'unit' => 'postfix', 'label' => 'Postfix', 'packages' => ['postfix'], 'usage_instances' => 'postfix@*'],
     ],
 
     'protected_services' => array_values(array_filter(explode(

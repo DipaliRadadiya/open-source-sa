@@ -262,3 +262,78 @@ it('gives a postgres-style summed service the fallback too', function () {
     expect($usage['memory_bytes'])->toBe(2097152)
         ->and($usage['tasks'])->toBe(3);
 });
+
+/**
+ * Postfix as Ubuntu 24.04 ships it: `postfix.service` is a oneshot `/bin/true` holding no process,
+ * and the master runs in `postfix@-.service`. `$instance` is what that unit reports; null = no unit.
+ */
+function fakePostfix(?string $instance, array &$commands = []): void
+{
+    config(['server.services' => [['key' => 'postfix', 'unit' => 'postfix', 'label' => 'Postfix', 'usage_instances' => 'postfix@*']]]);
+    config(['server.php_dir' => '/nonexistent-php-dir']);
+
+    Process::fake(function ($process) use ($instance, &$commands) {
+        $command = $process->command;
+        $commands[] = is_array($command) ? implode(' ', $command) : $command;
+
+        if (($command[1] ?? null) === 'list-units') {
+            return Process::result(output: $instance === null ? '' : "postfix@-.service loaded active running Postfix Mail Transport Agent (instance -)\n");
+        }
+
+        if (in_array('postfix@-.service', (array) $command, true)) {
+            return Process::result(output: $instance);
+        }
+
+        return Process::result(output: unitState(['MemoryCurrent' => '[not set]', 'TasksCurrent' => '[not set]', 'CPUUsageNSec' => '[not set]']));
+    });
+}
+
+it('reads postfix usage from postfix@-, where the master really runs', function () {
+    fakePostfix(unitState(['MemoryCurrent' => '6918144', 'TasksCurrent' => '3']));
+
+    $usage = fetchServices()['usage'];
+
+    expect($usage['memory_bytes'])->toBe(6918144)
+        ->and($usage['memory_human'])->toBe('6.6 MB')
+        ->and($usage['tasks'])->toBe(3);
+});
+
+it('keeps postfix\'s own figures when its instance reports none', function () {
+    // 26.04: the postfix@ template is there but stopped, so it measures nothing.
+    fakePostfix(unitState(['ActiveState' => 'inactive', 'MemoryCurrent' => '[not set]', 'TasksCurrent' => '[not set]', 'CPUUsageNSec' => '[not set]']));
+    Process::fake(function ($process) {
+        $command = (array) $process->command;
+
+        if (($command[1] ?? null) === 'list-units') {
+            return Process::result(output: "postfix@-.service loaded inactive dead Postfix Mail Transport Agent (instance -)\n");
+        }
+
+        return in_array('postfix@-.service', $command, true)
+            ? Process::result(output: unitState(['ActiveState' => 'inactive', 'MemoryCurrent' => '[not set]', 'TasksCurrent' => '[not set]', 'CPUUsageNSec' => '[not set]']))
+            : Process::result(output: unitState(['MemoryCurrent' => '5242880', 'TasksCurrent' => '2']));
+    });
+
+    $usage = fetchServices()['usage'];
+
+    expect($usage['memory_bytes'])->toBe(5242880)
+        ->and($usage['tasks'])->toBe(2);
+});
+
+it('reports postfix usage as missing, not zero, when nothing measures it', function () {
+    fakePostfix(null);
+
+    expect(fetchServices()['usage'])->toBeNull();
+});
+
+it('never acts on postfix@ units, which are read for usage only', function (string $action) {
+    $commands = [];
+    fakePostfix(unitState(['MemoryCurrent' => '6918144']), $commands);
+
+    $this->withHeader('Authorization', 'Bearer '.$this->token)
+        ->putJson('/api/services/postfix', ['action' => $action])
+        ->assertOk();
+
+    $acted = collect($commands)->filter(fn (string $c) => str_starts_with($c, "systemctl {$action} "))->values()->all();
+
+    expect($acted)->toBe(["systemctl {$action} postfix"]);
+})->with(['enable', 'disable', 'restart']);
