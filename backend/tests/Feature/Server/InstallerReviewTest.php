@@ -420,7 +420,7 @@ describe('R2: a directory in the panel\'s place is moved aside, never deleted', 
         $run = reviewBash(installerFn('fetch_source_body').'
             run() { "$@"; }
             progress_start() { :; }; progress_stop() { :; }
-            assert_panel_knows_stack() { :; }
+            assert_panel_knows_stack() { :; }; fetch_release_tags() { :; }
             chown() { :; }; sudo() { :; }
             git() { case "$1" in clone) mkdir -p "${@: -1}/.git" ;; esac; }
             APP_DIR='.escapeshellarg($app).'; APP_USER=panel; REPO_BRANCH=main; REPO_URL=https://example.com/panel.git
