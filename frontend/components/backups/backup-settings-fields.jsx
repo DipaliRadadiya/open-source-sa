@@ -143,7 +143,13 @@ export function BackupSettingsFields({
     siteType ?? (applications ?? []).find((application) => String(application.id) === String(applicationId))?.site_type;
   const knownType = Boolean(chosenType) && (siteTypes ?? []).some((entry) => entry.name === chosenType);
   const chosenApplication = (applications ?? []).find((application) => String(application.id) === String(applicationId));
+  // Before an application is picked, the server decides: a Docker server hosts only containers and
+  // the other stacks none (the site types it offers say which). Only a mix waits for the pick.
+  const serverProfiles = new Set((siteTypes ?? []).map((entry) => entry.serving_profile === "docker"));
+  const serverFamily = serverProfiles.size === 1 ? (serverProfiles.has(true) ? "container" : "hosted") : null;
+  const awaitingApplication = Boolean(applications?.length) && !applicationId && !serverFamily;
   const container =
+    (!applicationId && serverFamily === "container") ||
     (servingProfile ?? chosenApplication?.serving_profile) === "docker" ||
     (siteTypes ?? []).some((entry) => entry.name === chosenType && entry.serving_profile === "docker");
   const typeOptions = orderedTypes(options, container);
@@ -216,7 +222,7 @@ export function BackupSettingsFields({
         </div>
       ) : (
       <>
-      {databaseOnly ? null : (
+      {databaseOnly || awaitingApplication ? null : (
       <Group icon={Database} title={t("groups.content")}>
         <FormField
           control={form.control}
