@@ -236,7 +236,7 @@ export function BackupSettingsFields({
                     hint: t.has(`types.${option}.hint`) ? t(`types.${option}.hint`) : undefined,
                     disabledReason:
                       filesOnly && option !== "filesystem"
-                        ? t("noDatabase.typeHasNone")
+                        ? t("noDatabase.short")
                         : option === "database" && noDatabase
                           ? t("noDatabase.blocked")
                           : option === "volumes" && noVolumes

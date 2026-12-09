@@ -7521,6 +7521,15 @@
         },
         "database": {
           "hint": "Base de données sans les fichiers"
+        },
+        "volumes_config": {
+          "hint": "Tout pour reconstruire l'application"
+        },
+        "volumes": {
+          "hint": "Les données de l'application"
+        },
+        "config": {
+          "hint": "Fichiers compose et .env"
         }
       },
       "automatic": "Sauvegarder automatiquement",
@@ -7555,7 +7564,7 @@
       "noDatabase": {
         "blocked": "Cette application n'a pas de base de données",
         "filesOnly": "Cette application n'a pas de base de données, donc seuls ses fichiers seront sauvegardés.",
-        "typeHasNone": "Ce type d'application n'a pas de base de données : seuls ses fichiers sont sauvegardés."
+        "short": "Aucune base"
       },
       "noVolumes": {
         "blocked": "Cette application n'a aucun volume"

@@ -7521,6 +7521,15 @@
         },
         "database": {
           "hint": "Database without the files"
+        },
+        "volumes_config": {
+          "hint": "Everything to rebuild the application"
+        },
+        "volumes": {
+          "hint": "The application's data"
+        },
+        "config": {
+          "hint": "Compose files and .env"
         }
       },
       "automatic": "Back up automatically",
@@ -7555,7 +7564,7 @@
       "noDatabase": {
         "blocked": "This application has no database",
         "filesOnly": "This application has no database, so only its files will be backed up.",
-        "typeHasNone": "This type of application has no database, so only its files are backed up."
+        "short": "No database"
       },
       "noVolumes": {
         "blocked": "This application has no volumes"

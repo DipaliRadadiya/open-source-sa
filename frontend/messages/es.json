@@ -7521,6 +7521,15 @@
         },
         "database": {
           "hint": "Base de datos sin los archivos"
+        },
+        "volumes_config": {
+          "hint": "Todo para reconstruir la aplicación"
+        },
+        "volumes": {
+          "hint": "Los datos de la aplicación"
+        },
+        "config": {
+          "hint": "Archivos compose y .env"
         }
       },
       "automatic": "Copiar automáticamente",
@@ -7555,7 +7564,7 @@
       "noDatabase": {
         "blocked": "Esta aplicación no tiene base de datos",
         "filesOnly": "Esta aplicación no tiene base de datos, por lo que solo se respaldarán sus archivos.",
-        "typeHasNone": "Este tipo de aplicación no tiene base de datos, así que solo se copian sus archivos."
+        "short": "Sin base de datos"
       },
       "noVolumes": {
         "blocked": "Esta aplicación no tiene volúmenes"

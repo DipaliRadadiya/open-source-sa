@@ -7521,6 +7521,15 @@
         },
         "database": {
           "hint": "Datenbank ohne die Dateien"
+        },
+        "volumes_config": {
+          "hint": "Alles, um die Anwendung neu aufzubauen"
+        },
+        "volumes": {
+          "hint": "Die Daten der Anwendung"
+        },
+        "config": {
+          "hint": "Compose-Dateien und .env"
         }
       },
       "automatic": "Automatisch sichern",
@@ -7555,7 +7564,7 @@
       "noDatabase": {
         "blocked": "Diese Anwendung hat keine Datenbank",
         "filesOnly": "Diese Anwendung hat keine Datenbank, es werden also nur ihre Dateien gesichert.",
-        "typeHasNone": "Dieser Anwendungstyp hat keine Datenbank, daher werden nur seine Dateien gesichert."
+        "short": "Keine Datenbank"
       },
       "noVolumes": {
         "blocked": "Diese Anwendung hat keine Volumes"
