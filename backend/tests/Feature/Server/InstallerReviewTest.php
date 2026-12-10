@@ -194,6 +194,8 @@ describe('S1: the web interface cannot use the panel account\'s sudo', function 
             run() { :; }
             step() { :; }
             keep_queue_from_needrestart() { :; }
+            keep_web_from_needrestart() { :; }
+            install_apply_updates() { :; }
             APP_DIR=/var/www/panel; APP_USER=panel; PANEL_SLUG=panel; UPDATE_STATE_DIR='.escapeshellarg($root.'/update').'
             NODE_BIN=/usr/local/bin/node; FRONTEND_PORT=3100; PANEL_PHP_BIN=/usr/bin/php8.4
             install_services');
