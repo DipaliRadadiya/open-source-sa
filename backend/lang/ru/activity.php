@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'Зарегистрирован как первый администратор',
+    'user.logged_in_from_central' => 'Вход выполнен из Central',
     'user.logged_in' => 'Выполнен вход',
     'user.login_failed' => 'Неудачный вход с :ip',
     'user.login_failed_unknown' => 'Неудачный вход с :ip под именем, которому не соответствует ни одна учётная запись',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => 'Резервное копирование :application не удалось (:reason)',
     'central.connected' => 'Подключил эту панель к центральной панели',
     'central.disconnected' => 'Отключил эту панель от центральной панели',
+    'central.login_link_issued' => 'Создана одноразовая ссылка для входа для :username (открытие панели из Central)',
     'backup.downloaded' => 'Скачал резервную копию :application',
     'backup.restored' => 'Восстановил :application из резервной копии',
     'backup.restore_failed' => 'Восстановление :application не удалось (:reason)',

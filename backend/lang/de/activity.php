@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'Als erster Administrator registriert',
+    'user.logged_in_from_central' => 'Über Central angemeldet',
     'user.logged_in' => 'Angemeldet',
     'user.login_failed' => 'Fehlgeschlagene Anmeldung von :ip',
     'user.login_failed_unknown' => 'Fehlgeschlagene Anmeldung von :ip mit einem Benutzernamen, zu dem es kein Konto gibt',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => 'Sicherung von :application fehlgeschlagen (:reason)',
     'central.connected' => 'Dieses Panel mit dem zentralen Panel verbunden',
     'central.disconnected' => 'Verbindung dieses Panels zum zentralen Panel getrennt',
+    'central.login_link_issued' => 'Einmaligen Anmeldelink für :username erstellt (Panel aus Central öffnen)',
     'backup.downloaded' => 'Eine Sicherung von :application heruntergeladen',
     'backup.restored' => ':application aus einer Sicherung wiederhergestellt',
     'backup.restore_failed' => 'Wiederherstellung von :application fehlgeschlagen (:reason)',

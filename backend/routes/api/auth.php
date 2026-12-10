@@ -9,6 +9,10 @@ Route::post('/auth/register', [AuthController::class, 'register'])
 Route::post('/auth/login', [AuthController::class, 'login'])
     ->middleware('throttle:login');
 
+// The code from Central's `POST /central/login-link` (Open panel). Same limiter as a password.
+Route::post('/auth/magic', [AuthController::class, 'magicLogin'])
+    ->middleware('throttle:login');
+
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);

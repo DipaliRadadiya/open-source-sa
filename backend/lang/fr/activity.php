@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'Inscrit en tant que premier administrateur',
+    'user.logged_in_from_central' => 'Connecté depuis Central',
     'user.logged_in' => 'Connecté',
     'user.login_failed' => 'Échec de connexion depuis :ip',
     'user.login_failed_unknown' => 'Échec de connexion depuis :ip avec un nom d’utilisateur qui ne correspond à aucun compte',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => 'Échec de la sauvegarde de :application (:reason)',
     'central.connected' => 'A connecté ce panneau au panneau central',
     'central.disconnected' => 'A déconnecté ce panneau du panneau central',
+    'central.login_link_issued' => 'Lien de connexion à usage unique créé pour :username (ouverture du panneau depuis Central)',
     'backup.downloaded' => 'A téléchargé une sauvegarde de :application',
     'backup.restored' => 'A restauré :application depuis une sauvegarde',
     'backup.restore_failed' => 'Échec de la restauration de :application (:reason)',

@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => '最初の管理者として登録しました',
+    'user.logged_in_from_central' => 'Central からサインインしました',
     'user.logged_in' => 'ログインしました',
     'user.login_failed' => ':ip からのサインインに失敗しました',
     'user.login_failed_unknown' => ':ip から、どのアカウントにも一致しないユーザー名でサインインに失敗しました',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => ':application のバックアップに失敗しました (:reason)',
     'central.connected' => 'このパネルを中央パネルに接続しました',
     'central.disconnected' => 'このパネルと中央パネルの接続を解除しました',
+    'central.login_link_issued' => ':username のワンタイムサインインリンクを作成しました (Central からパネルを開く)',
     'backup.downloaded' => ':application のバックアップをダウンロードしました',
     'backup.restored' => ':application をバックアップから復元しました',
     'backup.restore_failed' => ':application の復元に失敗しました (:reason)',

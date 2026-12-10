@@ -7,11 +7,13 @@ use App\Actions\Auth\ChangeUserPassword;
 use App\Actions\Auth\RegisterFirstAdmin;
 use App\Actions\Auth\StopImpersonating;
 use App\Actions\Auth\UpdateProfile;
+use App\Actions\Central\RedeemCentralLoginCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\UpdatePasswordRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
+use App\Http\Requests\Central\RedeemCentralLoginCodeRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -54,6 +56,32 @@ class AuthController extends Controller
         return response()->json([
             'user' => UserResource::make($user->load('roles:id,name'))->resolve(),
             'token' => $token,
+        ]);
+    }
+
+    /**
+     * Sign in with a one-time code Central obtained from `POST /central/login-link`.
+     * Same session and token as a password sign-in; a wrong, used or expired code is one answer.
+     */
+    public function magicLogin(RedeemCentralLoginCodeRequest $request, RedeemCentralLoginCode $action): JsonResponse
+    {
+        $result = $action->execute((string) $request->validated('code'));
+
+        if ($result === null) {
+            throw ValidationException::withMessages([
+                'code' => [__('auth.magic_link_invalid')],
+            ]);
+        }
+
+        $user = $result['user'];
+        $token = $user->createToken('default', ['*'], $this->tokenExpiry())->plainTextToken;
+
+        $this->establishSession($request, $user);
+
+        return response()->json([
+            'user' => UserResource::make($user->load('roles:id,name'))->resolve(),
+            'token' => $token,
+            'redirect' => $result['redirect'],
         ]);
     }
 

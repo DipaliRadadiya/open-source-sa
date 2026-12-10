@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\Server\CentralController;
+use App\Http\Controllers\API\Server\CentralLoginLinkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,3 +27,8 @@ Route::middleware(['auth:sanctum', 'can:access-admin'])->group(function (): void
     Route::get('/central/status', [CentralController::class, 'status']);
     Route::delete('/central', [CentralController::class, 'disable']);
 });
+
+// Central's "Open panel": a one-time sign-in link for the main administrator. 404 to anyone but
+// Central (`central.only`); throttled on top of Central's API budget.
+Route::post('/central/login-link', [CentralLoginLinkController::class, 'store'])
+    ->middleware(['central.only', 'throttle:30,1']);

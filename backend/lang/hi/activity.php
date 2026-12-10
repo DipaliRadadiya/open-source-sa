@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'पहले व्यवस्थापक के रूप में पंजीकृत',
+    'user.logged_in_from_central' => 'Central से साइन इन किया',
     'user.logged_in' => 'लॉग इन किया',
     'user.login_failed' => ':ip से साइन-इन विफल',
     'user.login_failed_unknown' => ':ip से ऐसे उपयोगकर्ता नाम से साइन-इन विफल जो किसी खाते से मेल नहीं खाता',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => ':application का बैकअप विफल रहा (:reason)',
     'central.connected' => 'इस पैनल को केंद्रीय पैनल से जोड़ा',
     'central.disconnected' => 'इस पैनल का केंद्रीय पैनल से संबंध हटाया',
+    'central.login_link_issued' => ':username के लिए एक बार चलने वाला साइन-इन लिंक बनाया (Central से पैनल खोलें)',
     'backup.downloaded' => ':application का एक बैकअप डाउनलोड किया',
     'backup.restored' => ':application को बैकअप से पुनर्स्थापित किया',
     'backup.restore_failed' => ':application की पुनर्स्थापना विफल रही (:reason)',

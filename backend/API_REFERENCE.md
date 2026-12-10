@@ -7692,6 +7692,35 @@ Generates a token, replacing any existing one. Enabling again rotates it and inv
 
 Revokes the current token. **Response `200`:** `{"message": "…"}`
 
+### POST `/central/login-link` — Open panel from Central (2026-12-10)
+**Auth:** Central's token only (`Authorization: Bearer <central token>`). **404** to anyone else, administrators included; **401** with no or a revoked token. Throttled to 30/min.
+
+Central has already decided that its user may open this server. The panel answers with a link that signs in its **main administrator** (the first administrator account a person holds — never Central's machine account).
+
+```json
+{"redirect": "/applications/12/deployment"}
+```
+`redirect` is optional: a path inside the panel, starting with one `/` (no `//`, no `\`, no scheme). Otherwise **422**.
+
+**Response `201`:** `{"url": "https://<panel>/magic-login#code=<64 characters>", "expires_at": "2026-12-10T08:31:00+00:00"}`
+
+- The code works **once**, for **60 seconds**. Only its SHA-256 is stored.
+- It is in the `#fragment`, which a browser never sends to a server: send the user's browser to `url` as it is, and do not log or store it.
+- **409** `{"code": "central_login_no_admin"}`: the panel has no administrator yet.
+- **503** `{"code": "central_login_panel_url_missing"}`: `FRONTEND_URL` is not set, so the panel cannot build its own address.
+- Activity log: `central.login_link_issued`.
+
+### POST `/auth/magic`
+**Auth:** none (the code is the credential). Same limiter as `POST /auth/login`.
+
+The panel's `/magic-login` page reads `#code`, removes it from the address bar, and sends it here.
+```json
+{"code": "<64 characters>"}
+```
+**Response `200`:** exactly what `POST /auth/login` answers (session cookie set, `user`, `token`), plus `redirect` (the path Central asked for, or `null` — then open the dashboard).
+
+**422** on `code` for a wrong, used or expired code, or when that account is no longer an administrator — one answer for all of them. Activity log: `user.logged_in_from_central`.
+
 **What the central token may not do:** create, edit, delete, re-password, re-role or impersonate panel users, or create/edit/delete roles — `403` with a translated `message`. It can still list them (`GET /admin/users`, `GET /admin/roles`). Who runs the panel is decided on the panel.
 
 ---

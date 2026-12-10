@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'Se registró como el primer administrador',
+    'user.logged_in_from_central' => 'Inició sesión desde Central',
     'user.logged_in' => 'Inició sesión',
     'user.login_failed' => 'Inicio de sesión fallido desde :ip',
     'user.login_failed_unknown' => 'Inicio de sesión fallido desde :ip con un nombre de usuario que no corresponde a ninguna cuenta',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => 'La copia de seguridad de :application falló (:reason)',
     'central.connected' => 'Conectó este panel al panel central',
     'central.disconnected' => 'Desconectó este panel del panel central',
+    'central.login_link_issued' => 'Se creó un enlace de inicio de sesión de un solo uso para :username (abrir el panel desde Central)',
     'backup.downloaded' => 'Descargó una copia de seguridad de :application',
     'backup.restored' => 'Restauró :application desde una copia de seguridad',
     'backup.restore_failed' => 'La restauración de :application falló (:reason)',

@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'Registrado como o primeiro administrador',
+    'user.logged_in_from_central' => 'Sessão iniciada a partir do Central',
     'user.logged_in' => 'Sessão iniciada',
     'user.login_failed' => 'Início de sessão falhado a partir de :ip',
     'user.login_failed_unknown' => 'Início de sessão falhado a partir de :ip com um nome de utilizador que não corresponde a nenhuma conta',
@@ -205,6 +206,7 @@ return [
     'backup.failed' => 'A cópia de segurança de :application falhou (:reason)',
     'central.connected' => 'Ligou este painel ao painel central',
     'central.disconnected' => 'Desligou este painel do painel central',
+    'central.login_link_issued' => 'Criado um link de início de sessão de utilização única para :username (abrir o painel a partir do Central)',
     'backup.downloaded' => 'Transferiu uma cópia de segurança de :application',
     'backup.restored' => 'Restaurou :application a partir de uma cópia de segurança',
     'backup.restore_failed' => 'A restauração de :application falhou (:reason)',

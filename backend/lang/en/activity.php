@@ -2,6 +2,7 @@
 
 return [
     'user.registered' => 'Registered as the first administrator',
+    'user.logged_in_from_central' => 'Signed in from Central',
     'user.logged_in' => 'Logged in',
     'user.login_failed' => 'Failed sign-in from :ip',
     'user.login_failed_unknown' => 'Failed sign-in from :ip with a username that matches no account',
@@ -211,6 +212,7 @@ return [
     'backup.failed' => 'Backup of :application failed (:reason)',
     'central.connected' => 'Connected this panel to the central panel',
     'central.disconnected' => 'Disconnected this panel from the central panel',
+    'central.login_link_issued' => 'Created a one-time sign-in link for :username (Open panel from Central)',
     'backup.downloaded' => 'Downloaded a backup of :application',
     'backup.restored' => 'Restored :application from a backup',
     'backup.restore_failed' => 'Restore of :application failed (:reason)',
