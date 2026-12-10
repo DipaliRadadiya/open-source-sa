@@ -1504,9 +1504,9 @@
         "next": "Cela signifie souvent qu'une mise à jour n'a pas abouti. Relancez la mise à jour du panneau, ou demandez à la personne qui gère ce serveur."
       },
       "gateway": {
-        "title": "Le panneau n'a pas répondu",
-        "body": "Le serveur {host} est en marche, mais le panneau qu'il héberge n'a pas répondu.",
-        "next": "Le panneau est peut-être occupé, ou son service PHP s'est arrêté. Patientez une minute et réessayez. Si cela continue, redémarrez PHP sur le serveur."
+        "title": "Le panneau ne répond pas pour le moment",
+        "body": "Le serveur {host} est en marche, mais le panneau qu'il héberge n'a pas répondu. Cela ne dure en général que quelques secondes, par exemple pendant qu'Ubuntu installe des mises à jour.",
+        "next": "Réessayez dans un instant. S'il ne répond toujours pas après quelques minutes, redémarrez PHP sur le serveur."
       },
       "rejected": {
         "title": "Votre serveur a rejeté la requête",

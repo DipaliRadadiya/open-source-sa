@@ -1504,9 +1504,9 @@
         "next": "Meist ist ein Update nicht fertig geworden. Führen Sie das Panel-Update erneut aus, oder fragen Sie, wer diesen Server betreut."
       },
       "gateway": {
-        "title": "Das Panel hat nicht geantwortet",
-        "body": "Der Server unter {host} läuft, aber das Panel darauf hat nicht geantwortet.",
-        "next": "Das Panel ist vielleicht ausgelastet, oder sein PHP-Dienst ist gestoppt. Warten Sie eine Minute und versuchen Sie es erneut. Passiert es weiter, starten Sie PHP auf dem Server neu."
+        "title": "Das Panel antwortet gerade nicht",
+        "body": "Der Server unter {host} läuft, aber das Panel darauf hat nicht geantwortet. Das dauert meist nur ein paar Sekunden, zum Beispiel während Ubuntu Updates installiert.",
+        "next": "Versuchen Sie es gleich noch einmal. Antwortet es nach ein paar Minuten immer noch nicht, starten Sie PHP auf dem Server neu."
       },
       "rejected": {
         "title": "Ihr Server hat die Anfrage zurückgewiesen",

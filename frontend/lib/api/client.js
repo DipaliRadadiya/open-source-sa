@@ -1,5 +1,5 @@
 import axios from "axios";
-import { isRestartBlip, RESTART_RETRY_MS } from "./restart-blip.js";
+import { GATEWAY_BACKOFFS_MS, isGatewayBlip, isRestartBlip, RESTART_RETRY_MS } from "./restart-blip.js";
 
 export const api = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_API_URL}/api`,
@@ -43,6 +43,15 @@ api.interceptors.response.use(
       } catch {
         // couldn't renew; report the original error
       }
+    }
+
+    // Reads only: a write that reached PHP before the 502 must not run twice.
+    const read = ["get", "head"].includes((config?.method ?? "get").toLowerCase());
+    const tries = config?._gatewayRetries ?? 0;
+    if (config && read && tries < GATEWAY_BACKOFFS_MS.length && isGatewayBlip(error)) {
+      config._gatewayRetries = tries + 1;
+      await new Promise((resolve) => setTimeout(resolve, GATEWAY_BACKOFFS_MS[tries]));
+      return api(config);
     }
 
     if (config?.retryRestart && !config._restartRetried && isRestartBlip(error)) {

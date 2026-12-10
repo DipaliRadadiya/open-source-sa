@@ -1504,9 +1504,9 @@
         "next": "This usually means an update did not finish. Run the panel update again, or ask whoever manages this server."
       },
       "gateway": {
-        "title": "The panel did not respond",
-        "body": "The server at {host} is up, but the panel on it did not answer.",
-        "next": "The panel may be busy, or its PHP service has stopped. Wait a minute and try again. If it keeps happening, restart PHP on the server."
+        "title": "The panel isn't answering right now",
+        "body": "The server at {host} is up, but the panel on it did not answer. This usually lasts a few seconds, for example while Ubuntu installs updates.",
+        "next": "Try again in a moment. If it still doesn't answer after a few minutes, restart PHP on the server."
       },
       "rejected": {
         "title": "Your server rejected the request",

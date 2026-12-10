@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { serverLocale } from "@/lib/i18n/server-locale";
-import { retryOnTransportFailure } from "@/lib/api/retry";
+import { readWithRetry } from "@/lib/api/retry";
 
 export async function serverFetch(path, { searchParams } = {}) {
   const cookieStore = await cookies();
@@ -18,8 +18,8 @@ export async function serverFetch(path, { searchParams } = {}) {
     if (str) qs = `?${str}`;
   }
 
-  // Retry once so an nginx reload mid-deploy doesn't fail the whole page.
-  return retryOnTransportFailure((signal) =>
+  // An nginx reload mid-deploy is retried once; a PHP restart (Ubuntu updates) is waited out.
+  return readWithRetry((signal) =>
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api${path}${qs}`, {
       headers: {
         Accept: "application/json",

@@ -1504,9 +1504,9 @@
         "next": "Normalmente significa que uma atualização não terminou. Execute novamente a atualização do painel, ou pergunte a quem gerencia este servidor."
       },
       "gateway": {
-        "title": "O painel não respondeu",
-        "body": "O servidor em {host} está ligado, mas o painel nele não respondeu.",
-        "next": "O painel pode estar ocupado, ou o seu serviço PHP parou. Aguarde um minuto e tente novamente. Se continuar, reinicie o PHP no servidor."
+        "title": "O painel não está respondendo agora",
+        "body": "O servidor em {host} está ligado, mas o painel nele não respondeu. Isso costuma durar alguns segundos, por exemplo enquanto o Ubuntu instala atualizações.",
+        "next": "Tente novamente em instantes. Se ainda não responder depois de alguns minutos, reinicie o PHP no servidor."
       },
       "rejected": {
         "title": "Seu servidor rejeitou a requisição",

@@ -1504,9 +1504,9 @@
         "next": "Suele significar que una actualización no terminó. Vuelve a ejecutar la actualización del panel o pregunta a quien gestiona este servidor."
       },
       "gateway": {
-        "title": "El panel no respondió",
-        "body": "El servidor en {host} está encendido, pero el panel que contiene no respondió.",
-        "next": "Puede que el panel esté ocupado o que su servicio PHP se haya detenido. Espera un minuto y vuelve a intentarlo. Si sigue pasando, reinicia PHP en el servidor."
+        "title": "El panel no responde en este momento",
+        "body": "El servidor en {host} está encendido, pero el panel que contiene no respondió. Suele durar unos segundos, por ejemplo mientras Ubuntu instala actualizaciones.",
+        "next": "Vuelve a intentarlo en un momento. Si sigue sin responder después de unos minutos, reinicia PHP en el servidor."
       },
       "rejected": {
         "title": "Tu servidor rechazó la petición",
