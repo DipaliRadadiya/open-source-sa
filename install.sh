@@ -3632,8 +3632,11 @@ write_panel_fpm_master() {
 
     # A minimal master config loading only the panel pool, separate from the distro's
     # php-fpm.conf so a package upgrade never pulls the pool back under the shared hardened master.
+    # process_control_timeout lets a reload finish the requests in flight instead of answering 502
+    # (apply-updates reloads it after Ubuntu updates; panel:update-restarts adds it on older servers).
     cat >"$master_conf" <<GLOBAL
 [global]
+process_control_timeout = 30s
 pid = /run/php/php${PHP_VERSION}-fpm-${PANEL_SLUG}.pid
 error_log = /var/log/php${PHP_VERSION}-fpm-${PANEL_SLUG}.log
 daemonize = no
@@ -4969,6 +4972,9 @@ CRON
     ok "panel, queue worker and scheduler running"
 
     keep_queue_from_needrestart
+    keep_web_from_needrestart
+    install_apply_updates
+    run systemctl daemon-reload
 
 }
 
@@ -5591,6 +5597,107 @@ keep_queue_from_needrestart() {
     else
         warn "could not write ${conf}"
     fi
+}
+
+# needrestart restarts every service still on an old library after EACH package, and
+# unattended-upgrades installs one package at a time: panel-fpm restarted 20 times in five minutes
+# on a fresh server, each a moment of 502s for the panel and the sites. needrestart now leaves PHP-FPM
+# and the web server alone; install_apply_updates refreshes them once when apt is done. The panel
+# writes the same files on older servers (panel:update-restarts, UpdateRestarts); a test keeps them
+# in step.
+# Arguments only for the tests; the installer calls it with none.
+# shellcheck disable=SC2120
+keep_web_from_needrestart() {
+    local confd="${1:-/etc/needrestart/conf.d}"
+
+    [[ -d "$confd" ]] || return 0
+    # A literal $nrconf: it is Perl for needrestart, not shell.
+    if sed "s/@SLUG@/${PANEL_SLUG}/g" >"${confd}/${PANEL_SLUG}-web.conf" 2>/dev/null <<'NRCONF'
+# Managed by the control panel. needrestart leaves PHP-FPM and the web server alone after each
+# package; /usr/local/sbin/@SLUG@-apply-updates refreshes them once, when apt is done.
+$nrconf{override_rc}{qr(^\Q@SLUG@-fpm.service\E$)} = 0;
+$nrconf{override_rc}{qr(^php[0-9.]+-fpm\.service$)} = 0;
+$nrconf{override_rc}{qr(^(nginx|apache2|lshttpd)\.service$)} = 0;
+NRCONF
+    then
+        ok "needrestart leaves PHP-FPM and the web server to one refresh after updates"
+    else
+        warn "could not write ${confd}/${PANEL_SLUG}-web.conf; Ubuntu updates may restart PHP-FPM after each package"
+    fi
+}
+
+# The refresh itself: a script, the unit that runs it, and the apt hook that starts the unit.
+# Arguments only for the tests; the installer calls it with none.
+# shellcheck disable=SC2120
+install_apply_updates() {
+    local root="${1:-}"
+    local script="${root}/usr/local/sbin/${PANEL_SLUG}-apply-updates"
+    local unit="${root}/etc/systemd/system/${PANEL_SLUG}-apply-updates.service"
+    local hook="${root}/etc/apt/apt.conf.d/99${PANEL_SLUG}-apply-updates"
+
+    sed "s/@SLUG@/${PANEL_SLUG}/g" >"$script" <<'APPLY'
+#!/bin/bash
+# Managed by the control panel; do not edit by hand.
+#
+# Applies library updates to PHP-FPM and the web server once apt is done, instead of
+# needrestart restarting them after every package (each restart is a moment of 502s).
+# Started by /etc/apt/apt.conf.d/99@SLUG@-apply-updates through @SLUG@-apply-updates.service.
+set -u
+
+busy() { pgrep -x 'apt|apt-get|aptitude|dpkg' >/dev/null 2>&1 || pgrep -f 'bin/unattended-upgrade( |$)' >/dev/null 2>&1; }
+
+# unattended-upgrades pauses between packages: wait for 30 quiet seconds, at most 2 hours.
+quiet=0
+for _ in $(seq 1 720); do
+    if busy; then
+        quiet=0
+    else
+        quiet=$((quiet + 1))
+        [ "$quiet" -ge 3 ] && break
+    fi
+    sleep 10
+done
+
+command -v needrestart >/dev/null 2>&1 || exit 0
+
+for unit in $(needrestart -b 2>/dev/null | sed -n 's/^NEEDRESTART-SVC: *//p'); do
+    case "$unit" in
+        @SLUG@-fpm.service|php[0-9]*-fpm.service)
+            # USR2: a new master on the new libraries, the socket stays open.
+            if systemctl reload "$unit"; then
+                echo "reloaded $unit"
+            elif systemctl restart "$unit"; then
+                echo "restarted $unit (reload failed)"
+            fi
+            ;;
+        nginx.service|apache2.service|lshttpd.service)
+            systemctl restart "$unit" && echo "restarted $unit"
+            ;;
+    esac
+done
+
+exit 0
+APPLY
+    chmod 0755 "$script"
+
+    sed "s/@SLUG@/${PANEL_SLUG}/g" >"$unit" <<'UNIT'
+[Unit]
+Description=Control panel: apply library updates to PHP-FPM and the web server once apt is done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/@SLUG@-apply-updates
+TimeoutStartSec=3h
+UNIT
+
+    # Skipped for this installer's own apt runs, which set NEEDRESTART_SUSPEND. No double quote in
+    # the command: apt's config strings cannot escape one.
+    sed "s/@SLUG@/${PANEL_SLUG}/g" >"$hook" <<'HOOK'
+// Managed by the control panel: once apt is done, apply library updates to PHP-FPM and the web server.
+DPkg::Post-Invoke { "if [ -z ${NEEDRESTART_SUSPEND:+x} ] && [ -d /run/systemd/system ]; then systemctl start --no-block @SLUG@-apply-updates.service >/dev/null 2>&1 || true; fi"; };
+HOOK
+    chmod 0644 "$unit" "$hook"
+    ok "PHP-FPM and the web server are refreshed once after Ubuntu updates"
 }
 
 release_needrestart() {

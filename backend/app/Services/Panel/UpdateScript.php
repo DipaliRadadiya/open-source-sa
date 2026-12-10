@@ -47,6 +47,7 @@ class UpdateScript
         'configure_ols_webadmin',
         'configure_panel_access_log',
         'configure_idle_php_fpm',
+        'configure_update_restarts',
         'restart_services',
         'maintenance_off',
         'health_check',
@@ -510,6 +511,12 @@ class UpdateScript
         # servers installed before install.sh stopped it. Root; nothing to do elsewhere. Never fatal.
         note configure_idle_php_fpm
         {$run}{$php} {$backend}/artisan panel:idle-php-fpm || echo "WARNING: the unused PHP-FPM is still running; run 'artisan panel:idle-php-fpm' as root"
+
+        # Ubuntu's updates restarted PHP-FPM and the web server after every package (a moment of 502s
+        # each) on servers installed before install.sh made it one gentle refresh when apt is done.
+        # Root; the panel master's reload grace applies at the restart below. Never fatal.
+        note configure_update_restarts
+        {$run}{$php} {$backend}/artisan panel:update-restarts || echo "WARNING: Ubuntu updates may still restart PHP-FPM after each package; run 'artisan panel:update-restarts' as root"
 
         note restart_services
         # The checkout keeps the same backend path. A graceful reload can keep

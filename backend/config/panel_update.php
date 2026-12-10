@@ -61,6 +61,8 @@ return [
 
     // The panel's slug: names its nginx snippets and site file (install.sh's PANEL_SLUG).
     'slug' => env('PANEL_SLUG', 'panel'),
+    // Prefix for the files panel:update-restarts writes: '' on a server, a temporary directory in tests.
+    'update_restarts_root' => '',
     'nginx_snippet_dir' => env('PANEL_NGINX_SNIPPET_DIR', '/etc/nginx/snippets'),
     'nginx_sites_dir' => env('PANEL_NGINX_SITES_DIR', '/etc/nginx/sites-available'),
 

@@ -270,6 +270,10 @@ class ReleaseUpdateScript
         # servers installed before install.sh stopped it. Root; nothing to do elsewhere. Never fatal.
         {$run}{$php} {$newBackend}/artisan panel:idle-php-fpm || echo "WARNING: the unused PHP-FPM is still running; run 'artisan panel:idle-php-fpm' as root"
 
+        # Ubuntu's updates restarted PHP-FPM and the web server after every package on servers
+        # installed before install.sh made it one gentle refresh when apt is done. Root; never fatal.
+        {$run}{$php} {$newBackend}/artisan panel:update-restarts || echo "WARNING: Ubuntu updates may still restart PHP-FPM after each package; run 'artisan panel:update-restarts' as root"
+
         # ---- Past here, failures are visible to users.
 
         # Reconcile only after the build-only safe region, against the live
