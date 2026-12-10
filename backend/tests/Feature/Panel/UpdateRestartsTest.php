@@ -82,6 +82,8 @@ it('writes no needrestart exception on a server without needrestart', function (
 });
 
 it('installs it with the services, and gives the panel master a reload grace', function () {
+    // The first update run on a new server read apt's hooks before this one existed.
+    expect(installerFn('install_services'))->toContain('run systemctl start --no-block "${PANEL_SLUG}-apply-updates.service"');
     expect(installerFn('install_services'))->toContain('keep_web_from_needrestart')
         ->and(installerFn('install_services'))->toContain('install_apply_updates')
         ->and(installerFn('write_panel_fpm_master'))->toContain("[global]\nprocess_control_timeout = 30s\n");
@@ -182,12 +184,15 @@ it('writes the files on an older server, then has nothing left to do', function 
         ->and(file_get_contents($this->root.'/etc/apt/apt.conf.d/99panel-apply-updates'))->toBe(UpdateRestarts::aptHook('panel'))
         ->and(file_get_contents($master))->toBe("[global]\nprocess_control_timeout = 30s\npid = /run/php/php8.4-fpm-panel.pid\ninclude = /etc/panel/fpm/*.conf\n");
     Process::assertRan(fn ($p) => $p->command === ['systemctl', 'daemon-reload']);
+    // An apt run already going never loaded the new hook: the refresh is started once right away.
+    Process::assertRan(fn ($p) => $p->command === ['systemctl', 'start', '--no-block', 'panel-apply-updates.service']);
 
     $this->artisan('panel:update-restarts')
         ->expectsOutputToContain('already refreshed once')
         ->assertSuccessful();
-    // Still the one daemon-reload from the first run.
+    // Still the one daemon-reload and refresh from the first run.
     Process::assertRanTimes(fn ($p) => $p->command === ['systemctl', 'daemon-reload'], 1);
+    Process::assertRanTimes(fn ($p) => ($p->command[1] ?? null) === 'start', 1);
 });
 
 it('leaves a master that already has a grace as it is', function () {

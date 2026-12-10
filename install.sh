@@ -4975,6 +4975,9 @@ CRON
     keep_web_from_needrestart
     install_apply_updates
     run systemctl daemon-reload
+    # Ubuntu's first update run is usually already going: apt read its hooks before the one above
+    # existed, so start the refresh now. It waits until apt is done.
+    run systemctl start --no-block "${PANEL_SLUG}-apply-updates.service"
 
 }
 

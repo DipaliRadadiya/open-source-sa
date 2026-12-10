@@ -85,6 +85,12 @@ class PanelUpdateRestarts extends Command
             Process::run(['systemctl', 'daemon-reload']);
         }
 
+        // An apt run already going read its hooks before ours existed: refresh once now. The script
+        // waits until apt is done and does nothing when no service is on an old library.
+        if ($written > 0) {
+            Process::run(['systemctl', 'start', '--no-block', "{$slug}-apply-updates.service"]);
+        }
+
         $this->info("Updated {$written} file(s): PHP-FPM and the web server are refreshed once after Ubuntu updates.");
 
         return self::SUCCESS;
