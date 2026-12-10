@@ -20,6 +20,13 @@ export async function login(values) {
   return res.data?.user ?? res.data?.data;
 }
 
+// The one-time code from the link Central opens (/magic-login#code=…); answers the page Central asked for, if any.
+export async function magicLogin(code) {
+  await ensureCsrfCookie();
+  const res = await api.post("/auth/magic", { code });
+  return { redirect: res.data?.redirect ?? null };
+}
+
 export async function logout() {
   await api.post("/auth/logout");
 }

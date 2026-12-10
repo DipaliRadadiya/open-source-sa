@@ -837,7 +837,20 @@
     "createAccount": "Crear cuenta",
     "creatingAccount": "Creando cuenta…",
     "signInFailed": "No se pudo iniciar sesión.",
-    "registerFailed": "No se pudo crear la cuenta."
+    "registerFailed": "No se pudo crear la cuenta.",
+    "magic": {
+      "working": "Iniciando su sesión…",
+      "workingBody": "Abriendo tu panel. Solo tardará un momento.",
+      "secure": "Enlace seguro de un solo uso",
+      "invalidTitle": "Enlace caducado",
+      "invalidBody": "Vuelve a abrir el panel para obtener un enlace nuevo.",
+      "limitedTitle": "Demasiados intentos",
+      "limitedBody": "Espera un minuto y vuelve a abrir el panel.",
+      "offlineTitle": "No se puede conectar con el panel",
+      "offlineBody": "Revisa tu conexión y vuelve a intentarlo.",
+      "tryAgain": "Reintentar",
+      "usePassword": "Iniciar sesión con contraseña"
+    }
   },
   "impersonation": {
     "banner": {

@@ -837,7 +837,20 @@
     "createAccount": "Create account",
     "creatingAccount": "Creating account…",
     "signInFailed": "Could not sign you in.",
-    "registerFailed": "The account could not be created."
+    "registerFailed": "The account could not be created.",
+    "magic": {
+      "working": "Signing you in…",
+      "workingBody": "Opening your panel. This only takes a moment.",
+      "secure": "Secure one-time link",
+      "invalidTitle": "Link expired",
+      "invalidBody": "Open the panel again to get a new link.",
+      "limitedTitle": "Too many attempts",
+      "limitedBody": "Wait a minute, then open the panel again.",
+      "offlineTitle": "Can't reach the panel",
+      "offlineBody": "Check your connection and try again.",
+      "tryAgain": "Try again",
+      "usePassword": "Sign in with password"
+    }
   },
   "impersonation": {
     "banner": {

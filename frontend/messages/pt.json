@@ -837,7 +837,20 @@
     "createAccount": "Criar conta",
     "creatingAccount": "Criando conta…",
     "signInFailed": "Não foi possível entrar.",
-    "registerFailed": "Não foi possível criar a conta."
+    "registerFailed": "Não foi possível criar a conta.",
+    "magic": {
+      "working": "A iniciar a sua sessão…",
+      "workingBody": "Abrindo seu painel. Isso leva só um instante.",
+      "secure": "Link seguro de uso único",
+      "invalidTitle": "Link expirado",
+      "invalidBody": "Abra o painel novamente para receber um novo link.",
+      "limitedTitle": "Muitas tentativas",
+      "limitedBody": "Aguarde um minuto e abra o painel novamente.",
+      "offlineTitle": "Não é possível acessar o painel",
+      "offlineBody": "Verifique sua conexão e tente novamente.",
+      "tryAgain": "Tentar novamente",
+      "usePassword": "Entrar com senha"
+    }
   },
   "impersonation": {
     "banner": {

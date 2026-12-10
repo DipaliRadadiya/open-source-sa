@@ -837,7 +837,20 @@
     "createAccount": "Créer un compte",
     "creatingAccount": "Création du compte…",
     "signInFailed": "Impossible de vous connecter.",
-    "registerFailed": "Le compte n'a pas pu être créé."
+    "registerFailed": "Le compte n'a pas pu être créé.",
+    "magic": {
+      "working": "Connexion en cours…",
+      "workingBody": "Ouverture de votre panneau. Cela ne prend qu'un instant.",
+      "secure": "Lien sécurisé à usage unique",
+      "invalidTitle": "Lien expiré",
+      "invalidBody": "Rouvrez le panneau pour obtenir un nouveau lien.",
+      "limitedTitle": "Trop de tentatives",
+      "limitedBody": "Attendez une minute, puis rouvrez le panneau.",
+      "offlineTitle": "Panneau injoignable",
+      "offlineBody": "Vérifiez votre connexion, puis réessayez.",
+      "tryAgain": "Réessayer",
+      "usePassword": "Se connecter avec un mot de passe"
+    }
   },
   "impersonation": {
     "banner": {

@@ -837,7 +837,20 @@
     "createAccount": "アカウントを作成",
     "creatingAccount": "アカウント作成中…",
     "signInFailed": "ログインできませんでした。",
-    "registerFailed": "アカウントを作成できませんでした。"
+    "registerFailed": "アカウントを作成できませんでした。",
+    "magic": {
+      "working": "ログインしています…",
+      "workingBody": "パネルを開いています。すぐに完了します。",
+      "secure": "安全なワンタイムリンク",
+      "invalidTitle": "リンクの有効期限が切れました",
+      "invalidBody": "新しいリンクを取得するには、パネルをもう一度開いてください。",
+      "limitedTitle": "試行回数が多すぎます",
+      "limitedBody": "1分待ってから、パネルをもう一度開いてください。",
+      "offlineTitle": "パネルに接続できません",
+      "offlineBody": "接続を確認してから、もう一度お試しください。",
+      "tryAgain": "再試行",
+      "usePassword": "パスワードでログイン"
+    }
   },
   "impersonation": {
     "banner": {

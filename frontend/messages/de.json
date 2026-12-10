@@ -837,7 +837,20 @@
     "createAccount": "Konto erstellen",
     "creatingAccount": "Konto wird erstellt…",
     "signInFailed": "Die Anmeldung ist fehlgeschlagen.",
-    "registerFailed": "Das Konto konnte nicht erstellt werden."
+    "registerFailed": "Das Konto konnte nicht erstellt werden.",
+    "magic": {
+      "working": "Sie werden angemeldet…",
+      "workingBody": "Ihr Panel wird geöffnet. Das dauert nur einen Moment.",
+      "secure": "Sicherer Einmal-Link",
+      "invalidTitle": "Link abgelaufen",
+      "invalidBody": "Öffnen Sie das Panel erneut, um einen neuen Link zu erhalten.",
+      "limitedTitle": "Zu viele Versuche",
+      "limitedBody": "Warten Sie eine Minute und öffnen Sie das Panel dann erneut.",
+      "offlineTitle": "Panel nicht erreichbar",
+      "offlineBody": "Prüfen Sie Ihre Verbindung und versuchen Sie es dann erneut.",
+      "tryAgain": "Erneut versuchen",
+      "usePassword": "Mit Passwort anmelden"
+    }
   },
   "impersonation": {
     "banner": {
