@@ -7782,8 +7782,8 @@
         },
         "unprotected": {
           "title": "Esta aplicação não está com backup",
-          "body": "Se o servidor for perdido, esta aplicação também será.",
-          "bodyReadOnly": "Se o servidor for perdido, esta aplicação também será. Peça a um administrador para configurar os backups."
+          "body": "Se algo acontecer com o servidor, esta aplicação não poderá ser restaurada.",
+          "bodyReadOnly": "Se algo acontecer com o servidor, esta aplicação não poderá ser restaurada. Peça a um administrador para configurar os backups."
         },
         "empty": {
           "title": "Ainda não há backup para restaurar",
@@ -7983,8 +7983,8 @@
         },
         "unprotected": {
           "title": "Este banco de dados não está com backup",
-          "body": "Se o servidor for perdido, este banco de dados também será.",
-          "bodyReadOnly": "Se o servidor for perdido, este banco de dados também será. Peça a um administrador para configurar os backups."
+          "body": "Se algo acontecer com o servidor, este banco de dados não poderá ser restaurado.",
+          "bodyReadOnly": "Se algo acontecer com o servidor, este banco de dados não poderá ser restaurado. Peça a um administrador para configurar os backups."
         }
       },
       "noRuns": "Nenhum backup foi executado para este banco de dados ainda.",

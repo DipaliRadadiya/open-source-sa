@@ -7782,8 +7782,8 @@
         },
         "unprotected": {
           "title": "This application is not backed up",
-          "body": "If the server is lost, so is this application.",
-          "bodyReadOnly": "If the server is lost, so is this application. Ask an administrator to set up backups."
+          "body": "If anything happens to the server, this application can't be restored.",
+          "bodyReadOnly": "If anything happens to the server, this application can't be restored. Ask an administrator to set up backups."
         },
         "empty": {
           "title": "No backup to restore from yet",
@@ -7983,8 +7983,8 @@
         },
         "unprotected": {
           "title": "This database is not backed up",
-          "body": "If the server is lost, so is this database.",
-          "bodyReadOnly": "If the server is lost, so is this database. Ask an administrator to set up backups."
+          "body": "If anything happens to the server, this database can't be restored.",
+          "bodyReadOnly": "If anything happens to the server, this database can't be restored. Ask an administrator to set up backups."
         }
       },
       "noRuns": "No backups have run for this database yet.",

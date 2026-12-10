@@ -7782,8 +7782,8 @@
         },
         "unprotected": {
           "title": "Esta aplicación no tiene copias de seguridad",
-          "body": "Si se pierde el servidor, se pierde esta aplicación.",
-          "bodyReadOnly": "Si se pierde el servidor, se pierde esta aplicación. Pide a un administrador que configure las copias."
+          "body": "Si le pasa algo al servidor, esta aplicación no se podrá restaurar.",
+          "bodyReadOnly": "Si le pasa algo al servidor, esta aplicación no se podrá restaurar. Pide a un administrador que configure las copias."
         },
         "empty": {
           "title": "Todavía no hay ninguna copia para restaurar",
@@ -7983,8 +7983,8 @@
         },
         "unprotected": {
           "title": "Esta base de datos no tiene copias de seguridad",
-          "body": "Si se pierde el servidor, se pierde esta base de datos.",
-          "bodyReadOnly": "Si se pierde el servidor, se pierde esta base de datos. Pide a un administrador que configure las copias."
+          "body": "Si le pasa algo al servidor, esta base de datos no se podrá restaurar.",
+          "bodyReadOnly": "Si le pasa algo al servidor, esta base de datos no se podrá restaurar. Pide a un administrador que configure las copias."
         }
       },
       "noRuns": "Todavía no se ha hecho ninguna copia de esta base de datos.",

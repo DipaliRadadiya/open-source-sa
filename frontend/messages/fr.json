@@ -7782,8 +7782,8 @@
         },
         "unprotected": {
           "title": "Cette application n'est pas sauvegardée",
-          "body": "Si le serveur est perdu, cette application l'est aussi.",
-          "bodyReadOnly": "Si le serveur est perdu, cette application l'est aussi. Demandez à un administrateur de configurer les sauvegardes."
+          "body": "Si le serveur a un problème, cette application ne pourra pas être restaurée.",
+          "bodyReadOnly": "Si le serveur a un problème, cette application ne pourra pas être restaurée. Demandez à un administrateur de configurer les sauvegardes."
         },
         "empty": {
           "title": "Aucune sauvegarde à restaurer pour l'instant",
@@ -7983,8 +7983,8 @@
         },
         "unprotected": {
           "title": "Cette base de données n'est pas sauvegardée",
-          "body": "Si le serveur est perdu, cette base de données l'est aussi.",
-          "bodyReadOnly": "Si le serveur est perdu, cette base de données l'est aussi. Demandez à un administrateur de configurer les sauvegardes."
+          "body": "Si le serveur a un problème, cette base de données ne pourra pas être restaurée.",
+          "bodyReadOnly": "Si le serveur a un problème, cette base de données ne pourra pas être restaurée. Demandez à un administrateur de configurer les sauvegardes."
         }
       },
       "noRuns": "Aucune sauvegarde n'a encore été exécutée pour cette base de données.",

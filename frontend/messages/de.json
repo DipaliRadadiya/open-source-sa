@@ -7782,8 +7782,8 @@
         },
         "unprotected": {
           "title": "Diese Anwendung wird nicht gesichert",
-          "body": "Geht der Server verloren, geht diese Anwendung mit.",
-          "bodyReadOnly": "Geht der Server verloren, geht diese Anwendung mit. Bitten Sie eine Administratorin oder einen Administrator, Backups einzurichten."
+          "body": "Wenn mit dem Server etwas passiert, lässt sich diese Anwendung nicht wiederherstellen.",
+          "bodyReadOnly": "Wenn mit dem Server etwas passiert, lässt sich diese Anwendung nicht wiederherstellen. Bitten Sie eine Administratorin oder einen Administrator, Backups einzurichten."
         },
         "empty": {
           "title": "Noch kein Backup zum Wiederherstellen",
@@ -7983,8 +7983,8 @@
         },
         "unprotected": {
           "title": "Diese Datenbank wird nicht gesichert",
-          "body": "Geht der Server verloren, geht diese Datenbank mit.",
-          "bodyReadOnly": "Geht der Server verloren, geht diese Datenbank mit. Bitten Sie eine Administratorin oder einen Administrator, Backups einzurichten."
+          "body": "Wenn mit dem Server etwas passiert, lässt sich diese Datenbank nicht wiederherstellen.",
+          "bodyReadOnly": "Wenn mit dem Server etwas passiert, lässt sich diese Datenbank nicht wiederherstellen. Bitten Sie eine Administratorin oder einen Administrator, Backups einzurichten."
         }
       },
       "noRuns": "Für diese Datenbank ist noch kein Backup gelaufen.",
