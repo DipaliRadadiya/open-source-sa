@@ -82,7 +82,7 @@ function sslRowState(certificate, coverage, domain) {
   return null;
 }
 
-const ROW_GRID = "md:grid-cols-[minmax(0,1fr)_10rem_10rem_13rem] md:items-start";
+const ROW_GRID = "@4xl:grid-cols-[minmax(0,1fr)_10rem_10rem_13rem] @4xl:items-center";
 
 export function DomainsSection({
   appId,
@@ -199,11 +199,11 @@ export function DomainsSection({
             action={addButton}
           />
         ) : (
-          <div className="-mx-(--card-spacing) -mb-(--card-spacing) border-t">
+          <div className="@container -mx-(--card-spacing) -mb-(--card-spacing) border-t">
             <div
               aria-hidden
               data-slot="table-head"
-              className={cn(ROW_GRID, "hidden h-11 gap-x-4 border-b bg-muted/40 px-5 text-muted-foreground md:grid md:items-center")}
+              className={cn(ROW_GRID, "hidden h-11 gap-x-4 border-b bg-muted/40 px-5 text-muted-foreground @4xl:grid @4xl:items-center")}
             >
               <span>{t("columns.domain")}</span>
               <span>{t("columns.dns")}</span>
@@ -219,17 +219,17 @@ export function DomainsSection({
               return (
                 <div
                   key={domain.id}
-                  className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 px-4 py-3.5 md:gap-x-4 md:px-5", ROW_GRID)}
+                  className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 px-4 py-3.5 @4xl:gap-x-4 @4xl:px-5", ROW_GRID)}
                 >
-                  <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
+                  <div className="col-span-2 flex min-w-0 items-center gap-3 @4xl:col-span-1 @4xl:items-start">
                     <span
-                      className="hidden size-8 shrink-0 items-center justify-center rounded-[2px] border bg-muted/40 text-muted-foreground md:flex"
+                      className="hidden size-8 shrink-0 items-center justify-center rounded-[2px] border bg-muted/40 text-muted-foreground @4xl:flex"
                       aria-hidden
                     >
                       <Globe2 className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @4xl:min-h-8">
                         <span className="min-w-0 font-mono text-sm">
                           <WrappedDomain domain={domain.domain} />
                           <CopyButton
@@ -284,11 +284,11 @@ export function DomainsSection({
                     </div>
                   </div>
 
-                  <div className="row-start-2 flex flex-wrap items-center gap-1.5 md:contents">
+                  <div className="row-start-2 flex flex-wrap items-center gap-1.5 @4xl:contents">
                   <p
                     className={cn(
-                      "flex items-start gap-1.5 text-xs max-md:rounded-full max-md:px-2 max-md:py-0.5 md:pt-2",
-                      domain.dns_verified ? "text-success max-md:bg-success-soft" : "text-muted-foreground max-md:bg-muted",
+                      "flex items-start gap-1.5 text-xs @max-4xl:rounded-full @max-4xl:px-2 @max-4xl:py-0.5",
+                      domain.dns_verified ? "text-success @max-4xl:bg-success-soft" : "text-muted-foreground @max-4xl:bg-muted",
                     )}
                   >
                     {domain.dns_verified ? (
@@ -299,17 +299,17 @@ export function DomainsSection({
                     <span className="min-w-0">
                       {domain.dns_verified ? t("dns.verified") : t("dns.unverified")}
                       {domain.dns_resolved_ip ? (
-                        <span className="block font-mono text-muted-foreground max-md:hidden">{domain.dns_resolved_ip}</span>
+                        <span className="block font-mono text-muted-foreground @max-4xl:hidden">{domain.dns_resolved_ip}</span>
                       ) : null}
                     </span>
                   </p>
 
                   <p
                     className={cn(
-                      "flex items-start gap-1.5 text-xs max-md:rounded-full max-md:px-2 max-md:py-0.5 md:pt-2",
+                      "flex items-start gap-1.5 text-xs @max-4xl:rounded-full @max-4xl:px-2 @max-4xl:py-0.5",
                       ssl?.tone,
-                      { secured: "max-md:bg-success-soft", notCovered: "max-md:bg-warning-soft", untrusted: "max-md:bg-warning-soft" }[ssl?.key] ?? "max-md:bg-muted",
-                      !ssl && "max-md:hidden",
+                      { secured: "@max-4xl:bg-success-soft", notCovered: "@max-4xl:bg-warning-soft", untrusted: "@max-4xl:bg-warning-soft" }[ssl?.key] ?? "@max-4xl:bg-muted",
+                      !ssl && "@max-4xl:hidden",
                     )}
                   >
                     {ssl ? (
@@ -323,7 +323,7 @@ export function DomainsSection({
                   </p>
                   </div>
 
-                  <div className="col-start-2 row-start-2 flex shrink-0 items-center gap-0.5 self-center md:col-auto md:row-auto md:justify-end md:gap-1 md:self-start">
+                  <div className="col-start-2 row-start-2 flex shrink-0 items-center gap-0.5 self-center @4xl:col-auto @4xl:row-auto @4xl:justify-end @4xl:gap-1 @4xl:self-center">
                     <span className="inline-flex size-8 shrink-0 items-center justify-center">
                       {domain.dns_verified && domain.type !== "redirect" ? (
                         <Tooltip>
@@ -355,7 +355,7 @@ export function DomainsSection({
                       onClick={() => onVerify(domain)}
                     >
                       <RotateCw className={isVerifying ? "size-3.5 animate-spin" : "size-3.5"} />
-                      <span className="max-md:sr-only">{t("dns.verify")}</span>
+                      <span className="@max-4xl:sr-only">{t("dns.verify")}</span>
                     </Button>
                     {canManage ? (
                       <span className="inline-flex size-8 shrink-0 items-center justify-center">
