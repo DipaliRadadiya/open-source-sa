@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Server\CentralTokenManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -117,6 +118,129 @@ describe('from Central', function () {
         $this->getJson('/api/branding')->assertJsonPath('branding.name', 'Acme Hosting');
 
         Http::assertSentCount(1);
+    });
+});
+
+/*
+ * A branding change in Central reaches the panel with Central's next call, not after the hour:
+ * Central sends `X-Central-Branding-Version` (the time its branding was saved) with the calls it
+ * already makes, and the panel fetches again when it differs. With the panel's central token the
+ * branding is asked of `GET /api/v1/oss/branding` (this server's owner's white label).
+ */
+describe('version sent by Central', function () {
+    beforeEach(function () {
+        config(['central.url' => 'https://central.test']);
+        Cache::flush();
+        $this->token = app(CentralTokenManager::class)->enable()['central_token'];
+    });
+
+    /** Central's branding for this server, version by version. */
+    function centralBrands(array ...$answers): void
+    {
+        Http::fake(['central.test/api/v1/oss/branding' => Http::sequence(array_map(
+            fn (array $settings) => Http::response(['data' => $settings]),
+            $answers,
+        ))]);
+    }
+
+    /** A call from Central, as it makes them anyway, carrying a branding version. */
+    function centralCall(string $version): void
+    {
+        test()->withHeaders(['Authorization' => 'Bearer '.test()->token, 'X-Central-Branding-Version' => $version])
+            ->getJson('/api/health')->assertOk();
+    }
+
+    function shownName(): string
+    {
+        test()->flushHeaders();
+        app('auth')->forgetGuards();
+
+        return test()->getJson('/api/branding')->assertOk()->json('branding.name');
+    }
+
+    it('shows new branding after Central\'s next call, not after the hour', function () {
+        centralBrands(['name' => 'Acme'], ['name' => 'Acme Renamed']);
+
+        expect(shownName())->toBe('Acme');
+
+        centralCall('2026-12-11T12:15:00Z');
+
+        expect(shownName())->toBe('Acme Renamed');
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($r) => $r->url() === 'https://central.test/api/v1/oss/branding'
+            && $r->hasHeader('Authorization', 'Bearer '.test()->token));
+    });
+
+    it('asks Central nothing while the version stays the same', function () {
+        centralBrands(['name' => 'Acme'], ['name' => 'Acme Renamed'], ['name' => 'Third']);
+
+        centralCall('v1');
+        centralCall('v1');
+
+        // Past the once-a-minute limit too: only a different version fetches again.
+        $this->travel(61)->seconds();
+        centralCall('v1');
+
+        expect(shownName())->toBe('Acme');
+        Http::assertSentCount(1);
+    });
+
+    it('fetches at most once a minute, however many new versions arrive', function () {
+        centralBrands(['name' => 'One'], ['name' => 'Two'], ['name' => 'Three']);
+
+        centralCall('v1');
+        centralCall('v2');
+
+        expect(shownName())->toBe('One');
+        Http::assertSentCount(1);
+
+        $this->travel(61)->seconds();
+        centralCall('v2');
+
+        expect(shownName())->toBe('Two');
+    });
+
+    it('keeps the branding it has when Central does not answer', function () {
+        Http::fake(['central.test/api/v1/oss/branding' => Http::sequence()
+            ->push(['data' => ['name' => 'Acme']])
+            ->push('down', 503)]);
+
+        expect(shownName())->toBe('Acme');
+
+        centralCall('v2');
+
+        expect(shownName())->toBe('Acme');
+    });
+
+    it('ignores the version on a call that is not Central\'s, or that is not a version', function (array $headers) {
+        centralBrands(['name' => 'Acme'], ['name' => 'Changed']);
+        expect(shownName())->toBe('Acme');
+
+        $this->withHeaders($headers)->getJson('/api/health');
+
+        expect(shownName())->toBe('Acme');
+        Http::assertSentCount(1);
+    })->with([
+        'no token' => [['X-Central-Branding-Version' => 'v9']],
+        'someone else\'s token' => [['Authorization' => 'Bearer not-central', 'X-Central-Branding-Version' => 'v9']],
+        'too long' => [fn () => ['Authorization' => 'Bearer '.test()->token, 'X-Central-Branding-Version' => str_repeat('a', 65)]],
+        'spaces' => [fn () => ['Authorization' => 'Bearer '.test()->token, 'X-Central-Branding-Version' => 'v 9']],
+    ]);
+
+    it('uses the public site settings when Central has no branding for this server yet', function () {
+        Http::fake([
+            'central.test/api/v1/oss/branding' => Http::response(['message' => 'Not Found'], 404),
+            'central.test/api/v1/site-settings' => Http::response(['data' => ['name' => 'ServerAvatar Public']]),
+        ]);
+
+        expect(shownName())->toBe('ServerAvatar Public');
+    });
+
+    it('does not slow Central\'s call down when the refresh fails', function () {
+        Http::fake(fn () => throw new RuntimeException('boom'));
+
+        $this->withHeaders(['Authorization' => 'Bearer '.$this->token, 'X-Central-Branding-Version' => 'v1'])
+            ->getJson('/api/health')->assertOk();
     });
 });
 
