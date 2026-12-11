@@ -124,6 +124,14 @@ class CentralTokenManager
     /**
      * Validate a raw token against the stored value. Throws on mismatch.
      */
+    /** The stored token, for the panel's own calls to Central (branding); null when off. */
+    public function current(): ?string
+    {
+        $token = DB::table('settings')->where('id', 1)->value('central_token');
+
+        return is_string($token) && $token !== '' ? $token : null;
+    }
+
     public function validate(string $token): void
     {
         $stored = DB::table('settings')->where('id', 1)->value('central_token');

@@ -526,6 +526,18 @@ Unauthenticated. (The example here was out of date; corrected 2026-10-20.)
 
 ---
 
+**Branding changes reach the panel with Central's next call** (2026-12-11). Central sends the version of the branding that applies to this server with the requests it already makes to the panel:
+
+```
+X-Central-Branding-Version: 2026-12-11T12:15:00Z
+```
+
+Any value of 1–64 visible characters works; the branding's `updated_at` is the natural choice. Only read on a request authenticated with the central token, and only **after** the answer has been sent, so Central never waits for it. When it differs from the version the panel stored with its branding, the panel fetches the branding again (at most once a minute) and stores it with that version; equal or missing → nothing happens. Compared for equality only, so clocks don't matter. If the fetch fails, the panel keeps the branding it has. Without the header (an older Central) the hourly refresh above still applies.
+
+**For Central — branding for this server** (`GET {central}/api/v1/oss/branding`, `Authorization: Bearer <central token>`): when the panel holds a central token it asks this first, so a white-label owner's servers show the owner's branding. Expected answer: the same `data` fields as `site-settings` (`name`, `tag_line`, `logo_url`, `icon_url`, `favicon_url`, `color_code`, `privacy_policy_link`, `terms_link`, `refund_policy_link`, `gdpr_link`, `display_message`) for the server that token belongs to — its owner's white label, or Central's own settings when the owner has none. **404 or 405** means "not offered" and the panel falls back to the public `site-settings`; any other status (401, 5xx) counts as a failed fetch.
+
+**Frontend:** the panel frontend reads `GET /api/branding` from its own backend; it should re-read at least every minute (a local call that never reaches Central), so a refreshed branding shows on the next page load.
+
 ## Operations — every long job in one list
 
 ### GET `/operations`

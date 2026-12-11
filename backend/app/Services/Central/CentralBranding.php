@@ -2,6 +2,8 @@
 
 namespace App\Services\Central;
 
+use App\Services\Server\CentralTokenManager;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -18,10 +20,22 @@ use Throwable;
  * A Central that cannot be reached never breaks the panel: the last good answer
  * is kept for an hour, a failure is remembered for five minutes, and the
  * panel's own branding stands in meanwhile.
+ *
+ * A change in Central reaches the panel sooner than the hour: Central sends the version of the
+ * branding that applies to this server (`X-Central-Branding-Version`) with the calls it already
+ * makes, and {@see refreshIfChanged()} fetches again when it differs from the one stored here.
+ * With the panel's central token, the branding is asked of `GET {central}/api/v1/oss/branding`
+ * (this server's owner's white label); a Central without that endpoint answers 404 and the
+ * public site settings are used, as before.
  */
 class CentralBranding
 {
     private const CACHE_KEY = 'central.branding';
+
+    /** At most one refresh a minute, however many Central calls carry a new version. */
+    private const REFRESH_LOCK = 'central.branding.refresh';
+
+    public function __construct(private CentralTokenManager $tokens) {}
 
     /**
      * Central's values, mapped to the panel's branding keys, or null when there
@@ -59,11 +73,42 @@ class CentralBranding
         Cache::forget(self::CACHE_KEY);
     }
 
+    /**
+     * Fetch again when Central's version differs from the stored one; true when it did.
+     *
+     * Compared for equality, never order: no clock is trusted. A failed fetch keeps the branding
+     * the panel has, and the lock lets the next Central call after a minute try again.
+     */
+    public function refreshIfChanged(string $version): bool
+    {
+        $url = (string) config('central.url');
+        $cached = Cache::get(self::CACHE_KEY);
+
+        if ($url === '' || (is_array($cached) && ($cached['version'] ?? null) === $version)) {
+            return false;
+        }
+
+        if (! Cache::add(self::REFRESH_LOCK, true, 60)) {
+            return false;
+        }
+
+        $branding = $this->ask($url);
+
+        if ($branding === null) {
+            return false;
+        }
+
+        Cache::put(self::CACHE_KEY, ['branding' => $branding, 'version' => $version], (int) config('central.branding_cache_seconds', 3600));
+
+        return true;
+    }
+
     /** @return array<string, mixed>|null */
     private function ask(string $url): ?array
     {
         try {
-            $response = Http::acceptJson()->timeout(5)->connectTimeout(3)->get($url.'/api/v1/site-settings');
+            $response = $this->askForThisServer($url)
+                ?? Http::acceptJson()->timeout(5)->connectTimeout(3)->get($url.'/api/v1/site-settings');
         } catch (Throwable $e) {
             Log::warning('central branding unreachable', ['detail' => $e->getMessage()]);
 
@@ -92,6 +137,24 @@ class CentralBranding
             ]) ?: null,
             'display_message' => $this->text($settings['display_message'] ?? null, 500),
         ], fn ($value) => $value !== null);
+    }
+
+    /**
+     * This server's branding (its owner's white label), asked with the panel's central token; null
+     * when the panel has no token or Central does not offer it (404/405: an older Central), so the
+     * public site settings are asked instead. Any other answer stands, failure included.
+     */
+    private function askForThisServer(string $url): ?Response
+    {
+        $token = $this->tokens->current();
+
+        if ($token === null) {
+            return null;
+        }
+
+        $response = Http::acceptJson()->withToken($token)->timeout(5)->connectTimeout(3)->get($url.'/api/v1/oss/branding');
+
+        return in_array($response->status(), [404, 405], true) ? null : $response;
     }
 
     private function text(mixed $value, int $max): ?string

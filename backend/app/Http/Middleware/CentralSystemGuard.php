@@ -3,12 +3,15 @@
 namespace App\Http\Middleware;
 
 use App\Exceptions\Server\CentralTokenException;
+use App\Services\Central\CentralBranding;
 use App\Services\Central\CentralUser;
 use App\Services\Server\CentralTokenManager;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Signs the central panel in when it presents the server's token.
@@ -47,6 +50,27 @@ class CentralSystemGuard
         $request->attributes->set('central_authenticated', true);
 
         return $next($request);
+    }
+
+    /**
+     * After the answer has gone: Central's branding version, sent with its calls, refreshes the
+     * panel's branding when it changed, so a new logo shows without waiting for the hourly fetch.
+     * Read only on a call Central authenticated; Central never waits for it.
+     */
+    public function terminate(Request $request, Response $response): void
+    {
+        $version = (string) $request->header('X-Central-Branding-Version', '');
+
+        if ($request->attributes->get('central_authenticated') !== true
+            || preg_match('/\A[\x21-\x7E]{1,64}\z/', $version) !== 1) {
+            return;
+        }
+
+        try {
+            app(CentralBranding::class)->refreshIfChanged($version);
+        } catch (Throwable $e) {
+            Log::warning('central branding refresh failed', ['detail' => $e->getMessage()]);
+        }
     }
 
     private function bearer(Request $request): ?string
