@@ -1,0 +1,35 @@
+# Central test report – 11 December 2026
+
+Tested on the Central test site: the pages before login and inside Central (organizations, server forms, integrations, billing, admin), all 8 languages, desktop and phone.
+
+✅ **Nothing serious found:** no data leaks, no way around permissions, no crashes or blank pages, no broken main flow.
+
+Tick an item when it is fixed. 🟠 medium · 🟡 small · ⚪ cosmetic
+
+## Backend · Jayshree / Vishal
+
+- [ ] **1. 🟠 Admin › Servers takes 16–26 seconds to load.** Every other admin page loads in 1–2 s; the time is spent on the server while building the page.
+- [ ] **2. 🟡 Storage "Save anyway" saves an account that failed its test.** Add a storage destination whose connection test fails → "Save anyway": it is saved and a "Cloud Storage Integrated" notification is sent, although it never passed a test.
+- [ ] **3. 🟡 Two-factor switch turns 2FA on instantly.** Account › Security: one click enables email-code 2FA with no setup step, while the text says "set up an authenticator app and backup codes". Change the behaviour or the text.
+- [ ] **4. ⚪ API token on an admin endpoint: wrong 403 wording.** An account API token is correctly blocked on admin endpoints, but the message says "The API token cannot change account settings" even for a read.
+- [ ] **5. ⚪ Admin users search by ID.** The placeholder says "Name, email or ID"; searching `#782` (how IDs are displayed) finds nothing, `782` works.
+
+## Frontend · Krishna / Mukesh / Bhavik
+
+- [ ] **6. 🟠 Storage accounts page: React error #418.** After saving a destination, about half of the reloads of `/organizations/{id}/storage-accounts` log "Minified React error #418" (hydration mismatch); the page still works. Likely cause: the "Added … ago" text in `components/integrations/storage/storage-destination-row.jsx` (lines 61, 152) uses `useNow` without a shared `now` in `i18n/request.js`.
+- [ ] **7. 🟡 No message after too many sign-in attempts.** After 5 wrong sign-ins in a minute the backend blocks correctly, but the page shows nothing. Show "Too many login attempts. Please try again in X seconds."
+- [ ] **8. ⚪ Wallet form errors.** A wrong promo code's error stays visible next to the next form's error; "Minimum credit reminder" accepts `-5` and `abc` while typing and only complains on Save.
+- [ ] **9. ⚪ Billing profile: empty postal code** shows the format message ("Use 3–15 letters…") instead of "required".
+- [ ] **10. ⚪ "Connect a panel": sticky bar hides the error** at 1280×800 until you scroll.
+- [ ] **11. ⚪ Unknown addresses don't return "not found".** `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and similar return the 675 KB "Loading your workspace…" page with status 200 instead of 404.
+- [ ] **12. ⚪ Translations and phone taps.** The example email placeholder isn't localised in Japanese, Russian and Hindi; the screen-reader label "Notifications alt+T" stays English; small text links are 16–19 px tall on a phone (about 24 px is easier to tap).
+
+## Works well
+
+- All pages load in all 8 languages, on desktop and on a phone, with no overflow.
+- Sign-in, sign-up, forgot and reset password validate correctly; forgot password doesn't reveal whether an email exists.
+- Fake cloud, Git and storage tokens are refused with clear messages; saved secrets stay hidden.
+- An account can't open another organization's pages; protected pages need a login.
+- Organizations, invites and roles work; admin lists, search, filters and pagination work.
+
+_Not listed on purpose: Google/GitHub sign-in app names (set in the provider apps), Billing › Plans "coming soon" (not built yet), short 502s during frontend redeploys on the test server._
