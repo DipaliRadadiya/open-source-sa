@@ -503,6 +503,12 @@ return [
             // certbot takes its lock before doing anything (often its own renew timer), so nothing
             // was started.
             'another instance of certbot is already running',
+            // systemctl while systemd re-executes itself (Ubuntu's updates do after upgrading
+            // systemd or a library it uses): the request never reached it. install.sh retries the
+            // same answers (systemd_was_busy).
+            'disconnected from message bus',
+            'failed to connect to bus',
+            'transport endpoint is not connected',
         ],
     ],
 

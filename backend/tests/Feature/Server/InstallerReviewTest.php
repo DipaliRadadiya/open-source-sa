@@ -1100,7 +1100,7 @@ describe('R13: a failed install gives needrestart its unit back', function () {
         mkdir($dir.'/confd');
         file_put_contents($dir.'/cgroup', "0::/system.slice/panel-install.service\n");
 
-        $run = reviewBash(installerFunctions('protect_from_needrestart', 'release_needrestart', 'on_exit').'
+        $run = reviewBash(installerFunctions('protect_from_needrestart', 'release_needrestart', 'resume_ubuntu_updates', 'on_exit').'
             progress_stop() { :; }
             die() { echo "DIE: $*"; exit 1; }
             PANEL_SLUG=panel; NEEDRESTART_GUARD=""; RUN_DIR=$(mktemp -d)

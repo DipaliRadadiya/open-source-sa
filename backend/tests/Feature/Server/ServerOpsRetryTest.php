@@ -308,3 +308,40 @@ describe('apt\'s own lock wait', function () {
             ->and($result->errorOutput())->toContain('Could not get lock');
     });
 });
+
+/*
+ * systemd re-executes itself after Ubuntu's updates upgrade it or a library it uses; for that moment
+ * every systemctl fails without having reached it. A fresh install via Central stopped on exactly
+ * this (a daemon-reload two seconds after the re-exec).
+ */
+it('retries systemctl while systemd is briefly unreachable', function (string $stderr) {
+    $attempt = 0;
+
+    Process::fake(function () use (&$attempt, $stderr) {
+        $attempt++;
+
+        return $attempt < 2
+            ? Process::result(errorOutput: $stderr, exitCode: 1)
+            : Process::result(exitCode: 0);
+    });
+
+    expect($this->ops->run(['systemctl', 'restart', 'nginx'])->ok)->toBeTrue()
+        ->and($attempt)->toBe(2);
+})->with([
+    'reply lost' => 'Failed to restart nginx.service: Message recipient disconnected from message bus without replying',
+    'no bus' => 'Failed to connect to bus: No such file or directory',
+    'not connected' => 'Failed to reload daemon: Transport endpoint is not connected',
+]);
+
+it('does not retry a systemctl failure systemd answered', function () {
+    $attempt = 0;
+
+    Process::fake(function () use (&$attempt) {
+        $attempt++;
+
+        return Process::result(errorOutput: 'Job for nginx.service failed because the control process exited with error code.', exitCode: 1);
+    });
+
+    expect($this->ops->run(['systemctl', 'restart', 'nginx'])->failed())->toBeTrue()
+        ->and($attempt)->toBe(1);
+});

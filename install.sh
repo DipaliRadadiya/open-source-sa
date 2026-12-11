@@ -283,12 +283,51 @@ run() {
         printf '     %s$ %s%s\n' "$DIM" "$*" "$RESET"
         return 0
     fi
+    if [[ "${1:-}" == "systemctl" ]]; then
+        run_systemctl "$@"
+        return 0
+    fi
 # A command in an `if` condition does not fire the ERR trap, so a failure reports once, not twice.
     if ! "$@" >>"$LOG_FILE" 2>&1; then
         progress_stop 2>/dev/null || true
         report_failure "This command failed. Its output is in the log." "\$ $*"
         exit 1
     fi
+}
+
+# systemd answers nothing for a moment while it re-executes itself, which Ubuntu's updates do after
+# upgrading systemd or a library it uses: `systemctl` then fails with "disconnected from message
+# bus" or "failed to connect to bus" although nothing is wrong. A fresh install via Central stopped
+# at a daemon-reload this way. Only those answers are tried again (6 tries, 5 s apart); every other
+# failure stops the install like run. Nothing happened on a bus failure, so a retry is safe.
+SYSTEMD_BUSY_TRIES="${SYSTEMD_BUSY_TRIES:-6}"
+run_systemctl() {
+    local attempt output
+
+    for (( attempt = 1; ; attempt++ )); do
+        if output="$("$@" 2>&1)"; then
+            [[ -n "$output" ]] && printf '%s\n' "$output" >>"$LOG_FILE"
+            return 0
+        fi
+        [[ -n "$output" ]] && printf '%s\n' "$output" >>"$LOG_FILE"
+        if (( attempt >= SYSTEMD_BUSY_TRIES )) || ! systemd_was_busy "$output"; then
+            progress_stop 2>/dev/null || true
+            report_failure "This command failed. Its output is in the log." "\$ $*"
+            exit 1
+        fi
+        warn "systemd was busy for a moment (try ${attempt} of ${SYSTEMD_BUSY_TRIES}), trying again in 5s: $*"
+        sleep 5
+    done
+}
+
+# Is this systemctl output systemd being briefly unreachable, not a real failure? The panel retries
+# the same answers (config/server.php transient.patterns).
+systemd_was_busy() {
+    local text="${1,,}"
+
+    [[ "$text" == *"disconnected from message bus"* \
+        || "$text" == *"failed to connect to bus"* \
+        || "$text" == *"transport endpoint is not connected"* ]]
 }
 
 # run, for a download: up to 3 tries, RETRY_DELAY (10) then 2x that seconds apart. A host that
@@ -741,6 +780,7 @@ apt_install_retry() {
 on_exit() {
     progress_stop
     release_needrestart
+    resume_ubuntu_updates
     [[ -n "$RUN_DIR" ]] && rm -rf "$RUN_DIR"
     return 0
 }
@@ -5578,6 +5618,42 @@ protect_from_needrestart() {
     fi
 }
 
+# Ubuntu's own updates must not start while the install runs: an upgrade of systemd or of a library
+# it uses re-executes systemd, and every systemctl in that moment fails (see run_systemctl). On a new
+# server the update timers fire minutes after boot, right into the install. The timers are stopped,
+# not disabled, so a reboot or a killed install brings them back by itself; on_exit starts them
+# again, on failure too. An update already running is left alone (wait_for_apt_lock waits for it).
+# Persistent timers catch up on a missed run as soon as they start, so the updates still happen,
+# just after the install.
+UBUNTU_UPDATE_TIMERS_PAUSED=""
+pause_ubuntu_updates() {
+    local timer
+
+    for timer in apt-daily.timer apt-daily-upgrade.timer; do
+        systemctl is-active --quiet "$timer" 2>/dev/null || continue
+        if systemctl stop "$timer" >>"$LOG_FILE" 2>&1; then
+            UBUNTU_UPDATE_TIMERS_PAUSED+="${timer} "
+        else
+            warn "could not pause ${timer}; Ubuntu's updates may start during the install"
+        fi
+    done
+    [[ -n "$UBUNTU_UPDATE_TIMERS_PAUSED" ]] && ok "Ubuntu's automatic updates wait until the install is done"
+    return 0
+}
+
+# Safe to run twice and when nothing was paused.
+resume_ubuntu_updates() {
+    local timer
+
+    for timer in ${UBUNTU_UPDATE_TIMERS_PAUSED:-}; do
+        systemctl start "$timer" >>"${LOG_FILE:-/dev/null}" 2>&1 \
+            || { sleep 5; systemctl start "$timer" >>"${LOG_FILE:-/dev/null}" 2>&1; } \
+            || warn "could not start ${timer} again; run: sudo systemctl start ${timer}"
+    done
+    UBUNTU_UPDATE_TIMERS_PAUSED=""
+    return 0
+}
+
 # needrestart must never restart the queue worker itself: the worker drains its running job first
 # (up to 30 minutes), and a panel job installing packages waits for the lock Ubuntu's
 # unattended-upgrades holds while its needrestart hook waits for that restart, so each waits for
@@ -6360,6 +6436,7 @@ main() {
     # administrator who logs in can see how far it got.
     start_login_status
     protect_from_needrestart
+    pause_ubuntu_updates
     configure_swap
     # Before the packages: install_node() hands fnm's tree to this account, and install_packages may
     # run it early, while waiting for the package lock. Run before apt, useradd also never contends
