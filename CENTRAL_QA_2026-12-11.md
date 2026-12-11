@@ -20,7 +20,7 @@ Tick an item when it is fixed. 🟠 medium · 🟡 small · ⚪ cosmetic
 - [ ] **8. ⚪ Wallet form errors.** A wrong promo code's error stays visible next to the next form's error; "Minimum credit reminder" accepts `-5` and `abc` while typing and only complains on Save.
 - [ ] **9. ⚪ Billing profile: empty postal code** shows the format message ("Use 3–15 letters…") instead of "required".
 - [ ] **10. ⚪ "Connect a panel": sticky bar hides the error** at 1280×800 until you scroll.
-- [ ] **11. ⚪ Unknown addresses don't return "not found".** `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and similar return the 675 KB "Loading your workspace…" page with status 200 instead of 404.
+- [ ] **11. ⚪ Unknown addresses don't return "not found".** `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and similar return the 675 KB "Loading your workspace…" page with status 200 instead of 404. Cause (frontend, not nginx): `proxy.js` skips paths with a dot, so they reach `app/(app)/[...slug]/page.jsx`, which calls `notFound()`, but `loading.jsx` has already started streaming with status 200. Fix: add `public/robots.txt` and `public/favicon.ico`; for a real 404, decide unknown paths before the loading screen starts.
 - [ ] **12. ⚪ Translations and phone taps.** The example email placeholder isn't localised in Japanese, Russian and Hindi; the screen-reader label "Notifications alt+T" stays English; small text links are 16–19 px tall on a phone (about 24 px is easier to tap).
 
 ## Works well
