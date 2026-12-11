@@ -12,7 +12,6 @@ Tick an item when it is fixed. 🟠 medium · 🟡 small · ⚪ cosmetic
 - [ ] **2. 🟡 Storage "Save anyway" saves an account that failed its test.** Add a storage destination whose connection test fails → "Save anyway": it is saved and a "Cloud Storage Integrated" notification is sent, although it never passed a test.
 - [ ] **3. 🟡 Two-factor switch turns 2FA on instantly.** Account › Security: one click enables email-code 2FA with no setup step, while the text says "set up an authenticator app and backup codes". Change the behaviour or the text.
 - [ ] **4. ⚪ API token on an admin endpoint: wrong 403 wording.** An account API token is correctly blocked on admin endpoints, but the message says "The API token cannot change account settings" even for a read.
-- [ ] **5. ⚪ Admin users search by ID.** The placeholder says "Name, email or ID"; searching `#782` (how IDs are displayed) finds nothing, `782` works.
 
 ## Frontend · Krishna / Mukesh / Bhavik
 
@@ -32,4 +31,4 @@ Tick an item when it is fixed. 🟠 medium · 🟡 small · ⚪ cosmetic
 - An account can't open another organization's pages; protected pages need a login.
 - Organizations, invites and roles work; admin lists, search, filters and pagination work.
 
-_Not listed on purpose: Google/GitHub sign-in app names (set in the provider apps), Billing › Plans "coming soon" (not built yet), short 502s during frontend redeploys on the test server._
+_Not listed on purpose: admin user search by `#ID` (searches the database ID, as intended), Google/GitHub sign-in app names (set in the provider apps), Billing › Plans "coming soon" (not built yet), short 502s during frontend redeploys on the test server._
