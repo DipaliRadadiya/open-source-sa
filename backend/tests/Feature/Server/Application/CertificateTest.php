@@ -1815,3 +1815,56 @@ it('removes v7\'s chain file once a self-signed certificate replaced v7\'s', fun
     expect($certificate->fresh()->status)->toBe(CertificateStatus::Active)
         ->and(collect($runs)->contains(fn ($c) => $c === ['rm', '-f', '--', '/etc/ssl/certs/shop_ca_bundle.crt']))->toBeTrue();
 });
+
+/*
+| Support QA 2026-12-11: password protection forced the redirect while the SSL screen showed
+| Force HTTPS off. `force_https` stays the user's own switch; `https_forced` and
+| `https_forced_by` say what visitors really get and why, from the same rule as the vhost.
+*/
+
+it('says https is forced by password protection while the user\'s own switch stays off', function () {
+    activeCertificate($this->application);
+    $this->application->forceFill(['basic_auth_enabled' => true, 'basic_auth_username' => 'staff'])->save();
+
+    $this->actingAs($this->admin)->getJson("/api/applications/{$this->application->id}/certificate")
+        ->assertOk()
+        ->assertJsonPath('certificate.force_https', false)
+        ->assertJsonPath('certificate.https_forced', true)
+        ->assertJsonPath('certificate.https_forced_by', 'password_protection');
+
+    // The same rule as the vhost: forced in the API exactly when the config redirects.
+    expect(renderedCertVhost($this->application->fresh(), 'nginx'))->toContain('return 301 https://$host$request_uri;');
+});
+
+it('keeps the user\'s own Force HTTPS when password protection is turned off', function () {
+    activeCertificate($this->application);
+    $this->application->forceFill(['basic_auth_enabled' => true, 'basic_auth_username' => 'staff'])->save();
+
+    // Turned on while the password already forces it: saved as the user's own choice.
+    $this->actingAs($this->admin)->putJson("/api/applications/{$this->application->id}/certificate/force-https", ['force_https' => true])
+        ->assertOk()
+        ->assertJsonPath('certificate.force_https', true)
+        ->assertJsonPath('certificate.https_forced_by', 'force_https');
+
+    $this->application->forceFill(['basic_auth_enabled' => false])->save();
+
+    $this->actingAs($this->admin)->getJson("/api/applications/{$this->application->id}/certificate")
+        ->assertJsonPath('certificate.https_forced', true)
+        ->assertJsonPath('certificate.https_forced_by', 'force_https');
+});
+
+it('says nothing is forced with neither the switch nor a password', function () {
+    activeCertificate($this->application);
+
+    $this->actingAs($this->admin)->getJson("/api/applications/{$this->application->id}/certificate")
+        ->assertJsonPath('certificate.https_forced', false)
+        ->assertJsonPath('certificate.https_forced_by', null);
+
+    expect(renderedCertVhost($this->application->fresh(), 'nginx'))->not->toContain('return 301 https://$host$request_uri;');
+});
+
+it('forces nothing without a certificate the site can be served on', function () {
+    $this->application->forceFill(['basic_auth_enabled' => true, 'basic_auth_username' => 'staff'])->save();
+
+    expect($this->application->fresh()->httpsForcedBy())->toBeNull();
+});

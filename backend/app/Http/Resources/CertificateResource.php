@@ -28,7 +28,12 @@ class CertificateResource extends JsonResource
             // one name cannot be validated.
             'stale_domains' => $this->staleDomains(),
 
+            // The user's own switch. Password protection forces https too, whatever this says:
+            // `https_forced` is what visitors get, `https_forced_by` why ('force_https' or
+            // 'password_protection'), so the screen can say why http redirects with the switch off.
             'force_https' => $this->force_https,
+            'https_forced' => ($forcedBy = $this->forcedBy()) !== null,
+            'https_forced_by' => $forcedBy,
 
             // False: served, but browsers warn (self-signed, or an upload no public authority
             // signed). Null: not known (an upload made before this was checked).
@@ -64,6 +69,14 @@ class CertificateResource extends JsonResource
             'message' => $this->message(),
             'reference' => $this->when($this->status === CertificateStatus::Failed, $this->reference),
         ];
+    }
+
+    /** Asked of the application, about this certificate (not a copy loaded before a save). */
+    private function forcedBy(): ?string
+    {
+        $application = $this->resource->application;
+
+        return $application?->setRelation('certificate', $this->resource)->httpsForcedBy();
     }
 
     /**

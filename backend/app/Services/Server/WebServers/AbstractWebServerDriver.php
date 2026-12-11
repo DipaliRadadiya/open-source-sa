@@ -628,8 +628,7 @@ abstract class AbstractWebServerDriver implements WebServerDriver
             // site password and took it in clear. Nothing to redirect to without a certificate, so
             // an http-only site keeps working, and the API says it is unencrypted
             // (`basic_auth_unencrypted`).
-            'forceHttps' => $forceHttps = $application->scheme() === 'https'
-                && ($application->certificate?->force_https || $application->basic_auth_enabled),
+            'forceHttps' => $forceHttps = $application->httpsForcedBy() !== null,
             // Names the certificate does not cover, while HTTPS is forced: https://<that name>
             // would land the visitor on a certificate error, so they go to the primary instead
             // (always covered when forcing). Every covered name keeps its own host, as on v7.

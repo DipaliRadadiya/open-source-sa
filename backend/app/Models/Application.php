@@ -516,6 +516,29 @@ class Application extends Model
     }
 
     /**
+     * Why plain http is sent to https, or null when it is not: the user's own Force HTTPS, or
+     * password protection, which forces it too so the password never travels in clear
+     * (junior re-test #9). Nothing is forced without a certificate to send visitors to.
+     *
+     * One answer for the vhost and the API, so the screen cannot say "off" while the server
+     * redirects.
+     *
+     * @return 'force_https'|'password_protection'|null
+     */
+    public function httpsForcedBy(): ?string
+    {
+        if ($this->scheme() !== 'https') {
+            return null;
+        }
+
+        return match (true) {
+            (bool) $this->certificate?->force_https => 'force_https',
+            (bool) $this->basic_auth_enabled => 'password_protection',
+            default => null,
+        };
+    }
+
+    /**
      * The scheme this site can actually be reached on right now.
      *
      * `https` is a claim that the site can complete TLS with a certificate covering its primary

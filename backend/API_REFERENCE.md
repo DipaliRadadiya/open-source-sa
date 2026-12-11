@@ -1628,6 +1628,8 @@ The transition is atomic from the caller's point of view. If URL synchronization
   "missing_domains": [],
   "stale_domains": [],
   "force_https": true,
+  "https_forced": true,
+  "https_forced_by": "force_https",
   "auto_renew": true, "renewable": true, "trusted": true,
   "issued_at": "25-07-2026 14:31:00", "issued_at_human": "2 weeks ago",
   "expires_at": "01-09-2026 00:00:00", "expires_at_human": "in 3 weeks",
@@ -3052,7 +3054,7 @@ To disable: `{"enabled": false}`
 
 Enabling it on such a site is a **`422`** on `enabled`, not a silent success. Disable the control when `basic_auth_supported` is false; those types mandate their own credentials at install time, so nothing is left unprotected.
 
-**Password protection forces HTTPS when the site has a certificate (2026-10-05, junior re-test #9).** Plain http is redirected to https *before* the password prompt, on nginx, Apache and OpenLiteSpeed, whatever `certificate.force_https` says, so the password never travels in clear. `force_https` keeps showing the user's own setting; turning it off while password protection is on changes nothing until protection is off too. A site **without** a certificate keeps working over http, and `basic_auth_unencrypted: true` says the password is sent unencrypted: show a warning such as "This site has no SSL certificate, so the password is sent unencrypted. Add a certificate to protect it."
+**Password protection forces HTTPS when the site has a certificate (2026-10-05, junior re-test #9).** Plain http is redirected to https *before* the password prompt, on nginx, Apache and OpenLiteSpeed, whatever `certificate.force_https` says, so the password never travels in clear. `force_https` keeps showing the user's own setting; turning it off while password protection is on changes nothing until protection is off too. **`https_forced`** (2026-12-11) says whether plain http really is sent to https, and **`https_forced_by`** why: `"force_https"` (the user's switch), `"password_protection"` (only the password forces it), or `null`. Show the switch as `force_https` and, when `https_forced_by` is `"password_protection"`, a note such as "HTTPS is forced anyway while Password Protection is on, so the password stays safe." The switch stays usable: turning it on saves the user's choice, which keeps HTTPS forced after protection is turned off. A site **without** a certificate keeps working over http, and `basic_auth_unencrypted: true` says the password is sent unencrypted: show a warning such as "This site has no SSL certificate, so the password is sent unencrypted. Add a certificate to protect it."
 
 ---
 
