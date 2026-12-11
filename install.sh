@@ -297,7 +297,7 @@ run() {
 
 # systemd answers nothing for a moment while it re-executes itself, which Ubuntu's updates do after
 # upgrading systemd or a library it uses: `systemctl` then fails with "disconnected from message
-# bus" or "failed to connect to bus" although nothing is wrong. A fresh install via Central stopped
+# bus", "connection reset by peer" and the like although nothing is wrong. A fresh install via Central stopped
 # at a daemon-reload this way. Only those answers are tried again (6 tries, 5 s apart); every other
 # failure stops the install like run. Nothing happened on a bus failure, so a retry is safe.
 SYSTEMD_BUSY_TRIES="${SYSTEMD_BUSY_TRIES:-6}"
@@ -320,14 +320,18 @@ run_systemctl() {
     done
 }
 
-# Is this systemctl output systemd being briefly unreachable, not a real failure? The panel retries
-# the same answers (config/server.php transient.patterns).
+# Is this systemctl output systemd being briefly unreachable, not a real failure? All five were seen
+# racing systemctl against a real daemon-reexec on Ubuntu 24.04. Only ever asked about systemctl's
+# own output: "connection reset by peer" from curl or git means something else. The panel retries
+# the same answers (config/server.php transient.patterns and transient.systemctl_patterns).
 systemd_was_busy() {
     local text="${1,,}"
 
     [[ "$text" == *"disconnected from message bus"* \
         || "$text" == *"failed to connect to bus"* \
-        || "$text" == *"transport endpoint is not connected"* ]]
+        || "$text" == *"transport endpoint is not connected"* \
+        || "$text" == *"connection reset by peer"* \
+        || "$text" == *"d-bus connection terminated"* ]]
 }
 
 # run, for a download: up to 3 tries, RETRY_DELAY (10) then 2x that seconds apart. A host that

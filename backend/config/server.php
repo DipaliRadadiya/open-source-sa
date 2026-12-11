@@ -510,6 +510,14 @@ return [
             'failed to connect to bus',
             'transport endpoint is not connected',
         ],
+
+        // Retried only when the command is systemctl: from curl, git or ssh these mean a connection
+        // dropped part way, which may have half-done something. From systemctl they are the same
+        // re-exec moment as above (both seen racing a real daemon-reexec).
+        'systemctl_patterns' => [
+            'connection reset by peer',
+            'd-bus connection terminated',
+        ],
     ],
 
     /*

@@ -331,7 +331,25 @@ it('retries systemctl while systemd is briefly unreachable', function (string $s
     'reply lost' => 'Failed to restart nginx.service: Message recipient disconnected from message bus without replying',
     'no bus' => 'Failed to connect to bus: No such file or directory',
     'not connected' => 'Failed to reload daemon: Transport endpoint is not connected',
+    'reset' => 'Failed to restart nginx.service: Connection reset by peer',
+    'terminated' => "Warning! D-Bus connection terminated.\nFailed to wait for response: Connection reset by peer",
 ]);
+
+it('does not retry a dropped connection from anything but systemctl', function () {
+    $attempt = 0;
+
+    Process::fake(function () use (&$attempt) {
+        $attempt++;
+
+        return Process::result(errorOutput: 'fatal: the remote end hung up unexpectedly: Connection reset by peer', exitCode: 128);
+    });
+
+    $result = $this->ops->run(['git', 'push', 'origin', 'main']);
+
+    expect($result->failed())->toBeTrue()
+        ->and($result->busy)->toBeFalse()
+        ->and($attempt)->toBe(1);
+});
 
 it('does not retry a systemctl failure systemd answered', function () {
     $attempt = 0;

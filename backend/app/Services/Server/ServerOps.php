@@ -59,6 +59,8 @@ class ServerOps
      */
     public function run(array $command, array $context = [], int $timeout = 60, mixed $input = null, ?string $cwd = null, array $env = [], ?callable $onOutput = null, array $expectedExitCodes = [], ?int $retryAttempts = null, ?int $retryDelayMs = null, ?callable $onRetry = null): ServerOpsResult
     {
+        // Asked of the command as the caller wrote it, before elevation adds sudo.
+        $systemctl = basename((string) ($command[0] ?? '')) === 'systemctl';
         $command = $this->elevate($command, $env);
 
         $reference = (string) Str::uuid();
@@ -127,7 +129,7 @@ class ServerOps
                 $stderr = 'could not start the process: '.$e->getMessage();
             }
 
-            if ($ok || $attempts >= $maxAttempts || ! $this->isTransient($stderr)) {
+            if ($ok || $attempts >= $maxAttempts || ! $this->isTransient($stderr, $systemctl)) {
                 break;
             }
 
@@ -182,7 +184,7 @@ class ServerOps
             $ok,
             $reference,
             $result,
-            busy: ! $ok && $this->isTransient($stderr),
+            busy: ! $ok && $this->isTransient($stderr, $systemctl),
             // Set only after every retry is spent: the same message means "wait" while someone holds
             // the lock and "this is broken" once nobody does.
             staleLock: ! $ok && $this->isStaleLock($stderr),
@@ -449,15 +451,19 @@ class ServerOps
      * tools and apt take their lock first). A failure that might have half-completed must never be
      * retried.
      */
-    private function isTransient(string $stderr): bool
+    private function isTransient(string $stderr, bool $systemctl = false): bool
     {
         if ($stderr === '') {
             return false;
         }
 
         $haystack = strtolower($stderr);
+        $patterns = array_merge(
+            (array) config('server.transient.patterns', []),
+            $systemctl ? (array) config('server.transient.systemctl_patterns', []) : [],
+        );
 
-        foreach ((array) config('server.transient.patterns', []) as $pattern) {
+        foreach ($patterns as $pattern) {
             if (str_contains($haystack, strtolower((string) $pattern))) {
                 return true;
             }

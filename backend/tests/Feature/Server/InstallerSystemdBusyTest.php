@@ -56,6 +56,9 @@ describe('systemctl while systemd is busy', function () {
         'reply lost' => 'Failed to reload daemon: Message recipient disconnected from message bus without replying',
         'no bus' => 'Failed to connect to bus: No such file or directory',
         'not connected' => 'Failed to reload daemon: Transport endpoint is not connected',
+        // Both seen racing systemctl against a real daemon-reexec on Ubuntu 24.04.
+        'reset' => 'Failed to restart cron.service: Connection reset by peer',
+        'terminated' => "Warning! D-Bus connection terminated.\nFailed to wait for response: Connection reset by peer",
     ]);
 
     it('stops the install on any other systemctl failure, without retrying', function () {
