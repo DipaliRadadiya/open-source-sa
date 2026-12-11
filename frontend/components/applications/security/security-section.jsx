@@ -232,13 +232,6 @@ export function SecuritySection({ appId, application, domain, canManage }) {
               <Collapsible open={enabled}>
                 <CollapsibleContent className="-mx-1 -mb-1 overflow-hidden px-1 pb-1 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
                   <div className="space-y-4 border-t pt-5">
-                    <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-                      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-                      <p>{t("warning")}</p>
-                    </div>
-  
-                    <p className="text-sm text-muted-foreground">{t("credentialsNote", { brand })}</p>
-  
                     <div className="grid gap-4 sm:grid-cols-2">
                       <FormField
                         control={form.control}
@@ -299,6 +292,21 @@ export function SecuritySection({ appId, application, domain, canManage }) {
                       />
                     </div>
   
+                    <Note title={t("goodToKnow")}>
+                      <ul className="space-y-1">
+                        {[
+                          t("credentialsNote", { brand }),
+                          t("warning"),
+                          ...(serverProtected && application.basic_auth_unencrypted === false ? [t("httpsRedirect")] : []),
+                        ].map((line) => (
+                          <li key={line} className="flex gap-2">
+                            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground/60" />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </Note>
+
                     {justSaved ? (
                       <div className="space-y-2 rounded-lg border bg-muted/40 p-3">
                         <p className="text-xs font-medium text-muted-foreground">{t("savedCredentials")}</p>

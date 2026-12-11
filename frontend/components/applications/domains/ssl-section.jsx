@@ -360,7 +360,7 @@ export function SslSection({
                   {t("ssl.forceHttps")}
                 </span>
                 <span className="mt-0.5 block max-w-prose text-xs leading-relaxed font-normal text-muted-foreground">
-                  {t("ssl.forceHttpsHint")}
+                  {cert.https_forced_by === "password_protection" ? t("ssl.forcedByPassword") : t("ssl.forceHttpsHint")}
                 </span>
               </Label>
               <PendingSwitch

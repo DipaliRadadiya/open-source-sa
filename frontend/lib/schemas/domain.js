@@ -30,7 +30,10 @@ export const certificateSchema = z.object({
   missing_domains: z.array(z.string()).default([]),
   // certbot fails the whole renewal if one of these names can't be validated.
   stale_domains: z.array(z.string()).default([]),
+  // The user's own switch. Password protection forces https too: `https_forced_by` says which one does.
   force_https: z.boolean().default(false),
+  https_forced: z.boolean().nullish(),
+  https_forced_by: z.string().nullish(),
   auto_renew: z.boolean().default(false),
   renewable: z.boolean().default(false),
   // false: browsers warn visitors (self-signed). null: not known, shown as trusted.
