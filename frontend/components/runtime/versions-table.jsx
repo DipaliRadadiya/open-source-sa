@@ -32,7 +32,7 @@ export function VersionsCard({ namespace, columns, gridClass, action, footnote, 
           aria-hidden
           data-slot="table-head"
           className={cn(
-            "hidden h-11 items-center border-y bg-muted/40 px-4 text-muted-foreground",
+            "hidden h-11 items-center border-b bg-muted/40 px-4 text-muted-foreground",
             SUBGRID,
           )}
         >
@@ -43,7 +43,7 @@ export function VersionsCard({ namespace, columns, gridClass, action, footnote, 
           ))}
         </div>
 
-        <ul aria-label={t("versions.pickerLabel")} className={cn("divide-y border-t @3xl/versions:border-t-0", SUBGRID)}>
+        <ul aria-label={t("versions.pickerLabel")} className={cn("divide-y", SUBGRID)}>
           {children}
         </ul>
       </div>

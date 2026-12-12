@@ -91,7 +91,9 @@
      * only separates the surfaces.
      */
     --card: oklch(1 0 0);
-    --card-head: oklch(0.975 0.003 135);
+    /* A hint lighter than the page (0.975), or card headers merge into it. Darker
+       greys read as too heavy (Krishna, 12 Dec). */
+    --card-head: oklch(0.988 0.002 135);
     --card-foreground: oklch(0.2 0.006 135);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.22 0.008 135);
