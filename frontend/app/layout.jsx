@@ -3,10 +3,12 @@ import { getLocale, getMessages } from "next-intl/server";
 import { IntlProvider } from "@/components/intl-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BrandingProvider } from "@/components/branding-provider";
+import { BrandingWatcher } from "@/components/branding-watcher";
 import { Toaster } from "@/components/ui/sonner";
 import { NavigationProgress } from "@/components/sections/navigation-progress";
 import { getBranding } from "@/lib/branding/get-branding";
 import { DEFAULT_BRANDING } from "@/lib/branding/merge-branding";
+import { brandingStamp } from "@/lib/branding/stamp";
 import { generatePalette } from "@/lib/theme/generate-palette";
 import { buildThemeStyles } from "@/lib/theme/apply-theme";
 import "./globals.css";
@@ -58,6 +60,7 @@ export default async function RootLayout({ children }) {
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
             <BrandingProvider branding={branding}>
               {children}
+              <BrandingWatcher stamp={brandingStamp(branding)} />
               <NavigationProgress />
               <Toaster />
             </BrandingProvider>
