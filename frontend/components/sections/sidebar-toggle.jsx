@@ -17,7 +17,7 @@ export function SidebarToggle() {
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="mr-2 inline-flex">
-          <SidebarTrigger className="border bg-background shadow-xs hover:bg-accent" />
+          <SidebarTrigger className="border bg-card shadow-xs hover:bg-accent" />
         </span>
       </TooltipTrigger>
       <TooltipContent side="right">

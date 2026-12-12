@@ -59,10 +59,12 @@ test("nothing cut: server name, CPU model and the services link", () => {
   const card = read("components/sections/sidebar-server-card.jsx");
   assert.match(card, /<HoverHint content=\{identity\.hostname\} side="right">\s*<Link/);
   assert.match(card, /block truncate font-mono text-sm font-semibold">\{identity\.hostname\}/);
-  // The whole name is the breadcrumb's root (Krishna, 5 Nov), in normal case, with a hover hint.
+  // The whole name is the breadcrumb's root (Krishna, 5 Nov), with a hover hint. The whole
+  // breadcrumb is normal case at 14px since 12 Dec, so the name needs no override of its own.
   const crumbs = read("components/sections/app-breadcrumb.jsx");
   assert.match(crumbs, /label: identity\?\.hostname \?\? t\("breadcrumbServer"\)/);
-  assert.match(crumbs, /const HOSTNAME = "max-w-48 normal-case tracking-normal sm:max-w-64";/);
+  assert.match(crumbs, /const HOSTNAME = "max-w-48 sm:max-w-64";/);
+  assert.match(read("app/globals.css"), /\[data-slot="breadcrumb-list"\] \{ font-size: 14px; font-weight: 500; \}/);
   assert.match(crumbs, /<HoverHint content=\{item\.hostname \? item\.label : null\}>/);
   assert.doesNotMatch(read("components/dashboard/dashboard-hero.jsx"), /facts\?\.hostname/);
   const info = read("components/dashboard/server-info-card.jsx");

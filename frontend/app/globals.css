@@ -449,16 +449,17 @@
  * beat the utility classes on shared slots, so the whole look lives in this one
  * block and the branch can be judged, or dropped, without touching components.
  */
-/* Small uppercase mono labels: table headings and the breadcrumb. Sidebar groups left this
-   rule on 5 Nov (user feedback: hard to scan); they keep the sidebar's own 13px sans. */
-[data-slot="table-head"],
-[data-slot="breadcrumb-list"] {
+/* Small uppercase mono labels: table headings. Sidebar groups left this rule on 5 Nov
+   (user feedback: hard to scan); they keep the sidebar's own 13px sans. The breadcrumb left
+   it on 12 Dec (Krishna): no capitals, and the server name read too small at 12px mono. */
+[data-slot="table-head"] {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+[data-slot="breadcrumb-list"] { font-size: 14px; font-weight: 500; }
 [data-slot="breadcrumb-page"] { color: var(--foreground); }
 /* Chips, not pills: square-ish, mono, uppercase, with a hairline in the state colour. */
 [data-slot="badge"] {

@@ -19,7 +19,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-const HOSTNAME = "max-w-48 normal-case tracking-normal sm:max-w-64";
+const HOSTNAME = "max-w-48 sm:max-w-64";
 
 export function AppBreadcrumb({ items }) {
   const pathname = usePathname();

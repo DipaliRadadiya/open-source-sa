@@ -14,7 +14,7 @@ test("table headers are 44px tall and typed the same everywhere", () => {
     assert.match(read(file), /aria-hidden\s+data-slot="table-head"/, file);
   }
   const css = read("app/globals.css");
-  assert.match(css, /\[data-slot="table-head"\],[\s\S]{0,240}font-size: 12px;[\s\S]{0,60}text-transform: uppercase;/);
+  assert.match(css, /\[data-slot="table-head"\] \{[\s\S]{0,240}font-size: 12px;[\s\S]{0,60}text-transform: uppercase;/);
   const db = read("components/databases/database-tables.jsx");
   assert.match(db, /text-left text-sm text-muted-foreground/);
   assert.match(db, /"h-11 px-3 font-medium sm:px-5"/);
