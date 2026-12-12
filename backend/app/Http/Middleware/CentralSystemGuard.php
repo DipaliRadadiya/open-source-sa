@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Exceptions\Server\CentralTokenException;
 use App\Services\Central\CentralBranding;
 use App\Services\Central\CentralUser;
+use App\Services\Central\FrontendBrandingCache;
 use App\Services\Server\CentralTokenManager;
 use Closure;
 use Illuminate\Http\Request;
@@ -67,7 +68,10 @@ class CentralSystemGuard
         }
 
         try {
-            app(CentralBranding::class)->refreshIfChanged($version);
+            // New branding stored: the interface drops its copy, so the next page shows it.
+            if (app(CentralBranding::class)->refreshIfChanged($version)) {
+                app(FrontendBrandingCache::class)->forget();
+            }
         } catch (Throwable $e) {
             Log::warning('central branding refresh failed', ['detail' => $e->getMessage()]);
         }

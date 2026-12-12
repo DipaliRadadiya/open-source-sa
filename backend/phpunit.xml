@@ -66,6 +66,8 @@
              server "renews anything" (certificates:refresh-expiry). -->
         <env name="SV_LETSENCRYPT_RENEWAL_DIR" value="/nonexistent/panel-test-letsencrypt-renewal"/>
         <env name="PANEL_UPDATE_LAUNCH" value="false"/>
+        <!-- Never the real /etc: panel:frontend-unit writes the interface's secret file there. -->
+        <env name="PANEL_FRONTEND_ENV_DIR" value="/nonexistent/panel-tests"/>
         <!-- Creating a Docker site reads its image from the registry, which is
              ON in production (DS-03). Off here so no create test reaches a real
              registry; DockerCreateDefaultsTest turns it back on with the

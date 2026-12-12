@@ -63,6 +63,8 @@ return [
     'slug' => env('PANEL_SLUG', 'panel'),
     // Prefix for the files panel:update-restarts writes: '' on a server, a temporary directory in tests.
     'update_restarts_root' => '',
+    // Where the interface's secret file lives (FrontendUnit::envFilePath); a temporary directory in tests.
+    'frontend_env_dir' => env('PANEL_FRONTEND_ENV_DIR', '/etc'),
     'nginx_snippet_dir' => env('PANEL_NGINX_SNIPPET_DIR', '/etc/nginx/snippets'),
     'nginx_sites_dir' => env('PANEL_NGINX_SITES_DIR', '/etc/nginx/sites-available'),
 
