@@ -8,10 +8,10 @@ Tick an item when it is fixed. 🟠 medium · 🟡 small · ⚪ cosmetic
 
 ## Backend · Jayshree / Vishal
 
-- [ ] **1. 🟠 Admin › Servers takes 16–26 seconds to load.** Every other admin page loads in 1–2 s; the time is spent on the server while building the page.
-- [ ] **2. 🟡 Storage "Save anyway" saves an account that failed its test.** Add a storage destination whose connection test fails → "Save anyway": it is saved and a "Cloud Storage Integrated" notification is sent, although it never passed a test.
-- [ ] **3. 🟡 Two-factor switch turns 2FA on instantly.** Account › Security: one click enables email-code 2FA with no setup step, while the text says "set up an authenticator app and backup codes". Change the behaviour or the text.
-- [ ] **4. ⚪ API token on an admin endpoint: wrong 403 wording.** An account API token is correctly blocked on admin endpoints, but the message says "The API token cannot change account settings" even for a read.
+- [x] **1. 🟠 Admin › Servers takes 16–26 seconds to load.** Every other admin page loads in 1–2 s; the time is spent on the server while building the page. _Checked 12 Dec: `GET /api/v1/admin/servers` answers in 0.45 s._
+- [x] **2. 🟡 Storage "Save anyway" saves an account that failed its test.** Add a storage destination whose connection test fails → "Save anyway": it is saved and a "Cloud Storage Integrated" notification is sent, although it never passed a test. _Fixed 11 Dec (`c6522f63`): the test always runs before saving; a failed test saves nothing (422 `storage_test_failed`)._
+- [ ] **3. 🟡 Two-factor switch turns 2FA on instantly.** Account › Security: one click enables email-code 2FA with no setup step, while the text says "set up an authenticator app and backup codes". Change the behaviour or the text. _Checked 12 Dec: not changed yet; one click still turns on email 2FA, and the text under it is the same._
+- [ ] **4. ⚪ API token on an admin endpoint: wrong 403 wording.** An account API token is correctly blocked on admin endpoints, but the message says "The API token cannot change account settings" even for a read. _Checked 12 Dec: not changed yet; same message (`errors/account.api_token_not_allowed`, used by `AdminAccess`)._
 
 ## Frontend · Krishna / Mukesh / Bhavik
 
