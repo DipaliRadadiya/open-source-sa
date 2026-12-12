@@ -124,8 +124,8 @@ describe('from Central', function () {
 /*
  * A branding change in Central reaches the panel with Central's next call, not after the hour:
  * Central sends `X-Central-Branding-Version` (the time its branding was saved) with the calls it
- * already makes, and the panel fetches again when it differs. With the panel's central token the
- * branding is asked of `GET /api/v1/oss/branding` (this server's owner's white label).
+ * already makes, and the panel fetches its site settings again when it differs. Central answers
+ * site-settings with this server's branding (found by the caller's IP), so no other call exists.
  */
 describe('version sent by Central', function () {
     beforeEach(function () {
@@ -137,7 +137,7 @@ describe('version sent by Central', function () {
     /** Central's branding for this server, version by version. */
     function centralBrands(array ...$answers): void
     {
-        Http::fake(['central.test/api/v1/oss/branding' => Http::sequence(array_map(
+        Http::fake(['central.test/api/v1/site-settings' => Http::sequence(array_map(
             fn (array $settings) => Http::response(['data' => $settings]),
             $answers,
         ))]);
@@ -167,8 +167,10 @@ describe('version sent by Central', function () {
 
         expect(shownName())->toBe('Acme Renamed');
         Http::assertSentCount(2);
-        Http::assertSent(fn ($r) => $r->url() === 'https://central.test/api/v1/oss/branding'
-            && $r->hasHeader('Authorization', 'Bearer '.test()->token));
+        // The public site settings, without the central token: Central picks the branding by IP.
+        Http::assertSent(fn ($r) => $r->url() === 'https://central.test/api/v1/site-settings'
+            && ! $r->hasHeader('Authorization'));
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/api/v1/oss/'));
     });
 
     it('asks Central nothing while the version stays the same', function () {
@@ -201,7 +203,7 @@ describe('version sent by Central', function () {
     });
 
     it('keeps the branding it has when Central does not answer', function () {
-        Http::fake(['central.test/api/v1/oss/branding' => Http::sequence()
+        Http::fake(['central.test/api/v1/site-settings' => Http::sequence()
             ->push(['data' => ['name' => 'Acme']])
             ->push('down', 503)]);
 
@@ -226,15 +228,6 @@ describe('version sent by Central', function () {
         'too long' => [fn () => ['Authorization' => 'Bearer '.test()->token, 'X-Central-Branding-Version' => str_repeat('a', 65)]],
         'spaces' => [fn () => ['Authorization' => 'Bearer '.test()->token, 'X-Central-Branding-Version' => 'v 9']],
     ]);
-
-    it('uses the public site settings when Central has no branding for this server yet', function () {
-        Http::fake([
-            'central.test/api/v1/oss/branding' => Http::response(['message' => 'Not Found'], 404),
-            'central.test/api/v1/site-settings' => Http::response(['data' => ['name' => 'ServerAvatar Public']]),
-        ]);
-
-        expect(shownName())->toBe('ServerAvatar Public');
-    });
 
     it('does not slow Central\'s call down when the refresh fails', function () {
         Http::fake(fn () => throw new RuntimeException('boom'));

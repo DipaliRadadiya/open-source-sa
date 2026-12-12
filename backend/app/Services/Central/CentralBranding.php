@@ -2,8 +2,6 @@
 
 namespace App\Services\Central;
 
-use App\Services\Server\CentralTokenManager;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -24,9 +22,8 @@ use Throwable;
  * A change in Central reaches the panel sooner than the hour: Central sends the version of the
  * branding that applies to this server (`X-Central-Branding-Version`) with the calls it already
  * makes, and {@see refreshIfChanged()} fetches again when it differs from the one stored here.
- * With the panel's central token, the branding is asked of `GET {central}/api/v1/oss/branding`
- * (this server's owner's white label); a Central without that endpoint answers 404 and the
- * public site settings are used, as before.
+ * Central answers site-settings with the branding of the server calling it: it finds the server
+ * by the caller's IP and returns its owner's white label, or Central's own branding.
  */
 class CentralBranding
 {
@@ -34,8 +31,6 @@ class CentralBranding
 
     /** At most one refresh a minute, however many Central calls carry a new version. */
     private const REFRESH_LOCK = 'central.branding.refresh';
-
-    public function __construct(private CentralTokenManager $tokens) {}
 
     /**
      * Central's values, mapped to the panel's branding keys, or null when there
@@ -107,8 +102,7 @@ class CentralBranding
     private function ask(string $url): ?array
     {
         try {
-            $response = $this->askForThisServer($url)
-                ?? Http::acceptJson()->timeout(5)->connectTimeout(3)->get($url.'/api/v1/site-settings');
+            $response = Http::acceptJson()->timeout(5)->connectTimeout(3)->get($url.'/api/v1/site-settings');
         } catch (Throwable $e) {
             Log::warning('central branding unreachable', ['detail' => $e->getMessage()]);
 
@@ -137,24 +131,6 @@ class CentralBranding
             ]) ?: null,
             'display_message' => $this->text($settings['display_message'] ?? null, 500),
         ], fn ($value) => $value !== null);
-    }
-
-    /**
-     * This server's branding (its owner's white label), asked with the panel's central token; null
-     * when the panel has no token or Central does not offer it (404/405: an older Central), so the
-     * public site settings are asked instead. Any other answer stands, failure included.
-     */
-    private function askForThisServer(string $url): ?Response
-    {
-        $token = $this->tokens->current();
-
-        if ($token === null) {
-            return null;
-        }
-
-        $response = Http::acceptJson()->withToken($token)->timeout(5)->connectTimeout(3)->get($url.'/api/v1/oss/branding');
-
-        return in_array($response->status(), [404, 405], true) ? null : $response;
     }
 
     private function text(mixed $value, int $max): ?string
