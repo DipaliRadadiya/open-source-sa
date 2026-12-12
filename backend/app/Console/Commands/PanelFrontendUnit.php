@@ -51,7 +51,7 @@ class PanelFrontendUnit extends Command
         }
 
         if ($this->option('dry-run')) {
-            $this->line("{$path} would be updated (loopback only, no new privileges).");
+            $this->line("{$path} would be updated (loopback only, no new privileges, branding secret file).");
 
             return self::SUCCESS;
         }
@@ -73,7 +73,7 @@ class PanelFrontendUnit extends Command
             $this->warn('systemctl daemon-reload failed: '.trim($reload->errorOutput()));
         }
 
-        $this->info("{$path} now listens on 127.0.0.1 without sudo (applies at the next restart of the interface).");
+        $this->info("{$path} is updated: loopback only, no new privileges, branding secret file (applies at the next restart of the interface).");
 
         return self::SUCCESS;
     }
