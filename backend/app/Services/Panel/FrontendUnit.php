@@ -13,6 +13,11 @@ namespace App\Services\Panel;
  *
  * Strict asset copy: a trailing `|| true` covered the whole `&&` chain, so a failed copy of
  * `.next/static` started an interface with no CSS or JS. Only the optional `public/` may be skipped.
+ *
+ * `EnvironmentFile=-/etc/{slug}-frontend.env`: the secret the backend sends when it tells the
+ * interface to drop its copy of the branding (`POST /api/internal/branding-revalidate`). Kept out
+ * of the unit, which every account can read: the file is root:{panel} 0640, so the backend reads
+ * it and site users do not. The `-` lets the interface start without it (no instant refresh then).
  */
 class FrontendUnit
 {
@@ -25,6 +30,12 @@ class FrontendUnit
     /** The line install.sh wrote before the strict copy, the only one replaced. */
     public const LEGACY_ASSET_COPY = "ExecStartPre=/bin/sh -c 'mkdir -p .next/standalone/.next && rm -rf .next/standalone/.next/static .next/standalone/public && cp -a .next/static .next/standalone/.next/static && cp -a public .next/standalone/public 2>/dev/null || true'";
 
+    /** The variable the interface reads the secret from; the frontend names it. */
+    public const SECRET_VARIABLE = 'BRANDING_REVALIDATE_SECRET';
+
+    /** Next's own default when a unit sets no PORT, and install.sh's FRONTEND_PORT. */
+    public const DEFAULT_PORT = 3100;
+
     public function service(): string
     {
         return (string) config('panel_update.services.frontend', 'panel-frontend.service');
@@ -35,15 +46,54 @@ class FrontendUnit
         return rtrim((string) config('server.applications.systemd_dir', '/etc/systemd/system'), '/').'/'.$this->service();
     }
 
+    /** `/etc/panel-frontend.env` for `panel-frontend.service`; install.sh writes the same path. */
+    public function envFilePath(): string
+    {
+        return rtrim((string) config('panel_update.frontend_env_dir', '/etc'), '/').'/'.basename($this->service(), '.service').'.env';
+    }
+
+    public static function envFileLine(string $path): string
+    {
+        return 'EnvironmentFile=-'.$path;
+    }
+
+    /**
+     * The secret in an env file's contents, or null when it has none of at least 32 characters.
+     * The last assignment, as systemd reads the file: the backend must send what the interface got.
+     */
+    public static function secretFrom(string $contents): ?string
+    {
+        if (preg_match_all('/^'.self::SECRET_VARIABLE.'=(.*)$/m', $contents, $m) < 1) {
+            return null;
+        }
+
+        $last = rtrim((string) end($m[1]), " \t\r");
+
+        return preg_match('/\A[A-Za-z0-9]{32,128}\z/', $last) === 1 ? $last : null;
+    }
+
+    /** The port the unit gives the interface. */
+    public static function portFrom(string $unit): int
+    {
+        return preg_match('/^\s*Environment=["\']?PORT=(\d{1,5})\b/m', $unit, $m) === 1 && (int) $m[1] > 0 && (int) $m[1] < 65536
+            ? (int) $m[1]
+            : self::DEFAULT_PORT;
+    }
+
     /**
      * The unit with every line it is missing, or null when there is nothing
-     * to do.
+     * to do. $envFile: add the secret file too (panel:frontend-unit passes it).
      */
-    public static function desired(string $unit): ?string
+    public static function desired(string $unit, ?string $envFile = null): ?string
     {
         $changed = false;
+        $steps = [self::withLoopback(...), self::withNoNewPrivileges(...), self::withStrictAssetCopy(...)];
 
-        foreach ([self::withLoopback(...), self::withNoNewPrivileges(...), self::withStrictAssetCopy(...)] as $apply) {
+        if ($envFile !== null) {
+            $steps[] = fn (string $unit) => self::withEnvFile($unit, $envFile);
+        }
+
+        foreach ($steps as $apply) {
             $next = $apply($unit);
 
             if ($next !== null) {
@@ -92,6 +142,28 @@ class FrontendUnit
         $rest = substr($unit, $end);
 
         return $body."\n".self::NO_NEW_PRIVILEGES."\n".($rest === '' ? '' : "\n".$rest);
+    }
+
+    /**
+     * The unit with `EnvironmentFile=-{path}` added after the PORT (and loopback) line, or null
+     * when there is nothing to do: the unit already reads that file, or has no PORT line.
+     */
+    public static function withEnvFile(string $unit, string $path): ?string
+    {
+        if (preg_match('/^\s*EnvironmentFile=-?'.preg_quote($path, '/').'\s*$/m', $unit) === 1) {
+            return null;
+        }
+
+        $anchor = preg_match('/^'.preg_quote(self::LISTEN, '/').'$/m', $unit, $line, PREG_OFFSET_CAPTURE) === 1
+            || preg_match('/^\s*Environment=["\']?PORT=.*$/m', $unit, $line, PREG_OFFSET_CAPTURE) === 1;
+
+        if (! $anchor) {
+            return null;
+        }
+
+        $end = $line[0][1] + strlen($line[0][0]);
+
+        return substr($unit, 0, $end)."\n".self::envFileLine($path).substr($unit, $end);
     }
 
     /**

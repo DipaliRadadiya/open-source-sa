@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\Process;
  * and the deploy runbook both restart it straight after, and that restart is
  * when the change applies.
  *
+ * Also gives the interface its branding secret (FrontendUnit): creates the
+ * root:{panel} 0640 env file once, keeps an existing secret, and adds the
+ * `EnvironmentFile=` line. The interface reads it at that same restart.
+ *
  * Runs as root (the unit is root's). Idempotent.
  */
 class PanelFrontendUnit extends Command
@@ -36,7 +40,9 @@ class PanelFrontendUnit extends Command
             return self::SUCCESS;
         }
 
-        $desired = FrontendUnit::desired((string) file_get_contents($path));
+        $this->ensureSecret($frontend->envFilePath());
+
+        $desired = FrontendUnit::desired((string) file_get_contents($path), $frontend->envFilePath());
 
         if ($desired === null) {
             $this->info("{$path} is up to date.");
@@ -70,5 +76,45 @@ class PanelFrontendUnit extends Command
         $this->info("{$path} now listens on 127.0.0.1 without sudo (applies at the next restart of the interface).");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The interface's branding secret, created once. An existing secret is kept (the running
+     * interface already has it); other lines in the file are kept too. Never fails the command:
+     * without the secret the branding still refreshes, only not at once.
+     */
+    private function ensureSecret(string $file): void
+    {
+        $current = is_file($file) ? (string) file_get_contents($file) : '';
+
+        if (FrontendUnit::secretFrom($current) !== null) {
+            return;
+        }
+
+        if ($this->option('dry-run')) {
+            $this->line("{$file} would get the interface's branding secret.");
+
+            return;
+        }
+
+        $contents = ($current === '' ? '' : rtrim($current)."\n")
+            .FrontendUnit::SECRET_VARIABLE.'='.bin2hex(random_bytes(32))."\n";
+        $temporary = $file.'.panel-tmp';
+
+        // 0640 before the secret is in it, and renamed into place: never readable by everyone.
+        if (! is_dir(dirname($file)) || @file_put_contents($temporary, '') === false || ! @chmod($temporary, 0640)
+            || @file_put_contents($temporary, $contents) === false || ! @rename($temporary, $file)) {
+            @unlink($temporary);
+            $this->warn("Could not write {$file}; branding changes reach the interface within the hour instead.");
+
+            return;
+        }
+
+        // The backend runs as the panel account and reads it to call the interface.
+        if (! @chgrp($file, (string) config('panel_update.app_user', 'panel'))) {
+            $this->warn("Could not give {$file} to the panel account's group; the backend cannot read it.");
+        }
+
+        $this->info("{$file} now holds the interface's branding secret (applies at the next restart of the interface).");
     }
 }

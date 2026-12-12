@@ -1,6 +1,8 @@
 <?php
 
+use App\Services\Central\FrontendBrandingCache;
 use App\Services\Server\CentralTokenManager;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -234,6 +236,98 @@ describe('version sent by Central', function () {
 
         $this->withHeaders(['Authorization' => 'Bearer '.$this->token, 'X-Central-Branding-Version' => 'v1'])
             ->getJson('/api/health')->assertOk();
+    });
+});
+
+/*
+ * Option B (Dipali, 2026-12-12): when new branding is stored, the backend tells the interface to
+ * drop its copy, on 127.0.0.1 with the secret from the interface's env file, so the next page
+ * shows it. Never through nginx (the interface answers 404 there), never failing Central's call.
+ */
+describe('telling the interface', function () {
+    beforeEach(function () {
+        $this->dir = sys_get_temp_dir().'/fbc-'.uniqid();
+        mkdir($this->dir);
+        config([
+            'central.url' => 'https://central.test',
+            'server.applications.systemd_dir' => $this->dir,
+            'panel_update.frontend_env_dir' => $this->dir,
+            'panel_update.services.frontend' => 'panel-frontend.service',
+        ]);
+        file_put_contents($this->dir.'/panel-frontend.service', "[Service]\nEnvironment=PORT=3200\n");
+        $this->secret = str_repeat('ab12', 16);
+        file_put_contents($this->dir.'/panel-frontend.env', 'BRANDING_REVALIDATE_SECRET='.$this->secret."\n");
+        Cache::flush();
+        $this->token = app(CentralTokenManager::class)->enable()['central_token'];
+    });
+
+    afterEach(function () {
+        array_map('unlink', glob($this->dir.'/*') ?: []);
+        @rmdir($this->dir);
+    });
+
+    $interface = 'http://127.0.0.1:3200/api/internal/branding-revalidate';
+
+    it('drops the interface\'s copy when Central\'s call brings new branding', function () use ($interface) {
+        Http::fake([
+            'central.test/api/v1/site-settings' => Http::sequence()->push(['data' => ['name' => 'Acme']])->push(['data' => ['name' => 'Acme Renamed']]),
+            $interface => Http::response(null, 204),
+        ]);
+
+        $this->withHeaders(['Authorization' => 'Bearer '.$this->token, 'X-Central-Branding-Version' => 'v1'])->getJson('/api/health')->assertOk();
+
+        Http::assertSent(fn ($r) => $r->url() === $interface && $r->method() === 'POST'
+            && $r->hasHeader('X-Branding-Revalidate-Secret', test()->secret));
+    });
+
+    it('leaves the interface alone while the version stays the same', function () use ($interface) {
+        Http::fake([
+            'central.test/api/v1/site-settings' => Http::response(['data' => ['name' => 'Acme']]),
+            $interface => Http::response(null, 204),
+        ]);
+
+        $call = fn () => $this->withHeaders(['Authorization' => 'Bearer '.$this->token, 'X-Central-Branding-Version' => 'v1'])->getJson('/api/health')->assertOk();
+        $call();
+        $this->travel(61)->seconds();
+        $call();
+
+        expect(collect(Http::recorded())->filter(fn ($pair) => $pair[0]->url() === $interface))->toHaveCount(1);
+    });
+
+    it('leaves the interface alone when Central did not answer, so no new branding was stored', function () use ($interface) {
+        Http::fake(['central.test/*' => Http::response('down', 503), $interface => Http::response(null, 204)]);
+
+        $this->withHeaders(['Authorization' => 'Bearer '.$this->token, 'X-Central-Branding-Version' => 'v1'])->getJson('/api/health')->assertOk();
+
+        Http::assertNotSent(fn ($r) => $r->url() === $interface);
+    });
+
+    it('sends nothing to the interface without a secret', function (string $contents) use ($interface) {
+        file_put_contents($this->dir.'/panel-frontend.env', $contents);
+        Http::fake(['central.test/*' => Http::response(['data' => ['name' => 'Acme']]), $interface => Http::response(null, 204)]);
+
+        expect(app(FrontendBrandingCache::class)->forget())->toBeFalse();
+        Http::assertNothingSent();
+    })->with(['empty' => '', 'too short' => "BRANDING_REVALIDATE_SECRET=abc\n"]);
+
+    it('only logs when the interface is down or refuses, and Central\'s call still succeeds', function (mixed $answer) use ($interface) {
+        Http::fake([
+            'central.test/api/v1/site-settings' => Http::response(['data' => ['name' => 'Acme']]),
+            $interface => $answer,
+        ]);
+
+        expect(app(FrontendBrandingCache::class)->forget())->toBeFalse();
+
+        $this->withHeaders(['Authorization' => 'Bearer '.$this->token, 'X-Central-Branding-Version' => 'v1'])->getJson('/api/health')->assertOk();
+    })->with([
+        'refused' => fn () => Http::response('', 404),
+        'down' => fn () => fn () => throw new ConnectionException('Connection refused'),
+    ]);
+
+    it('confirms when the interface dropped its copy', function () use ($interface) {
+        Http::fake([$interface => Http::response(null, 204)]);
+
+        expect(app(FrontendBrandingCache::class)->forget())->toBeTrue();
     });
 });
 

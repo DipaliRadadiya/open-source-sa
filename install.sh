@@ -4904,10 +4904,31 @@ CONF
     fi
 }
 
+# The secret the backend sends when it tells the interface to drop its copy of the branding (a
+# branding change from Central then shows on the next page load). Not in the unit, which every
+# account can read: root:${APP_USER} 0640, read by systemd for the interface and by the backend.
+# A re-run keeps the secret the running interface already has. Must match
+# FrontendUnit::envFilePath() and FrontendUnit::SECRET_VARIABLE; the panel writes the same file
+# on older servers (panel:frontend-unit).
+write_frontend_secret() {
+    local file="/etc/${PANEL_SLUG}-frontend.env"
+
+    if grep -Eq '^BRANDING_REVALIDATE_SECRET=[A-Za-z0-9]{32,128}[[:space:]]*$' "$file" 2>/dev/null; then
+        ok "interface branding secret kept: ${file}"
+        return 0
+    fi
+    run install -m 0640 -o root -g "$APP_USER" /dev/null "${file}.tmp"
+    printf 'BRANDING_REVALIDATE_SECRET=%s\n' "$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')" >"${file}.tmp"
+    run mv -f "${file}.tmp" "$file"
+    ok "interface branding secret: ${file}"
+}
+
 install_services() {
     step "Installing services"
 
     local backend="${APP_DIR}/backend"
+
+    write_frontend_secret
 
     # The panel writes its update runner and progress state here as the panel account, so it must
     # exist and belong to it before the first update. 0750: the script it holds is executable and
@@ -4939,6 +4960,8 @@ Environment=PORT=${FRONTEND_PORT}
 # Loopback only: every web server above proxies to 127.0.0.1, and Next binds
 # 0.0.0.0 unless told otherwise (bug #15).
 Environment=HOSTNAME=127.0.0.1
+# The branding secret (write_frontend_secret). Must match FrontendUnit::envFileLine.
+EnvironmentFile=-/etc/${PANEL_SLUG}-frontend.env
 Environment=NODE_ENV=production
 # This account's sudo grant is root-equivalent (see configure_sudoers) and the
 # interface never uses it, so a code-execution bug in Next or a dependency

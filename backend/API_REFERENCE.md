@@ -536,7 +536,7 @@ Any value of 1–64 visible characters works; the branding's `updated_at` is the
 
 **For Central — which branding and which version:** the panel fetches the public `GET {central}/api/v1/site-settings` (no token). Central answers it with the branding of the server calling it, found by the caller's IP: its owner's white label, or Central's own settings. So the version Central sends must be the `updated_at` of that same branding (the owner's white label when the IP lookup finds one, otherwise the site settings), or the panel stores a version that does not match what it fetched.
 
-**Frontend:** the panel frontend reads `GET /api/branding` from its own backend; it should re-read at least every minute (a local call that never reaches Central), so a refreshed branding shows on the next page load.
+**Frontend (option B, 2026-12-12):** right after storing new branding, the backend calls the interface on the same machine: `POST http://127.0.0.1:<PORT>/api/internal/branding-revalidate` with `X-Branding-Revalidate-Secret: <secret>` (2 s timeout; anything but `204` is only logged). The interface then drops its 1-hour copy of `GET /api/branding`, so the next page load shows the new branding. `<PORT>` is the `Environment=PORT=` of the interface's unit (3100 by default). The secret is `BRANDING_REVALIDATE_SECRET` in `/etc/<slug>-frontend.env` (root:<panel account> 0640, at least 32 letters/digits), loaded by the unit with `EnvironmentFile=-…` and read by the backend; install.sh creates it, `panel:frontend-unit` (updater step `configure_frontend_unit`) creates it on older servers and keeps an existing one. No secret → no call; the interface's copy then expires within the hour.
 
 ## Operations — every long job in one list
 

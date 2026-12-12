@@ -193,6 +193,7 @@ describe('S1: the web interface cannot use the panel account\'s sudo', function 
         $run = reviewBash(reviewRooted(installerFn('install_services'), $root, ['/etc/systemd/', '/etc/cron.d/']).'
             run() { :; }
             step() { :; }
+            write_frontend_secret() { :; }
             keep_queue_from_needrestart() { :; }
             keep_web_from_needrestart() { :; }
             install_apply_updates() { :; }
