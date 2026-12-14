@@ -23,6 +23,16 @@ Tick an item when it is fixed. 🟠 medium · 🟡 small · ⚪ cosmetic
 - [ ] **11. ⚪ Unknown addresses don't return "not found".** `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and similar return the 675 KB "Loading your workspace…" page with status 200 instead of 404. Cause (frontend, not nginx): `proxy.js` skips paths with a dot, so they reach `app/(app)/[...slug]/page.jsx`, which calls `notFound()`, but `loading.jsx` has already started streaming with status 200. Fix: add `public/robots.txt` and `public/favicon.ico`; for a real 404, decide unknown paths before the loading screen starts.
 - [ ] **12. ⚪ Translations and phone taps.** The example email placeholder isn't localised in Japanese, Russian and Hindi; the screen-reader label "Notifications alt+T" stays English; small text links are 16–19 px tall on a phone (about 24 px is easier to tap).
 
+### Found on a connected server (12 Dec)
+
+Tested on a server installed through Central: server pages, Open panel, database, WordPress/PHP sites, server features, storage and every server screen. All worked; these are display items only.
+
+- [ ] **13. 🟡 Control Panel screen: React error #418 on every load.** The "Last answered N seconds ago" text in `components/servers/control-panel/control-panel-view.jsx` (around line 122) uses `useNow()`, so server and browser render different times. Same cause as item 6: a shared `now` in `i18n/request.js` should fix both. The same missing `now` also logs a next-intl `ENVIRONMENT_FALLBACK` error in the SSL "Test run" dialog.
+- [ ] **14. ⚪ Firewall list order.** The text says "in the order you added it", but the newest rule is first and the default rules show reversed (HTTPS, HTTP, SSH). Fix the order or the text.
+- [ ] **15. ⚪ Database users list is late after a delete.** After "User deleted", the user and the tab count stay for 3–5 s. Remove the row at once, or refresh when the delete succeeds.
+- [ ] **16. ⚪ Database size "0 B".** A WordPress site's page showed its database as "0 B" while the API said 768 KB (seen once, 4 minutes after install); probably shown before the size arrived.
+- [ ] **17. ⚪ Small display gaps.** Dashboard "Right now" Network/Disk charts show "Waiting for samples…" for the first ~35 s; during the first seconds of a database engine install the page shows "Installing: …" with no step name although the API has it; the Control Panel note "Each open is recorded in the activity log" should say it's the organization's activity log (the server's own Activity Log screen doesn't list these opens).
+
 ## Works well
 
 - All pages load in all 8 languages, on desktop and on a phone, with no overflow.
