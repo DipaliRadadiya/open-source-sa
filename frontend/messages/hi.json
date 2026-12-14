@@ -1343,6 +1343,8 @@
       "everyMinute": "हर मिनट",
       "everyMinutes": "{n, plural, one {हर मिनट} other {हर # मिनट}}",
       "hourly": "हर घंटे ({examples}, …)",
+      "hourlyAt": "{n, plural, =2 {हर घंटे दो बार} other {हर घंटे # बार}} ({minutes} पर)",
+      "hourlyAtShort": "{n, plural, =2 {हर घंटे दो बार} other {हर घंटे # बार}}",
       "everyHours": "{n, plural, one {हर घंटे} other {हर # घंटे}} ({examples}, …)",
       "everyBetween": "{from} से {to} तक {n, plural, one {हर मिनट} other {हर # मिनट}}",
       "at": "{times} पर",
@@ -8133,7 +8135,13 @@
       "working": "काम चल रहा है…",
       "wholeType": "सभी",
       "waiting": "स्कैन जैसे-जैसे चीज़ें ढूँढता है, नतीजे यहाँ दिखते हैं।",
-      "waitingAdopt": "हर चीज़ जुड़ते ही यहाँ दिखती है।"
+      "waitingAdopt": "हर चीज़ जुड़ते ही यहाँ दिखती है।",
+      "names": {
+        "dbUser": "{database} पर {user}",
+        "sshKey": "{user} की कुंजी",
+        "cronjob": "{owner} के रूप में चलता है",
+        "worker": "{owner} पर"
+      }
     },
     "outcomes": {
       "found": "मिला",

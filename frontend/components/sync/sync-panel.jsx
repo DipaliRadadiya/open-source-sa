@@ -11,7 +11,6 @@ import {
   startSync,
   unignoreSyncItem,
 } from "@/lib/api/sync";
-import { cn } from "@/lib/utils";
 import { apiMessage } from "@/lib/api/error-message";
 import { syncRunResponseSchema } from "@/lib/schemas/sync";
 import { ignoreKey, ignoreKeySet, typesPresent } from "@/lib/server/sync-selection";
@@ -20,7 +19,7 @@ import { IgnoredSheet } from "@/components/sync/ignored-sheet";
 import { SyncResults, SyncResultsPending } from "@/components/sync/sync-results";
 import { SyncSummary } from "@/components/sync/sync-summary";
 import { EmptyState } from "@/components/data-table/empty-state";
-import { useRefresh } from "@/hooks/use-refresh";
+import { RefreshButton } from "@/components/data-table/refresh-button";
 import { Button } from "@/components/ui/button";
 
 const PAGE_SIZE = 500;
@@ -29,7 +28,6 @@ const SCAN_STOP_MS = 10 * 60 * 1000;
 
 export function SyncPanel({ run: initialRun, items: initialItems, ignores: initialIgnores, canManage }) {
   const t = useTranslations("sync");
-  const { refresh, pending: refreshing } = useRefresh();
 
   const [run, setRun] = useState(initialRun);
   const [items, setItems] = useState(initialItems ?? []);
@@ -195,10 +193,9 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
       />
 
       {run?.finished ? (
-        <Button variant="outline" onClick={refresh} disabled={refreshing}>
-          <RefreshCw className={cn("size-4", refreshing && "animate-spin")} aria-hidden />
-          {t("actions.refresh")}
-        </Button>
+        // The same icon button as every other list: next to "Scan again", a worded "Refresh" read
+        // as a second way to scan (Krishna, 14 Dec). It only re-reads the last scan's results.
+        <RefreshButton />
       ) : null}
     </div>
   );

@@ -2,6 +2,7 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 import { serverTimeToEpoch } from "@/lib/cron-jobs/schedule";
 import { useScheduleText } from "@/components/cron-jobs/schedule-preview";
 import { cn } from "@/lib/utils";
+import { HoverHint } from "@/components/ui/hover-hint";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
 import {
@@ -35,10 +36,18 @@ export function CronjobName({ job }) {
   );
 }
 
-export function CronjobSchedule({ job, presets = [] }) {
+export function CronjobSchedule({ job, presets = [], compact = false }) {
   const custom = useScheduleText(job.expression, job.timezone);
   const preset = scheduleLabel(job.expression, presets);
-  const label = preset ?? custom?.sentence ?? null;
+  const label = preset ?? (compact ? custom?.short : null) ?? custom?.sentence ?? null;
+  if (compact) {
+    // One line in the table; the exact cron code is on hover (Krishna, 14 Dec).
+    return (
+      <HoverHint content={<span className="font-mono">{job.expression}</span>}>
+        <span className={cn("block max-w-44 whitespace-normal", !label && "font-mono text-xs")}>{label ?? job.expression}</span>
+      </HoverHint>
+    );
+  }
   return label ? (
     <div className="flex flex-col gap-0.5">
       <span className="max-w-44 whitespace-normal">{label}</span>
@@ -49,7 +58,7 @@ export function CronjobSchedule({ job, presets = [] }) {
   );
 }
 
-export function CronjobNextRun({ job }) {
+export function CronjobNextRun({ job, compact = false }) {
   const format = useFormatter();
   const now = useNow({ updateInterval: 15000 });
   const { next_run_at: at } = job;
@@ -57,11 +66,23 @@ export function CronjobNextRun({ job }) {
 
   const epoch = serverTimeToEpoch(at, job.timezone);
   const human = epoch === null ? job.next_run_at_human : format.relativeTime(Math.max(epoch, now.getTime()), now);
+  // The panel's own date style, not the API's "14-12-2026 06:48:00" (Krishna, 14 Dec). The
+  // column header already names the server's timezone, so the time is shown in it.
+  const exact = epoch === null
+    ? at
+    : format.dateTime(new Date(epoch), { timeZone: job.timezone || "UTC", dateStyle: "medium", timeStyle: "short" });
 
+  if (compact) {
+    return (
+      <HoverHint content={exact}>
+        <span className="whitespace-normal" suppressHydrationWarning>{human}</span>
+      </HoverHint>
+    );
+  }
   return (
     <div className="flex flex-col gap-0.5">
       <span className="whitespace-normal" suppressHydrationWarning>{human}</span>
-      <span className="text-xs whitespace-normal text-muted-foreground">{at}</span>
+      <span className="text-xs whitespace-normal text-muted-foreground" suppressHydrationWarning>{exact}</span>
     </div>
   );
 }
@@ -98,27 +119,45 @@ function NameCell({ row }) {
 }
 
 function ScheduleCell({ row, table }) {
-  return <CronjobSchedule job={row.original} presets={table.options.meta.schedulePresets} />;
+  return <CronjobSchedule job={row.original} presets={table.options.meta.schedulePresets} compact />;
 }
 
 function NextRunCell({ row }) {
-  return <CronjobNextRun job={row.original} />;
+  return <CronjobNextRun job={row.original} compact />;
 }
 
 function LastRunCell({ row }) {
   return <CronjobLastRun job={row.original} />;
 }
 
+// The end of a command says what it does ("… console mautic:webhooks:process"); the start is
+// nearly always the same PHP binary, which is all a cut-off cell showed (Krishna, 14 Dec).
+export function shortCommand(command, max = 36) {
+  const text = String(command ?? "").trim();
+  if (text.length <= max) return text;
+  const tokens = text.split(/\s+/);
+  const program = tokens[0].split("/").pop();
+  // Whole words from the end, as many as fit; the program in front only when there's room.
+  let tail = "";
+  for (let i = tokens.length - 1; i > 0; i--) {
+    const next = tail ? `${tokens[i]} ${tail}` : tokens[i];
+    if (next.length > max - 2) break;
+    tail = next;
+  }
+  if (!tail) return `…${text.slice(-(max - 1))}`;
+  return program.length + tail.length + 3 <= max ? `${program} … ${tail}` : `… ${tail}`;
+}
+
 function CommandCell({ row, table }) {
   return (
-    <div className="max-w-32 space-y-1">
+    <div className="max-w-64 space-y-1">
     <Tooltip>
       <TooltipTrigger asChild>
         <span
           tabIndex={0}
-          className="block max-w-32 truncate rounded font-mono text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="block max-w-64 truncate rounded font-mono text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          {row.original.command}
+          {shortCommand(row.original.command)}
         </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-sm font-mono text-xs break-all">

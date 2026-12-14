@@ -7,7 +7,8 @@ import fs from "node:fs";
 const read = (p) => fs.readFileSync(p, "utf8");
 
 test("Dismissed and Refresh are outline buttons, not ghost text", () => {
-  assert.match(read("components/sync/sync-panel.jsx"), /<Button variant="outline" onClick=\{refresh\}/);
+  // Refresh is the shared outline icon button since 14 Dec, like every other list.
+  assert.match(read("components/sync/sync-panel.jsx"), /<RefreshButton \/>/);
   assert.match(read("components/sync/ignored-sheet.jsx"), /<SheetTrigger asChild>\s*<Button variant="outline">/);
 });
 

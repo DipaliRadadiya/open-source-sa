@@ -265,12 +265,9 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
             type: detection.detected_title ?? suggestion,
           });
     }
-    if (detectionState === "recognised") {
-      const type = detection?.detected_title ?? detection?.detected;
-      return detection?.matched
-        ? t("siteTypeDetection.checkedFoundFile", { type, file: detection.matched })
-        : t("siteTypeDetection.checkedFound", { type });
-    }
+    // Nothing to act on: under "Mautic", "Last check found Blank PHP application — index.php
+    // present" only confused (Krishna, 14 Dec). Pressing Check still says what it found.
+    if (detectionState === "recognised") return null;
     if (detectionState === "found") return t("siteTypeDetection.nothingFound");
     return null;
   })();

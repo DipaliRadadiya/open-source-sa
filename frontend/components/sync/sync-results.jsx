@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, EyeOff, Loader2, SearchX, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { syncItemName } from "@/lib/server/sync-names";
 import { SYNC_RESOURCE_TYPES } from "@/lib/schemas/sync";
 import { ignoreKey } from "@/lib/server/sync-selection";
 import { EmptyState } from "@/components/data-table/empty-state";
@@ -235,9 +236,7 @@ export function SyncResults({
                       {wholeType ? (
                         <span className="text-sm">{t("results.wholeType")}</span>
                       ) : (
-                        <span className={cn("font-mono text-sm break-all", ignored && "line-through")}>
-                          {item.resource_key}
-                        </span>
+                        <SyncItemName item={item} ignored={ignored} />
                       )}
                       <p className="text-xs text-muted-foreground sm:hidden">
                         {t(`types.${item.resource_type}`)}
@@ -319,5 +318,24 @@ export function SyncResults({
         </div>
       )}
     </ListCard>
+  );
+}
+
+function SyncItemName({ item, ignored }) {
+  const t = useTranslations("sync.results.names");
+  const name = syncItemName(item);
+  const cls = cn("text-sm break-all", ignored && "line-through");
+  if (!name) return <span className={cn("font-mono", cls)}>{item.resource_key}</span>;
+  const [main, detail] = {
+    dbUser: [t("dbUser", { user: name.user, database: name.database }), name.detail],
+    sshKey: [t("sshKey", { user: name.user }), name.detail],
+    cronjob: [name.name, t("cronjob", { owner: name.owner })],
+    worker: [name.name, t("worker", { owner: name.owner })],
+  }[name.kind];
+  return (
+    <span className="flex flex-col">
+      <span className={cls}>{main}</span>
+      <span className="font-mono text-xs break-all text-muted-foreground">{detail}</span>
+    </span>
   );
 }

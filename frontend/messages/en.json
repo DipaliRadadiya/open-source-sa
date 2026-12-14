@@ -1343,6 +1343,8 @@
       "everyMinute": "every minute",
       "everyMinutes": "{n, plural, one {every minute} other {every # minutes}}",
       "hourly": "every hour ({examples}, …)",
+      "hourlyAt": "{n, plural, =2 {twice an hour} other {# times an hour}} (at {minutes})",
+      "hourlyAtShort": "{n, plural, =2 {Twice an hour} other {# times an hour}}",
       "everyHours": "{n, plural, one {every hour} other {every # hours}} ({examples}, …)",
       "everyBetween": "{n, plural, one {every minute} other {every # minutes}} from {from} to {to}",
       "at": "at {times}",
@@ -8133,7 +8135,13 @@
       "working": "Working…",
       "wholeType": "All of them",
       "waiting": "Results appear here as the scan finds them.",
-      "waitingAdopt": "Each item appears here as it is added."
+      "waitingAdopt": "Each item appears here as it is added.",
+      "names": {
+        "dbUser": "{user} on {database}",
+        "sshKey": "Key of {user}",
+        "cronjob": "Runs as {owner}",
+        "worker": "On {owner}"
+      }
     },
     "outcomes": {
       "found": "Found",

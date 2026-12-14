@@ -27,6 +27,7 @@ export function useScheduleText(expression, timezone) {
       everyMinute: () => t("everyMinute"),
       everyMinutes: () => t("everyMinutes", { n: d.time.n }),
       hourly: () => t("hourly", { examples: [0, 1, 2].map((h) => time([h, d.time.minute])).join(", ") }),
+      hourlyAt: () => t("hourlyAt", { n: d.time.minutes.length, minutes: list(d.time.minutes.map((m) => `:${String(m).padStart(2, "0")}`)) }),
       everyHours: () =>
         t("everyHours", { n: d.time.n, examples: [0, 1, 2].map((i) => time([i * d.time.n, d.time.minute])).join(", ") }),
       everyBetween: () => t("everyBetween", { n: d.time.n, from: time(d.time.from), to: time(d.time.to) }),
@@ -54,7 +55,10 @@ export function useScheduleText(expression, timezone) {
     format.dateTime(run, { ...UTC, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
   );
 
-  return { sentence, runs, never: runs.length === 0 };
+  // A table cell wants the short form: "4 times an hour" (Krishna, 14 Dec: "too much details").
+  const short = d.time?.kind === "hourlyAt" && !d.days && !d.weekdays && !d.months ? t("hourlyAtShort", { n: d.time.minutes.length }) : null;
+
+  return { sentence, short, runs, never: runs.length === 0 };
 }
 
 export function SchedulePreview({ expression, timezone }) {

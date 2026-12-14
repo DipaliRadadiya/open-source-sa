@@ -36,7 +36,8 @@ test("schedule: sentence pieces", () => {
   assert.deepEqual(describeCron(parseCron("0 */2 * * *")).time, { kind: "everyHours", n: 2, minute: 0 });
   assert.deepEqual(describeCron(parseCron("*/10 9-17 * * *")).time, { kind: "everyBetween", n: 10, from: [9, 0], to: [17, 50] });
   assert.deepEqual(describeCron(parseCron("0 9 * * 1-5")).weekdayRange, [1, 5]);
-  assert.equal(describeCron(parseCron("5/15 * * * *")).time, null);
+  // Since 14 Dec a few fixed minutes every hour read as words too.
+  assert.deepEqual(describeCron(parseCron("5/15 * * * *")).time, { kind: "hourlyAt", minutes: [5, 20, 35, 50] });
 });
 
 test("schedule: server wall time to an instant, in the server's zone", () => {
@@ -102,7 +103,32 @@ test("layout: table from 900px of content, like every list (Krishna, 19 Nov)", (
   const s = read("components/cron-jobs/cronjobs-table.jsx");
   assert.match(s, /const cardsClass = "@min-\[900px\]\/page:hidden";/);
   assert.match(s, /const tableClass = "hidden @min-\[900px\]\/page:block";/);
-  assert.match(s, /max-w-32 truncate/);
+  // The command cell shows the command's end (what it does) since 14 Dec, wrapping instead of cut.
+  assert.match(s, /\{shortCommand\(row\.original\.command\)\}/);
+  // One line per cell in the table (Krishna, 14 Dec: "too much details"); the rest on hover.
+  assert.match(s, /<CronjobSchedule job=\{row\.original\} presets=\{table\.options\.meta\.schedulePresets\} compact \/>/);
+  assert.match(s, /<CronjobNextRun job=\{row\.original\} compact \/>/);
+});
+
+test("a long cron command keeps its program and its useful end (Krishna, 14 Dec)", async () => {
+  const src = read("components/cron-jobs/cronjobs-table.jsx");
+  const fn = src.match(/export function shortCommand[\s\S]*?\n}\n/)[0].replace("export ", "");
+  const shortCommand = new Function(`${fn}; return shortCommand;`)();
+  assert.equal(shortCommand("php -v"), "php -v");
+  assert.equal(
+    shortCommand("/usr/bin/php8.4 -d memory_limit=512M -f /home/u/mautic-app/public_html/bin/console mautic:webhooks:process"),
+    "php8.4 … mautic:webhooks:process",
+  );
+});
+
+test("several fixed minutes an hour read as words, not cron code (Krishna, 14 Dec)", async () => {
+  const { parseCron, describeCron } = await import("../lib/cron-jobs/schedule.js");
+  assert.deepEqual(describeCron(parseCron("3,18,33,48 * * * *")).time, { kind: "hourlyAt", minutes: [3, 18, 33, 48] });
+  assert.deepEqual(describeCron(parseCron("30 * * * *")).time, { kind: "hourly", minute: 30 });
+  for (const locale of ["en", "es", "de", "fr", "hi", "pt", "ja", "ru"]) {
+    const preview = JSON.parse(read(`messages/${locale}.json`)).cronJobs.preview;
+    assert.ok(preview.hourlyAt && preview.hourlyAtShort, locale);
+  }
 });
 
 test("CJ-B2/B3 guard: the form refuses what Linux cron cannot read", async () => {

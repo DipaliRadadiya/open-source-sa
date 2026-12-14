@@ -145,9 +145,10 @@ test("every cell that can hold a long value can also shrink", () => {
   assert.doesNotMatch(runsOn, /<img|Container/);
   const lastBackup = table.slice(table.indexOf("function LastBackupCell"), table.indexOf("function OwnerCell"));
   assert.doesNotMatch(lastBackup, /truncate/);
-  // One line with an icon, as in the prototype; red only for "Not set up" and "Failed".
+  // One line with an icon, as in the prototype; red only for "Failed" ("Not set up" is grey since 14 Dec).
   assert.match(lastBackup, /<ArchiveRestore /);
   assert.match(lastBackup, /t\("backups\.notSetUp"\)/);
+  assert.doesNotMatch(lastBackup.slice(0, lastBackup.indexOf("let text")), /text-destructive/);
   // …and "Not set up" links to the Backups tab, where "Set up backups" is.
   assert.match(lastBackup, /href=\{`\/applications\/\$\{row\.original\.id\}\/backups`\}/);
 

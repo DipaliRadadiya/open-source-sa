@@ -1343,6 +1343,8 @@
       "everyMinute": "jede Minute",
       "everyMinutes": "{n, plural, one {jede Minute} other {alle # Minuten}}",
       "hourly": "stündlich ({examples}, …)",
+      "hourlyAt": "{n, plural, =2 {zweimal pro Stunde} other {#-mal pro Stunde}} (zu {minutes})",
+      "hourlyAtShort": "{n, plural, =2 {Zweimal pro Stunde} other {#-mal pro Stunde}}",
       "everyHours": "{n, plural, one {stündlich} other {alle # Stunden}} ({examples}, …)",
       "everyBetween": "{n, plural, one {jede Minute} other {alle # Minuten}} von {from} bis {to}",
       "at": "um {times}",
@@ -8133,7 +8135,13 @@
       "working": "Läuft…",
       "wholeType": "Alle",
       "waiting": "Ergebnisse erscheinen hier, sobald der Durchlauf sie findet.",
-      "waitingAdopt": "Jeder Eintrag erscheint hier, sobald er hinzugefügt ist."
+      "waitingAdopt": "Jeder Eintrag erscheint hier, sobald er hinzugefügt ist.",
+      "names": {
+        "dbUser": "{user} auf {database}",
+        "sshKey": "Schlüssel von {user}",
+        "cronjob": "Läuft als {owner}",
+        "worker": "Auf {owner}"
+      }
     },
     "outcomes": {
       "found": "Gefunden",

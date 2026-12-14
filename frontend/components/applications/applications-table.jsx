@@ -59,6 +59,7 @@ function RunsOnCell({ row }) {
   );
 }
 
+// "Not set up" is grey (Krishna, 14 Dec): red on most rows hid the one backup that failed.
 function LastBackupCell({ row, table }) {
   const t = useTranslations("applications");
   const standing = table.options.meta?.backupStanding?.[row.original.id];
@@ -67,10 +68,10 @@ function LastBackupCell({ row, table }) {
       <HoverHint content={t("backups.setUp")}><Link
         href={`/applications/${row.original.id}/backups`}
         prefetch={false}
-        className="flex min-w-0 items-start gap-1.5 text-sm text-destructive"
+        className="flex min-w-0 items-start gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArchiveRestore className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <span className="min-w-0 whitespace-normal break-words leading-snug underline decoration-dotted decoration-destructive/50 underline-offset-4 hover:decoration-solid">
+        <span className="min-w-0 whitespace-normal break-words leading-snug underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 hover:decoration-solid">
           {t("backups.notSetUp")}
         </span>
       </Link></HoverHint>

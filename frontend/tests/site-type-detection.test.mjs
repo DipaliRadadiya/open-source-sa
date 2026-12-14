@@ -136,9 +136,9 @@ test("and a probe that found something does NOT say it found nothing", () => {
    */
   assert.match(lib, /return application\.site_type_detection\.detected \? "recognised" : "found";/);
   assert.match(cardCode, /detectionState === "recognised"/);
-  // It reports what it saw rather than judging it, so one sentence is true
-  // whether the find agrees with the current type or not.
-  assert.match(cardCode, /checkedFoundFile|checkedFound/);
+  // Since 14 Dec the card says nothing in this state (the line confused more than it
+  // told); the Check action's toast still reports what it found.
+  assert.match(cardCode, /if \(detectionState === "recognised"\) return null;/);
 });
 
 test("pressing it produces an answer, not just a changed line of grey text", () => {

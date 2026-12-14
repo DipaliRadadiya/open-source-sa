@@ -164,6 +164,8 @@ export function describeCron(cron) {
   if (isAll(cron.minutes, FIELDS[0]) && allHours) time = { kind: "everyMinute" };
   else if (stepOf(cron.minuteText) && allHours) time = { kind: "everyMinutes", n: stepOf(cron.minuteText) };
   else if (minutes.length === 1 && allHours) time = { kind: "hourly", minute: minutes[0] };
+  // "3,18,33,48 * * * *" (Mautic's jobs) read as raw code in the list (Krishna, 14 Dec).
+  else if (minutes.length <= 12 && allHours) time = { kind: "hourlyAt", minutes };
   else if ((isAll(cron.minutes, FIELDS[0]) || stepOf(cron.minuteText)) && contiguous(hours)) {
     time = {
       kind: "everyBetween",
