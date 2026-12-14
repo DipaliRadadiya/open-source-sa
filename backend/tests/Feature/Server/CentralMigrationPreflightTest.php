@@ -1,0 +1,650 @@
+<?php
+
+use App\Enums\CloneStatus;
+use App\Models\Application;
+use App\Models\ApplicationDomain;
+use App\Models\Database;
+use App\Models\DatabaseUser;
+use App\Models\ServerCapability;
+use App\Models\SiteClone;
+use App\Models\StagingRun;
+use App\Models\SystemUser;
+use App\Models\User;
+use App\Services\Server\Backups\Storage\LocalBackupFolder;
+use App\Services\Server\CentralTokenManager;
+use App\Services\Server\Php\PhpVersionManager;
+use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Facades\Process;
+
+/**
+ * Site migration preflight on the TARGET panel (routes/api/server/central-migrations.php).
+ *
+ * The server is faked at the process boundary, like the neighbouring Central and site-name tests:
+ * what is pinned is which question each check asks the machine and what it makes of the answer —
+ * above all that something on disk or in the engine the panel's tables do not know is still a
+ * conflict, and that a question nobody answered is `check_failed`, never "free".
+ */
+class MigrationFake
+{
+    /** @var array<string, string> path => contents; every path also exists for a listing */
+    public static array $files = [];
+
+    /** @var array<int, string> directories whose listing sudo refuses */
+    public static array $refusedDirs = [];
+
+    /** @var array<int, string> users or groups on the box (getent) */
+    public static array $accounts = [];
+
+    public static bool $getentRefused = false;
+
+    public static bool $engineInstalled = true;
+
+    public static ?string $engineVersion = '10.11.6-MariaDB-0ubuntu0.24.04.1';
+
+    /** Answers SELECT VERSION() but fails every other query (a revoked grant). */
+    public static bool $engineQueriesFail = false;
+
+    /** @var array<int, string> databases in the engine, panel-made or not */
+    public static array $databases = [];
+
+    /** @var array<int, string> account names in mysql.user */
+    public static array $dbUsers = [];
+
+    /** @var array<int, string> every SQL statement sent */
+    public static array $sql = [];
+
+    public static function reset(): void
+    {
+        self::$files = [];
+        self::$refusedDirs = [];
+        self::$accounts = [];
+        self::$getentRefused = false;
+        self::$engineInstalled = true;
+        self::$engineVersion = '10.11.6-MariaDB-0ubuntu0.24.04.1';
+        self::$engineQueriesFail = false;
+        self::$databases = [];
+        self::$dbUsers = [];
+        self::$sql = [];
+    }
+}
+
+beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+    User::factory()->admin()->create();
+    $this->token = app(CentralTokenManager::class)->enable()['central_token'];
+
+    ServerCapability::create([
+        'stack' => 'lemp',
+        'web_server' => 'nginx',
+        'capabilities' => ['php' => true],
+        'source' => 'installer',
+        'verified_at' => now(),
+    ]);
+
+    MigrationFake::reset();
+
+    $versions = Mockery::mock(PhpVersionManager::class);
+    $versions->shouldReceive('versions')->andReturn(['8.4', '8.3'])->byDefault();
+    app()->instance(PhpVersionManager::class, $versions);
+    $this->phpVersions = $versions;
+
+    // 100 GB disk, 50 GB free: plenty unless a test says otherwise.
+    $folder = Mockery::mock(LocalBackupFolder::class);
+    $folder->shouldReceive('space')->andReturn(['free' => 50 * 1024 ** 3, 'total' => 100 * 1024 ** 3])->byDefault();
+    $folder->shouldReceive('sameDisk')->andReturn(true)->byDefault();
+    app()->instance(LocalBackupFolder::class, $folder);
+    $this->folder = $folder;
+
+    Process::fake(fn ($process) => answerMigrationProbe($process));
+});
+
+function answerMigrationProbe($process)
+{
+    $cmd = (array) $process->command;
+
+    if (($cmd[0] ?? null) === 'sudo') {
+        $cmd = array_slice($cmd, 2);
+    }
+
+    $bin = $cmd[0] ?? '';
+
+    if ($bin === 'find') {
+        $dir = (string) collect(array_slice($cmd, 1))->first(fn ($arg) => ! str_starts_with((string) $arg, '-'));
+
+        if (in_array($dir, MigrationFake::$refusedDirs, true)) {
+            return Process::result(errorOutput: 'sudo: a password is required', exitCode: 1);
+        }
+
+        $nameAt = array_search('-name', $cmd, true);
+        $name = $nameAt !== false && ! in_array('(', $cmd, true) ? $cmd[$nameAt + 1] : null;
+        $basenames = in_array('-printf', $cmd, true);
+
+        $entries = [];
+
+        foreach (array_keys(MigrationFake::$files) as $path) {
+            if (dirname($path) === $dir && ($name === null || basename($path) === $name)) {
+                $entries[] = $basenames ? basename($path) : $path;
+            }
+        }
+
+        return Process::result(output: implode("\n", $entries));
+    }
+
+    if ($bin === 'cat') {
+        return array_key_exists($cmd[1], MigrationFake::$files)
+            ? Process::result(output: MigrationFake::$files[$cmd[1]])
+            : Process::result(errorOutput: "cat: {$cmd[1]}: No such file or directory", exitCode: 1);
+    }
+
+    if ($bin === 'getent') {
+        if (MigrationFake::$getentRefused) {
+            return Process::result(errorOutput: 'sudo: a password is required', exitCode: 1);
+        }
+
+        return in_array($cmd[2], MigrationFake::$accounts, true)
+            ? Process::result(output: "{$cmd[2]}:x:1500:1500::/home/{$cmd[2]}:/bin/bash")
+            : Process::result(exitCode: 2);
+    }
+
+    if ($bin === 'dpkg-query') {
+        return MigrationFake::$engineInstalled
+            ? Process::result(output: 'install ok installed')
+            : Process::result(exitCode: 1);
+    }
+
+    if (in_array($bin, ['mysql', 'mariadb'], true)) {
+        $sql = (string) $process->input;
+        MigrationFake::$sql[] = $sql;
+
+        if (str_contains($sql, 'SELECT VERSION()')) {
+            return MigrationFake::$engineVersion === null
+                ? Process::result(errorOutput: "ERROR 2002 (HY000): Can't connect to local server", exitCode: 1)
+                : Process::result(output: MigrationFake::$engineVersion);
+        }
+
+        if (MigrationFake::$engineQueriesFail) {
+            return Process::result(errorOutput: 'ERROR 1142 (42000): SELECT command denied', exitCode: 1);
+        }
+
+        if (preg_match("/schema_name = '([^']+)'/", $sql, $m)) {
+            return Process::result(output: in_array($m[1], MigrationFake::$databases, true) ? 'db_exists' : 'db_free');
+        }
+
+        if (preg_match("/mysql\\.user WHERE user = '([^']+)'/", $sql, $m)) {
+            return Process::result(output: in_array($m[1], MigrationFake::$dbUsers, true) ? 'user_exists' : 'user_free');
+        }
+    }
+
+    return Process::result(exitCode: 0);
+}
+
+/**
+ * A body every check passes on the fake server.
+ *
+ * @return array<string, mixed>
+ */
+function migrationBody(array $overrides = []): array
+{
+    return array_replace_recursive([
+        'site_type' => 'wordpress',
+        'web_server' => 'nginx',
+        'php_version' => '8.3',
+        'name' => 'shop',
+        'domain' => 'shop.example.com',
+        'aliases' => ['www.shop.example.com'],
+        'system_user' => ['mode' => 'new', 'username' => 'shop'],
+        'database' => ['engine' => 'mariadb', 'version' => '10.11', 'name' => 'shop_db', 'user' => 'shop_user'],
+        'size_bytes' => ['files' => 524288000, 'database' => 104857600],
+    ], $overrides);
+}
+
+function preflight(array $body, ?string $token = null)
+{
+    return test()->postJson('/api/central/migrations/preflight', $body, [
+        'Authorization' => 'Bearer '.($token ?? test()->token),
+    ]);
+}
+
+function migrationOwner(string $username = 'siteowner'): SystemUser
+{
+    return SystemUser::create(['username' => $username, 'home_path' => "/home/{$username}"]);
+}
+
+function migrationSite(string $name, string $slug, string $domain): Application
+{
+    $site = Application::forceCreate([
+        'system_user_id' => (SystemUser::first() ?? migrationOwner())->id,
+        'name' => $name, 'slug' => $slug, 'domain' => $domain,
+        'site_type' => 'php', 'serving_profile' => 'php', 'status' => 'active',
+        'web_root' => '/', 'php_version' => '8.4',
+    ]);
+
+    ApplicationDomain::query()->firstOrCreate(['application_id' => $site->id, 'domain' => $domain], ['type' => 'primary']);
+
+    return $site;
+}
+
+// ── Access ──────────────────────────────────────────────────────────────────
+
+it('is not there for anyone but Central', function () {
+    $admin = User::where('is_admin', true)->first();
+
+    $this->postJson('/api/central/migrations/preflight', migrationBody())->assertUnauthorized();
+    preflight(migrationBody(), 'not-the-token')->assertUnauthorized();
+    // An administrator's own session is not Central: the route is not there for them.
+    $this->actingAs($admin)->postJson('/api/central/migrations/preflight', migrationBody())->assertNotFound();
+});
+
+it('answers 200 with every check when the site can move here', function () {
+    preflight(migrationBody())
+        ->assertOk()
+        ->assertJsonPath('data.ok', true)
+        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'disk'])
+        ->assertJsonPath('data.checks.*.status', array_fill(0, 7, 'ok'))
+        // 600 MB × 1.2 needed; 50 GB free less the 10 GB reserve.
+        ->assertJsonPath('data.checks.6.detail', '40.0 GB free, 720.0 MB needed');
+});
+
+it('skips the database check for a site without one', function () {
+    preflight(migrationBody(['database' => null]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.4', ['check' => 'database', 'status' => 'skipped', 'detail' => null]);
+
+    expect(MigrationFake::$sql)->toBe([]);
+});
+
+it('refuses a malformed body as a plain validation error', function () {
+    preflight(migrationBody(['domain' => 'not a domain', 'system_user' => ['mode' => 'adopt'], 'database' => ['name' => 'drop;table']]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['domain', 'system_user.mode', 'database.name'])
+        ->assertJsonMissingPath('codes');
+});
+
+// ── Site name ───────────────────────────────────────────────────────────────
+
+it('refuses a name the panel already has, with the next free one', function () {
+    migrationSite('shop', 'shop', 'old.example.com');
+
+    preflight(migrationBody())
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.name.0', 'A site named “shop” already exists on this server.')
+        ->assertJsonPath('codes.name', 'name_taken')
+        ->assertJsonPath('suggestions.name', 'shop-2');
+});
+
+it('refuses a name a vhost the panel did not create already has', function () {
+    MigrationFake::$files['/etc/nginx/sites-available/shop.conf'] = "server {\n  server_name other.example.org;\n}\n";
+
+    preflight(migrationBody())
+        ->assertUnprocessable()
+        ->assertJsonPath('codes.name', 'name_taken_on_disk')
+        ->assertJsonPath('errors.name.0', 'The name “shop” is used by a file on this server the panel didn\'t create (web server config shop).')
+        ->assertJsonPath('suggestions.name', 'shop-2');
+});
+
+it('refuses a name a PHP pool the panel did not create already has', function () {
+    MigrationFake::$files['/etc/php/8.3/fpm/pool.d/shop.conf'] = "[shop]\n";
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes.name', 'name_taken_on_disk')
+        ->assertJsonPath('errors.name.0', 'The name “shop” is used by a file on this server the panel didn\'t create (PHP pool shop.conf).');
+});
+
+it('never suggests a name that is itself taken', function () {
+    migrationSite('shop', 'shop', 'old.example.com');
+    migrationSite('shop-2', 'shop-2', 'old2.example.com');
+    // shop-3 is free in the table but not on disk.
+    MigrationFake::$files['/etc/nginx/sites-available/shop-3.conf'] = '';
+
+    preflight(migrationBody())->assertJsonPath('suggestions.name', 'shop-4');
+});
+
+it('refuses a name that leaves no usable slug', function () {
+    preflight(migrationBody(['name' => '★★★']))
+        ->assertJsonPath('codes.name', 'name_invalid')
+        ->assertJsonPath('errors.name.0', '“★★★” can\'t be used as a site name.')
+        ->assertJsonMissingPath('suggestions.name');
+});
+
+it('refuses a folder already under the chosen existing owner', function () {
+    migrationOwner('siteowner');
+    MigrationFake::$files['/home/siteowner/shop'] = '';
+
+    preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'siteowner']]))
+        ->assertJsonPath('codes.name', 'name_folder_exists')
+        ->assertJsonPath('errors.name.0', 'The folder /home/siteowner/shop already exists on this server. Choose another site name.')
+        ->assertJsonPath('suggestions.name', 'shop-2');
+});
+
+it('reports a name it could not check instead of calling it free', function () {
+    MigrationFake::$refusedDirs = ['/etc/nginx/sites-available'];
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes.name', 'check_failed')
+        ->assertJsonPath('errors.name.0', 'Couldn\'t check the site name on this server: the server didn\'t answer.');
+});
+
+it('treats a directory that does not exist as empty, not as unchecked', function () {
+    // PHP 8.3 installed without FPM has no pool.d: nothing can collide there.
+    Process::fake(function ($process) {
+        $cmd = (array) $process->command;
+
+        return ($cmd[0] ?? null) === 'find' && in_array('/etc/php/8.3/fpm/pool.d', $cmd, true)
+            ? Process::result(errorOutput: "find: '/etc/php/8.3/fpm/pool.d': No such file or directory", exitCode: 1)
+            : answerMigrationProbe($process);
+    });
+
+    preflight(migrationBody())->assertOk();
+});
+
+// ── Domains ─────────────────────────────────────────────────────────────────
+
+it('refuses a domain another site holds, naming that site', function () {
+    migrationSite('Old shop', 'shop-old', 'shop.example.com');
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes.domain', 'domain_taken')
+        ->assertJsonPath('errors.domain.0', 'shop.example.com is already used by the site “Old shop” on this server.')
+        ->assertJsonMissingPath('suggestions.domain');
+});
+
+it('refuses an alias another site holds as its alias', function () {
+    $site = migrationSite('Blog', 'blog', 'blog.example.com');
+    ApplicationDomain::create(['application_id' => $site->id, 'domain' => 'www.shop.example.com', 'type' => 'alias']);
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['aliases.0' => 'domain_taken'])
+        ->assertJson(['errors' => ['aliases.0' => ['www.shop.example.com is already used by the site “Blog” on this server.']]]);
+});
+
+it('refuses a domain only a vhost on disk claims', function () {
+    MigrationFake::$files['/etc/nginx/sites-available/legacy'] = "server {\n  listen 80;\n  server_name legacy.example.org www.shop.example.com;\n  root /var/www/legacy;\n}\n";
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['aliases.0' => 'domain_taken_on_disk'])
+        ->assertJson(['errors' => ['aliases.0' => ['www.shop.example.com is in a web server config on this server that the panel didn\'t create (/etc/nginx/sites-available/legacy).']]]);
+});
+
+it('does not take a longer name for the domain', function () {
+    // `shop.example.com` inside `myshop.example.com` or `shop.example.com.au` is not a claim.
+    MigrationFake::$files['/etc/nginx/sites-available/legacy'] = "server { server_name myshop.example.com shop.example.com.au; }\n";
+
+    preflight(migrationBody())->assertOk();
+});
+
+it('reports domains it could not check instead of calling them free', function () {
+    MigrationFake::$files['/etc/nginx/sites-available/legacy'] = 'server { server_name legacy.test; }';
+    // Readable listing, unreadable file: cat answers nothing.
+    Process::fake(function ($process) {
+        $cmd = (array) $process->command;
+
+        return ($cmd[0] ?? null) === 'cat'
+            ? Process::result(errorOutput: 'sudo: a password is required', exitCode: 1)
+            : answerMigrationProbe($process);
+    });
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes.domain', 'check_failed')
+        ->assertJsonPath('errors.domain.0', 'Couldn\'t check the domains on this server: the server didn\'t answer.');
+});
+
+// ── System user ─────────────────────────────────────────────────────────────
+
+it('refuses a new system user the panel already has, with a free name', function () {
+    migrationOwner('shop');
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['system_user.username' => 'system_user_taken'])
+        ->assertJson(['errors' => ['system_user.username' => ['A system user “shop” already exists on this server. Choose another name, or pick that user as the site owner on purpose.']]])
+        ->assertJson(['suggestions' => ['system_user.username' => 'shop-2']]);
+});
+
+it('refuses a new system user only the operating system knows', function () {
+    // Made by hand or another tool: no panel row. v7 silently reused exactly this account.
+    MigrationFake::$accounts = ['shop', 'shop-2'];
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['system_user.username' => 'system_user_taken'])
+        ->assertJson(['suggestions' => ['system_user.username' => 'shop-3']]);
+});
+
+it('refuses a reserved system user name', function () {
+    preflight(migrationBody(['system_user' => ['username' => 'www-data']]))
+        ->assertJsonPath('codes', ['system_user.username' => 'system_user_reserved'])
+        ->assertJson(['errors' => ['system_user.username' => ['“www-data” is reserved on this server and can\'t own a site.']]]);
+});
+
+it('uses an existing system user only when it exists in the panel', function () {
+    preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'ghost']]))
+        ->assertJsonPath('codes', ['system_user.username' => 'system_user_missing'])
+        ->assertJson(['errors' => ['system_user.username' => ['There is no system user “ghost” on this server.']]]);
+
+    migrationOwner('ghost');
+
+    preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'ghost']]))->assertOk();
+});
+
+it('reports a system user it could not check instead of calling it free', function () {
+    MigrationFake::$getentRefused = true;
+
+    $response = preflight(migrationBody())->assertJsonPath('codes', ['system_user.username' => 'check_failed']);
+
+    expect((array) $response->json('suggestions'))->toBe([]);
+});
+
+// ── Database ────────────────────────────────────────────────────────────────
+
+it('refuses a database name the panel already has', function () {
+    Database::create(['name' => 'shop_db', 'engine' => 'mariadb']);
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.name' => 'db_taken'])
+        ->assertJson(['errors' => ['database.name' => ['A database “shop_db” already exists on this server.']]])
+        ->assertJson(['suggestions' => ['database.name' => 'shop_db_2']]);
+});
+
+it('refuses a database name only the engine knows', function () {
+    MigrationFake::$databases = ['shop_db', 'shop_db_2'];
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.name' => 'db_taken_on_engine'])
+        ->assertJson(['errors' => ['database.name' => ['A database “shop_db” already exists in MariaDB on this server (not created by the panel).']]])
+        ->assertJson(['suggestions' => ['database.name' => 'shop_db_3']]);
+});
+
+it('refuses a database user the panel already has', function () {
+    $db = Database::create(['name' => 'other_db', 'engine' => 'mariadb']);
+    DatabaseUser::create(['database_id' => $db->id, 'username' => 'shop_user', 'password' => 'x', 'host' => 'localhost']);
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.user' => 'db_user_taken'])
+        ->assertJson(['errors' => ['database.user' => ['A database user “shop_user” already exists on this server.']]])
+        ->assertJson(['suggestions' => ['database.user' => 'shop_user_2']]);
+});
+
+it('refuses a database user only the engine knows, at any host', function () {
+    // v7 had this check commented out.
+    MigrationFake::$dbUsers = ['shop_user'];
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.user' => 'db_user_taken_on_engine'])
+        ->assertJson(['errors' => ['database.user' => ['A database user “shop_user” already exists in MariaDB on this server (not created by the panel).']]])
+        ->assertJson(['suggestions' => ['database.user' => 'shop_user_2']]);
+
+    // Asked by name alone, not `user@localhost`.
+    expect(collect(MigrationFake::$sql)->first(fn ($sql) => str_contains($sql, "user = 'shop_user'")))
+        ->not->toContain('host =');
+});
+
+it('refuses an engine that is not installed', function () {
+    MigrationFake::$engineInstalled = false;
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.engine' => 'db_engine_missing'])
+        ->assertJson(['errors' => ['database.engine' => ['MariaDB isn\'t installed on this server. Install it from Setup first.']]]);
+});
+
+it('refuses moving to an older engine version', function () {
+    MigrationFake::$engineVersion = '10.6.18-MariaDB';
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.version' => 'db_version_older'])
+        ->assertJson(['errors' => ['database.version' => ['This server has MariaDB 10.6.18, older than the source\'s 10.11. Moving to an older version isn\'t supported.']]]);
+
+    // A newer patch release of the same minor is not older.
+    MigrationFake::$engineVersion = '10.11.2-MariaDB';
+    preflight(migrationBody(['database' => ['version' => '10.11.9']]))->assertOk();
+});
+
+it('reports an engine that does not answer instead of calling names free', function () {
+    MigrationFake::$engineVersion = null;
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.engine' => 'check_failed'])
+        ->assertJson(['errors' => ['database.engine' => ['Couldn\'t check the database on this server: MariaDB is installed but not answering.']]]);
+});
+
+it('reports a database name and user it could not look up', function () {
+    MigrationFake::$engineQueriesFail = true;
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.name' => 'check_failed', 'database.user' => 'check_failed']);
+});
+
+// ── Runtime ─────────────────────────────────────────────────────────────────
+
+it('refuses a PHP version this server does not have', function () {
+    preflight(migrationBody(['php_version' => '7.4']))
+        ->assertJsonPath('codes', ['php_version' => 'php_missing'])
+        ->assertJsonPath('errors.php_version.0', 'PHP 7.4 isn\'t installed on this server. Install it from PHP Settings first.');
+});
+
+it('reports PHP versions it could not read instead of allowing any', function () {
+    $this->phpVersions->shouldReceive('versions')->andReturn([]);
+
+    preflight(migrationBody())->assertJsonPath('codes', ['php_version' => 'check_failed']);
+});
+
+it('refuses a different web server', function () {
+    preflight(migrationBody(['web_server' => 'apache']))
+        ->assertJsonPath('codes', ['web_server' => 'web_server_different'])
+        ->assertJsonPath('errors.web_server.0', 'This server runs Nginx; the source runs Apache. Moving between different web servers isn\'t supported yet.');
+});
+
+it('refuses a site type migration does not support yet', function () {
+    preflight(migrationBody(['site_type' => 'laravel']))
+        ->assertJsonPath('codes', ['site_type' => 'site_type_unsupported'])
+        ->assertJsonPath('errors.site_type.0', 'laravel sites can\'t be moved yet.');
+
+    preflight(migrationBody(['site_type' => 'php']))->assertOk();
+});
+
+// ── Disk ────────────────────────────────────────────────────────────────────
+
+it('refuses a site that does not fit with the margin and the reserve', function () {
+    // 12 GB free on 100 GB: 2 GB usable after the 10 GB reserve; 2 GB × 1.2 does not fit.
+    $this->folder->shouldReceive('space')->andReturn(['free' => 12 * 1024 ** 3, 'total' => 100 * 1024 ** 3]);
+
+    preflight(migrationBody(['size_bytes' => ['files' => 1024 ** 3, 'database' => 1024 ** 3]]))
+        ->assertJsonPath('codes', ['size_bytes' => 'disk_space'])
+        ->assertJsonPath('errors.size_bytes.0', 'Not enough free disk space: 2.4 GB needed, 2.0 GB free.');
+
+    preflight(migrationBody(['size_bytes' => ['files' => 1024 ** 3, 'database' => 512 * 1024 ** 2]]))->assertOk();
+});
+
+it('measures the database disk on its own when it is separate', function () {
+    $this->folder->shouldReceive('sameDisk')->andReturn(false);
+    $this->folder->shouldReceive('space')->with('/home')->andReturn(['free' => 50 * 1024 ** 3, 'total' => 100 * 1024 ** 3]);
+    $this->folder->shouldReceive('space')->andReturn(['free' => 10 * 1024 ** 3, 'total' => 20 * 1024 ** 3]);
+
+    // 8 GB usable on the data disk (10 GB free − 2 GB reserve); 7 GB × 1.2 does not fit there.
+    preflight(migrationBody(['size_bytes' => ['files' => 1024 ** 3, 'database' => 7 * 1024 ** 3]]))
+        ->assertJsonPath('codes', ['size_bytes' => 'disk_space'])
+        ->assertJsonPath('errors.size_bytes.0', 'Not enough free disk space: 8.4 GB needed, 8.0 GB free.');
+});
+
+it('reports a disk it could not measure instead of letting the move through', function () {
+    $this->folder->shouldReceive('space')->andReturn(['free' => null, 'total' => null]);
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['size_bytes' => 'check_failed'])
+        ->assertJsonPath('errors.size_bytes.0', 'Couldn\'t check the free disk space on this server: /home couldn\'t be measured.');
+});
+
+// ── Lock ────────────────────────────────────────────────────────────────────
+
+it('answers 409 while a clone for the same name or domain is running', function () {
+    $source = migrationSite('Source', 'source', 'source.example.com');
+
+    $clone = SiteClone::create(['source_application_id' => $source->id, 'name' => 'Shop', 'domain' => 'clone.example.com', 'status' => CloneStatus::Running]);
+
+    preflight(migrationBody())
+        ->assertStatus(409)
+        ->assertExactJson(['message' => 'Another migration or copy is already running for “shop”. Wait for it to finish, then check again.', 'code' => 'busy']);
+
+    $clone->update(['name' => 'Other', 'domain' => 'www.shop.example.com']);
+    preflight(migrationBody())->assertStatus(409);
+
+    $clone->update(['status' => CloneStatus::Completed]);
+    preflight(migrationBody())->assertOk();
+});
+
+it('answers 409 while a staging run is rewriting the site that holds the name', function () {
+    $live = migrationSite('Live', 'live', 'live.example.com');
+    $staging = migrationSite('shop', 'shop', 'staging.example.com');
+
+    $run = StagingRun::create(['application_id' => $live->id, 'staging_application_id' => $staging->id, 'kind' => 'push', 'mode' => 'full', 'status' => StagingRun::RUNNING]);
+
+    preflight(migrationBody())->assertStatus(409)->assertJsonPath('code', 'busy');
+
+    // Finished: the name is simply taken again (422), not busy.
+    $run->update(['status' => StagingRun::SUCCEEDED]);
+    preflight(migrationBody())->assertUnprocessable()->assertJsonPath('codes.name', 'name_taken');
+});
+
+// ── All at once ─────────────────────────────────────────────────────────────
+
+it('lists every problem in one answer', function () {
+    migrationSite('shop', 'shop', 'shop-old.example.com');
+    migrationSite('shop-old', 'shop-old', 'shop.example.com');
+    MigrationFake::$dbUsers = ['shop_user'];
+    MigrationFake::$accounts = ['shop'];
+
+    $response = preflight(migrationBody())->assertUnprocessable();
+
+    expect($response->json())->toBe([
+        'message' => 'This site can\'t be moved to this server yet. Fix the 4 problems below.',
+        'errors' => [
+            'name' => ['A site named “shop” already exists on this server.'],
+            'domain' => ['shop.example.com is already used by the site “shop-old” on this server.'],
+            'system_user.username' => ['A system user “shop” already exists on this server. Choose another name, or pick that user as the site owner on purpose.'],
+            'database.user' => ['A database user “shop_user” already exists in MariaDB on this server (not created by the panel).'],
+        ],
+        'codes' => [
+            'name' => 'name_taken',
+            'domain' => 'domain_taken',
+            'system_user.username' => 'system_user_taken',
+            'database.user' => 'db_user_taken_on_engine',
+        ],
+        'suggestions' => [
+            'name' => 'shop-2',
+            'system_user.username' => 'shop-2',
+            'database.user' => 'shop_user_2',
+        ],
+    ]);
+});
+
+it('says "the problem" for a single one', function () {
+    migrationSite('shop', 'shop', 'old.example.com');
+
+    preflight(migrationBody())->assertJsonPath('message', 'This site can\'t be moved to this server yet. Fix the problem below.');
+});
+
+it('answers in the caller\'s language', function () {
+    migrationSite('shop', 'shop', 'old.example.com');
+
+    $this->postJson('/api/central/migrations/preflight', migrationBody(), [
+        'Authorization' => 'Bearer '.$this->token,
+        'Accept-Language' => 'de',
+    ])->assertJsonPath('errors.name.0', 'Auf diesem Server gibt es bereits eine Website namens „shop“.');
+});

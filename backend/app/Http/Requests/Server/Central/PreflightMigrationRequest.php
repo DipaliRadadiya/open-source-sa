@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Requests\Server\Central;
+
+use App\Models\Application;
+use App\Rules\Hostname;
+use App\Rules\NotPanelHost;
+use App\Rules\SingleLine;
+use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Migrations\MigrationPreflight;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * The shape of a site-migration preflight: the source's facts (from the source panel) and the
+ * names wanted on this server.
+ *
+ * Shape and format only. Whether a name is *free here* is the preflight's question
+ * ({@see MigrationPreflight}), not a rule: rules stop the request at the first failure and the
+ * user would fix one conflict per attempt. A malformed body is still a plain 422 from here.
+ */
+class PreflightMigrationRequest extends FormRequest
+{
+    /** The route is `central.only`: only Central's token reaches this. */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            // Any word; the supported ones are the preflight's answer (`site_type_unsupported`).
+            'site_type' => ['required', 'string', 'max:50', 'regex:/^[a-z0-9_-]+$/'],
+            'web_server' => ['required', 'string', Rule::in(array_keys((array) config('server.web_server_drivers', [])))],
+            'php_version' => ['required', 'string', 'regex:/^\d+\.\d+$/'],
+            // Same limits as creating a site; the name later reaches a systemd unit's Description=.
+            'name' => ['required', 'string', 'max:'.Application::MAX_NAME_LENGTH, new SingleLine],
+            'domain' => ['required', 'string', 'max:253', new Hostname, new NotPanelHost],
+            'aliases' => ['sometimes', 'array', 'max:50'],
+            'aliases.*' => ['required', 'string', 'max:253', 'distinct', 'different:domain', new Hostname, new NotPanelHost],
+
+            // `new` asks for a free account; `existing` is the caller choosing one on purpose.
+            'system_user' => ['required', 'array'],
+            'system_user.mode' => ['required', Rule::in(['new', 'existing'])],
+            'system_user.username' => ['required', 'string', 'regex:/^[a-z_][a-z0-9_-]{0,31}$/'],
+
+            // Null for a site without a database. MySQL and MariaDB only in this phase.
+            'database' => ['nullable', 'array'],
+            'database.engine' => ['required_with:database', 'string', Rule::in(['mysql', 'mariadb'])],
+            'database.version' => ['required_with:database', 'string', 'regex:/^\d+(\.\d+){0,2}$/'],
+            // The identifier regexes of creating a database: they are the injection guard for DDL.
+            'database.name' => [
+                'required_with:database', 'string', 'regex:/^[A-Za-z0-9_]{1,63}$/',
+                Rule::notIn(app(DatabaseManager::class)->allSystemSchemas()),
+            ],
+            'database.user' => [
+                'required_with:database', 'string', 'regex:/^[A-Za-z0-9_]{1,32}$/',
+                Rule::notIn((array) config('server.databases.system_users', [])),
+            ],
+
+            'size_bytes' => ['required', 'array'],
+            'size_bytes.files' => ['required', 'integer', 'min:0'],
+            'size_bytes.database' => ['sometimes', 'integer', 'min:0'],
+        ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // Hostnames are case-insensitive and stored lowercase.
+        if (is_string($this->input('domain'))) {
+            $this->merge(['domain' => strtolower(trim($this->input('domain')))]);
+        }
+
+        if (is_array($this->input('aliases'))) {
+            $this->merge(['aliases' => array_map(
+                fn ($alias) => is_string($alias) ? strtolower(trim($alias)) : $alias,
+                $this->input('aliases'),
+            )]);
+        }
+    }
+}
