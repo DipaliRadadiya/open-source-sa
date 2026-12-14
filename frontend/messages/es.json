@@ -6484,7 +6484,7 @@
       "noRegistries": "No hay credenciales de registro guardadas en este servidor, así que solo se pueden descargar imágenes públicas.",
       "noRegistriesLink": "Añada una en Integraciones → Registros de Docker.",
       "pull": "Descargar y volver a desplegar",
-      "pulled": "Se descargó la imagen y se recreó el contenedor.",
+      "pulled": "Se descargó la imagen. El contenedor se recreó si la imagen cambió.",
       "pullFailed": "No se pudo descargar la imagen.",
       "ownCompose": {
         "title": "Definido en el archivo compose",
@@ -6509,7 +6509,7 @@
       "takeover": "Al guardar aquí, se ejecuta este archivo y los ajustes de la página Contenedor dejan de controlarlo. No hay vuelta atrás salvo vaciar este archivo.",
       "acknowledge": "Entiendo que guardar reemplaza el archivo generado de forma permanente.",
       "save": "Guardar y aplicar",
-      "saved": "Se aplicó el archivo compose y se recreó el contenedor.",
+      "saved": "Se aplicó el archivo compose. Se recrearon los contenedores cuya configuración cambió.",
       "failed": "No se pudo aplicar el archivo compose.",
       "copy": "Copiar",
       "revert": "Revertir",
@@ -6839,8 +6839,8 @@
     "redeploy": {
       "busy": "Se está ejecutando Descargar y volver a desplegar. Espera a que termine.",
       "started": "Se inició Descargar y volver a desplegar. Esta página se actualiza cuando termine.",
-      "runningHint": "Descargando la imagen y recreando el contenedor. Sigue en marcha aunque salgas de esta página.",
-      "succeeded": "Se descargó la imagen y se recreó el contenedor.",
+      "runningHint": "Descargando la imagen. El contenedor se recrea si la imagen cambió. Sigue en marcha aunque salgas de esta página.",
+      "succeeded": "Se descargó la imagen. El contenedor se recreó si la imagen cambió.",
       "failed": "Falló Descargar y volver a desplegar.",
       "lastFailed": "El último Descargar y volver a desplegar falló: {reason}",
       "lastFailedPlain": "El último Descargar y volver a desplegar falló.",

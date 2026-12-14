@@ -6484,7 +6484,7 @@
       "noRegistries": "No registry credentials are stored on this server, so only public images can be pulled.",
       "noRegistriesLink": "Add one under Integrations → Docker Registries.",
       "pull": "Pull and redeploy",
-      "pulled": "The image was pulled and the container recreated.",
+      "pulled": "The image was pulled. The container was recreated if the image changed.",
       "pullFailed": "The image could not be pulled.",
       "ownCompose": {
         "title": "Set in the compose file",
@@ -6509,7 +6509,7 @@
       "takeover": "Saving here means this file runs, and the settings on the Container page stop driving it. There is no way back except clearing this file.",
       "acknowledge": "I understand that saving replaces the generated file permanently.",
       "save": "Save and apply",
-      "saved": "The compose file was applied and the container recreated.",
+      "saved": "The compose file was applied. Containers whose settings changed were recreated.",
       "failed": "The compose file could not be applied.",
       "copy": "Copy",
       "revert": "Revert",
@@ -6839,8 +6839,8 @@
     "redeploy": {
       "busy": "A Pull and redeploy is running. Wait until it finishes.",
       "started": "Pull and redeploy started. This page updates when it's done.",
-      "runningHint": "Downloading the image and recreating the container. It keeps running if you leave this page.",
-      "succeeded": "The image was pulled and the container recreated.",
+      "runningHint": "Downloading the image. The container is recreated if the image changed. It keeps running if you leave this page.",
+      "succeeded": "The image was pulled. The container was recreated if the image changed.",
       "failed": "Pull and redeploy failed.",
       "lastFailed": "The last Pull and redeploy failed: {reason}",
       "lastFailedPlain": "The last Pull and redeploy failed.",

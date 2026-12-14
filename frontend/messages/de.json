@@ -6484,7 +6484,7 @@
       "noRegistries": "Auf diesem Server sind keine Registry-Anmeldedaten gespeichert, es können also nur öffentliche Images geladen werden.",
       "noRegistriesLink": "Fügen Sie welche unter Integrationen → Docker-Registries hinzu.",
       "pull": "Laden und neu ausrollen",
-      "pulled": "Das Image wurde geladen und der Container neu erstellt.",
+      "pulled": "Das Image wurde geladen. Der Container wurde neu erstellt, falls sich das Image geändert hat.",
       "pullFailed": "Das Image konnte nicht geladen werden.",
       "ownCompose": {
         "title": "In der Compose-Datei festgelegt",
@@ -6509,7 +6509,7 @@
       "takeover": "Wenn Sie hier speichern, läuft diese Datei, und die Einstellungen der Container-Seite steuern sie nicht mehr. Zurück geht es nur, indem Sie diese Datei leeren.",
       "acknowledge": "Mir ist klar, dass das Speichern die erzeugte Datei dauerhaft ersetzt.",
       "save": "Speichern und anwenden",
-      "saved": "Die Compose-Datei wurde angewendet und der Container neu erstellt.",
+      "saved": "Die Compose-Datei wurde angewendet. Container mit geänderten Einstellungen wurden neu erstellt.",
       "failed": "Die Compose-Datei konnte nicht angewendet werden.",
       "copy": "Kopieren",
       "revert": "Zurücksetzen",
@@ -6839,8 +6839,8 @@
     "redeploy": {
       "busy": "„Laden und neu ausrollen“ läuft. Warten Sie, bis es fertig ist.",
       "started": "„Laden und neu ausrollen“ wurde gestartet. Diese Seite aktualisiert sich, wenn es fertig ist.",
-      "runningHint": "Das Image wird geladen und der Container neu erstellt. Es läuft weiter, auch wenn Sie diese Seite verlassen.",
-      "succeeded": "Das Image wurde geladen und der Container neu erstellt.",
+      "runningHint": "Das Image wird geladen. Der Container wird neu erstellt, falls sich das Image geändert hat. Es läuft weiter, auch wenn Sie diese Seite verlassen.",
+      "succeeded": "Das Image wurde geladen. Der Container wurde neu erstellt, falls sich das Image geändert hat.",
       "failed": "„Laden und neu ausrollen“ ist fehlgeschlagen.",
       "lastFailed": "Das letzte „Laden und neu ausrollen“ ist fehlgeschlagen: {reason}",
       "lastFailedPlain": "Das letzte „Laden und neu ausrollen“ ist fehlgeschlagen.",

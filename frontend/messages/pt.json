@@ -6484,7 +6484,7 @@
       "noRegistries": "Não há credenciais de registo guardadas neste servidor, pelo que só podem ser obtidas imagens públicas.",
       "noRegistriesLink": "Adicione uma em Integrações → Registos Docker.",
       "pull": "Obter e reimplantar",
-      "pulled": "A imagem foi obtida e o contentor recriado.",
+      "pulled": "A imagem foi obtida. O contentor foi recriado se a imagem mudou.",
       "pullFailed": "Não foi possível obter a imagem.",
       "ownCompose": {
         "title": "Definido no ficheiro compose",
@@ -6509,7 +6509,7 @@
       "takeover": "Salvar aqui faz este arquivo ser executado, e as configurações da página Contentor deixam de controlá-lo. Não há volta, a não ser limpando este arquivo.",
       "acknowledge": "Compreendo que guardar substitui o ficheiro gerado de forma permanente.",
       "save": "Guardar e aplicar",
-      "saved": "O ficheiro compose foi aplicado e o contentor recriado.",
+      "saved": "O ficheiro compose foi aplicado. Os contentores cujas definições mudaram foram recriados.",
       "failed": "Não foi possível aplicar o ficheiro compose.",
       "copy": "Copiar",
       "revert": "Reverter",
@@ -6839,8 +6839,8 @@
     "redeploy": {
       "busy": "Um Obter e reimplantar está em execução. Aguarde até terminar.",
       "started": "Obter e reimplantar iniciado. Esta página é atualizada quando terminar.",
-      "runningHint": "Baixando a imagem e recriando o contentor. Continua em execução mesmo se você sair desta página.",
-      "succeeded": "A imagem foi obtida e o contentor recriado.",
+      "runningHint": "Baixando a imagem. O contentor é recriado se a imagem mudou. Continua em execução mesmo se você sair desta página.",
+      "succeeded": "A imagem foi obtida. O contentor foi recriado se a imagem mudou.",
       "failed": "Obter e reimplantar falhou.",
       "lastFailed": "O último Obter e reimplantar falhou: {reason}",
       "lastFailedPlain": "O último Obter e reimplantar falhou.",

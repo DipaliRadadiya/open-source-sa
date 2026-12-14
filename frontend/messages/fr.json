@@ -6484,7 +6484,7 @@
       "noRegistries": "Aucun identifiant de registre n’est enregistré sur ce serveur : seules les images publiques peuvent être récupérées.",
       "noRegistriesLink": "Ajoutez-en un dans Intégrations → Registres Docker.",
       "pull": "Récupérer et redéployer",
-      "pulled": "L’image a été récupérée et le conteneur recréé.",
+      "pulled": "L’image a été récupérée. Le conteneur a été recréé si l’image a changé.",
       "pullFailed": "L’image n’a pas pu être récupérée.",
       "ownCompose": {
         "title": "Défini dans le fichier compose",
@@ -6509,7 +6509,7 @@
       "takeover": "Enregistrer ici fait tourner ce fichier, et les réglages de la page Conteneur cessent de le piloter. Pas de retour en arrière, sauf en vidant ce fichier.",
       "acknowledge": "Je comprends que l’enregistrement remplace définitivement le fichier généré.",
       "save": "Enregistrer et appliquer",
-      "saved": "Le fichier compose a été appliqué et le conteneur recréé.",
+      "saved": "Le fichier compose a été appliqué. Les conteneurs dont les réglages ont changé ont été recréés.",
       "failed": "Le fichier compose n’a pas pu être appliqué.",
       "copy": "Copier",
       "revert": "Rétablir",
@@ -6839,8 +6839,8 @@
     "redeploy": {
       "busy": "Un « Récupérer et redéployer » est en cours. Attendez qu'il se termine.",
       "started": "« Récupérer et redéployer » a démarré. Cette page se met à jour une fois terminé.",
-      "runningHint": "Téléchargement de l'image et recréation du conteneur. Cela continue même si vous quittez cette page.",
-      "succeeded": "L’image a été récupérée et le conteneur recréé.",
+      "runningHint": "Téléchargement de l’image. Le conteneur est recréé si l’image a changé. Cela continue même si vous quittez cette page.",
+      "succeeded": "L’image a été récupérée. Le conteneur a été recréé si l’image a changé.",
       "failed": "« Récupérer et redéployer » a échoué.",
       "lastFailed": "Le dernier « Récupérer et redéployer » a échoué : {reason}",
       "lastFailedPlain": "Le dernier « Récupérer et redéployer » a échoué.",
