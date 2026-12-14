@@ -7943,6 +7943,92 @@ Reports (the agent's route names; answers keep its keys — a single object unde
 
 Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records` ranks the top IP by requests (v7 always reported 1); `dashboard/bot-count` counts bots (v7 counted humans); `bots/traffic-distribution` is ordered by count; `traffic/latest-access-logs` returns at most 100 rows unless `limit` says otherwise (v7 returned every row); percentages on a site with no traffic are 0 (v7 failed).
 
+## Central — Site migration: preflight
+
+**Central only.** Answers **404 to anyone but Central** (administrators included), **401** with no or a revoked token; reached with `Authorization: Bearer <central token>`, like the addon routes. Central moves a site between two servers by calling both panels; these routes are on the panel being called. Phase 1a: the preflight only — nothing is created on any server.
+
+### POST `/central/migrations/preflight` — on the TARGET (2026-12-14)
+"Can this site be moved here, under these names?" Every check runs every time, so the answer lists **every** problem at once. Each check asks **this machine** as well as the panel's tables: a folder, vhost, PHP pool, MySQL database or user, or Linux account made outside the panel is a conflict too. A check that cannot run (engine down, sudo refused, a listing that went unanswered) is reported as `check_failed`, never as free. Throttled to 30/min. Run it again right before starting: the server can change in between.
+
+```json
+{
+  "site_type": "wordpress",
+  "web_server": "nginx",
+  "php_version": "8.3",
+  "name": "shop",
+  "domain": "shop.example.com",
+  "aliases": ["www.shop.example.com"],
+  "system_user": {"mode": "new", "username": "shop"},
+  "database": {"engine": "mariadb", "version": "10.11", "name": "shop_db", "user": "shop_user"},
+  "size_bytes": {"files": 524288000, "database": 104857600}
+}
+```
+
+| Field | Rules (shape only — a malformed body is a plain `422` with `errors`, no `codes`) |
+|---|---|
+| `site_type` | required, `[a-z0-9_-]`, ≤ 50. Supported: `wordpress`, `php` (else `site_type_unsupported`) |
+| `web_server` | required, the source's: `nginx`, `apache` or `openlitespeed` |
+| `php_version` | required, `major.minor` |
+| `name` | required, ≤ 240, one line — the site name wanted here (its slug is the folder and config file name) |
+| `domain` | required hostname, not the panel's own; use a temporary domain if the real one is still live elsewhere on this server |
+| `aliases` | optional, ≤ 50 hostnames, distinct, none equal to `domain` |
+| `system_user.mode` | `new` (a new account that must be free) or `existing` (this panel's account, chosen on purpose — never picked automatically) |
+| `system_user.username` | Linux name: `[a-z_][a-z0-9_-]{0,31}` |
+| `database` | `null` for a site without a database; else `engine` (`mysql`, `mariadb`), `version` (the source's, `10.11` or `10.11.6`), `name` (`[A-Za-z0-9_]{1,63}`, not a system schema), `user` (`[A-Za-z0-9_]{1,32}`, not a system account) |
+| `size_bytes.files` / `.database` | bytes, integers ≥ 0 |
+
+**Response `200`:**
+```json
+{"data": {"ok": true, "checks": [
+  {"check": "lock", "status": "ok", "detail": null},
+  {"check": "name", "status": "ok", "detail": null},
+  {"check": "domain", "status": "ok", "detail": null},
+  {"check": "system_user", "status": "ok", "detail": null},
+  {"check": "database", "status": "ok", "detail": null},
+  {"check": "runtime", "status": "ok", "detail": null},
+  {"check": "disk", "status": "ok", "detail": "40.0 GB free, 720.0 MB needed"}
+]}}
+```
+`status` is `ok`, or `skipped` (the `database` check when `database` is `null`).
+
+**Response `422`** — Laravel's `message` + `errors`, plus two members keyed by the same fields: `codes` (one stable code per field, for Central to branch on) and `suggestions` (a free value to offer instead; every suggestion was itself checked free). `errors` and `message` are translated (`Accept-Language`); codes are not.
+```json
+{
+  "message": "This site can't be moved to this server yet. Fix the 4 problems below.",
+  "errors": {
+    "name": ["A site named “shop” already exists on this server."],
+    "domain": ["shop.example.com is already used by the site “shop-old” on this server."],
+    "system_user.username": ["A system user “shop” already exists on this server. Choose another name, or pick that user as the site owner on purpose."],
+    "database.user": ["A database user “shop_user” already exists in MariaDB on this server (not created by the panel)."]
+  },
+  "codes": {"name": "name_taken", "domain": "domain_taken", "system_user.username": "system_user_taken", "database.user": "db_user_taken_on_engine"},
+  "suggestions": {"name": "shop-2", "system_user.username": "shop-2", "database.user": "shop_user_2"}
+}
+```
+
+| Field | `code` | When | Suggestion |
+|---|---|---|---|
+| `name` | `name_taken` | a site with that name (or slug) is in the panel | next free `<slug>-N` |
+| `name` | `name_taken_on_disk` | a PHP pool or vhost of that slug exists that the panel did not create | next free `<slug>-N` |
+| `name` | `name_folder_exists` | `system_user.mode: existing` and `{home}/{slug}` already exists | next free `<slug>-N` |
+| `name` | `name_invalid` | nothing usable is left after slugging, or (Apache) the name sorts before the default site | — |
+| `domain`, `aliases.N` | `domain_taken` | a site in the panel has it (primary, alias or redirect); the message names that site | — |
+| `domain`, `aliases.N` | `domain_taken_on_disk` | a vhost the panel did not create claims it; the message names the file | — |
+| `system_user.username` | `system_user_taken` | `new`, and the name is a panel account, an OS user or an OS group | next free `<name>-N` |
+| `system_user.username` | `system_user_reserved` | `new`, and the name is reserved (`root`, `www-data`, `mysql`, …) | next free `<name>-N` |
+| `system_user.username` | `system_user_missing` | `existing`, and the panel has no such account | — |
+| `database.engine` | `db_engine_missing` | the engine's server package is not installed | — |
+| `database.version` | `db_version_older` | this server's engine is older (major.minor) than the source's | — |
+| `database.name` | `db_taken` / `db_taken_on_engine` | the panel / the engine itself already has that database | next free `<name>_N` |
+| `database.user` | `db_user_taken` / `db_user_taken_on_engine` | the panel / the engine (`mysql.user`, any host) already has that account | next free `<user>_N` |
+| `php_version` | `php_missing` | that PHP version is not installed here | — |
+| `web_server` | `web_server_different` | this server runs another web server (moving across web servers comes later) | — |
+| `site_type` | `site_type_unsupported` | not `wordpress` or `php` | — |
+| `size_bytes` | `disk_space` | files + database × 1.2 would not fit and still leave the panel's reserve (10 % of the disk or 2 GB). Measured on `/home` and on `/var/lib/mysql` when that is another disk. Bytes only, no inodes yet | — |
+| any of the above | `check_failed` | the check could not run; the message says what and why. Never treated as free | — |
+
+**Response `409`:** `{"message": "Another migration or copy is already running for “shop”. …", "code": "busy"}` — a clone is still being made with this name or one of these domains, or a restore or staging run is rewriting the site that holds them. Checked first; nothing else is reported until it finishes.
+
 ## Incoming Deploy Webhooks
 
 ### POST `/webhooks/deploy/{identifier}`
