@@ -16,7 +16,8 @@ use App\Exceptions\Server\MigrationFailed;
  *
  * MySQL → MariaDB (MariaDB before 11.4.5 does not know MySQL 8's UCA 9.0.0 collations):
  *  - `utf8mb4_0900_*` → `utf8mb4_unicode_520_ci` (closest collation both know: case- and
- *    accent-insensitive UCA); `utf8mb4_0900_bin` → `utf8mb4_bin`.
+ *    accent-insensitive UCA); the case-sensitive ones (`_0900_bin`, `_0900_as_cs`) →
+ *    `utf8mb4_bin`, so a unique key that told `A` from `a` still does.
  *  - MySQL-only version comments (`/*!80016 … *\/`, e.g. `DEFAULT ENCRYPTION='N'`) are removed: MariaDB
  *    reads the five-digit 8.0.x version as older than its own and would run them.
  *
@@ -100,7 +101,8 @@ class DumpRewriter
         $line = (string) preg_replace("/\\bDEFINER='(?:[^']|'')*'@'(?:[^']|'')*'\\s?/", '', $line);
 
         if ($targetEngine === 'mariadb' && $sourceEngine === 'mysql') {
-            $line = (string) preg_replace('/\butf8mb4_0900_bin\b/', 'utf8mb4_bin', $line);
+            // Case-sensitive stays case-sensitive: `_as_cs` (and `_bin`) → `utf8mb4_bin`.
+            $line = (string) preg_replace('/\butf8mb4_(?:[a-z]{2}_)?0900_(?:bin|as_cs)\b/', 'utf8mb4_bin', $line);
             $line = (string) preg_replace('/\butf8mb4_0900_\w+\b/', 'utf8mb4_unicode_520_ci', $line);
             $line = (string) preg_replace('/\butf8mb4_[a-z]{2}_0900_\w+\b/', 'utf8mb4_unicode_520_ci', $line);
             $line = (string) preg_replace('/\/\*!80\d{3}\s[^*]*\*\/\s?/', '', $line);

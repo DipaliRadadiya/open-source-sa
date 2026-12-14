@@ -186,6 +186,7 @@ class ConfigFixups
     private function wordpressUrls(SiteMigration $migration, Application $application, string $sourceDomain): void
     {
         $documentRoot = $this->provisioner->documentRoot($application);
+        $this->ensureWpCli($migration);
 
         foreach (WordPressUrlVariants::between(new Application(['domain' => $sourceDomain]), $application) as $variant) {
             [$search, $replace] = $variant;
@@ -207,6 +208,27 @@ class ConfigFixups
                 $this->context($migration, 'wp_search_replace'),
                 timeout: (int) config('server.migrations.search_replace_timeout', 900),
             );
+
+            if ($result->failed()) {
+                throw new MigrationFailed('url_rewrite_failed', [], $result->reference);
+            }
+        }
+    }
+
+    /**
+     * wp-cli is fetched on first use, as the WordPress installer does: a server that never
+     * installed WordPress itself does not have it.
+     */
+    private function ensureWpCli(SiteMigration $migration): void
+    {
+        $wpCli = app(WpCli::class);
+
+        if ($wpCli->installed()) {
+            return;
+        }
+
+        foreach ($wpCli->installCommands() as $command) {
+            $result = $this->serverOps->run($command, $this->context($migration, 'install_wp_cli'), timeout: 180);
 
             if ($result->failed()) {
                 throw new MigrationFailed('url_rewrite_failed', [], $result->reference);

@@ -8029,6 +8029,89 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 
 **Response `409`:** `{"message": "Another migration or copy is already running for “shop”. …", "code": "busy"}` — a clone is still being made with this name or one of these domains, or a restore or staging run is rewriting the site that holds them. Checked first; nothing else is reported until it finishes.
 
+
+`database.engine` is the **source's** engine. MySQL ↔ MariaDB moves in either direction are accepted: when the source's engine is not installed here but the other flavour is, the copy goes into that one (the `database` check's `detail` says so: "MySQL 8.0.46 → MariaDB 10.11.14 (the dump is adapted on import)"), and `db_version_older` only compares versions within one flavour.
+
+## Central — Site migration: transfer, cutover, cancel (phases 1b–1d, 2026-12-14)
+
+**Central only**, same as the preflight (404 to everyone else, 401 without the token). Central drives both panels step by step; the two servers copy directly to each other over SSH. **Copy-first:** the source site is never changed or deleted. The only exception is maintenance mode during the cutover, and revoking the access turns that off again. Cancel removes only what the target created.
+
+### The flow (Central's job)
+| # | Panel | Call | Then |
+|---|---|---|---|
+| 1 | source | `GET /central/migrations/source/sites/{application}` | show `blockers` if any; else build the preflight body from `data` + the user's names |
+| 2 | target | `POST /central/migrations/preflight` | 422 → show `errors` / `suggestions`, let the user fix, repeat |
+| 3 | target | `POST /central/migrations` (preflight body + `source`) | 202; poll `GET /central/migrations/{id}` until `created` (or `failed`) |
+| 4 | source | `POST /central/migrations/source/sites/{application}/authorize` with the target's `public_key`, `allow_from: [target IP]` | 201; keep `data.connection` |
+| 5 | target | `POST /central/migrations/{id}/connect` with `data.connection` + `host` (source IP) | 200 `connected`, or 422 with a clear `code` |
+| 6 | source | `POST /central/migrations/source/{id}/dump` | 202; poll `GET /central/migrations/source/{id}` until `data.dump.status` = `ready` |
+| 7 | target | `POST /central/migrations/{id}/sync` | 202; poll until `synced` (or `failed`: show `error.message`, offer Retry = repeat 6–7, or Cancel) |
+| 8 | — | the user tests the copy on its domain (a temporary one if the real one stays on the source) | repeat 6–7 as often as wanted; the source stays live |
+| 9 | source | `POST /central/migrations/source/{id}/maintenance` `{"enabled": true}` | the source site serves the "unavailable" page (503) |
+| 10 | source | `POST /central/migrations/source/{id}/dump` again | wait for `ready` with `dump.frozen: true` |
+| 11 | target | `POST /central/migrations/{id}/cutover` | 202; poll until `completed` |
+| 12 | source | `DELETE /central/migrations/source/{id}` | key, dump and maintenance gone; the source site is live again, untouched |
+| — | target | `POST /central/migrations/{id}/cancel` (any time before `completed`) | then `DELETE` on the source (12) |
+
+The user changes DNS themselves (MVP). The old site stays on the source until the user deletes it there.
+
+### Source endpoints
+**`GET /central/migrations/source/sites/{application}`**: the site's facts, already in the preflight's shape:
+```json
+{"data": {"application_id": 1, "site_type": "wordpress", "web_server": "nginx", "php_version": "8.4",
+  "name": "shop", "domain": "shop.example.com", "aliases": ["www.shop.example.com"], "web_root": "/", "disabled": false,
+  "system_user": {"username": "shopuser"},
+  "database": {"engine": "mariadb", "version": "10.11.14", "name": "shop_db", "user": "shop_user"},
+  "size_bytes": {"files": 5368709, "database": 1048576},
+  "blockers": []}}
+```
+`blockers[]` (`code` + translated `message`): `site_type_unsupported`, `multiple_databases`, `db_engine_unsupported`, `site_not_active`. Never a password.
+
+**`POST /central/migrations/source/sites/{application}/authorize`**: `{"migration_id": "<target id>", "public_key": "ssh-ed25519 AAAA… panel-migration-…", "allow_from": ["203.0.113.7"], "expires_in_minutes": 360}` (10–1440, default 360).
+Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block (`# BEGIN panel-migration <id>`), outside the panel's managed keys:
+`command="/usr/bin/rrsync -ro /home/<user>/<slug>",from="<allow_from>",expiry-time="YYYYMMDDHHMMZ",restrict,no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc <key>`. That allows read-only rsync of that one site folder, from the target only, until the expiry, and nothing else (no shell, no forwarding).
+**201** (200 when the same request is repeated):
+```json
+{"data": {"id": "6f1c…", "status": "authorized", "application_id": 1, "key_fingerprint": "SHA256:…", "allow_from": ["203.0.113.7"],
+  "expires_at": "2026-12-14T22:41:18+00:00", "revoked_at": null,
+  "maintenance": {"enabled_by_migration": false, "site_disabled": false},
+  "dump": {"status": null, "bytes": null, "sha256": null, "frozen": false, "finished_at": null}, "error": null,
+  "connection": {"ssh_user": "shopuser", "ssh_port": 22, "host_keys": ["ssh-ed25519 AAAA…"],
+    "files_path": "public_html/", "dump_path": ".panel/migration/6f1c….sql", "meta_path": ".panel/migration/6f1c….json",
+    "expires_at": "2026-12-14T22:41:18+00:00"}}}
+```
+**422** (`message` + `code`): `source_shell_disabled` (owner's shell is nologin/false), `source_ssh_not_allowed` (AllowUsers/AllowGroups/Deny* keep the owner out: turn on SSH access for that system user), `source_rrsync_missing`, `source_owner_missing`, `source_path_unsupported`, `source_key_write_failed`, `source_host_keys_unreadable`; validation errors for a key with options, a weak/DSA key, more than one key, a bad address. **409** `migration_id_used`.
+
+**`GET /central/migrations/source/{id}`**: the same resource; `connection` while the access is active. **`POST …/source/{id}/dump`**: **202**, queued. A consistent dump (`--single-transaction --routines --triggers --hex-blob`, `--set-gtid-purged=OFF` on MySQL; the password only in a 0600 defaults file) and a facts file go into `.panel/migration/` (root-owned, group = site owner, 0640). `dump.status`: `queued` → `running` → `ready` | `failed` (`error.code` `dump_failed`). `dump.frozen` is true when the site was in maintenance at the time. **409** `dump_running`, `access_revoked`.
+
+**`POST …/source/{id}/maintenance`** `{"enabled": true|false}`: on = the panel's "unavailable" page (the same as Disable). `enabled_by_migration` is only set when the site was live, so "off" never re-enables a site its owner had disabled. **409** `access_revoked`.
+
+**`DELETE …/source/{id}`**: revoke. Removes the key line and the dump files, and turns maintenance off if the migration turned it on. Repeatable. **Automatic** at expiry: `migrations:expire-access` runs every 5 minutes, and sshd already refuses an expired key (`expiry-time`).
+
+### Target endpoints
+**`POST /central/migrations`**: the preflight body plus `"source": {"host": "<source IP>", "domain": "<the site's domain on the source>"}` (and optionally `web_root`). The preflight runs again (same 422/409). Then it creates the system user (`mode: new`; with `existing` it uses the user picked on purpose and never deletes it), the site (vhost from **this** server's web server driver, nothing installed), the database and user (names as asked, a **new** password), and an Ed25519 key pair for this migration. **202**:
+```json
+{"data": {"id": "defc4f1d-…", "status": "creating", "step": "provisioning", "application_id": 1, "database_id": null, "system_user_id": 1,
+  "created_system_user": true, "public_key": "ssh-ed25519 AAAA… panel-migration-defc4f1d-…",
+  "source": {"host": "198.51.100.20", "domain": "shop.example.com", "ssh_port": null, "ssh_user": null},
+  "error": null, "warnings": [], "connected_at": null, "synced_at": null, "cancel_requested_at": null, "finished_at": null}}
+```
+Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`.
+
+**`POST /central/migrations/{id}/connect`**: `{"host", "ssh_port", "ssh_user", "host_keys": [...], "files_path", "dump_path", "meta_path"}` (step 4's `connection` + the source IP). Writes a known_hosts file for this migration only (`StrictHostKeyChecking=yes`, global file ignored), then lists the folder over the restricted key. **200** `connected`. **422** with a code the user can act on:
+| `code` | when |
+|---|---|
+| `source_key_refused` | "Permission denied (publickey)": the key expired, was revoked, or `allow_from` does not match the address the target connects from |
+| `source_host_key_mismatch` | the source answered with another host key than its panel reported |
+| `source_unreachable` | connection refused / timed out / no route: the source's SSH port is closed to the target |
+| `source_path_missing` | the site folder is not there any more |
+
+**`POST /central/migrations/{id}/sync`**, **`/cutover`**: **202**, queued; **409** `wrong_state` (also when a step already runs), `not_synced` (cutover before a first sync). A pass reads the source's facts file, copies the files (`rsync -rlptog --delete --chown=<new site user>`, no `--numeric-ids`, caches excluded), pulls the dump and checks its SHA-256 against the facts file, adapts it (`DEFINER`s dropped; GTID/binlog lines dropped; MySQL → MariaDB: `utf8mb4_0900_*` → `utf8mb4_unicode_520_ci`, `_0900_bin`/`_0900_as_cs` → `utf8mb4_bin`, MySQL-only `/*!80xxx */` removed; MariaDB → MySQL: sandbox line and six-digit `/*!1xxxxx */` removed, `utf8mb4_uca1400_*` → `utf8mb4_0900_ai_ci`), drops and re-creates the copy's database, and imports it **as the site's own database user**. It then rewrites credentials: WordPress `DB_NAME`/`DB_USER`/`DB_PASSWORD` in wp-config.php in place, `.env` values, and for plain PHP the usual config files (config.php, configuration.php, …) that contain the old password. It also rewrites WordPress URLs (serialized-safe `wp search-replace`) when the domain changed. **Cutover** additionally requires a dump made in maintenance (`source_not_frozen`), and checksum-verifies every file (`rsync --checksum --dry-run`) **before** any fixup (`verify_failed`, with the count). On `completed` the key is deleted on the target.
+`error.code` on `failed`: the connect codes above plus `source_dump_missing`, `source_dump_unreadable`, `dump_checksum_mismatch`, `source_not_frozen`, `verify_failed`, `target_disk_full`, `db_import_failed`, `wp_config_missing`, `wp_config_unrecognised`, `config_write_failed`, `url_rewrite_failed`, `transfer_failed`, `create_failed`, `sync_failed`, `cutover_failed`. Every one comes with a translated `message` and a `reference` into the server-ops log.
+`warnings[]`: `credentials_rewritten` (`Database settings updated in: wp-config.php.`), `credentials_not_found` (plain PHP site where no config file held the old password: the user must edit it by hand).
+
+**`POST /central/migrations/{id}/cancel`**: **202**. A running copy is stopped (its rsync is killed); then the target removes the database, the site (vhost, pool, folder) and the system user if it created it and nothing else uses it, plus the key. **409** `already_completed`: a finished move is a real site; delete it with the normal Delete Site.
+
 ## Incoming Deploy Webhooks
 
 ### POST `/webhooks/deploy/{identifier}`

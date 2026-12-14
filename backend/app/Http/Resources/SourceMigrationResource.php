@@ -40,14 +40,14 @@ class SourceMigrationResource extends JsonResource
             'expires_at' => $this->expires_at?->toIso8601String(),
             'revoked_at' => $this->revoked_at?->toIso8601String(),
             'maintenance' => [
-                'enabled_by_migration' => $this->maintenance_by_migration,
+                'enabled_by_migration' => (bool) $this->maintenance_by_migration,
                 'site_disabled' => $this->application?->disabled_at !== null,
             ],
             'dump' => [
                 'status' => $this->dump_status,
                 'bytes' => $this->dump_bytes,
                 'sha256' => $this->dump_sha256,
-                'frozen' => $this->dump_frozen,
+                'frozen' => (bool) $this->dump_frozen,
                 'finished_at' => $this->dumped_at?->toIso8601String(),
             ],
             'error' => $this->error_code === null ? null : [

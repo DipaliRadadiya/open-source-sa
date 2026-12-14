@@ -63,6 +63,8 @@ class TargetMoveFake
 
     public static string $ps = '';
 
+    public static bool $wpCli = true;
+
     public static function reset(): void
     {
         self::$installed = ['mariadb'];
@@ -76,6 +78,7 @@ class TargetMoveFake
         self::$imported = [];
         self::$sql = [];
         self::$ps = '';
+        self::$wpCli = true;
     }
 
     /** @return list<array<int, string>> */
@@ -214,6 +217,10 @@ function smTargetAnswer($process)
         TargetMoveFake::$written[$cmd[1]] = (string) $process->input;
 
         return Process::result(output: (string) $process->input);
+    }
+
+    if ($bin === 'test' && str_ends_with((string) end($cmd), '/wp')) {
+        return Process::result(exitCode: TargetMoveFake::$wpCli ? 0 : 1);
     }
 
     if ($bin === 'ps') {
@@ -486,6 +493,21 @@ it('copies files, imports the adapted dump as the site user and rewrites wp-conf
     expect(file_exists(storage_path("app/site-migrations/{$migration->uuid}/db.sql")))->toBeFalse();
 });
 
+it('fetches wp-cli first on a server that never installed WordPress itself', function () {
+    TargetMoveFake::$wpCli = false;
+    $migration = smConnected();
+    TargetMoveFake::$meta = smMeta($migration);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $download = collect(TargetMoveFake::$commands)->search(fn ($cmd) => $cmd[0] === 'curl' && in_array('--fail', $cmd, true));
+    $replace = collect(TargetMoveFake::$commands)->search(fn ($cmd) => in_array('search-replace', $cmd, true));
+
+    expect($migration->fresh()->status)->toBe('synced')
+        ->and($download)->not->toBeFalse()
+        ->and($download)->toBeLessThan($replace);
+});
+
 it('asks for a dump when the source has not made one', function () {
     $migration = smConnected();
 
@@ -654,6 +676,7 @@ it('adapts MySQL dumps for MariaDB and MariaDB dumps for MySQL', function () {
 
     expect($rewriter->line("  `t` text COLLATE utf8mb4_0900_ai_ci,\n", 'mysql', 'mariadb'))->toBe("  `t` text COLLATE utf8mb4_unicode_520_ci,\n")
         ->and($rewriter->line(") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;\n", 'mysql', 'mariadb'))->toBe(") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;\n")
+        ->and($rewriter->line(") COLLATE=utf8mb4_0900_as_cs;\n", 'mysql', 'mariadb'))->toBe(") COLLATE=utf8mb4_bin;\n")
         ->and($rewriter->line("CREATE TABLE x (a int) /*!80016 DEFAULT ENCRYPTION='N' */;\n", 'mysql', 'mariadb'))->toBe("CREATE TABLE x (a int) ;\n")
         ->and($rewriter->line("/*M!999999\\- enable the sandbox mode */ \n", 'mariadb', 'mysql'))->toBe('')
         ->and($rewriter->line("/*!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;\n", 'mariadb', 'mysql'))->toBe('')

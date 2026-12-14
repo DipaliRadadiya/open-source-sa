@@ -109,9 +109,12 @@ function answerMigrationProbe($process)
     $bin = $cmd[0] ?? '';
 
     if ($bin === 'find') {
-        $dir = (string) collect(array_slice($cmd, 1))->first(fn ($arg) => ! str_starts_with((string) $arg, '-'));
+        // Every starting point: the arguments up to the first test (`-maxdepth`, `-mindepth`, …).
+        $dirs = collect(array_slice($cmd, 1))->reject(fn ($arg) => $arg === '-H')
+            ->takeUntil(fn ($arg) => str_starts_with((string) $arg, '-'))->values()->all();
+        $dir = (string) ($dirs[0] ?? '');
 
-        if (in_array($dir, MigrationFake::$refusedDirs, true)) {
+        if (array_intersect($dirs, MigrationFake::$refusedDirs) !== []) {
             return Process::result(errorOutput: 'sudo: a password is required', exitCode: 1);
         }
 
@@ -122,7 +125,7 @@ function answerMigrationProbe($process)
         $entries = [];
 
         foreach (array_keys(MigrationFake::$files) as $path) {
-            if (dirname($path) === $dir && ($name === null || basename($path) === $name)) {
+            if (in_array(dirname($path), $dirs, true) && ($name === null || basename($path) === $name)) {
                 $entries[] = $basenames ? basename($path) : $path;
             }
         }
@@ -363,6 +366,23 @@ it('refuses a domain only a vhost on disk claims', function () {
     preflight(migrationBody())
         ->assertJsonPath('codes', ['aliases.0' => 'domain_taken_on_disk'])
         ->assertJson(['errors' => ['aliases.0' => ['www.shop.example.com is in a web server config on this server that the panel didn\'t create (/etc/nginx/sites-available/legacy).']]]);
+});
+
+it('refuses a domain and a name only a file dropped straight into sites-enabled or conf.d claims', function () {
+    // Found live (2026-12-14): a hand-made file in sites-enabled is live config, not a link.
+    MigrationFake::$files['/etc/nginx/sites-enabled/handmade.conf'] = "server {\n  listen 80;\n  server_name www.shop.example.com;\n}\n";
+    MigrationFake::$files['/etc/nginx/sites-enabled/shop.conf'] = "server {\n  server_name other.example.org;\n}\n";
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes.name', 'name_taken_on_disk')
+        ->assertJsonPath('codes.aliases\.0', null)
+        ->assertJson(['codes' => ['aliases.0' => 'domain_taken_on_disk']])
+        ->assertJson(['errors' => ['aliases.0' => ['www.shop.example.com is in a web server config on this server that the panel didn\'t create (/etc/nginx/sites-enabled/handmade.conf).']]]);
+
+    unset(MigrationFake::$files['/etc/nginx/sites-enabled/handmade.conf'], MigrationFake::$files['/etc/nginx/sites-enabled/shop.conf']);
+    MigrationFake::$files['/etc/nginx/conf.d/legacy.conf'] = "server {\n  server_name shop.example.com;\n}\n";
+
+    preflight(migrationBody())->assertJson(['codes' => ['domain' => 'domain_taken_on_disk']]);
 });
 
 it('does not take a longer name for the domain', function () {

@@ -96,9 +96,16 @@ class ForeignVhostDomains
             );
         }
 
-        $directory = rtrim((string) config("server.web_server_drivers.{$driver}.sites_available_dir"), '/');
+        $available = rtrim((string) config("server.web_server_drivers.{$driver}.sites_available_dir"), '/');
+        $base = dirname($available);
 
-        return ['find', '-H', $directory, '-maxdepth', '1', '-type', 'f'];
+        // Also what was dropped straight into sites-enabled (or nginx's conf.d / Apache's
+        // conf-enabled) by hand: live config the panel never wrote. The panel's own entries there
+        // are symlinks into sites-available, which `-type f` skips. A directory that does not exist
+        // only makes find exit 1; the others are still listed (`answered` stays true).
+        $extra = $driver === 'apache' ? [$base.'/sites-enabled', $base.'/conf-enabled'] : [$base.'/sites-enabled', $base.'/conf.d'];
+
+        return ['find', '-H', $available, ...$extra, '-maxdepth', '1', '-type', 'f'];
     }
 
     /** The site a file belongs to: the file on nginx/Apache, its directory on OpenLiteSpeed. */

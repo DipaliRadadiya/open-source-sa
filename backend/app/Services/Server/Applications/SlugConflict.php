@@ -149,9 +149,17 @@ class SlugConflict
             ? ['dir' => dirname(dirname($vhost)), 'entry' => basename(dirname($vhost))]
             : ['dir' => dirname($vhost), 'entry' => basename($vhost)];
 
+        $vhostTargets = [$vhostTarget];
+
+        // nginx/Apache enable a site with a link of the same name in sites-enabled: a file already
+        // there (dropped in by hand) is live config the new link would collide with.
+        if (basename(dirname($vhost)) === 'sites-available') {
+            $vhostTargets[] = ['dir' => dirname(dirname($vhost)).'/sites-enabled', 'entry' => basename($vhost)];
+        }
+
         return [
             'pool' => $this->unique($pools),
-            'vhost' => [$vhostTarget],
+            'vhost' => $vhostTargets,
         ];
     }
 
