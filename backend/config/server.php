@@ -1273,6 +1273,13 @@ return [
         'rsync_timeout' => (int) env('SERVER_CLONE_RSYNC_TIMEOUT', 900),
     ],
 
+    // Site migration between servers (Central). One rsync pass (files or the dump) may run this
+    // long; RunSiteMigration's own limit is above it. WordPress URL rewriting per spelling.
+    'migrations' => [
+        'rsync_timeout' => (int) env('SERVER_MIGRATION_RSYNC_TIMEOUT', 7200),
+        'search_replace_timeout' => (int) env('SERVER_MIGRATION_SEARCH_REPLACE_TIMEOUT', 900),
+    ],
+
     /*
     | `memory_limit` for the CLI step an application runs during its own installation (Mautic's
     | `mautic:install`, Craft's `craft install`, Nextcloud's `occ`, ...).

@@ -260,6 +260,7 @@ return [
     'application.staging_pulled_full' => ':name की स्टेजिंग फ़ाइलें और डेटाबेस लाइव साइट से अपडेट किए',
     'application.staging_safety_copy_restored' => ':name का लाइव डेटाबेस पुश से पहले सहेजी गई कॉपी (:copy) से वापस लाया गया',
     'application.cloned' => ':name को :domain पर क्लोन किया',
+    'application.migrated' => ':name को :source से यहाँ ले आए',
     'application.v7_leftovers_removed' => ':name की :files पुरानी v7 कॉन्फ़िग फ़ाइल(ें) हटाईं',
     'application.update_started' => ':name को :from से :to पर अपडेट करना शुरू किया',
     'application.update_completed' => ':name को :from से :to पर अपडेट किया',

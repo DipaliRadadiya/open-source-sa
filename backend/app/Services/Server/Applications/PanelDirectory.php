@@ -23,7 +23,7 @@ class PanelDirectory
      * The subdirectories of `.panel` that root writes into. Everything else in there is handed
      * to the user by {@see ensure()} (`sessions`, `trash`, `file-backups`, upload staging, `sso`).
      */
-    public const ROOT_OWNED = ['php', 'staging-backups', 'staging-rollbacks'];
+    public const ROOT_OWNED = ['php', 'staging-backups', 'staging-rollbacks', 'migration'];
 
     public function __construct(private ServerOps $serverOps) {}
 

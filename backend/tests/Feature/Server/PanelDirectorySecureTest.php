@@ -74,7 +74,7 @@ it('takes .panel and what root writes in it back for root, without following lin
     $panel = $this->panel;
 
     expect($ran)->toContain("find {$panel} -maxdepth 0 -type d -exec chown -h root:root {} ; -exec chmod 0755 {} ;")
-        ->and($ran)->toContain("find {$panel} -mindepth 1 -maxdepth 1 ( ( -name .htpasswd -type f ) -o ( -type d ( -name php -o -name staging-backups -o -name staging-rollbacks ) ) ) -exec chown -h root:root {} +")
+        ->and($ran)->toContain("find {$panel} -mindepth 1 -maxdepth 1 ( ( -name .htpasswd -type f ) -o ( -type d ( -name php -o -name staging-backups -o -name staging-rollbacks -o -name migration ) ) ) -exec chown -h root:root {} +")
         // Nothing in secure() may follow a link: no bare chown/chmod on a
         // path inside `.panel`.
         ->and(collect($ran)->contains(fn (string $c) => str_starts_with($c, 'chown ') || str_starts_with($c, 'chmod ')))->toBeFalse();

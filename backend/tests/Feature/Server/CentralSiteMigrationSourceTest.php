@@ -1,0 +1,428 @@
+<?php
+
+use App\Models\Application;
+use App\Models\Database;
+use App\Models\DatabaseUser;
+use App\Models\SiteMigration;
+use App\Models\SystemUser;
+use App\Models\User;
+use App\Services\Server\Applications\ApplicationProvisioner;
+use App\Services\Server\CentralTokenManager;
+use App\Services\Server\Migrations\MigrationAuthorizedKeys;
+use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+
+/**
+ * Site migration, SOURCE end (routes/api/server/central-migrations.php, `source/...`).
+ *
+ * Faked at the process boundary. What is pinned: the key line grants exactly read-only rsync of
+ * one folder, from the target only, until the expiry, with nothing else; the dump is consistent,
+ * keeps the password off the command line and is readable by the site owner only; revoking takes
+ * back the line, the dump and maintenance mode; nothing else about the site changes.
+ */
+class SourceMoveFake
+{
+    /** @var array<string, string> authorized_keys path => contents */
+    public static array $authorizedKeys = [];
+
+    public static string $shell = '/bin/bash';
+
+    public static bool $rrsync = true;
+
+    public static string $sshdConfig = "port 22\n";
+
+    public static string $groups = 'shopowner';
+
+    /** @var list<array<int, string>> */
+    public static array $commands = [];
+
+    public static function reset(): void
+    {
+        self::$authorizedKeys = [];
+        self::$shell = '/bin/bash';
+        self::$rrsync = true;
+        self::$sshdConfig = "port 22\n";
+        self::$groups = 'shopowner';
+        self::$commands = [];
+    }
+
+    /** @return list<array<int, string>> */
+    public static function ran(string $binary): array
+    {
+        return array_values(array_filter(self::$commands, fn (array $cmd) => ($cmd[0] ?? '') === $binary));
+    }
+}
+
+const SM_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl panel-migration';
+
+beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+    User::factory()->admin()->create();
+    $this->token = app(CentralTokenManager::class)->enable()['central_token'];
+
+    SourceMoveFake::reset();
+
+    Process::fake(function ($process) {
+        $cmd = (array) $process->command;
+
+        if (($cmd[0] ?? null) === 'sudo') {
+            $cmd = array_slice($cmd, 2);
+        }
+
+        // As the site's user: unwrap, the path is what matters.
+        if (($cmd[0] ?? null) === 'runuser') {
+            $cmd = array_slice($cmd, 4);
+        }
+
+        SourceMoveFake::$commands[] = $cmd;
+        $bin = $cmd[0] ?? '';
+
+        return match (true) {
+            $bin === 'getent' => Process::result(output: "{$cmd[2]}:x:1500:1500::/home/{$cmd[2]}:".SourceMoveFake::$shell),
+            $bin === 'test' => Process::result(exitCode: SourceMoveFake::$rrsync ? 0 : 1),
+            $bin === 'sshd' => Process::result(output: SourceMoveFake::$sshdConfig),
+            $bin === 'id' => Process::result(output: SourceMoveFake::$groups),
+            $bin === 'cat' && str_ends_with($cmd[1], 'authorized_keys') => array_key_exists($cmd[1], SourceMoveFake::$authorizedKeys)
+                ? Process::result(output: SourceMoveFake::$authorizedKeys[$cmd[1]])
+                : Process::result(errorOutput: "cat: {$cmd[1]}: No such file or directory", exitCode: 1),
+            $bin === 'cat' && str_contains($cmd[1], 'ssh_host_ed25519') => Process::result(output: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHostKeyEd25519xxxxxxxxxxxxxxxxxxxxxxxxx root@source'),
+            $bin === 'cat' && str_contains($cmd[1], 'ssh_host_') => Process::result(errorOutput: 'No such file or directory', exitCode: 1),
+            $bin === 'tee' => (function () use ($cmd, $process) {
+                SourceMoveFake::$authorizedKeys[$cmd[1]] = (string) $process->input;
+
+                return Process::result(output: (string) $process->input);
+            })(),
+            in_array($bin, ['mysqldump', 'mariadb-dump'], true) => (function () use ($cmd) {
+                $file = substr((string) collect($cmd)->first(fn ($a) => str_starts_with($a, '--result-file=')), strlen('--result-file='));
+                file_put_contents($file, "-- dump\nCREATE TABLE wp_posts (id int);\n");
+
+                return Process::result();
+            })(),
+            default => Process::result(),
+        };
+    });
+});
+
+function smSite(array $overrides = []): Application
+{
+    $owner = SystemUser::firstOrCreate(['username' => 'shopowner'], ['home_path' => '/home/shopowner']);
+
+    $site = Application::forceCreate(array_merge([
+        'system_user_id' => $owner->id,
+        'name' => 'Shop', 'slug' => 'shop', 'domain' => 'shop.example.com',
+        'site_type' => 'wordpress', 'serving_profile' => 'php', 'status' => 'active',
+        'web_root' => '/', 'php_version' => '8.3', 'directory_size_bytes' => 5000,
+    ], $overrides));
+
+    $site->domains()->create(['domain' => $site->domain, 'type' => 'primary']);
+
+    return $site;
+}
+
+function smDatabase(Application $site, string $engine = 'mariadb'): Database
+{
+    $database = Database::create(['name' => 'shop_db', 'engine' => $engine, 'application_id' => $site->id, 'size_bytes' => 4096, 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci']);
+    DatabaseUser::create(['database_id' => $database->id, 'username' => 'shop_user', 'password' => 'old-secret-pass', 'host' => 'localhost']);
+
+    return $database;
+}
+
+function smCall(string $method, string $uri, array $body = [])
+{
+    return test()->json($method, '/api/central/migrations/'.$uri, $body, ['Authorization' => 'Bearer '.test()->token]);
+}
+
+function smAuthorize(Application $site, array $overrides = [])
+{
+    return smCall('POST', "source/sites/{$site->id}/authorize", array_merge([
+        'migration_id' => '6f1c2a34-1111-4a2b-9c3d-123456789abc',
+        'public_key' => SM_KEY,
+        'allow_from' => ['203.0.113.7'],
+        'expires_in_minutes' => 120,
+    ], $overrides));
+}
+
+// ── Access ──────────────────────────────────────────────────────────────────
+
+it('is not there for anyone but Central', function () {
+    $site = smSite();
+    $admin = User::where('is_admin', true)->first();
+    $uuid = (string) Str::uuid();
+
+    foreach ([
+        ['GET', "source/sites/{$site->id}"],
+        ['POST', "source/sites/{$site->id}/authorize"],
+        ['GET', "source/{$uuid}"],
+        ['POST', "source/{$uuid}/dump"],
+        ['POST', "source/{$uuid}/maintenance"],
+        ['DELETE', "source/{$uuid}"],
+    ] as [$method, $uri]) {
+        $this->json($method, '/api/central/migrations/'.$uri)->assertUnauthorized();
+        $this->actingAs($admin)->json($method, '/api/central/migrations/'.$uri)->assertNotFound();
+        auth()->forgetGuards();
+    }
+});
+
+// ── Facts ───────────────────────────────────────────────────────────────────
+
+it('describes a site in the shape the target preflight takes', function () {
+    $site = smSite();
+    $site->domains()->create(['domain' => 'www.shop.example.com', 'type' => 'alias']);
+    smDatabase($site);
+
+    smCall('GET', "source/sites/{$site->id}")
+        ->assertOk()
+        ->assertJsonPath('data.site_type', 'wordpress')
+        ->assertJsonPath('data.php_version', '8.3')
+        ->assertJsonPath('data.domain', 'shop.example.com')
+        ->assertJsonPath('data.aliases', ['www.shop.example.com'])
+        ->assertJsonPath('data.system_user.username', 'shopowner')
+        ->assertJsonPath('data.database.engine', 'mariadb')
+        ->assertJsonPath('data.database.name', 'shop_db')
+        ->assertJsonPath('data.database.user', 'shop_user')
+        ->assertJsonPath('data.size_bytes', ['files' => 5000, 'database' => 4096])
+        ->assertJsonPath('data.blockers', [])
+        // Never the database password.
+        ->assertJsonMissingPath('data.database.password');
+
+    expect(json_encode(smCall('GET', "source/sites/{$site->id}")->json()))->not->toContain('old-secret-pass');
+});
+
+it('lists what stops a site from moving at all', function () {
+    $site = smSite(['site_type' => 'nextcloud']);
+    smDatabase($site, 'postgresql');
+    Database::create(['name' => 'second', 'engine' => 'mysql', 'application_id' => $site->id]);
+
+    $codes = collect(smCall('GET', "source/sites/{$site->id}")->assertOk()->json('data.blockers'))->pluck('code');
+
+    expect($codes->all())->toContain('site_type_unsupported', 'multiple_databases', 'db_engine_unsupported');
+});
+
+// ── Authorize ───────────────────────────────────────────────────────────────
+
+it('installs a key restricted to read-only rsync of the one site folder, from the target, until the expiry', function () {
+    $this->travelTo(now()->setDate(2026, 12, 15)->setTime(1, 0));
+    $site = smSite();
+
+    smAuthorize($site)
+        ->assertCreated()
+        ->assertJsonPath('data.status', 'authorized')
+        ->assertJsonPath('data.connection.ssh_user', 'shopowner')
+        ->assertJsonPath('data.connection.ssh_port', 22)
+        ->assertJsonPath('data.connection.files_path', 'public_html/')
+        ->assertJsonPath('data.connection.dump_path', '.panel/migration/6f1c2a34-1111-4a2b-9c3d-123456789abc.sql')
+        ->assertJsonPath('data.connection.host_keys', ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHostKeyEd25519xxxxxxxxxxxxxxxxxxxxxxxxx']);
+
+    $file = SourceMoveFake::$authorizedKeys['/home/shopowner/.ssh/authorized_keys'];
+
+    expect($file)
+        ->toContain('# BEGIN panel-migration 6f1c2a34-1111-4a2b-9c3d-123456789abc')
+        ->toContain('command="/usr/bin/rrsync -ro /home/shopowner/shop"')
+        ->toContain('from="203.0.113.7"')
+        ->toContain('expiry-time="202612150300Z"')
+        ->toContain('restrict,no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl')
+        ->toContain('# END panel-migration 6f1c2a34-1111-4a2b-9c3d-123456789abc');
+
+    // Written as the user, never root.
+    Process::assertRan(fn ($process) => ($process->command[0] ?? null) !== 'tee' && in_array('runuser', (array) $process->command, true) && in_array('tee', (array) $process->command, true));
+});
+
+it('keeps every other line of authorized_keys, the panel block included, and takes only its own back', function () {
+    $site = smSite();
+    $before = "ssh-ed25519 AAAAhand added@laptop\n\n# BEGIN panel-managed keys (edit outside this block)\nssh-ed25519 AAAApanel key\n# END panel-managed keys\n";
+    SourceMoveFake::$authorizedKeys['/home/shopowner/.ssh/authorized_keys'] = $before;
+
+    smAuthorize($site)->assertCreated();
+    expect(SourceMoveFake::$authorizedKeys['/home/shopowner/.ssh/authorized_keys'])->toStartWith(rtrim($before));
+
+    smCall('DELETE', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')->assertOk()->assertJsonPath('data.status', 'revoked');
+
+    expect(SourceMoveFake::$authorizedKeys['/home/shopowner/.ssh/authorized_keys'])->toBe($before);
+});
+
+it('answers the same grant again unchanged and refuses a reused id with another key', function () {
+    $site = smSite();
+
+    smAuthorize($site)->assertCreated();
+    smAuthorize($site)->assertOk();
+
+    smAuthorize($site, ['public_key' => 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGq5Ba1tx6PeG5x2e0V9kPWz1pTk6xAQDz2zp0c4ZbZ1 other'])
+        ->assertStatus(409)
+        ->assertJsonPath('code', 'migration_id_used');
+
+    expect(SiteMigration::count())->toBe(1);
+});
+
+it('says why the key would be useless before installing it', function (string $setup, string $code, string $message) {
+    $site = smSite();
+    match ($setup) {
+        'nologin' => SourceMoveFake::$shell = '/usr/sbin/nologin',
+        'no_rrsync' => SourceMoveFake::$rrsync = false,
+        'allowgroups' => SourceMoveFake::$sshdConfig = "port 22\nallowgroups ssh-users sudo root\n",
+        'denyusers' => SourceMoveFake::$sshdConfig = "port 22\ndenyusers shop*\n",
+    };
+
+    smAuthorize($site)->assertStatus(422)->assertJsonPath('code', $code)->assertJsonPath('message', $message);
+
+    expect(SiteMigration::count())->toBe(0)
+        ->and(SourceMoveFake::$authorizedKeys)->toBe([]);
+})->with([
+    'a nologin shell' => ['nologin', 'source_shell_disabled', 'The system user “shopowner” on the source server can\'t log in (its shell is /usr/sbin/nologin), so the copy can\'t read the site. Give it a login shell such as /bin/bash in System Users, then try again.'],
+    'no rrsync' => ['no_rrsync', 'source_rrsync_missing', 'The source server is missing rrsync (part of the rsync package), which keeps the copy read-only. Install rsync on the source server, then try again.'],
+    'AllowGroups without the owner' => ['allowgroups', 'source_ssh_not_allowed', 'The source server\'s SSH settings don\'t let the system user “shopowner” log in. Turn on SSH access for “shopowner” in System Users on the source server for the move, then try again.'],
+    'DenyUsers naming the owner' => ['denyusers', 'source_ssh_not_allowed', 'The source server\'s SSH settings don\'t let the system user “shopowner” log in. Turn on SSH access for “shopowner” in System Users on the source server for the move, then try again.'],
+]);
+
+it('lets the owner in when AllowGroups names one of its groups', function () {
+    SourceMoveFake::$sshdConfig = "port 22\nallowgroups ssh-users sudo root\n";
+    SourceMoveFake::$groups = 'shopowner ssh-users';
+
+    smAuthorize(smSite())->assertCreated();
+});
+
+it('refuses a key that could smuggle options or is weak, and bad addresses', function (array $body, string $field) {
+    smAuthorize(smSite(), $body)->assertStatus(422)->assertJsonValidationErrors($field);
+
+    expect(SourceMoveFake::$authorizedKeys)->toBe([]);
+})->with([
+    'options before the key' => [['public_key' => 'command="/bin/sh" '.SM_KEY], 'public_key'],
+    'two keys' => [['public_key' => SM_KEY."\n".SM_KEY], 'public_key'],
+    'a DSA key' => [['public_key' => 'ssh-dss AAAAB3NzaC1kc3MAAACBAP'], 'public_key'],
+    'no address' => [['allow_from' => []], 'allow_from'],
+    'not an address' => [['allow_from' => ['0.0.0.0/0']], 'allow_from.0'],
+    'too long' => [['expires_in_minutes' => 5000], 'expires_in_minutes'],
+    'not a uuid' => [['migration_id' => 'abc'], 'migration_id'],
+]);
+
+// ── Dump ────────────────────────────────────────────────────────────────────
+
+it('makes a consistent dump with the password off the command line, readable by the owner only', function () {
+    $site = smSite();
+    smDatabase($site, 'mysql');
+    smAuthorize($site)->assertCreated();
+
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/dump')->assertStatus(202);
+
+    $dump = SourceMoveFake::ran('mysqldump')[0];
+
+    expect($dump)->toContain('--single-transaction', '--routines', '--triggers', '--set-gtid-purged=OFF', 'shop_db')
+        ->and(collect($dump)->first(fn ($a) => str_starts_with($a, '--defaults-extra-file=')))->not->toBeNull()
+        ->and(implode(' ', $dump))->not->toContain('old-secret-pass');
+
+    $installs = SourceMoveFake::ran('install');
+
+    expect($installs)->toHaveCount(2)
+        ->and($installs[0])->toContain('-o', 'root', '-g', 'shopowner', '-m', '0640', '/home/shopowner/shop/.panel/migration/6f1c2a34-1111-4a2b-9c3d-123456789abc.sql')
+        ->and($installs[1])->toContain('/home/shopowner/shop/.panel/migration/6f1c2a34-1111-4a2b-9c3d-123456789abc.json');
+
+    smCall('GET', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')
+        ->assertOk()
+        ->assertJsonPath('data.dump.status', 'ready')
+        ->assertJsonPath('data.dump.sha256', hash('sha256', "-- dump\nCREATE TABLE wp_posts (id int);\n"))
+        ->assertJsonPath('data.dump.frozen', false);
+
+    // The working copy does not outlive the dump.
+    expect(is_dir(storage_path('app/site-migrations/6f1c2a34-1111-4a2b-9c3d-123456789abc')))->toBeFalse();
+});
+
+it('marks a dump made in maintenance as frozen, and MariaDB without MySQL-only options', function () {
+    $site = smSite();
+    smDatabase($site, 'mariadb');
+    smAuthorize($site)->assertCreated();
+    $site->forceFill(['disabled_at' => now()])->save();
+
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/dump')->assertStatus(202);
+
+    expect(SourceMoveFake::ran('mariadb-dump')[0])->not->toContain('--set-gtid-purged=OFF');
+    smCall('GET', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')->assertJsonPath('data.dump.frozen', true);
+});
+
+it('reports a failed dump with a clear code', function () {
+    $site = smSite();
+    smDatabase($site, 'mariadb');
+    smAuthorize($site)->assertCreated();
+
+    Process::fake(fn ($process) => in_array('mariadb-dump', (array) $process->command, true)
+        ? Process::result(errorOutput: "mariadb-dump: Got error: 2002: Can't connect", exitCode: 2)
+        : Process::result());
+
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/dump')->assertStatus(202);
+
+    smCall('GET', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')
+        ->assertJsonPath('data.dump.status', 'failed')
+        ->assertJsonPath('data.error.code', 'dump_failed')
+        ->assertJsonPath('data.error.message', 'The database couldn\'t be exported on the source server. Check that the database server is running, then try again.');
+});
+
+// ── Maintenance and revoke ──────────────────────────────────────────────────
+
+it('puts the site into maintenance for the cutover and back out on revoke', function () {
+    $provisioner = Mockery::mock(ApplicationProvisioner::class);
+    $provisioner->shouldReceive('disable')->once()->andReturnUsing(fn ($app) => $app->forceFill(['disabled_at' => now()])->save());
+    $provisioner->shouldReceive('enable')->once()->andReturnUsing(fn ($app) => $app->forceFill(['disabled_at' => null])->save());
+    app()->instance(ApplicationProvisioner::class, $provisioner);
+
+    $site = smSite();
+    smAuthorize($site)->assertCreated();
+
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/maintenance', ['enabled' => true])
+        ->assertOk()
+        ->assertJsonPath('data.maintenance.enabled_by_migration', true)
+        ->assertJsonPath('data.maintenance.site_disabled', true);
+
+    smCall('DELETE', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')->assertOk();
+
+    expect($site->fresh()->disabled_at)->toBeNull();
+    // The dump files go with the grant.
+    expect(collect(SourceMoveFake::ran('rm'))->flatten()->implode(' '))->toContain('.panel/migration/6f1c2a34-1111-4a2b-9c3d-123456789abc.sql');
+});
+
+it('never re-enables a site its owner had disabled', function () {
+    $provisioner = Mockery::mock(ApplicationProvisioner::class);
+    $provisioner->shouldNotReceive('disable');
+    $provisioner->shouldNotReceive('enable');
+    app()->instance(ApplicationProvisioner::class, $provisioner);
+
+    $site = smSite(['disabled_at' => now()]);
+    smAuthorize($site)->assertCreated();
+
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/maintenance', ['enabled' => true])
+        ->assertOk()->assertJsonPath('data.maintenance.enabled_by_migration', false);
+    smCall('DELETE', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')->assertOk();
+
+    expect($site->fresh()->disabled_at)->not->toBeNull();
+});
+
+it('refuses to dump or freeze after the access was revoked or expired', function () {
+    $site = smSite();
+    smAuthorize($site)->assertCreated();
+    smCall('DELETE', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')->assertOk();
+
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/dump')->assertStatus(409)->assertJsonPath('code', 'access_revoked');
+    smCall('POST', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc/maintenance', ['enabled' => true])->assertStatus(409);
+    // Revoking again is the same answer.
+    smCall('DELETE', 'source/6f1c2a34-1111-4a2b-9c3d-123456789abc')->assertOk()->assertJsonPath('data.status', 'revoked');
+});
+
+it('revokes expired grants on schedule and leaves live ones', function () {
+    $site = smSite();
+    smAuthorize($site, ['expires_in_minutes' => 30])->assertCreated();
+    smAuthorize($site, ['migration_id' => '7f1c2a34-1111-4a2b-9c3d-123456789abc', 'expires_in_minutes' => 600])->assertCreated();
+
+    $this->travel(31)->minutes();
+    $this->artisan('migrations:expire-access')->assertSuccessful();
+
+    expect(SiteMigration::where('uuid', '6f1c2a34-1111-4a2b-9c3d-123456789abc')->value('status'))->toBe('revoked')
+        ->and(SiteMigration::where('uuid', '7f1c2a34-1111-4a2b-9c3d-123456789abc')->value('status'))->toBe('authorized');
+
+    $file = SourceMoveFake::$authorizedKeys['/home/shopowner/.ssh/authorized_keys'];
+    expect($file)->not->toContain('6f1c2a34-1111-4a2b-9c3d-123456789abc')->toContain('7f1c2a34-1111-4a2b-9c3d-123456789abc');
+});
+
+it('removes only its own block from authorized_keys', function () {
+    $keys = app(MigrationAuthorizedKeys::class);
+    $file = "a\n".MigrationAuthorizedKeys::begin('x')."\nkey x\n".MigrationAuthorizedKeys::end('x')."\n".MigrationAuthorizedKeys::begin('y')."\nkey y\n".MigrationAuthorizedKeys::end('y')."\nb\n";
+
+    expect($keys->without($file, 'x'))->toBe("a\n".MigrationAuthorizedKeys::begin('y')."\nkey y\n".MigrationAuthorizedKeys::end('y')."\nb\n");
+});

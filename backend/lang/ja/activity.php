@@ -260,6 +260,7 @@ return [
     'application.staging_pulled_full' => ':name のステージングのファイルとデータベースを本番から更新しました',
     'application.staging_safety_copy_restored' => ':name の本番データベースをプッシュ前に保存したコピー（:copy）から戻しました',
     'application.cloned' => ':name を :domain に複製しました',
+    'application.migrated' => ':name を :source からここへ移動しました',
     'application.v7_leftovers_removed' => ':name の古い v7 設定ファイルを :files 件削除しました',
     'application.update_started' => ':name の :from から :to への更新を開始しました',
     'application.update_completed' => ':name を :from から :to に更新しました',

@@ -260,6 +260,7 @@ return [
     'application.staging_pulled_full' => 'Actualizó los archivos y la base de datos de staging de :name desde el sitio en vivo',
     'application.staging_safety_copy_restored' => 'Se restauró la base de datos en vivo de :name desde la copia guardada antes de un envío (:copy)',
     'application.cloned' => 'Clonó :name a :domain',
+    'application.migrated' => 'Movió :name aquí desde :source',
     'application.v7_leftovers_removed' => 'Eliminó :files archivo(s) de configuración antiguos de v7 de :name',
     'application.update_started' => 'Inició la actualización de :name de :from a :to',
     'application.update_completed' => 'Actualizó :name de :from a :to',

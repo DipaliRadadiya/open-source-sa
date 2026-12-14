@@ -554,7 +554,12 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
         return $tables;
     }
 
-    public function dump(string $database, string $path): void
+    /**
+     * @param  list<string>  $options  extra client options from the panel's own code (a site
+     *                                 migration adds `--set-gtid-purged=OFF` for MySQL), never
+     *                                 user input
+     */
+    public function dump(string $database, string $path, array $options = []): void
     {
         $client = (string) config("server.databases.engines.{$this->connection->engine}.dump_client", 'mysqldump');
         $authFile = $this->writeAuthFile();
@@ -563,7 +568,7 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
             // `--result-file` writes straight to disk; creds stay in the 0600 auth file.
             $result = $this->serverOps->run(
                 [$client, '--defaults-extra-file='.$authFile, '--single-transaction', '--quick',
-                    '--routines', '--triggers', '--result-file='.$path, $database],
+                    '--routines', '--triggers', ...$options, '--result-file='.$path, $database],
                 ['feature' => 'database', 'engine' => $this->connection->engine, 'op' => 'export'],
                 600,
             );

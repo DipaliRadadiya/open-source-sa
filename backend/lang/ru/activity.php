@@ -260,6 +260,7 @@ return [
     'application.staging_pulled_full' => 'Обновил файлы и базу данных staging для :name с рабочего сайта',
     'application.staging_safety_copy_restored' => 'Рабочая база данных :name восстановлена из копии, сохранённой перед отправкой (:copy)',
     'application.cloned' => 'Клонировал :name на :domain',
+    'application.migrated' => 'Перенёс :name сюда с :source',
     'application.v7_leftovers_removed' => 'Удалил старые файлы конфигурации v7 для :name: :files',
     'application.update_started' => 'Начал обновление :name с :from до :to',
     'application.update_completed' => 'Обновил :name с :from до :to',

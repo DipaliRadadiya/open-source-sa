@@ -53,16 +53,19 @@ class DatabaseCheck implements MigrationCheck
             return new CheckResult($this->key(), skipped: true);
         }
 
-        $engine = (string) $database['engine'];
-        $label = (string) config("server.databases.engines.{$engine}.label", $engine);
+        $sourceEngine = (string) $database['engine'];
+        $engine = $this->targetEngine($sourceEngine);
 
         // dpkg alone: probing MySQL on a MariaDB server logs an access-denied warning each time.
-        if (! $this->databases->serverInstalled($engine)) {
+        if ($engine === null) {
             return new CheckResult($this->key(), [
-                new Problem('database.engine', 'db_engine_missing', __('errors/migration.db_engine_missing', ['engine' => $label])),
+                new Problem('database.engine', 'db_engine_missing', __('errors/migration.db_engine_missing', [
+                    'engine' => (string) config("server.databases.engines.{$sourceEngine}.label", $sourceEngine),
+                ])),
             ]);
         }
 
+        $label = (string) config("server.databases.engines.{$engine}.label", $engine);
         $target = $this->versions->version($engine);
 
         // Installed but not answering: nothing below can be asked, and none of it may read as free.
@@ -74,7 +77,9 @@ class DatabaseCheck implements MigrationCheck
 
         $problems = [];
 
-        if ($this->older($target, (string) $database['version'])) {
+        // Versions compare within one flavour only: MySQL 8.0 and MariaDB 10.11 are not "older" or
+        // "newer" than each other. Between the two the dump is adapted on import (DumpRewriter).
+        if ($engine === $sourceEngine && $this->older($target, (string) $database['version'])) {
             $problems[] = new Problem('database.version', 'db_version_older', __('errors/migration.db_version_older', [
                 'engine' => $label,
                 'target' => $target,
@@ -82,7 +87,6 @@ class DatabaseCheck implements MigrationCheck
             ]));
         }
 
-        /** @var SqlEngine $sql the request allows MySQL and MariaDB only */
         $sql = $this->databases->engine($engine);
 
         foreach ([
@@ -102,7 +106,25 @@ class DatabaseCheck implements MigrationCheck
             $problems[] = $problem;
         }
 
-        return new CheckResult($this->key(), $problems);
+        return new CheckResult($this->key(), $problems, $engine === $sourceEngine ? null : __('errors/migration.db_flavour_detail', [
+            'source' => (string) config("server.databases.engines.{$sourceEngine}.label", $sourceEngine).' '.$database['version'],
+            'target' => $label.' '.$target,
+        ]));
+    }
+
+    /**
+     * The engine this server would hold the copy in: the source's own, or else the other MySQL
+     * flavour (a server has one of the two: both listen on 3306). Null when neither is installed.
+     */
+    public function targetEngine(string $source): ?string
+    {
+        if ($this->databases->serverInstalled($source)) {
+            return $source;
+        }
+
+        $other = ['mysql' => 'mariadb', 'mariadb' => 'mysql'][$source] ?? null;
+
+        return $other !== null && $this->databases->serverInstalled($other) ? $other : null;
     }
 
     /**
