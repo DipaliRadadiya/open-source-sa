@@ -48,6 +48,29 @@ class SlugConflict
      */
     public function for(string $slug, ?Application $ignore = null): ?string
     {
+        return $this->find($slug, $ignore, strict: false);
+    }
+
+    /**
+     * The same question for a caller that must not read "could not find out" as "free".
+     *
+     * A site migration copies a whole site onto the name: a listing that went unanswered there
+     * would let it write over a vhost nobody looked at. So an unreadable directory answers
+     * `unknown`, and the caller reports that it could not check. {@see for()} keeps failing open
+     * for create and rename, where refusing every name on an unprobeable box would be worse.
+     *
+     * @return 'pool'|'vhost'|'vhost_order'|'unknown'|null
+     */
+    public function strictFor(string $slug): ?string
+    {
+        return $this->find($slug, null, strict: true);
+    }
+
+    /**
+     * @return 'pool'|'vhost'|'vhost_order'|'unknown'|null
+     */
+    private function find(string $slug, ?Application $ignore, bool $strict): ?string
+    {
         if ($slug === '') {
             return null;
         }
@@ -62,16 +85,18 @@ class SlugConflict
         }
 
         $listings = [];
+        $unanswered = false;
 
         foreach ($this->targetsFor($slug) as $kind => $targets) {
             foreach ($targets as $target) {
-                if (in_array($target['entry'], $this->entries($target['dir'], $listings), true)) {
+                if (in_array($target['entry'], $this->entries($target['dir'], $listings, $unanswered), true)) {
                     return $kind;
                 }
             }
         }
 
-        return null;
+        // A hit anywhere wins over a directory that could not be read: the collision is real.
+        return $strict && $unanswered ? 'unknown' : null;
     }
 
     /**
@@ -153,8 +178,9 @@ class SlugConflict
      * entries, so no collision (fail open, same as an unreachable server).
      *
      * @param  array<int, string>  $cache
+     * @param  bool  $unanswered  set when a listing got no answer (only {@see strictFor()} reads it)
      */
-    private function entries(string $dir, array &$cache): array
+    private function entries(string $dir, array &$cache, bool &$unanswered): array
     {
         if (! array_key_exists($dir, $cache)) {
             // `find`, not `ls`: only allowlisted binaries run under sudo, and unelevated `ls` cannot
@@ -167,9 +193,18 @@ class SlugConflict
                 timeout: 15,
             );
 
-            $cache[$dir] = $result->answered && $result->ok
+            $read = $result->answered && $result->ok;
+
+            $cache[$dir] = $read
                 ? array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $result->output()) ?: [])))
                 : [];
+
+            // `find` on a directory that does not exist exits 1 with stderr, which ServerOps does not
+            // count as answered. A missing directory holds nothing (a PHP version without FPM has
+            // no pool.d), so only a directory that exists and could not be read is unknown.
+            if (! $read && ! str_contains($result->errorOutput(), 'No such file or directory')) {
+                $unanswered = true;
+            }
         }
 
         return $cache[$dir];

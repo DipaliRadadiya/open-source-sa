@@ -271,6 +271,52 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
         return trim($result->output()) === '1';
     }
 
+    /**
+     * Does the engine hold a database of this name, whoever made it?
+     *
+     * Not {@see listDatabases()}: that answers an empty list when the engine cannot be asked, and a
+     * site migration must not read "could not ask" as "free". Throws instead, like
+     * {@see userExists()}.
+     *
+     * @throws DatabaseOperationException
+     */
+    public function databaseExists(string $name): bool
+    {
+        $result = $this->run(sprintf(
+            "SELECT IF(EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = '%s'), 'db_exists', 'db_free');",
+            $this->esc($name),
+        ));
+
+        if ($result->failed()) {
+            throw new DatabaseOperationException($result->reference);
+        }
+
+        return trim($result->output()) === 'db_exists';
+    }
+
+    /**
+     * Is this account name used at any host?
+     *
+     * {@see userExists()} asks for one `user@host`; a `shop_user@%` someone made by hand is the
+     * same name to whoever reads the site's config, and creating `shop_user@localhost` beside it
+     * would quietly give one name two passwords.
+     *
+     * @throws DatabaseOperationException
+     */
+    public function userNameExists(string $username): bool
+    {
+        $result = $this->run(sprintf(
+            "SELECT IF(EXISTS (SELECT 1 FROM mysql.user WHERE user = '%s'), 'user_exists', 'user_free');",
+            $this->esc($username),
+        ));
+
+        if ($result->failed()) {
+            throw new DatabaseOperationException($result->reference);
+        }
+
+        return trim($result->output()) === 'user_exists';
+    }
+
     public function userExists(string $username, string $host, string $database): bool
     {
         $result = $this->run(sprintf(
