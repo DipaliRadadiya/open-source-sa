@@ -31,7 +31,7 @@ Tested on a server installed through Central: server pages, Open panel, database
 - [ ] **14. ⚪ Firewall list order.** The text says "in the order you added it", but the newest rule is first and the default rules show reversed (HTTPS, HTTP, SSH). Fix the order or the text.
 - [ ] **15. ⚪ Database users list is late after a delete.** After "User deleted", the user and the tab count stay for 3–5 s. Remove the row at once, or refresh when the delete succeeds.
 - [ ] **16. ⚪ Database size "0 B".** A WordPress site's page showed its database as "0 B" while the API said 768 KB (seen once, 4 minutes after install); probably shown before the size arrived.
-- [ ] **17. ⚪ Small display gaps.** Dashboard "Right now" Network/Disk charts show "Waiting for samples…" for the first ~35 s; during the first seconds of a database engine install the page shows "Installing: …" with no step name although the API has it; the Control Panel note "Each open is recorded in the activity log" should say it's the organization's activity log (the server's own Activity Log screen doesn't list these opens).
+- [ ] **17. ⚪ Small display gaps.** Dashboard "Right now" Network/Disk charts show "Waiting for samples…" for the first ~35 s; during the first seconds of a database engine install the page shows "Installing: …" with no step name although the API has it.
 
 ## Works well
 
