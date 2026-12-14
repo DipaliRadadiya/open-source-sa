@@ -25,6 +25,25 @@ Tested on a server installed through Central: server pages, Open panel, database
 - [ ] **16. ⚪ Database size "0 B".** A WordPress site's page showed its database as "0 B" while the API said 768 KB (seen once, 4 minutes after install); probably shown before the size arrived.
 - [ ] **17. ⚪ Small display gaps.** Dashboard "Right now" Network/Disk charts show "Waiting for samples…" for the first ~35 s; during the first seconds of a database engine install the page shows "Installing: …" with no step name although the API has it.
 
+### Found in backups, sharing, Docker and server tests (14 Dec)
+
+Tested on two servers installed through Central (LEMP and Docker): backups and restore to Wasabi, Git deploy, sharing, Docker apps/networks/volumes/databases, Server Sync, notifications/alerts, deleting and restoring a server. All of it works; these are small items.
+
+- [ ] **18. 🟡 Undo dialog on a database-only restore offers "Files and database / Files only".** That safety copy holds only the database. `components/servers/backups/server-restores.jsx:201` passes `type: "full"` for the safety copy; pass its real type, as a normal database-only restore does (no scope chooser).
+- [ ] **19. ⚪ A site's Backups tab doesn't mark safety copies.** The server's History tab shows "· Safety copy"; the site tab shows two identical rows.
+- [ ] **20. ⚪ Delete application dialog contradicts itself.** It says "Files and databases stay unless ticked below", but all three boxes are ticked when it opens.
+- [ ] **21. ⚪ A shared user is told to "update your role".** Opening a page outside the share shows "Ask the organization's owner to update your role" / "Your role can't view…", and the API says "…in this organization"; a share has no role and the user isn't a member. Say the share doesn't include it.
+- [ ] **22. ⚪ Two time zones on neighbouring screens.** With the account on Asia/Kolkata, Backups → Storage shows "Tested … 4:52 PM" (IST) while Server Sync, Restores and the restore dialog show UTC times without a label.
+- [ ] **23. ⚪ Create database: changing the engine clears Version.** Switching from PostgreSQL to Redis leaves Version empty and Create then says "This field is required."
+
+## OSS panel · ours (Dipali)
+
+- [ ] **24. 🟡 Docker app "Pull and redeploy" / compose save say "container recreated" when nothing was.** `ContainerSupervisor::pull` runs `up -d` without `--force-recreate`, so an unchanged container isn't restarted; a Docker app also has no Restart action.
+- [ ] **25. ⚪ Backup download from S3/Wasabi is saved under the object key** (`2026-12-14-1117-<uuid>.tar.gz`), not the site's name: `BackupController::signedUrl` sets no `response-content-disposition`.
+- [ ] **26. ⚪ "Last backup" counts a restore's safety copy** (`BackupRunner` sets `last_run_at` for safety runs too).
+- [ ] **27. ⚪ Removing a Docker database leaves its image**, and nothing removes images.
+- [ ] **28. ⚪ Server Sync preview shows a cron job as a raw slug** (`qa-r3-sync:bintrue-…`) instead of its name.
+
 ## Works well
 
 - All pages load in all 8 languages, on desktop and on a phone, with no overflow.
