@@ -8,8 +8,8 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 |---|---|---|
 | Central backend | Jayshree / Vishal | CB-1 … CB-8 |
 | Central frontend | Krishna / Mukesh / Bhavik | CF-1 … CF-29 |
-| OSS backend | Dipali (oss-api) | OB-1 … OB-11 |
-| OSS frontend | Krishna (oss-app) | OF-1 |
+| OSS backend | Dipali (oss-api) | OB-2 … OB-11 |
+| OSS frontend | Krishna (oss-app) | — |
 
 ## What was tested (all main flows work)
 
@@ -94,7 +94,7 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
   - Steps: account time zone Asia/Kolkata → server → Backups → Storage (connection test time), then Server Sync, Backups → Restores, and the restore dialog title.
   - Actual: the storage test shows "Tested … 4:52 PM" (IST) for an API time of 11:22 UTC; Server Sync ("Scanned … 10:53 AM"), Restores ("11:29 AM") and the restore dialog ("backup from … 11:17 AM") show UTC with no zone label.
   - Expected: one time zone everywhere (the account's), or a label.
-- [ ] **CF-14. 🟡 Docker app texts say "container recreated" when it may not be** _(part of was #24)_. Central's `messages/en.json` has the same strings as OSS (`pulled`, `pullConfirmBody`, `redeployConfirmBody`, `saved`). Change them together with OF-1 once OB-1 decides the behaviour.
+- [ ] **CF-14. 🟡 Docker app texts say "container recreated" when it may not be** _(part of was #24)_. Central's `messages/en.json` has the same strings as OSS (`pulled`, `pullConfirmBody`, `redeployConfirmBody`, `saved`). OSS already changed them (`ca9eb0ba2`): "The container was recreated if the image changed." — use the same wording.
 
 **Roles**
 
@@ -139,11 +139,6 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 
 ## OSS backend · Dipali (oss-api)
 
-- [ ] **OB-1. 🟡 Docker app: "Pull and redeploy" and compose save say "container recreated" when nothing was. _(was #24)_**
-  - Steps: a Docker app (1-Click recipe) → Container → **Pull and redeploy** → confirm, with the image tag unchanged. Then Compose File → make a comment-only edit → **Save and apply**.
-  - Actual: the dialog says "The container is recreated, so the app is briefly unavailable", and the toast says "The compose file was applied and the container recreated." On the server the container's Created time didn't change (`docker inspect`; `docker events` showed only an image pull), so the app wasn't restarted. A Docker app also has no other Restart action.
-  - Cause: `ContainerSupervisor::pull()` (line ~452) runs `docker compose pull` then `up -d --remove-orphans` without `--force-recreate`; Docker leaves an unchanged container running.
-  - Fix options: add `--force-recreate` to the redeploy/apply, and/or a real Restart action for Docker apps. If the behaviour stays, the texts must change (see OF-1 and CF-14).
 - [ ] **OB-2. ⚪ Backup download from S3-compatible storage is saved under the object key. _(was #25)_**
   - Steps: a backup on Wasabi → Download.
   - Actual: the file is saved as `2026-12-14-1117-<uuid>.tar.gz`; the API already computes the friendly name (`<site>-<date>-full.tar.gz`), but the signed link has no `response-content-disposition` and the response has no Content-Disposition.
@@ -175,7 +170,7 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 
 ## OSS frontend · Krishna (oss-app)
 
-- [ ] **OF-1. 🟡 Docker app texts say "container recreated" when it may not be** _(part of was #24)_. OSS `messages/en.json` strings `pulled`, `pullConfirmBody`, `redeployConfirmBody`, `saved`. If OB-1 keeps `up -d` without a forced recreate, say "recreated if the image or compose file changed"; if OB-1 adds a forced recreate or a Restart action, keep the text and add the Restart button.
+_No open items (OF-1 fixed in `ca9eb0ba2`: the texts now say "recreated if the image changed"; a Restart action already exists)._
 
 ---
 
