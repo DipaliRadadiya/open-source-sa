@@ -139,11 +139,12 @@ function fixUrl(): string
     return '/api/applications/'.test()->application->id.'/fix-permissions';
 }
 
-/** The three whole-tree commands, exactly as the panel runs them on `$root`. */
+/** The four whole-tree commands, exactly as the panel runs them on `$root`. */
 function treeResetCommands(string $root): array
 {
     return [
         'chown' => "chown -R -h siteowner:siteowner {$root}",
+        'open' => "runuser -u siteowner -- find {$root} -type d ! -perm -u=rx -exec chmod 0755 {} ;",
         'dirs' => "runuser -u siteowner -- find {$root} -type d -exec chmod 0755 {} +",
         'files' => "runuser -u siteowner -- find {$root} -type f -perm -u+x -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +",
     ];
@@ -157,6 +158,21 @@ it('resets ownership and modes across the whole site', function () {
     // 0755/0644, not tighter: nginx serves static assets straight off disk as its own user, and is
     // not a member of the site's group. Anything tighter breaks every image and script on the site.
     expect(FixPermissionsFake::$ran)->toContain(...array_values(treeResetCommands('/home/siteowner/shop/public_html')));
+});
+
+it('opens folders the site user cannot enter before the bulk pass, one at a time', function () {
+    // A `chmod 000 storage/`: with `-exec +` alone, find cannot read the folder, exits 1, and the
+    // file pass never runs (live, 2026-12-15). `;` runs chmod before find reads the folder.
+    fakeFileServer();
+
+    $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+    $commands = treeResetCommands('/home/siteowner/shop/public_html');
+    $ran = array_values(FixPermissionsFake::$ran);
+
+    expect(array_search($commands['open'], $ran, true))->toBeInt()
+        ->toBeLessThan(array_search($commands['dirs'], $ran, true))
+        ->toBeGreaterThan(array_search($commands['chown'], $ran, true));
 });
 
 /*
@@ -200,7 +216,7 @@ describe('the folder it resets', function () {
 
         $tree = collect(FixPermissionsFake::$ran)->filter(fn (string $c) => str_starts_with($c, 'chown -R') || str_contains($c, ' find '));
 
-        expect($tree)->toHaveCount(3)
+        expect($tree)->toHaveCount(4)
             ->and($tree->contains(fn (string $c) => preg_match('#/home/siteowner/shop(/\.panel|/logs|/conf)?( |$)#', $c) === 1))->toBeFalse();
     });
 

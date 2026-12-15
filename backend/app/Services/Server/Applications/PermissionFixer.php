@@ -77,6 +77,12 @@ class PermissionFixer
         // swapped for a link. The modes run as the user, so a link swapped in between `find`
         // and `chmod` reaches nothing the user could not already change.
         $this->run(['chown', '-R', '-h', "{$user}:{$user}", $root], $application, 'chown', self::TREE_TIMEOUT);
+        // Open the folders the user cannot enter first (a `chmod 000 storage/`, the usual breakage),
+        // one at a time with `-exec \;`: `find` runs it on a folder BEFORE reading the folder, so
+        // a closed folder inside a closed folder opens in the same walk. With `+` the chmod waits
+        // for a batch, `find` fails to read the folder, exits 1, and every later step is skipped
+        // (live, 2026-12-15). Only the closed ones, so a big tree does not cost a process per folder.
+        $this->run($this->asUser($application, ['find', $root, '-type', 'd', '!', '-perm', '-u=rx', '-exec', 'chmod', '0755', '{}', ';']), $application, 'open_dirs', self::TREE_TIMEOUT);
         $this->run($this->asUser($application, ['find', $root, '-type', 'd', '-exec', 'chmod', '0755', '{}', '+']), $application, 'chmod_dirs', self::TREE_TIMEOUT);
         // One walk, two outcomes: owner-executable files 0755, every other file 0644. `-exec +`
         // is always true, so a file the first branch took never reaches the second.
