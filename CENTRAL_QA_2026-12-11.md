@@ -171,7 +171,6 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 
 **Found 15 Dec**
 
-- [ ] **OB-6. 🟠 "Fix permissions" only reset the served web root** (Laravel `/public`: `storage/`, `bootstrap/cache`, `artisan` stayed broken while it said "fixed"). **Fixed on branch `fix/fix-permissions-code-root-dipali`** (whole `public_html`, executables kept 0755, 600 s, shared-pool sites keep the web-root reset) — waiting for merge.
 - [ ] **OB-7. 🟡 A tar with a hard-link entry skips the archive checks, and a failed extract keeps what it already wrote** while saying "Nothing was left half-written." `FileBrowser::listTarEntries()` parses `tar -tv` with `/^([-dl])…/`, so type `h` entries aren't checked or counted. GNU tar refused the `..` target here (no escape), so it's defence in depth; also fix the message.
 - [ ] **OB-8. 🟡 Worker command refusal has Laravel's generic message.** `SaveWorkerRequest` allows `/^[^\n\r;|&`$<>()]+$/` on purpose; give it a custom message (8 locales) naming the characters.
 - [ ] **OB-9. 🟡 Security updates: "nothing to do" comes back as `packages_upgraded: null`.** `SecurityUpdateOutput::packagesUpgraded()` (`:73`) returns null unless "Packages that will be upgraded:" appears, so the "No packages found that can be upgraded unattended" output is not 0.
