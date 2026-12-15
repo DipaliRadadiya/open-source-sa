@@ -563,9 +563,11 @@ it('copies files, imports the adapted dump as the site user and rewrites wp-conf
         ->and($migration->synced_at)->not->toBeNull()
         ->and($migration->application->status->value)->toBe('active');
 
-    // Files: ownership mapped to the new site's user, an exact image, no numeric ids.
+    // Files: received as the new site's own user (never root), an exact image, no ownership flags.
     $pull = collect(TargetMoveFake::ran('rsync'))->first(fn ($cmd) => end($cmd) === $migration->application->publicHtmlPath().'/');
-    expect($pull)->toContain('-rlptog', '--delete', '--chown=shop:shop')->not->toContain('--numeric-ids');
+    expect($pull)->toContain('-rlpt', '--delete')->not->toContain('-rlptog')->not->toContain('--chown=shop:shop')->not->toContain('--numeric-ids');
+    Process::assertRan(fn ($process) => array_slice((array) $process->command, -1) === [$migration->application->publicHtmlPath().'/']
+        && in_array('runuser', (array) $process->command, true) && in_array('shop', (array) $process->command, true));
 
     // Imported as the site's own user, MySQL's collation mapped for MariaDB.
     expect(TargetMoveFake::$imported)->toHaveCount(1)
@@ -796,12 +798,14 @@ it('removes what the target created and nothing else', function () {
 it('stops a copy that is running and cleans up when it ends', function () {
     $migration = smConnected();
     $migration->update(['status' => 'syncing', 'step' => 'copying_files']);
-    TargetMoveFake::$ps = "    1 /sbin/init\n 4242 rsync -e ssh -F /dev/null -i ".storage_path("app/site-migrations/{$migration->uuid}/id_ed25519")." -p 22\n 4243 rsync -e ssh -i /other/id_ed25519\n";
+    TargetMoveFake::$ps = "    1 /sbin/init\n 4242 rsync -e ssh -F /dev/null -i ".storage_path("app/site-migrations/{$migration->uuid}/id_ed25519")." -p 22\n 4243 rsync -e ssh -i /other/id_ed25519\n"
+        // The site user's rsync of a files pass, found by the pass copy of the key.
+        .' 4244 runuser -u shop -- rsync -e ssh -F /dev/null -i '.app(TransferChannel::class)->passDirectory($migration)."/id_ed25519 -p 22\n";
 
     smTarget('POST', "/{$migration->uuid}/cancel")->assertStatus(202);
 
     // The rsync of THIS migration is signalled (found by its key path).
-    expect(TargetMoveFake::ran('kill'))->toBe([['kill', '-TERM', '4242']]);
+    expect(TargetMoveFake::ran('kill'))->toBe([['kill', '-TERM', '4242', '4244']]);
 
     // The running step then fails on the stopped rsync and sees the cancel.
     (new RunSiteMigration($migration->uuid, 'sync'))->handle(app(MigrationTarget::class));
@@ -1576,4 +1580,59 @@ it('names the .htaccess rules to check after a move from Apache to OpenLiteSpeed
     $warnings = smWarnings($migration);
     expect($warnings)->toContain('OpenLiteSpeed applies only part of what .htaccess files can hold. Check these rules on the copy: public_html/.htaccess (redirects). Recreate what doesn\'t work on the site\'s Web Configuration page.')
         ->and(collect($warnings)->keys()->contains(fn ($key) => str_starts_with($key, 'htaccess_now_applied')))->toBeFalse();
+});
+
+// ── Files received as the site user (M2, 2026-12-15) ──────────────────────────
+
+it('receives the site\'s files as its own user, with a per-pass key it can read and not change', function () {
+    $migration = smConnected();
+    TargetMoveFake::$meta = smMeta($migration);
+    $pass = app(TransferChannel::class)->passDirectory($migration);
+    TargetMoveFake::$commands = [];
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $commands = TargetMoveFake::$commands;
+    $index = fn (callable $match) => collect($commands)->search($match);
+    $dir = $index(fn ($cmd) => $cmd === ['install', '-d', '-o', 'root', '-g', 'shop', '-m', '0750', $pass]);
+    $key = $index(fn ($cmd) => $cmd[0] === 'install' && end($cmd) === $pass.'/id_ed25519' && in_array('0640', $cmd, true) && in_array('root', $cmd, true));
+    $hosts = $index(fn ($cmd) => $cmd[0] === 'install' && end($cmd) === $pass.'/known_hosts' && in_array('0640', $cmd, true));
+    $pull = $index(fn ($cmd) => $cmd[0] === 'rsync' && end($cmd) === $migration->application->publicHtmlPath().'/');
+    $removed = $index(fn ($cmd) => $cmd === ['rm', '-rf', '--', $pass]);
+
+    // Made before the pull, removed after it; the pull's ssh uses the pass copy.
+    expect([$dir, $key, $hosts])->each->toBeInt()
+        ->and($pull)->toBeGreaterThan(max($dir, $key, $hosts))
+        ->and($removed)->toBeGreaterThan($pull)
+        ->and(implode(' ', $commands[$pull]))->toContain('-i '.$pass.'/id_ed25519')->toContain('UserKnownHostsFile='.$pass.'/known_hosts');
+
+    // The single files (facts, dump) are still pulled by the panel into its own folder.
+    $meta = collect($commands)->first(fn ($cmd) => $cmd[0] === 'rsync' && str_ends_with((string) end($cmd), '/meta.json'));
+    expect($meta)->not->toContain('-r')->and(implode(' ', $meta))->toContain(storage_path('app/site-migrations/'.$migration->uuid.'/id_ed25519'));
+    Process::assertNotRan(fn ($process) => is_array($process->command) && str_ends_with((string) end($process->command), $migration->application->publicHtmlPath().'/') && ! in_array('runuser', $process->command, true));
+});
+
+it('checks every file by checksum as the site user too, and removes the pass key even when a copy fails', function () {
+    $migration = smConnected();
+    TargetMoveFake::$meta = smMeta($migration);
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = smMeta($migration, ['frozen' => true]);
+    TargetMoveFake::$commands = [];
+
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    expect($migration->fresh()->status)->toBe('completed');
+    Process::assertRan(fn ($process) => in_array('--checksum', (array) $process->command, true) && in_array('runuser', (array) $process->command, true)
+        && ! in_array('--chown=shop:shop', (array) $process->command, true));
+
+    $pass = app(TransferChannel::class)->passDirectory($migration);
+    $failing = smConnected(['name' => 'shop2', 'domain' => 'shop2.test.example.com', 'aliases' => ['www.shop2.test.example.com'], 'system_user' => ['username' => 'shop2'], 'database' => ['name' => 'shop2_db', 'user' => 'shop2_user']]);
+    TargetMoveFake::$meta = smMeta($failing);
+    TargetMoveFake::$filesError = 'rsync: [receiver] mkstemp failed: Permission denied (13)';
+    TargetMoveFake::$commands = [];
+
+    smTarget('POST', "/{$failing->uuid}/sync")->assertStatus(202);
+
+    expect($failing->fresh()->status)->toBe('failed')
+        ->and(TargetMoveFake::ran('rm'))->toContain(['rm', '-rf', '--', app(TransferChannel::class)->passDirectory($failing)]);
 });

@@ -15,9 +15,16 @@ use Illuminate\Support\Facades\File;
  *  - The host key is pinned: a known_hosts file of this migration only, written from what the
  *    source's panel returned, `StrictHostKeyChecking=yes`, the global file ignored. A server
  *    answering with any other key is refused before a byte is read.
- *  - rsync runs as root (sudo) and maps ownership to this site's own system user with `--chown`;
- *    no `--numeric-ids` (UIDs differ between servers) and no devices or specials.
- *  - Everything for one migration lives in its own directory under storage (key 0600, the
+ *  - The site's files are received **as this site's own system user** (`runuser -u <owner> --
+ *    rsync -rlpt`), never as root: the sender is a process the source site's owner controls (their
+ *    own `authorized_keys`), and a receiving root would trust it with every path on this server.
+ *    No `-o`/`-g`/`--chown` (the user owns what it writes), no devices or specials. For each pass
+ *    the key and the pinned host keys are copied into a root-owned folder of this migration under
+ *    `/run` (folder root:<owner> 0750, files root:<owner> 0640: readable by that user only, not
+ *    writable by it) and removed when the pass ends ({@see pass()}).
+ *  - The facts file, dump and certificate are single files pulled without `-r` into the
+ *    panel-only folder, as root, as before.
+ *  - Everything else for one migration lives in its own directory under storage (key 0600, the
  *    pinned host keys, the pulled dump); {@see forget()} removes it.
  */
 class TransferChannel
@@ -30,6 +37,15 @@ class TransferChannel
     public function directory(SiteMigration $migration): string
     {
         return storage_path('app/site-migrations/'.$migration->uuid);
+    }
+
+    /** Root-owned, per pass: where the site user's rsync reads the key and the pinned host keys. */
+    public function passDirectory(SiteMigration $migration): string
+    {
+        // A uuid by construction; checked again because the path reaches `rm -rf` as root.
+        abort_unless(preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', (string) $migration->uuid) === 1, 500);
+
+        return rtrim((string) config('server.migrations.pass_dir', '/run/panel-migrations'), '/').'/'.$migration->uuid;
     }
 
     /**
@@ -75,14 +91,12 @@ class TransferChannel
      */
     public function pullFiles(SiteMigration $migration, string $destination, string $owner): void
     {
-        $this->prepare($migration);
-
-        $result = $this->rsync($migration, [
-            '-rlptog', '--delete', '--chown='.$owner.':'.$owner,
+        $result = $this->pass($migration, $owner, fn () => $this->rsyncAs($migration, $owner, [
+            '-rlpt', '--delete',
             ...$this->excludes(),
             $this->remote($migration, (string) $migration->source['files_path']),
             rtrim($destination, '/').'/',
-        ], 'pull_files', (int) config('server.migrations.rsync_timeout', 7200));
+        ], 'pull_files', (int) config('server.migrations.rsync_timeout', 7200)));
 
         if ($result->failed()) {
             throw $this->failure($result);
@@ -98,14 +112,14 @@ class TransferChannel
      */
     public function differences(SiteMigration $migration, string $destination, string $owner): int
     {
-        $this->prepare($migration);
-
-        $result = $this->rsync($migration, [
-            '-rlptog', '--delete', '--checksum', '--dry-run', '--itemize-changes', '--chown='.$owner.':'.$owner,
+        // As the same user and with the same attributes as the pull: ownership is not compared
+        // (the user owns everything it wrote), content and names are.
+        $result = $this->pass($migration, $owner, fn () => $this->rsyncAs($migration, $owner, [
+            '-rlpt', '--delete', '--checksum', '--dry-run', '--itemize-changes',
             ...$this->excludes(),
             $this->remote($migration, (string) $migration->source['files_path']),
             rtrim($destination, '/').'/',
-        ], 'verify_files', (int) config('server.migrations.rsync_timeout', 7200));
+        ], 'verify_files', (int) config('server.migrations.rsync_timeout', 7200)));
 
         if ($result->failed()) {
             throw $this->failure($result);
@@ -227,7 +241,51 @@ class TransferChannel
      */
     public function forget(SiteMigration $migration): void
     {
+        $this->closePass($migration);
         File::deleteDirectory($this->directory($migration));
+    }
+
+    /**
+     * Run `$work` with this migration's key and pinned host keys readable by `$owner` (and root)
+     * only, in a root-owned folder it cannot change; the folder goes when the pass ends, however
+     * it ends.
+     *
+     * @param  callable(): ServerOpsResult  $work
+     */
+    private function pass(SiteMigration $migration, string $owner, callable $work): ServerOpsResult
+    {
+        $this->prepare($migration);
+
+        $source = $this->directory($migration);
+        $pass = $this->passDirectory($migration);
+        $context = ['feature' => 'site_migration', 'role' => 'target', 'op' => 'transfer_pass', 'migration' => $migration->uuid, 'application' => $migration->application_id];
+
+        try {
+            foreach ([
+                ['install', '-d', '-o', 'root', '-g', $owner, '-m', '0750', $pass],
+                ['install', '-o', 'root', '-g', $owner, '-m', '0640', $source.'/id_ed25519', $pass.'/id_ed25519'],
+                ['install', '-o', 'root', '-g', $owner, '-m', '0640', $source.'/known_hosts', $pass.'/known_hosts'],
+            ] as $command) {
+                $made = $this->serverOps->run($command, $context, timeout: 30);
+
+                if ($made->failed()) {
+                    throw new MigrationFailed('transfer_failed', [], $made->reference);
+                }
+            }
+
+            return $work();
+        } finally {
+            $this->closePass($migration);
+        }
+    }
+
+    private function closePass(SiteMigration $migration): void
+    {
+        $this->serverOps->run(
+            ['rm', '-rf', '--', $this->passDirectory($migration)],
+            ['feature' => 'site_migration', 'role' => 'target', 'op' => 'transfer_pass_close', 'migration' => $migration->uuid],
+            timeout: 30,
+        );
     }
 
     /**
@@ -236,7 +294,7 @@ class TransferChannel
      */
     public function stop(SiteMigration $migration): void
     {
-        $marker = $this->directory($migration).'/id_ed25519';
+        $markers = [$this->directory($migration).'/id_ed25519', $this->passDirectory($migration).'/id_ed25519'];
         $context = ['feature' => 'site_migration', 'op' => 'stop_transfer', 'migration' => $migration->uuid];
         $listed = $this->serverOps->run(['ps', '-eo', 'pid=,args='], $context, timeout: 15);
 
@@ -249,7 +307,7 @@ class TransferChannel
         foreach (preg_split('/\r?\n/', $listed->output()) ?: [] as $line) {
             [$pid, $args] = array_pad(preg_split('/\s+/', trim($line), 2) ?: [], 2, '');
 
-            if (ctype_digit($pid) && (int) $pid > 1 && str_contains($args, $marker)) {
+            if (ctype_digit($pid) && (int) $pid > 1 && array_filter($markers, fn (string $marker) => str_contains($args, $marker)) !== []) {
                 $pids[] = $pid;
             }
         }
@@ -299,12 +357,26 @@ class TransferChannel
     }
 
     /**
-     * The ssh command rsync runs. Paths are the panel's own (storage + uuid), so no quoting is
-     * needed; `-F /dev/null` keeps any ssh_config of root's out of it.
+     * rsync as the site's own user, with the key and host keys of the current pass.
+     *
+     * @param  list<string>  $arguments
      */
-    private function ssh(SiteMigration $migration): string
+    private function rsyncAs(SiteMigration $migration, string $owner, array $arguments, string $op, int $timeout): ServerOpsResult
     {
-        $directory = $this->directory($migration);
+        return $this->serverOps->run(
+            ['runuser', '-u', $owner, '--', 'rsync', '-e', $this->ssh($migration, $this->passDirectory($migration)), ...$arguments],
+            ['feature' => 'site_migration', 'role' => 'target', 'op' => $op, 'migration' => $migration->uuid, 'application' => $migration->application_id],
+            timeout: $timeout,
+        );
+    }
+
+    /**
+     * The ssh command rsync runs. Paths are the panel's own (storage or `/run` + uuid), so no
+     * quoting is needed; `-F /dev/null` keeps any ssh_config of the running user's out of it.
+     */
+    private function ssh(SiteMigration $migration, ?string $directory = null): string
+    {
+        $directory ??= $this->directory($migration);
 
         return implode(' ', [
             'ssh', '-F', '/dev/null',
