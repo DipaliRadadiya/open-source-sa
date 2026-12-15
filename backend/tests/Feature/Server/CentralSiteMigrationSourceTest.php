@@ -9,6 +9,8 @@ use App\Models\DatabaseUser;
 use App\Models\SiteMigration;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Models\WebConfiguration;
+use App\Models\WebConfigurationRevision;
 use App\Models\Worker;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\CentralTokenManager;
@@ -97,6 +99,7 @@ beforeEach(function () {
             $bin === 'test' => Process::result(exitCode: SourceMoveFake::$rrsync ? 0 : 1),
             $bin === 'sshd' => Process::result(output: SourceMoveFake::$sshdConfig),
             $bin === 'id' => Process::result(output: SourceMoveFake::$groups),
+            $bin === 'find' && in_array('.htaccess', $cmd, true) => Process::result(output: implode("\n", array_filter(array_keys(SourceMoveFake::$files), fn ($path) => str_ends_with($path, '/.htaccess')))),
             $bin === 'cat' && array_key_exists($cmd[1], SourceMoveFake::$files) => Process::result(output: SourceMoveFake::$files[$cmd[1]]),
             $bin === 'install' && ! in_array('-d', $cmd, true) => (function () use ($cmd) {
                 [$from, $to] = array_slice($cmd, -2);
@@ -666,4 +669,39 @@ it('says in the facts whether the site owner can log in over SSH, and why not', 
         ->assertJsonPath('data.ssh_login.ok', false)
         ->assertJsonPath('data.ssh_login.code', 'source_shell_disabled')
         ->assertJsonPath('data.ssh_login.params', ['user' => 'shopowner', 'shell' => '/usr/sbin/nologin']);
+});
+
+// ── Web server moves (2026-12-15) ─────────────────────────────────────────────
+
+it('lists the .htaccess files with rules of their own and a hand-edited vhost, in the facts and the facts file', function () {
+    $site = smSite();
+    SourceMoveFake::$files['/home/shopowner/shop/public_html/.htaccess'] = "Redirect 301 /old-page /new-page\nHeader set X-Test 1\n# BEGIN WordPress\nRewriteEngine On\nRewriteRule . /index.php [L]\n# END WordPress\n";
+    SourceMoveFake::$files['/home/shopowner/shop/public_html/wp-content/.htaccess'] = "# BEGIN WordPress\nRewriteEngine On\n# END WordPress\n";
+    SourceMoveFake::$files['/home/shopowner/shop/public_html/private/.htaccess'] = "Require all denied\n";
+    WebConfiguration::create(['application_id' => $site->id, 'mode' => WebConfiguration::CUSTOM]);
+    WebConfigurationRevision::create(['application_id' => $site->id, 'source' => 'user', 'mode' => 'custom', 'files' => ['/etc/nginx/sites-available/shop.conf' => 'server {}'], 'checksum' => str_repeat('a', 64), 'web_server' => 'nginx']);
+
+    $facts = smCall('GET', "source/sites/{$site->id}")->assertOk()->json('data');
+
+    expect($facts['htaccess'])->toBe([
+        ['path' => 'public_html/.htaccess', 'rules' => ['redirects', 'headers'], 'lines' => 2],
+        ['path' => 'public_html/private/.htaccess', 'rules' => ['access'], 'lines' => 1],
+    ])
+        ->and($facts['web_config'])->toBe(['custom' => true, 'files' => ['/etc/nginx/sites-available/shop.conf']])
+        ->and($facts)->toHaveKey('stack');
+
+    // Read as the site's owner, found without following links.
+    $find = collect(SourceMoveFake::ran('find'))->first(fn ($cmd) => in_array('.htaccess', $cmd, true));
+    expect($find)->toContain('-P', '/home/shopowner/shop/public_html', '-type', 'f');
+    // Each file is read as the site's owner, never as root.
+    Process::assertRan(fn ($process) => in_array('cat', (array) $process->command, true) && end($process->command) === '/home/shopowner/shop/public_html/.htaccess'
+        && in_array('runuser', (array) $process->command, true) && in_array('shopowner', (array) $process->command, true));
+    Process::assertNotRan(fn ($process) => is_array($process->command) && in_array('cat', $process->command, true) && str_ends_with((string) end($process->command), '/.htaccess') && ! in_array('runuser', $process->command, true));
+
+    smAuthorize($site)->assertCreated();
+    smCall('POST', 'source/'.SM_ID.'/dump')->assertStatus(202);
+    $meta = smMetaWritten();
+    expect($meta['htaccess'])->toBe($facts['htaccess'])
+        ->and($meta['web_config'])->toBe($facts['web_config'])
+        ->and($meta)->toHaveKey('web_server');
 });

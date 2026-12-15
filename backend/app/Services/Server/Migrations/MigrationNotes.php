@@ -95,9 +95,7 @@ class MigrationNotes
         );
 
         // ── Requirements ──
-        $add('require_web_server', 'requirements', $this->t('require_web_server', [
-            'web_server' => (string) config('server.web_server_drivers.'.($input['web_server'] ?? '').'.label', (string) ($input['web_server'] ?? '')),
-        ]));
+        $add('require_web_server', 'requirements', ...$this->webServerNote($input));
         $add('require_ssh', 'requirements', $this->sshNote(is_array($input['ssh_login'] ?? null) ? $input['ssh_login'] : null));
         $add('require_disk', 'requirements', $this->t('require_disk', [
             'size' => $this->size((int) ceil(((int) ($sizes['files'] ?? 0) + (int) ($sizes['database'] ?? 0)) * DiskCheck::MARGIN)),
@@ -161,6 +159,33 @@ class MigrationNotes
 
         // An uploaded certificate that is copied is the user's to renew, as on the source.
         return $copied ? null : $this->t('user_letsencrypt_new', ['domain' => $domain]);
+    }
+
+    /**
+     * The source's web server against this one's ({@see MigrationWebServer}).
+     *
+     * @param  array<string, mixed>  $input
+     * @return list<string>
+     */
+    private function webServerNote(array $input): array
+    {
+        $source = (string) ($input['web_server'] ?? '');
+        $moves = app(MigrationWebServer::class);
+        $target = $moves->target() ?? $source;
+        $sourceStack = isset($input['stack']) ? (string) $input['stack'] : null;
+        $pair = MigrationWebServer::pair($source, $target, $sourceStack, $moves->targetStack());
+
+        if ($pair === MigrationWebServer::BLOCKED) {
+            return [$this->t('web_server_blocked', ['source' => MigrationWebServer::label($source), 'target' => MigrationWebServer::label($target)])];
+        }
+
+        $sentences = MigrationWebServer::consequences($pair, $source, $target, $input);
+
+        if ($pair === MigrationWebServer::SAME) {
+            array_unshift($sentences, $this->t('web_server_same', ['web_server' => MigrationWebServer::label($source)]));
+        }
+
+        return $sentences;
     }
 
     /** @param  array<string, mixed>|null  $login */

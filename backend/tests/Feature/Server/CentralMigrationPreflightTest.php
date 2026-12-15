@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CloneStatus;
+use App\Jobs\RunSiteMigration;
 use App\Models\Application;
 use App\Models\ApplicationDomain;
 use App\Models\Cronjob;
@@ -14,8 +15,10 @@ use App\Models\User;
 use App\Services\Server\Applications\WorkerSupervisor;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 use App\Services\Server\CentralTokenManager;
+use App\Services\Server\Migrations\MigrationWebServer;
 use App\Services\Server\Php\PhpVersionManager;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Process;
 
 /**
@@ -247,11 +250,11 @@ it('answers 200 with every check when the site can move here', function () {
     preflight(migrationBody())
         ->assertOk()
         ->assertJsonPath('data.ok', true)
-        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'disk', 'php_settings', 'certificate', 'background_jobs'])
+        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'web_server', 'disk', 'php_settings', 'certificate', 'background_jobs'])
         // The carry-over checks only describe what the body sends; this one sends none of them.
-        ->assertJsonPath('data.checks.*.status', [...array_fill(0, 7, 'ok'), 'skipped', 'skipped', 'skipped'])
+        ->assertJsonPath('data.checks.*.status', [...array_fill(0, 8, 'ok'), 'skipped', 'skipped', 'skipped'])
         // 600 MB × 1.2 needed; 50 GB free less the 10 GB reserve.
-        ->assertJsonPath('data.checks.6.detail', '40.0 GB free, 720.0 MB needed');
+        ->assertJsonPath('data.checks.7.detail', '40.0 GB free, 720.0 MB needed');
 });
 
 it('skips the database check for a site without one', function () {
@@ -656,10 +659,126 @@ it('reports PHP versions it could not read instead of allowing any', function ()
     preflight(migrationBody())->assertJsonPath('codes', ['php_version' => 'check_failed']);
 });
 
-it('refuses a different web server', function () {
-    preflight(migrationBody(['web_server' => 'apache']))
-        ->assertJsonPath('codes', ['web_server' => 'web_server_different'])
-        ->assertJsonPath('errors.web_server.0', 'This server runs Nginx; the source runs Apache. Moving between different web servers isn\'t supported yet.');
+// ── Web server pairs (2026-12-15) ────────────────────────────────────────────
+
+/** This server's web server and stack, as the pair check sees them. */
+function asTarget(string $webServer, string $stack): void
+{
+    test()->partialMock(MigrationWebServer::class, fn ($mock) => $mock
+        ->shouldReceive('target')->andReturn($webServer)
+        ->shouldReceive('targetStack')->andReturn($stack));
+}
+
+function webServerCheck($response): array
+{
+    return collect($response->json('data.checks'))->firstWhere('check', 'web_server') ?? [];
+}
+
+it('moves between web servers by pair: same and Apache ↔ OpenLiteSpeed freely, Nginx ↔ the others on confirmation', function (string $source, string $target, string $stack, string $status) {
+    asTarget($target, $stack);
+
+    expect(webServerCheck(preflight(migrationBody(['web_server' => $source]))->assertOk())['status'])->toBe($status);
+})->with([
+    'nginx → nginx' => ['nginx', 'nginx', 'lemp', 'ok'],
+    'apache → apache' => ['apache', 'apache', 'lamp', 'ok'],
+    'apache → openlitespeed' => ['apache', 'openlitespeed', 'ols', 'ok'],
+    'openlitespeed → apache' => ['openlitespeed', 'apache', 'lamp', 'ok'],
+    'apache → nginx' => ['apache', 'nginx', 'lemp', 'needs_confirmation'],
+    'openlitespeed → nginx' => ['openlitespeed', 'nginx', 'lemp', 'needs_confirmation'],
+    'nginx → apache' => ['nginx', 'apache', 'lamp', 'needs_confirmation'],
+    'nginx → openlitespeed' => ['nginx', 'openlitespeed', 'ols', 'needs_confirmation'],
+]);
+
+it('still refuses a MERN or Docker server at either end', function (string $sourceStack, string $targetStack, string $message) {
+    asTarget('nginx', $targetStack);
+
+    preflight(migrationBody(['web_server' => 'nginx', 'stack' => $sourceStack]))
+        ->assertUnprocessable()
+        ->assertJsonPath('codes.web_server', 'web_server_different')
+        ->assertJsonPath('errors.web_server.0', $message);
+})->with([
+    'to MERN' => ['lemp', 'mern', 'This server runs Nginx (MERN); the source runs Nginx. Moving between different web servers isn\'t supported yet.'],
+    'to Docker' => ['lemp', 'docker', 'This server runs Nginx (Docker); the source runs Nginx. Moving between different web servers isn\'t supported yet.'],
+    'from MERN' => ['mern', 'lemp', 'This server runs Nginx; the source runs Nginx (MERN). Moving between different web servers isn\'t supported yet.'],
+    'from Docker' => ['docker', 'lemp', 'This server runs Nginx; the source runs Nginx (Docker). Moving between different web servers isn\'t supported yet.'],
+]);
+
+it('names the .htaccess files whose rules stop working on Nginx, and the hand-edited configuration', function () {
+    $check = webServerCheck(preflight(migrationBody([
+        'web_server' => 'apache',
+        'htaccess' => [
+            ['path' => 'public_html/.htaccess', 'rules' => ['redirects', 'headers'], 'lines' => 3],
+            ['path' => 'public_html/private/.htaccess', 'rules' => ['access'], 'lines' => 1],
+        ],
+        'web_config' => ['custom' => true, 'files' => ['/etc/apache2/sites-available/shop.conf']],
+    ]))->assertOk());
+
+    expect($check)->toBe(['check' => 'web_server', 'status' => 'needs_confirmation', 'detail' => 'Apache → Nginx needs your confirmation: Nginx doesn\'t read .htaccess files, so the rules in them stop working on this server.'
+        .' Files with rules of their own: public_html/.htaccess (redirects, headers), public_html/private/.htaccess (access rules). Recreate what you still need on the site\'s Web Configuration page after the move.'
+        .' The site\'s hand-edited web configuration (/etc/apache2/sites-available/shop.conf) isn\'t copied; this server writes its own.']);
+
+    expect(webServerCheck(preflight(migrationBody(['web_server' => 'apache', 'htaccess' => []])))['detail'])->toContain('None of the site\'s .htaccess files has rules beyond WordPress\'s own.');
+
+    $german = collect($this->postJson('/api/central/migrations/preflight', migrationBody(['web_server' => 'apache', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]]]), ['Authorization' => 'Bearer '.$this->token, 'Accept-Language' => 'de'])->json('data.checks'))->firstWhere('check', 'web_server');
+    expect($german['detail'])->toContain('public_html/.htaccess (Weiterleitungen)');
+
+});
+
+it('says Nginx rules are not carried to Apache or OpenLiteSpeed, and which ignored .htaccess files start to apply', function () {
+    asTarget('openlitespeed', 'ols');
+
+    $check = webServerCheck(preflight(migrationBody(['web_server' => 'nginx', 'htaccess' => [['path' => 'public_html/old/.htaccess', 'rules' => ['rewrite']]]])));
+
+    expect($check['status'])->toBe('needs_confirmation')
+        ->and($check['detail'])->toBe('Nginx → OpenLiteSpeed needs your confirmation: the site\'s Nginx rules aren\'t copied; this server writes its own OpenLiteSpeed configuration. These .htaccess files were ignored on Nginx and start to apply here: public_html/old/.htaccess (rewrites).');
+
+    asTarget('openlitespeed', 'ols');
+    expect(webServerCheck(preflight(migrationBody(['web_server' => 'apache'])))['detail'])->toBe('Apache → OpenLiteSpeed: both read .htaccess files, so the site\'s rules there keep working. This server writes its own configuration for the site.');
+});
+
+it('puts the web server pair in the notes', function () {
+    asTarget('nginx', 'lemp');
+
+    $note = collect(preflight(migrationBody(['web_server' => 'openlitespeed', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]]]))->json('data.notes'))->firstWhere('code', 'require_web_server');
+    expect($note['message'])->toStartWith('OpenLiteSpeed → Nginx needs your confirmation:')->toContain('public_html/.htaccess (redirects)');
+
+    asTarget('nginx', 'mern');
+    $blocked = collect(preflight(migrationBody())->json('notes'))->firstWhere('code', 'require_web_server');
+    expect($blocked['message'])->toBe('The site can\'t move from Nginx to Nginx: WordPress and PHP sites can\'t move to or from a MERN or Docker server.');
+});
+
+it('reads only the rules a .htaccess adds to WordPress\'s own block', function () {
+    $wordpress = "# BEGIN WordPress\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteBase /\nRewriteRule ^index\\.php$ - [L]\nRewriteCond %{REQUEST_FILENAME} !-f\nRewriteRule . /index.php [L]\n</IfModule>\n# END WordPress\n";
+
+    expect(MigrationWebServer::classify($wordpress))->toBe(['rules' => [], 'lines' => 0])
+        ->and(MigrationWebServer::classify("# only a comment\n\n<IfModule x>\nRewriteEngine On\n</IfModule>\n"))->toBe(['rules' => [], 'lines' => 0])
+        ->and(MigrationWebServer::classify("Redirect 301 /old /new\nRewriteEngine On\nRewriteRule ^shop/(.*)$ https://example.com/$1 [R=301,L]\nRewriteRule ^p/(.*)$ index.php?p=$1 [L]\n<Files secret.txt>\nRequire all denied\n</Files>\nHeader set X-Frame-Options SAMEORIGIN\nphp_value upload_max_filesize 64M\nAuthType Basic\nExpiresActive On\nErrorDocument 404 /404.html\nOptions -Indexes\nAddType application/wasm .wasm\nSetEnv FOO bar\n".$wordpress))
+        ->toBe(['rules' => ['redirects', 'rewrite', 'access', 'headers', 'php_settings', 'auth', 'caching', 'error_pages', 'options', 'mime', 'other'], 'lines' => 12]);
+});
+
+it('creates a migration across Nginx and Apache only when the user confirmed it', function () {
+    Bus::fake([RunSiteMigration::class]);
+    $body = migrationBody(['web_server' => 'apache', 'source' => ['host' => '198.51.100.20', 'domain' => 'shop.example.com']]);
+
+    $this->postJson('/api/central/migrations', $body, ['Authorization' => 'Bearer '.$this->token])
+        ->assertUnprocessable()
+        ->assertJsonPath('codes', ['confirm_web_server_change' => 'web_server_change_needs_confirmation'])
+        ->assertJsonPath('errors.confirm_web_server_change.0', 'This move changes the web server from Apache to Nginx. Read what changes in the web server check, then confirm the change to start.');
+    expect(Application::count())->toBe(0);
+
+    // The preflight itself never refuses over it: it only says so.
+    preflight($body)->assertOk();
+
+    $this->postJson('/api/central/migrations', $body + ['confirm_web_server_change' => true], ['Authorization' => 'Bearer '.$this->token])->assertStatus(202);
+    expect(Application::count())->toBe(1);
+});
+
+it('needs no confirmation between Apache and OpenLiteSpeed', function () {
+    Bus::fake([RunSiteMigration::class]);
+    asTarget('openlitespeed', 'ols');
+
+    $this->postJson('/api/central/migrations', migrationBody(['web_server' => 'apache', 'source' => ['host' => '198.51.100.20', 'domain' => 'shop.example.com']]), ['Authorization' => 'Bearer '.$this->token])
+        ->assertStatus(202);
 });
 
 it('refuses a site type migration does not support yet', function () {
@@ -797,20 +916,20 @@ it('answers in the caller\'s language', function () {
 it('lists the PHP settings the move carries over', function () {
     preflight(migrationBody(['php_settings' => ['memory_limit' => '512M', 'max_execution_time' => 120, 'allow_url_fopen' => false, 'pm_max_children' => 9]]))
         ->assertOk()
-        ->assertJsonPath('data.checks.7', [
+        ->assertJsonPath('data.checks.8', [
             'check' => 'php_settings', 'status' => 'ok',
             'detail' => 'Copied after the site is created: memory_limit 512M, max_execution_time 120, allow_url_fopen off. A value this server doesn\'t allow is skipped with a warning.',
         ]);
 
     preflight(migrationBody(['php_settings' => []]))
         ->assertOk()
-        ->assertJsonPath('data.checks.7.detail', 'The source site uses the default PHP settings; this server\'s defaults apply.');
+        ->assertJsonPath('data.checks.8.detail', 'The source site uses the default PHP settings; this server\'s defaults apply.');
 });
 
 it('says whether the certificate comes along, and never blocks the move over it', function (array $ssl, string $status, string $detail) {
     preflight(migrationBody(['ssl' => $ssl]))
         ->assertOk()
-        ->assertJsonPath('data.checks.8', ['check' => 'certificate', 'status' => $status, 'detail' => $detail]);
+        ->assertJsonPath('data.checks.9', ['check' => 'certificate', 'status' => $status, 'detail' => $detail]);
 })->with([
     'same domain, Let\'s Encrypt' => [
         ['type' => 'letsencrypt', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2027-02-01T00:00:00+00:00', 'expired' => false],
@@ -833,7 +952,7 @@ it('says whether the certificate comes along, and never blocks the move over it'
 it('says when the source site has no certificate', function () {
     preflight(migrationBody(['ssl' => null]))
         ->assertOk()
-        ->assertJsonPath('data.checks.8', ['check' => 'certificate', 'status' => 'skipped', 'detail' => 'The source site has no SSL certificate.']);
+        ->assertJsonPath('data.checks.9', ['check' => 'certificate', 'status' => 'skipped', 'detail' => 'The source site has no SSL certificate.']);
 });
 
 it('refuses carry-over facts of the wrong shape', function () {
@@ -855,7 +974,7 @@ it('lists the cron jobs and workers the move carries over, and the names that ge
         'workers' => [['name' => 'queue', 'enabled' => true]],
     ]))
         ->assertOk()
-        ->assertJsonPath('data.checks.9', [
+        ->assertJsonPath('data.checks.10', [
             'check' => 'background_jobs', 'status' => 'ok',
             'detail' => 'Cron jobs: 2, workers: 1. They are copied switched off and switched on at the final move; the ones on the source server keep running.'
                 .' Not copied, because they run as another account than the site\'s own: backup.'
@@ -865,7 +984,7 @@ it('lists the cron jobs and workers the move carries over, and the names that ge
 
     preflight(migrationBody(['cron_jobs' => [], 'workers' => []]))
         ->assertOk()
-        ->assertJsonPath('data.checks.9.detail', 'The source site has no cron jobs or workers.');
+        ->assertJsonPath('data.checks.10.detail', 'The source site has no cron jobs or workers.');
 });
 
 // ── Notes: what the user is told before starting ───────────────────────────
@@ -904,7 +1023,7 @@ it('tells the user what is copied, what they do, how it runs, about the old site
         'how_it_runs' => 'First the site is copied while it stays online. Then you test the copy by pointing shop.example.com to this server in your own computer\'s hosts file. At the switch the old site is put in maintenance for a short time while the last changes are copied; how long depends mostly on the database size (100.0 MB). It is never zero downtime.',
         // Only what runs there is named.
         'old_site' => 'The panel doesn\'t delete, pause or change the old site after the move. Its cron jobs (1) and workers (1) keep running there: stop them if the old site stays online.',
-        'require_web_server' => 'Both servers must use the same web server: Nginx.',
+        'require_web_server' => 'This server uses the same web server as the source (Nginx).',
         'require_ssh' => 'The source site\'s system user (shopowner) can log in over SSH, which the copy needs.',
         // (500 MB + 100 MB) × 1.2.
         'require_disk' => 'This server needs about 720.0 MB of free disk space for the copy.',

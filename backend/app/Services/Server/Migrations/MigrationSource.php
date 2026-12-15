@@ -229,6 +229,10 @@ class MigrationSource
                 'paths' => $this->phpSettings->paths($application),
                 // The site's cron jobs and workers, and the PHP version their commands may name.
                 'php_version' => (string) $application->php_version,
+                // The web server it ran on, and what a move to another one loses (target warnings).
+                'web_server' => app(MigrationWebServer::class)->target(),
+                'htaccess' => app(MigrationWebServer::class)->htaccess($application),
+                'web_config' => app(MigrationWebServer::class)->webConfig($application),
                 ...app(MigrationBackgroundJobs::class)->export($application),
                 // The certificate and its key go next to the dump, with its protection.
                 'ssl' => $this->certificates->export($migration, $application, $directory, $owner, $work),

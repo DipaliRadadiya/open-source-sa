@@ -28,6 +28,7 @@ class SourceFacts
         private MigrationPhpSettings $phpSettings,
         private MigrationCertificate $certificates,
         private MigrationBackgroundJobs $backgroundJobs,
+        private MigrationWebServer $webServerMoves,
     ) {}
 
     /**
@@ -71,6 +72,8 @@ class SourceFacts
             'application_id' => $application->id,
             'site_type' => (string) $application->site_type,
             'web_server' => $webServer,
+            // lemp, lamp, ols, mern, docker: a MERN or Docker server cannot take part in a move.
+            'stack' => $this->webServerMoves->targetStack(),
             'php_version' => (string) $application->php_version,
             'name' => (string) $application->name,
             'domain' => strtolower((string) $application->domain),
@@ -99,6 +102,10 @@ class SourceFacts
             // Whether the copy will be able to read the site: it logs in as the site's owner.
             // Central passes it on to the preflight, whose `notes` say what to fix.
             'ssh_login' => $this->sshLogin((string) $application->systemUser?->username),
+            // What a move to another web server would lose: `.htaccess` files with rules of their own
+            // (Nginx reads none) and a hand-edited vhost (the target always writes its own).
+            'htaccess' => $this->webServerMoves->htaccess($application),
+            'web_config' => $this->webServerMoves->webConfig($application),
             'blockers' => $blockers,
         ];
     }

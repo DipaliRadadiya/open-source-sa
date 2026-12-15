@@ -14,6 +14,7 @@ use App\Services\Server\Migrations\Checks\NameCheck;
 use App\Services\Server\Migrations\Checks\PhpSettingsCheck;
 use App\Services\Server\Migrations\Checks\RuntimeCheck;
 use App\Services\Server\Migrations\Checks\SystemUserCheck;
+use App\Services\Server\Migrations\Checks\WebServerCheck;
 use Throwable;
 
 /**
@@ -40,6 +41,7 @@ class MigrationPreflight
         SystemUserCheck::class,
         DatabaseCheck::class,
         RuntimeCheck::class,
+        WebServerCheck::class,
         DiskCheck::class,
         // Never a blocker: what will be carried over, for the list the user reads.
         PhpSettingsCheck::class,
@@ -51,11 +53,13 @@ class MigrationPreflight
 
     /**
      * @param  array<string, mixed>  $input  the validated request
+     * @param  bool  $starting  creating the migration: a change of web server that needs the user's
+     *                          confirmation is a problem unless the body confirms it
      * @return list<CheckResult>
      *
      * @throws MigrationPreflightFailed
      */
-    public function run(array $input): array
+    public function run(array $input, bool $starting = false): array
     {
         // First and alone: while another copy is creating this name or domain, the other answers
         // would describe a server that is about to change under them.
@@ -82,6 +86,15 @@ class MigrationPreflight
         }
 
         $problems = array_merge(...array_map(fn (CheckResult $result) => $result->problems, $results));
+
+        $unconfirmed = collect($results)->first(fn (CheckResult $result) => $result->needsConfirmation);
+
+        if ($starting && $unconfirmed !== null && ! filter_var($input['confirm_web_server_change'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $problems[] = new Problem('confirm_web_server_change', 'web_server_change_needs_confirmation', __('errors/migration.web_server_change_needs_confirmation', [
+                'source' => MigrationWebServer::label((string) $input['web_server']),
+                'target' => MigrationWebServer::label((string) app(MigrationWebServer::class)->target()),
+            ]));
+        }
 
         if ($problems !== []) {
             throw new MigrationPreflightFailed($problems, notes: app(MigrationNotes::class)->for($input));

@@ -72,7 +72,7 @@ class MigrationTarget
     public function create(array $data): SiteMigration
     {
         // Again, here: things change between the wizard's preflight and this call.
-        $this->preflight->run($data);
+        $this->preflight->run($data, starting: true);
 
         $type = $this->siteTypes->find((string) $data['site_type']);
         $key = EC::createKey('Ed25519');
@@ -318,6 +318,9 @@ class MigrationTarget
         $migration->update(['step' => 'updating_config']);
         $migration->warnings = null;
         $this->fixups->apply($migration, $application, $database, $facts);
+
+        // Another web server: say what changed, and keep WordPress's pretty links working.
+        app(MigrationWebServer::class)->afterCopy($migration, $application, $facts, $database !== null);
 
         // Every pass, from the facts of that pass: the copy runs with the source's limits while
         // it is tested, and the warnings describe the latest pass.

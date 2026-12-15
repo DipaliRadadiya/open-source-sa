@@ -113,6 +113,22 @@ class PreflightMigrationRequest extends FormRequest
             'ssh_login.message' => ['sometimes', 'nullable', 'string', 'max:500'],
             'ssh_login.params' => ['sometimes', 'nullable', 'array', 'max:5'],
             'ssh_login.params.*' => ['nullable', 'string', 'max:255'],
+
+            // Moving between web servers (2026-12-15): the source's stack and what a move would lose
+            // there, passed on from its facts; `confirm_web_server_change` is the user's yes to a
+            // pair that needs it (required on create for Nginx ↔ Apache/OpenLiteSpeed).
+            'stack' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^[a-z0-9_-]+$/'],
+            'htaccess' => ['sometimes', 'nullable', 'array', 'max:100'],
+            'htaccess.*' => ['array'],
+            'htaccess.*.path' => ['required', 'string', 'max:500', new SingleLine],
+            'htaccess.*.rules' => ['sometimes', 'array', 'max:20'],
+            'htaccess.*.rules.*' => ['string', 'max:30', 'regex:/^[a-z_]+$/'],
+            'htaccess.*.lines' => ['sometimes', 'integer', 'min:0'],
+            'web_config' => ['sometimes', 'nullable', 'array'],
+            'web_config.custom' => ['sometimes', 'boolean'],
+            'web_config.files' => ['sometimes', 'array', 'max:20'],
+            'web_config.files.*' => ['string', 'max:500', new SingleLine],
+            'confirm_web_server_change' => ['sometimes', 'boolean'],
         ];
     }
 

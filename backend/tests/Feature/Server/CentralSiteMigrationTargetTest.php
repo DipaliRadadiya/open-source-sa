@@ -17,18 +17,22 @@ use App\Models\Worker;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\WorkerSupervisor;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
+use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Services\Server\CentralTokenManager;
 use App\Services\Server\Certificates\CertificateFiles;
 use App\Services\Server\Migrations\ConfigFixups;
 use App\Services\Server\Migrations\DumpRewriter;
 use App\Services\Server\Migrations\MigrationCertificate;
 use App\Services\Server\Migrations\MigrationTarget;
+use App\Services\Server\Migrations\MigrationWebServer;
 use App\Services\Server\Migrations\TransferChannel;
 use App\Services\Server\Php\MemoryBudget;
 use App\Services\Server\Php\PhpVersionManager;
 use App\Services\Server\Php\PoolIsolator;
 use App\Services\Server\Php\PoolManager;
+use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
+use App\Services\Server\WebServers\WebServerManager;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Bus;
@@ -93,8 +97,12 @@ class TargetMoveFake
     /** Whether a started worker is reported RUNNING. */
     public static bool $workersStart = true;
 
+    /** Whether `wp rewrite flush --hard` writes WordPress's block into the site's .htaccess. */
+    public static bool $flushWrites = true;
+
     public static function reset(): void
     {
+        self::$flushWrites = true;
         self::$users = [];
         self::$supervisor = true;
         self::$workersStart = true;
@@ -269,6 +277,16 @@ function smTargetAnswer($process)
         }
 
         return Process::result(errorOutput: "cat: {$cmd[1]}: No such file or directory", exitCode: 1);
+    }
+
+    if (in_array('rewrite', $cmd, true) && in_array('flush', $cmd, true)) {
+        $root = substr((string) collect($cmd)->first(fn ($arg) => str_starts_with((string) $arg, '--path=')), strlen('--path='));
+
+        if (TargetMoveFake::$flushWrites) {
+            TargetMoveFake::$written[rtrim($root, '/').'/.htaccess'] = "# BEGIN WordPress\nRewriteEngine On\nRewriteRule . /index.php [L]\n# END WordPress\n";
+        }
+
+        return Process::result();
     }
 
     if ($bin === 'tee') {
@@ -1469,4 +1487,77 @@ it('finishes the move with a warning when a worker will not start at cutover, le
         ->and(Worker::firstOrFail()->enabled)->toBeFalse()
         ->and(Cronjob::where('name', 'wp-cron')->value('active'))->toBeTrue()
         ->and(implode("\n", smWarnings($migration)))->toContain('Worker “queue” was copied but didn\'t start');
+});
+
+// ── Another web server (2026-12-15) ───────────────────────────────────────────
+
+function smOnTarget(string $webServer): void
+{
+    // With its real collaborators: only this server's web server and stack are pretended.
+    $mock = Mockery::mock(MigrationWebServer::class, [app(ServerOps::class), app(WebServerManager::class), app(ServerCapabilities::class)])->makePartial();
+    $mock->shouldReceive('target')->andReturn($webServer);
+    $mock->shouldReceive('targetStack')->andReturn(['nginx' => 'lemp', 'apache' => 'lamp', 'openlitespeed' => 'ols'][$webServer]);
+    app()->instance(MigrationWebServer::class, $mock);
+}
+
+it('says what changed coming from Nginx, and writes WordPress\'s .htaccess block so its links work', function () {
+    $migration = smConnected();
+    smOnTarget('openlitespeed');
+    TargetMoveFake::$meta = smMeta($migration, [
+        'web_server' => 'nginx',
+        'htaccess' => [['path' => 'public_html/old/.htaccess', 'rules' => ['rewrite'], 'lines' => 2]],
+        'web_config' => ['custom' => true, 'files' => ['/etc/nginx/sites-available/shop.conf']],
+    ]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $root = $migration->application->fresh()->documentRoot();
+    $flush = collect(TargetMoveFake::$commands)->first(fn ($cmd) => in_array('flush', $cmd, true));
+    expect($migration->fresh()->status)->toBe('synced')
+        ->and($flush)->toContain('rewrite', 'flush', '--hard', '--path='.$root)
+        ->and(TargetMoveFake::$written[$root.'/.htaccess'])->toContain('# BEGIN WordPress');
+
+    $warnings = implode("\n", smWarnings($migration));
+    expect($warnings)->toContain('The site moved from Nginx to OpenLiteSpeed; this server wrote its own OpenLiteSpeed configuration for it.')
+        ->toContain('These .htaccess files were ignored on Nginx and now apply here: public_html/old/.htaccess (rewrites).')
+        ->toContain('The site\'s hand-edited web configuration on the source (/etc/nginx/sites-available/shop.conf) wasn\'t copied')
+        ->toContain('WordPress\'s .htaccess rules were written, so its pretty links work on OpenLiteSpeed.');
+});
+
+it('leaves a WordPress .htaccess that has its block alone, and says when the block could not be written', function (bool $present, bool $flushWrites, ?string $warning) {
+    $migration = smConnected();
+    smOnTarget('apache');
+    TargetMoveFake::$meta = smMeta($migration, ['web_server' => 'apache']);
+    TargetMoveFake::$flushWrites = $flushWrites;
+    $root = $migration->application->fresh()->documentRoot();
+
+    if ($present) {
+        TargetMoveFake::$written[$root.'/.htaccess'] = "Redirect 301 /a /b\n# BEGIN WordPress\nRewriteEngine On\n# END WordPress\n";
+    }
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $warnings = smWarnings($migration);
+    expect(collect(TargetMoveFake::$commands)->contains(fn ($cmd) => in_array('flush', $cmd, true)))->toBe(! $present)
+        ->and(collect($warnings)->keys()->contains(fn ($key) => str_starts_with($key, 'web_server_changed')))->toBeFalse()
+        ->and(collect($warnings)->filter(fn ($text, $key) => str_starts_with($key, 'htaccess_wordpress'))->values()->all())->toBe($warning === null ? [] : [$warning]);
+})->with([
+    'block there' => [true, true, null],
+    'written' => [false, true, 'WordPress\'s .htaccess rules were written, so its pretty links work on Apache.'],
+    'could not be written' => [false, false, 'WordPress\'s .htaccess rules couldn\'t be written, so its pretty links may not work on Apache. Save Settings → Permalinks once in WordPress.'],
+]);
+
+it('names the .htaccess rules that stop working on Nginx, in the reader\'s language', function () {
+    $migration = smConnected();
+    TargetMoveFake::$meta = smMeta($migration, [
+        'web_server' => 'apache',
+        'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects', 'headers'], 'lines' => 2]],
+    ]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    expect(smWarnings($migration))->toContain('Nginx doesn\'t read .htaccess files, so these rules don\'t work here: public_html/.htaccess (redirects, headers). Recreate what you still need on the site\'s Web Configuration page.')
+        ->and(smWarnings($migration, 'de'))->toContain('Nginx liest keine .htaccess-Dateien, diese Regeln wirken hier also nicht: public_html/.htaccess (Weiterleitungen, Header). Legen Sie, was Sie noch brauchen, in der Webkonfiguration der Website neu an.')
+        // No .htaccess block is written for Nginx: it serves WordPress's links itself.
+        ->and(collect(TargetMoveFake::$commands)->contains(fn ($cmd) => in_array('flush', $cmd, true)))->toBeFalse();
 });

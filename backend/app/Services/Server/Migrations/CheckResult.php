@@ -4,7 +4,8 @@ namespace App\Services\Server\Migrations;
 
 /**
  * What one check found: nothing (ok), nothing to ask (skipped, e.g. a site without a database),
- * or one or more problems.
+ * something the user must confirm before the move starts (needs_confirmation), or one or more
+ * problems.
  */
 final readonly class CheckResult
 {
@@ -17,12 +18,14 @@ final readonly class CheckResult
         public array $problems = [],
         public ?string $detail = null,
         public bool $skipped = false,
+        public bool $needsConfirmation = false,
     ) {}
 
     public function status(): string
     {
         return match (true) {
             $this->problems !== [] => 'conflict',
+            $this->needsConfirmation => 'needs_confirmation',
             $this->skipped => 'skipped',
             default => 'ok',
         };
