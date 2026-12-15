@@ -45,9 +45,13 @@ class FixPermissionsFake
     /** A command containing this fails, whatever $ok says. */
     public static ?string $failOn = null;
 
+    /** @var array<string, int|null> each command's timeout, by the command as run */
+    public static array $timeouts = [];
+
     public static function reset(): void
     {
         self::$ran = [];
+        self::$timeouts = [];
         self::$ok = true;
         self::$envExists = false;
         self::$files = [];
@@ -102,6 +106,7 @@ function fakeFileServer(): void
         [$binary] = $args;
 
         FixPermissionsFake::$ran[] = implode(' ', $args);
+        FixPermissionsFake::$timeouts[implode(' ', $args)] = $process->timeout;
 
         // The secret-file pass asks as the site user.
         if ($binary === 'runuser' && ($args[4] ?? '') === 'test') {
@@ -133,19 +138,161 @@ function fixUrl(): string
     return '/api/applications/'.test()->application->id.'/fix-permissions';
 }
 
+/** The three whole-tree commands, exactly as the panel runs them on `$root`. */
+function treeResetCommands(string $root): array
+{
+    return [
+        'chown' => "chown -R -h siteowner:siteowner {$root}",
+        'dirs' => "runuser -u siteowner -- find {$root} -type d -exec chmod 0755 {} +",
+        'files' => "runuser -u siteowner -- find {$root} -type f -perm -u+x -exec chmod 0755 {} + -o -type f -exec chmod 0644 {} +",
+    ];
+}
+
 it('resets ownership and modes across the whole site', function () {
     fakeFileServer();
 
     $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
 
-    $root = '/home/siteowner/shop/public_html';
+    // 0755/0644, not tighter: nginx serves static assets straight off disk as its own user, and is
+    // not a member of the site's group. Anything tighter breaks every image and script on the site.
+    expect(FixPermissionsFake::$ran)->toContain(...array_values(treeResetCommands('/home/siteowner/shop/public_html')));
+});
 
-    expect(FixPermissionsFake::$ran)->toContain("chown -R siteowner:siteowner {$root}")
-        // 0755/0644, not tighter: nginx serves static assets straight off disk
-        // as its own user, and is not a member of the site's group. Anything
-        // tighter breaks every image and script on the site.
-        ->and(collect(FixPermissionsFake::$ran)->contains(fn (string $c) => str_contains($c, "find {$root} -type d -exec chmod 0755")))->toBeTrue()
-        ->and(collect(FixPermissionsFake::$ran)->contains(fn (string $c) => str_contains($c, "find {$root} -type f -exec chmod 0644")))->toBeTrue();
+/*
+ * The whole application folder, not the served one: a Laravel site is served from `public`, and
+ * resetting only that left `storage/`, `bootstrap/cache` and `artisan` broken behind a "fixed".
+ */
+describe('the folder it resets', function () {
+    it('resets all of public_html for a site served from a subfolder', function (string $siteType) {
+        fakeFileServer();
+        $this->application->forceFill(['site_type' => $siteType, 'web_root' => '/public'])->save();
+
+        $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+        // The `.env` probes may look inside the web root; the tree commands must not start there.
+        $tree = collect(FixPermissionsFake::$ran)->filter(fn (string $c) => str_starts_with($c, 'chown -R') || str_contains($c, ' find '));
+
+        expect(FixPermissionsFake::$ran)->toContain(...array_values(treeResetCommands('/home/siteowner/shop/public_html')))
+            ->and($tree->contains(fn (string $c) => str_contains($c, 'public_html/public')))->toBeFalse();
+    })->with([
+        // A git checkout: codePath() is public_html too.
+        'laravel git site' => ['git'],
+        // A custom PHP site: codePath() is the web root here, so it would have missed storage/ too.
+        'custom php site' => ['php'],
+    ]);
+
+    it('resets the same folder for a site served from public_html', function () {
+        fakeFileServer();
+        $this->application->forceFill(['site_type' => 'wordpress', 'web_root' => '/'])->save();
+
+        $this->actingAs($this->admin)->postJson(fixUrl())->assertOk()->assertExactJson(['fixed' => true]);
+
+        expect(FixPermissionsFake::$ran)->toContain(...array_values(treeResetCommands('/home/siteowner/shop/public_html')));
+    });
+
+    it('never reaches the panel\'s own folders beside public_html', function () {
+        fakeFileServer();
+        $this->application->forceFill(['site_type' => 'git', 'web_root' => '/public'])->save();
+
+        $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+        $tree = collect(FixPermissionsFake::$ran)->filter(fn (string $c) => str_starts_with($c, 'chown -R') || str_contains($c, ' find '));
+
+        expect($tree)->toHaveCount(3)
+            ->and($tree->contains(fn (string $c) => preg_match('#/home/siteowner/shop(/\.panel|/logs|/conf)?( |$)#', $c) === 1))->toBeFalse();
+    });
+
+    it('does not follow a link, not even public_html itself', function () {
+        // -R without -H/-L already leaves links below the top alone; -h says the same for the
+        // path on the command line, so a link there would be changed itself, never its target.
+        fakeFileServer();
+
+        $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+        $chown = collect(FixPermissionsFake::$ran)->first(fn (string $c) => str_starts_with($c, 'chown -R'));
+
+        expect($chown)->toBe('chown -R -h siteowner:siteowner /home/siteowner/shop/public_html')
+            ->and($chown)->not->toContain(' -L')
+            ->and($chown)->not->toContain(' -H')
+            ->and($chown)->not->toContain('--dereference');
+    });
+
+    it('gives the bigger tree ten minutes per pass', function () {
+        fakeFileServer();
+        $this->application->isolated_at = now();
+        $this->application->save();
+
+        $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+        foreach (treeResetCommands('/home/siteowner/shop/public_html') as $command) {
+            expect(FixPermissionsFake::$timeouts[$command] ?? null)->toBe(600);
+        }
+
+        // The single-path commands keep their own, shorter limit.
+        expect(FixPermissionsFake::$timeouts['runuser -u siteowner -- chmod -R 0700 /home/siteowner/shop/.panel/sessions'] ?? null)->toBe(120);
+    });
+});
+
+/*
+ * Owner-executable files keep their executable bit (cron scripts, vendor/bin, node_modules/.bin,
+ * .git/hooks); everything else is 0644. A 0777 file is still repaired: it ends 0755, its group and
+ * world write gone. Checked against a real tree, so the find expression is proved, not only quoted.
+ */
+describe('executable files', function () {
+    it('keeps an executable 0755 and turns every other file 0644', function () {
+        fakeFileServer();
+
+        $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+        $files = collect(FixPermissionsFake::$ran)->first(fn (string $c) => str_contains($c, ' find ') && str_contains($c, '-type f'));
+
+        expect($files)->toBe(treeResetCommands('/home/siteowner/shop/public_html')['files']);
+    });
+
+    it('does what it says on a real directory', function () {
+        $root = sys_get_temp_dir().'/fix-perms-'.bin2hex(random_bytes(4));
+        mkdir("{$root}/storage/logs", 0777, true);
+        mkdir("{$root}/node_modules/.bin", 0777, true);
+
+        $modes = [
+            'run.sh' => 0755,
+            'artisan' => 0666,
+            'loose.txt' => 0777,
+            'storage/logs/laravel.log' => 0666,
+            'node_modules/.bin/vite' => 0700,
+            'index.php' => 0600,
+        ];
+
+        foreach ($modes as $path => $mode) {
+            file_put_contents("{$root}/{$path}", 'x');
+            chmod("{$root}/{$path}", $mode);
+        }
+
+        chmod("{$root}/storage", 0777);
+
+        try {
+            // The panel's own argument list, minus `runuser` (the suite already runs as the owner).
+            $command = array_slice(explode(' ', treeResetCommands($root)['files']), 4);
+            $dirs = array_slice(explode(' ', treeResetCommands($root)['dirs']), 4);
+            $run = fn (array $args) => (new Symfony\Component\Process\Process($args))->mustRun();
+
+            $run($dirs);
+            $run($command);
+            clearstatcache();
+
+            $mode = fn (string $path) => sprintf('%04o', fileperms("{$root}/{$path}") & 0o7777);
+
+            expect($mode('run.sh'))->toBe('0755')
+                ->and($mode('node_modules/.bin/vite'))->toBe('0755')
+                ->and($mode('loose.txt'))->toBe('0755')
+                ->and($mode('artisan'))->toBe('0644')
+                ->and($mode('storage/logs/laravel.log'))->toBe('0644')
+                ->and($mode('index.php'))->toBe('0644')
+                ->and($mode('storage'))->toBe('0755');
+        } finally {
+            (new Symfony\Component\Process\Process(['rm', '-rf', $root]))->run();
+        }
+    });
 });
 
 it('logs the action', function () {
@@ -185,6 +332,40 @@ it('leaves .env readable by PHP where PHP runs as the web server account', funct
         ->and($chmod)->not->toBeFalse()
         ->and($chown)->toBeLessThan($chmod)
         ->and($ran->contains(fn (string $c) => str_contains($c, 'chmod 0600')))->toBeFalse();
+});
+
+it('re-tightens secret files after the tree, never before it', function () {
+    // Before would be undone: the bulk pass sets every file 0644.
+    // A Laravel checkout keeps `.env` inside public_html, so the bulk pass reaches it first.
+    fakeFileServer();
+    FixPermissionsFake::$files = ['/home/siteowner/shop/public_html/.env'];
+    $this->application->forceFill(['site_type' => 'git', 'web_root' => '/public', 'isolated_at' => now()])->save();
+
+    $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+    $ran = collect(FixPermissionsFake::$ran)->values();
+    $files = $ran->search(treeResetCommands('/home/siteowner/shop/public_html')['files']);
+    $secret = $ran->search('runuser -u siteowner -- chmod 0600 /home/siteowner/shop/public_html/.env');
+
+    expect($files)->not->toBeFalse()
+        ->and($secret)->not->toBeFalse()
+        ->and($files)->toBeLessThan($secret);
+});
+
+it('hands no folder to the web server account where PHP runs as it, only the secret files', function () {
+    // Pinned, not endorsed: the panel has no list of writable folders, so on a site without its
+    // own pool `storage/` ends 0755 and the site user's, like every other folder. Only `.env`
+    // gets the web server's group (SecretFilePrivacy). Change this test when that changes.
+    fakeFileServer();
+    FixPermissionsFake::$files = ['/home/siteowner/shop/public_html/.env'];
+    $this->application->forceFill(['site_type' => 'git', 'web_root' => '/public'])->save();
+
+    $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
+
+    $grants = collect(FixPermissionsFake::$ran)->filter(fn (string $c) => str_contains($c, 'www-data') || str_contains($c, 'g+w') || str_contains($c, 'chgrp'));
+
+    expect($grants->values()->all())->toBe(['chown -h siteowner:www-data /home/siteowner/shop/public_html/.env'])
+        ->and(FixPermissionsFake::$ran)->toContain('runuser -u siteowner -- chmod 0640 /home/siteowner/shop/public_html/.env');
 });
 
 it('re-tightens the config files the bulk pass loosened, not only .env', function () {
@@ -315,10 +496,7 @@ describe('runtimes the reset is not for', function () {
 
         $this->actingAs($this->admin)->postJson(fixUrl())->assertOk()->assertExactJson(['fixed' => true]);
 
-        $root = '/home/siteowner/shop/public_html';
-
-        expect(FixPermissionsFake::$ran)->toContain("chown -R siteowner:siteowner {$root}")
-            ->and(collect(FixPermissionsFake::$ran)->contains(fn (string $c) => str_contains($c, "find {$root} -type f -exec chmod 0644")))->toBeTrue()
+        expect(FixPermissionsFake::$ran)->toContain(...array_values(treeResetCommands('/home/siteowner/shop/public_html')))
             ->and(ActivityLog::where('action', 'permissions_fixed')->exists())->toBeTrue();
     })->with([
         'php marketplace app' => ['wordpress', 'php', null],
@@ -334,7 +512,7 @@ describe('runtimes the reset is not for', function () {
 
         $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
 
-        expect(FixPermissionsFake::$ran)->toContain('chown -R siteowner:siteowner /home/siteowner/shop/public_html')
+        expect(FixPermissionsFake::$ran)->toContain('chown -R -h siteowner:siteowner /home/siteowner/shop/public_html')
             ->and(collect(FixPermissionsFake::$ran)->contains(fn (string $c) => str_contains($c, 'chmod') && str_contains($c, '/home/siteowner/shop/.env')))->toBeTrue();
     });
 });
