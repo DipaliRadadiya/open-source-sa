@@ -131,12 +131,14 @@ class BackupTarget extends Model
      *
      * Not `last_run_at`, which must survive deleting backups or `isDue()` would read null as
      * "never ran" and take a new one on the next tick.
+     *
+     * Never a restore's safety copy: it is the way back, not a backup the user took.
      */
     public function latestKeptBackup(): HasOne
     {
         return $this->hasOne(Backup::class)->ofMany(
             ['id' => 'max'],
-            fn ($query) => $query->where('status', BackupStatus::Verified),
+            fn ($query) => $query->where('status', BackupStatus::Verified)->where('is_safety', false),
         );
     }
 

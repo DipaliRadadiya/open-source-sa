@@ -97,7 +97,7 @@ class BackupRunner
                 'verified_at' => now(),
             ]);
 
-            $target->update(['last_run_at' => now()]);
+            $this->markTargetRun($target, $isSafety);
 
             return $backup->refresh();
         } catch (Throwable $e) {
@@ -126,11 +126,27 @@ class BackupRunner
             ]);
 
             // A failed run still counts as an attempt, or the target retries every tick.
-            $target->update(['last_run_at' => now()]);
+            $this->markTargetRun($target, $isSafety);
 
             return $backup->refresh();
         } finally {
             $this->cleanup($ran, $context);
+        }
+    }
+
+    /**
+     * Record that the schedule's turn has been taken.
+     *
+     * Not for a restore's safety copy: the scheduler never started it, so it is no attempt at the
+     * schedule's slot, and counting it showed "Last backup: 18 seconds ago" over a real backup
+     * that was minutes older (OB-3). Leaving `last_run_at` alone cannot run a scheduled backup
+     * twice (its own run still stamps the target when it ends, success or failure) nor never
+     * (a slot the safety copy would have swallowed is simply taken on the next tick).
+     */
+    private function markTargetRun(BackupTarget $target, bool $isSafety): void
+    {
+        if (! $isSafety) {
+            $target->update(['last_run_at' => now()]);
         }
     }
 

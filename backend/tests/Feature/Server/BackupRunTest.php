@@ -165,6 +165,66 @@ it('marks the target as run even when the backup failed', function () {
     expect($target->refresh()->last_run_at)->not->toBeNull();
 });
 
+describe('a restore\'s safety backup', function () {
+    // "Last backup: 18 seconds ago" named the safety copy while the last real backup was minutes
+    // older (OB-3). `last_run_at` also drives `isDue()`, so each test pins down the schedule too.
+    it('does not count as the target\'s last run', function () {
+        fakeTar();
+        $this->travelTo('2026-03-10 02:30:00');
+        $target = backupTarget(['schedule_time' => '02:00']);
+        $target->forceFill(['last_run_at' => '2026-03-09 02:00:10'])->save();
+
+        $safety = app(BackupRunner::class)->run($target, isSafety: true);
+
+        expect($safety->status)->toBe(BackupStatus::Verified)
+            ->and($target->refresh()->last_run_at->format('Y-m-d H:i:s'))->toBe('2026-03-09 02:00:10')
+            ->and($target->latestKeptBackup)->toBeNull();
+    });
+
+    it('does not make a due scheduled backup run twice or never', function () {
+        fakeTar();
+        $this->travelTo('2026-03-10 02:30:00');
+        $target = backupTarget(['schedule_time' => '02:00']);
+        $target->forceFill(['last_run_at' => '2026-03-09 02:00:10'])->save();
+        expect($target->isDue(now()))->toBeTrue();
+
+        // Never: a safety copy taken between the slot and the scheduler's tick must not swallow
+        // the slot.
+        app(BackupRunner::class)->run($target, isSafety: true);
+        expect($target->refresh()->isDue(now()))->toBeTrue();
+
+        // Once: the scheduled run itself ends the slot, so the next tick finds nothing to do.
+        app(BackupRunner::class)->run($target);
+        expect($target->refresh()->isDue(now()))->toBeFalse()
+            ->and($target->last_run_at->format('Y-m-d H:i:s'))->toBe('2026-03-10 02:30:00');
+    });
+
+    it('leaves a failed safety backup out of the schedule too', function () {
+        Process::fake(['*' => Process::result(exitCode: 2)]);
+        $this->travelTo('2026-03-10 02:30:00');
+        $target = backupTarget(['schedule_time' => '02:00']);
+
+        $safety = app(BackupRunner::class)->run($target, isSafety: true);
+
+        // The failed-run stamp exists so a broken scheduled backup is not retried on every tick;
+        // no scheduler tick starts a safety copy, so there is no loop to prevent here.
+        expect($safety->status)->toBe(BackupStatus::Failed)
+            ->and($target->refresh()->last_run_at)->toBeNull()
+            ->and($target->isDue(now()))->toBeTrue();
+    });
+
+    it('is not offered as the last kept backup', function () {
+        fakeTar();
+        $target = backupTarget();
+        $runner = app(BackupRunner::class);
+
+        $ordinary = $runner->run($target);
+        $runner->run($target, isSafety: true);
+
+        expect($target->refresh()->latestKeptBackup->id)->toBe($ordinary->id);
+    });
+});
+
 describe('retention', function () {
     it('keeps only the newest N verified backups', function () {
         fakeTar();
