@@ -408,6 +408,34 @@ class DatabaseController extends Controller
     }
 
     /**
+     * Clear a failed engine install, so the Databases page stops showing it.
+     *
+     * Only the record: nothing is run on the server, so whatever the failed install left on disk
+     * stays (Install again repairs it). Refused while an install is queued or running, since that
+     * row is the job's progress. Idempotent: nothing to clear is a 204 too.
+     */
+    public function dismissFailedInstall(string $engine, DatabaseManager $manager, InstallTracker $installs, ActivityLogger $log): JsonResponse
+    {
+        abort_unless(in_array($engine, $manager->engineNames(), true), 404);
+
+        $label = (string) config("server.databases.engines.{$engine}.label", $engine);
+        $row = $installs->current('database', $engine);
+
+        if ($row?->status === InstallStatus::Installing) {
+            return response()->json([
+                'message' => __('errors/database.engine_install_in_progress', ['engine' => $label]),
+                'reason' => 'install_in_progress',
+            ], 409);
+        }
+
+        if ($installs->forgetFailed('database', $engine)) {
+            $log->log('database.engine_install_dismissed', null, ['engine' => $engine]);
+        }
+
+        return response()->json(null, 204);
+    }
+
+    /**
      * Delete an export — the row and the file it points at.
      *
      * Keyed by id, not filename, so queued and failed rows (which have no file) can be cleared.

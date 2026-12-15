@@ -192,6 +192,7 @@ return [
     'application.enabled' => 'Anwendung :name aktiviert',
     'database.engine_installed' => ':engine-Datenbank-Engine installiert',
     'database.engine_install_failed' => 'Die :engine-Datenbank-Engine konnte nicht installiert werden (:reason)',
+    'database.engine_install_dismissed' => 'Fehlgeschlagene Installation der Datenbank-Engine :engine verworfen',
     'php.ini_updated' => 'Konfiguration von PHP :version aktualisiert',
     'panel_update.started' => 'Panel-Update von :from_version auf :to_version gestartet',
     'panel_update.failed' => 'Panel-Update fehlgeschlagen (:reason)',

@@ -192,6 +192,7 @@ return [
     'application.enabled' => 'Habilitó la aplicación :name',
     'database.engine_installed' => 'Instaló el motor de base de datos :engine',
     'database.engine_install_failed' => 'No se pudo instalar el motor de base de datos :engine (:reason)',
+    'database.engine_install_dismissed' => 'Se descartó la instalación fallida del motor de base de datos :engine',
     'php.ini_updated' => 'Actualizó la configuración de PHP :version',
     'panel_update.started' => 'Inició una actualización del panel de :from_version a :to_version',
     'panel_update.failed' => 'La actualización del panel falló (:reason)',

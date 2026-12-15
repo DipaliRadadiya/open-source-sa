@@ -192,6 +192,7 @@ return [
     'application.enabled' => 'アプリケーション :name を有効にしました',
     'database.engine_installed' => ':engine データベースエンジンをインストールしました',
     'database.engine_install_failed' => ':engine データベースエンジンをインストールできませんでした (:reason)',
+    'database.engine_install_dismissed' => ':engine データベースエンジンの失敗したインストールをクリアしました',
     'php.ini_updated' => 'PHP :version の設定を更新しました',
     'panel_update.started' => ':from_version から :to_version へのパネル更新を開始しました',
     'panel_update.failed' => 'パネルの更新に失敗しました (:reason)',

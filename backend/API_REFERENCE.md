@@ -565,6 +565,7 @@ Backups, restores, clones, staging runs, deployments, application installs, cont
 
 - **`state`** is one word for every kind: `waiting` | `running` | `done` | `failed`. **`status`** is the kind's own word (`verified`, `completed`, `succeeded`, `ready`, …) for display. A staging run or a container redeploy whose worker died reads `failed`.
 - **`kind`**: `backup` · `restore` · `clone` · `staging` · `deployment` · `application_install` · `container_redeploy` · `database_export` · `database_import` · `runtime_install` · `sync` · `security_update` · `panel_update`.
+- **`runtime_install`** covers PHP, Node and (since 2026-12-15) **database engine** installs (`subject.name` = the engine's label, e.g. `MariaDB`; needs the `database` permission). With `?active=1` this is how a client sees a package install waiting or running. The panel runs one job at a time, so a second install started meanwhile waits its turn; no client-side retry is needed.
 - **`application_install`** (2026-11-04, D3): one row per install of a site of **any** type — creating it and every Retry setup (`POST …/provision`). `waiting` from the moment it is queued, `running` while the install job runs, then `done`/`failed`; a failed one carries `step` (the failed step) and `reference`. It stays `done` when a later deploy fails the site. Statuses `queued` · `running` · `succeeded` · `failed`. Subject: the application.
 - **`container_redeploy`** (2026-11-04, D5): one row per Pull and redeploy (`POST …/container/pull`), same statuses and `step`/`reference` on failure (`image_pull`, `container_start`, `container_exited`, `container_not_answering`, …, `container_not_running` when the site was paused or stopped before the worker got to it, `worker` when the job died). Subject: the application.
 - **`subject`**: `{"type": "application"|"database"|"server", "id", "name"}` — link a row to the screen that owns it. Server-wide jobs have `id: null`; a runtime install names the version (`"PHP 8.3"`).
@@ -4555,6 +4556,15 @@ The current case is MongoDB on Ubuntu 26.04 (resolute): MongoDB publishes per Ub
 
 Already installed → `200` with the engine list.
 
+
+### DELETE `/databases/engines/{engine}/install`
+**Permission:** `database` (manage). Since 2026-12-15.
+
+Clears a **failed** engine install, so the Databases page stops showing it (`install_status` goes back to `null`). Only the record: **nothing runs on the server**, and whatever the failed install left on disk stays; installing again (`POST /databases/engines/{engine}`) repairs it.
+
+- **`204`**: cleared, or there was nothing to clear. Logged as `database.engine_install_dismissed`.
+- **`409`** `{"message": "…", "reason": "install_in_progress"}`: the install is queued or running; its row is the job's progress.
+- **`404`**: an engine the panel does not know.
 ---
 
 ### GET `/databases/connections`

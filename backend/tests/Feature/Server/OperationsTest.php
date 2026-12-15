@@ -79,6 +79,31 @@ it('shows a role only the kinds it can already see', function () {
     expect($kinds)->toBe(['backup']);
 });
 
+it('lists a database engine install, named by the engine, to who can see databases', function () {
+    // So Central can see a package install is waiting or running before it starts another.
+    RuntimeInstall::create(['runtime' => 'database', 'version' => 'mariadb', 'extension' => '', 'status' => 'installing', 'started_at' => now(), 'picked_up_at' => now()]);
+    $dbViewer = User::factory()->create();
+    grantPermission($dbViewer, 'database');
+    $phpViewer = User::factory()->create();
+    grantPermission($phpViewer, 'php');
+
+    $row = operations($dbViewer, '?active=1')['operations'][0] ?? null;
+
+    expect($row)->not->toBeNull()
+        ->and($row['kind'])->toBe('runtime_install')
+        ->and($row['state'])->toBe('running')
+        ->and($row['subject']['name'])->toBe((string) config('server.databases.engines.mariadb.label'))
+        ->and(operations($phpViewer)['operations'])->toBe([]);
+});
+
+it('drops a finished database engine install from the active list', function () {
+    // A success deletes the row; a failure stays as a finished row, outside `active`.
+    RuntimeInstall::create(['runtime' => 'database', 'version' => 'mysql', 'extension' => '', 'status' => 'failed', 'reason' => 'apt', 'started_at' => now(), 'finished_at' => now()]);
+
+    expect(operations($this->admin, '?active=1')['operations'])->toBe([])
+        ->and(array_column(operations($this->admin)['operations'], 'state'))->toBe(['failed']);
+});
+
 it('shows nothing to a role with none of the permissions', function () {
     Backup::create(['application_id' => $this->site->id, 'type' => 'full', 'status' => BackupStatus::Running]);
 

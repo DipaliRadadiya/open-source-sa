@@ -21,6 +21,9 @@ Route::middleware('manages-databases')->group(function (): void {
     Route::get('/databases/engines', [DatabaseController::class, 'engines'])->middleware('permission:database');
     Route::post('/databases/engines/{engine}', [DatabaseController::class, 'installEngine'])
         ->middleware('permission:database,manage');
+    // Clear a FAILED engine install so its card can be closed; touches nothing on the server.
+    Route::delete('/databases/engines/{engine}/install', [DatabaseController::class, 'dismissFailedInstall'])
+        ->middleware('permission:database,manage');
     Route::get('/databases/connections', [DatabaseConnectionController::class, 'index'])->middleware('permission:database');
     Route::put('/databases/connections/{engine}', [DatabaseConnectionController::class, 'update'])->middleware('permission:database,manage');
     Route::post('/databases/connections/{engine}/test', [DatabaseConnectionController::class, 'test'])->middleware('permission:database,manage');

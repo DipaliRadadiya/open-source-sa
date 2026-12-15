@@ -192,6 +192,7 @@ return [
     'application.enabled' => 'Включил приложение :name',
     'database.engine_installed' => 'Установил движок базы данных :engine',
     'database.engine_install_failed' => 'Не удалось установить движок базы данных :engine (:reason)',
+    'database.engine_install_dismissed' => 'Сброшена неудачная установка движка базы данных :engine',
     'php.ini_updated' => 'Обновлена конфигурация PHP :version',
     'panel_update.started' => 'Запустил обновление панели с :from_version до :to_version',
     'panel_update.failed' => 'Обновление панели не удалось (:reason)',

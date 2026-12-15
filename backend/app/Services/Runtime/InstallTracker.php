@@ -126,6 +126,21 @@ class InstallTracker
     }
 
     /**
+     * Delete a failed install's row (the user dismissed it). Never an in-flight one: that row is
+     * the job's progress. Returns whether a row was removed.
+     */
+    public function forgetFailed(string $runtime, string $version, ?string $extension = null): bool
+    {
+        $removed = $this->query($runtime, $version, $extension)->where('status', InstallStatus::Failed)->delete() > 0;
+
+        if ($removed) {
+            ProbeCache::flush();
+        }
+
+        return $removed;
+    }
+
+    /**
      * Mark a stranded row failed because the worker itself died.
      *
      * Only touches rows still at `installing`, so a reason the job already recorded is kept.

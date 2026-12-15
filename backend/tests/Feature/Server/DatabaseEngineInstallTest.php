@@ -2,6 +2,7 @@
 
 use App\Exceptions\Server\Database\EngineInstallException;
 use App\Jobs\InstallDatabaseEngine;
+use App\Models\ActivityLog;
 use App\Models\DatabaseConnection;
 use App\Models\RuntimeInstall;
 use App\Models\User;
@@ -630,5 +631,82 @@ describe('another package install holding the lock', function () {
 
         expect((new InstallDatabaseEngine('postgresql'))->timeout)
             ->toBeGreaterThan((int) config('server.databases.install_timeout') + 600);
+    });
+});
+
+describe('dismissing a failed install', function () {
+    beforeEach(function () {
+        Process::fake(fn ($process) => match ($process->command[0] ?? '') {
+            'mysql', 'mariadb' => Process::result(errorOutput: 'not running', exitCode: 1),
+            'dpkg-query' => Process::result(output: 'unknown ok not-installed'),
+            default => Process::result(exitCode: 0),
+        });
+    });
+
+    function failedEngineInstallRow(string $status): RuntimeInstall
+    {
+        return RuntimeInstall::create([
+            'runtime' => 'database', 'version' => 'mariadb', 'extension' => '', 'status' => $status,
+            'reason' => $status === 'failed' ? 'unknown' : null, 'started_at' => now()->subMinute(),
+            'finished_at' => $status === 'failed' ? now() : null,
+        ]);
+    }
+
+    it('clears a failed install, logs it, and the engine list no longer shows it', function () {
+        failedEngineInstallRow('failed');
+
+        $this->actingAs($this->admin)->deleteJson('/api/databases/engines/mariadb/install')->assertNoContent();
+
+        $mariadb = collect($this->getJson('/api/databases/engines')->assertOk()->json('engines'))->firstWhere('engine', 'mariadb');
+
+        expect(RuntimeInstall::count())->toBe(0)
+            ->and($mariadb['install_status'])->toBeNull()
+            ->and(ActivityLog::where(['type' => 'database', 'action' => 'engine_install_dismissed'])->count())->toBe(1);
+    });
+
+    it('refuses while the install is queued or running, and keeps its progress', function () {
+        failedEngineInstallRow('installing');
+
+        $this->actingAs($this->admin)->deleteJson('/api/databases/engines/mariadb/install')
+            ->assertStatus(409)
+            ->assertJsonPath('reason', 'install_in_progress');
+
+        expect(RuntimeInstall::where('status', 'installing')->count())->toBe(1);
+    });
+
+    it('never forgets an in-flight install, even when asked directly', function () {
+        // The tracker guards it too: the row is the running job's progress.
+        failedEngineInstallRow('installing');
+
+        expect(app(InstallTracker::class)->forgetFailed('database', 'mariadb'))->toBeFalse()
+            ->and(RuntimeInstall::count())->toBe(1);
+    });
+
+    it('answers 204 and changes nothing when there is nothing to clear', function () {
+        $this->actingAs($this->admin)->deleteJson('/api/databases/engines/mariadb/install')->assertNoContent();
+
+        Process::assertNothingRan();
+    });
+
+    it('runs nothing on the server', function () {
+        failedEngineInstallRow('failed');
+
+        $this->actingAs($this->admin)->deleteJson('/api/databases/engines/mariadb/install')->assertNoContent();
+
+        Process::assertNothingRan();
+    });
+
+    it('404s for an engine the panel does not know', function () {
+        $this->actingAs($this->admin)->deleteJson('/api/databases/engines/oracle/install')->assertNotFound();
+    });
+
+    it('refuses a view-only user', function () {
+        failedEngineInstallRow('failed');
+        $viewer = User::factory()->create();
+        grantPermission($viewer, 'database');
+
+        $this->actingAs($viewer)->deleteJson('/api/databases/engines/mariadb/install')->assertForbidden();
+
+        expect(RuntimeInstall::count())->toBe(1);
     });
 });

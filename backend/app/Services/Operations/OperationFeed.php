@@ -250,6 +250,10 @@ class OperationFeed
             ['kind' => 'runtime_install', 'model' => RuntimeInstall::class, 'permission' => 'node', 'step' => 'current_step',
                 'scope' => fn (Builder $q) => $q->where('runtime', 'node'),
                 'subject' => fn (RuntimeInstall $r) => ['type' => 'server', 'id' => null, 'name' => 'Node '.$r->version]],
+            // A database engine install: `version` holds the engine key (`mariadb`, `mysql`, `mongodb`).
+            ['kind' => 'runtime_install', 'model' => RuntimeInstall::class, 'permission' => 'database', 'step' => 'current_step',
+                'scope' => fn (Builder $q) => $q->where('runtime', 'database'),
+                'subject' => fn (RuntimeInstall $r) => ['type' => 'server', 'id' => null, 'name' => (string) config("server.databases.engines.{$r->version}.label", $r->version)]],
             ['kind' => 'sync', 'model' => SyncRun::class, 'permission' => 'sync', 'step' => null, 'subject' => $server],
             ['kind' => 'security_update', 'model' => SecurityUpdateRun::class, 'permission' => 'setting', 'step' => null, 'subject' => $server],
             ['kind' => 'panel_update', 'model' => PanelUpdate::class, 'permission' => null, 'step' => 'current_step', 'subject' => $server],
