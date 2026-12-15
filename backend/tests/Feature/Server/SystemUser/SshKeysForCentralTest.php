@@ -157,6 +157,72 @@ it('lists every key on the server with its user and type, and filters', function
         ->assertJsonPath('ssh_keys.0.system_user.username', 'bob');
 });
 
+describe('paged list (one item per key)', function () {
+    beforeEach(function () {
+        // Three keys: "one" on alice + bob, "two" on bob, "three" on alice; "three" is newest.
+        deployKey(['name' => 'one', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id, $this->bob->id]]);
+        $this->travel(1)->minutes();
+        deployKey(['name' => 'two', 'public_key' => centralKey('Xy0'), 'system_user_ids' => [$this->bob->id]]);
+        $this->travel(1)->minutes();
+        deployKey(['name' => 'three', 'public_key' => centralKey('Xy1'), 'system_user_ids' => [$this->alice->id]]);
+    });
+
+    it('lists each key once, with every user that has it, newest key first', function () {
+        $response = $this->actingAs($this->admin)->getJson('/api/ssh-keys?per_page=10')->assertOk();
+
+        expect($response->json('ssh_keys'))->toHaveCount(3)
+            ->and(array_column($response->json('ssh_keys'), 'name'))->toBe(['three', 'two', 'one'])
+            ->and($response->json('ssh_keys.2.users_count'))->toBe(2)
+            ->and(array_column($response->json('ssh_keys.2.users'), 'username'))->toBe(['alice', 'bob'])
+            ->and($response->json('ssh_keys.2.users.0.ssh_key_id'))->toBeInt()
+            ->and($response->json('ssh_keys.2.type'))->toBe('ssh-ed25519')
+            ->and($response->json('ssh_keys.2.public_key'))->toBe(centralKey())
+            ->and($response->json('meta'))->toBe(['current_page' => 1, 'per_page' => 10, 'total' => 3, 'last_page' => 1]);
+    });
+
+    it('pages by key, not by row', function () {
+        // 11 more keys, each on both users: 25 rows, 14 keys.
+        foreach (range(10, 20) as $n) {
+            deployKey(['name' => "bulk{$n}", 'public_key' => centralKey("Z{$n}"), 'system_user_ids' => [$this->alice->id, $this->bob->id]]);
+        }
+
+        $this->actingAs($this->admin);
+        $first = $this->getJson('/api/ssh-keys?per_page=10&page=1')->assertOk();
+        $second = $this->getJson('/api/ssh-keys?per_page=10&page=2')->assertOk();
+
+        expect($first->json('ssh_keys'))->toHaveCount(10)
+            ->and($first->json('meta'))->toBe(['current_page' => 1, 'per_page' => 10, 'total' => 14, 'last_page' => 2])
+            ->and($second->json('ssh_keys'))->toHaveCount(4)
+            ->and(array_unique(array_merge(
+                array_column($first->json('ssh_keys'), 'fingerprint'),
+                array_column($second->json('ssh_keys'), 'fingerprint'),
+            )))->toHaveCount(14);
+    });
+
+    it('with system_user_id lists only that user\'s keys, but still every user of each key', function () {
+        $keys = $this->actingAs($this->admin)->getJson("/api/ssh-keys?page=1&system_user_id={$this->alice->id}")->assertOk()->json('ssh_keys');
+
+        // alice has "three" and "one"; "one" still names bob too.
+        expect(array_column($keys, 'name'))->toBe(['three', 'one'])
+            ->and(array_column($keys[1]['users'], 'username'))->toBe(['alice', 'bob']);
+    });
+
+    it('keeps the fingerprint filter', function () {
+        $fingerprint = app(SshKeyManager::class)->fingerprint(centralKey('Xy0'));
+
+        $this->actingAs($this->admin)->getJson('/api/ssh-keys?per_page=20&fingerprint='.urlencode($fingerprint))
+            ->assertOk()->assertJsonCount(1, 'ssh_keys')->assertJsonPath('ssh_keys.0.name', 'two')->assertJsonPath('meta.total', 1);
+    });
+
+    it('refuses a page size that is not offered', function () {
+        $this->actingAs($this->admin)->getJson('/api/ssh-keys?per_page=30')->assertUnprocessable()->assertJsonValidationErrors('per_page');
+    });
+
+    it('keeps the old one-row-per-user list when no paging is asked for', function () {
+        $this->actingAs($this->admin)->getJson('/api/ssh-keys')->assertOk()->assertJsonCount(4, 'ssh_keys')->assertJsonMissingPath('meta');
+    });
+});
+
 it('removes a key by fingerprint from everyone who has it', function () {
     deployKey(['name' => 'one', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id, $this->bob->id]]);
     deployKey(['name' => 'keep', 'public_key' => centralKey('Xy0'), 'system_user_ids' => [$this->bob->id]]);

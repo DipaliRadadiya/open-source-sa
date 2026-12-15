@@ -9,12 +9,13 @@ use App\Exceptions\Server\ServerOperationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\SshKey\DeploySshKeyRequest;
 use App\Http\Requests\Server\SshKey\GenerateSshKeyRequest;
+use App\Http\Requests\Server\SshKey\IndexSshKeysRequest;
 use App\Http\Requests\Server\SshKey\RemoveSshKeysRequest;
+use App\Http\Resources\SshKeyGroupResource;
 use App\Http\Resources\SshKeyResource;
 use App\Models\SshKey;
 use App\Models\SystemUser;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * SSH keys across every system user on this server — for central's key list,
@@ -25,17 +26,49 @@ use Illuminate\Http\Request;
  */
 class SshKeysController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexSshKeysRequest $request): JsonResponse
     {
-        $keys = SshKey::query()
-            ->with('systemUser:id,username')
-            ->when($request->filled('fingerprint'), fn ($q) => $q->where('fingerprint', (string) $request->query('fingerprint')))
-            ->when($request->filled('system_user_id'), fn ($q) => $q->where('system_user_id', (int) $request->query('system_user_id')))
-            ->orderBy('system_user_id')
-            ->latest()
-            ->get();
+        $filtered = SshKey::query()
+            ->when($request->filled('fingerprint'), fn ($q) => $q->where('fingerprint', (string) $request->validated('fingerprint')))
+            ->when($request->filled('system_user_id'), fn ($q) => $q->where('system_user_id', (int) $request->validated('system_user_id')));
 
-        return response()->json(['ssh_keys' => SshKeyResource::collection($keys)->resolve()]);
+        if (! $request->paged()) {
+            // The original shape, one row per user per key, for callers that do not page yet.
+            $keys = $filtered->with('systemUser:id,username')->orderBy('system_user_id')->latest()->get();
+
+            return response()->json(['ssh_keys' => SshKeyResource::collection($keys)->resolve()]);
+        }
+
+        // One item per key. The filters choose WHICH keys (`system_user_id`: the keys this user
+        // has), but each item then lists every user of that key, so the filter never hides who
+        // else can log in with it. Newest key first, like the unpaged list.
+        $page = $filtered
+            ->select('fingerprint')
+            ->selectRaw('MAX(created_at) as last_added_at, MAX(id) as last_id')
+            ->groupBy('fingerprint')
+            ->orderByDesc('last_added_at')
+            ->orderByDesc('last_id')
+            ->paginate((int) $request->validated('per_page', IndexSshKeysRequest::PER_PAGE));
+
+        $fingerprints = collect($page->items())->pluck('fingerprint');
+        $rows = SshKey::query()
+            ->with('systemUser:id,username')
+            ->whereIn('fingerprint', $fingerprints)
+            ->get()
+            ->groupBy('fingerprint');
+
+        return response()->json([
+            'ssh_keys' => $fingerprints
+                ->map(fn (string $fingerprint) => SshKeyGroupResource::make($rows->get($fingerprint))->resolve())
+                ->values()
+                ->all(),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+                'last_page' => $page->lastPage(),
+            ],
+        ]);
     }
 
     public function deploy(DeploySshKeyRequest $request, DeploySshKey $action): JsonResponse

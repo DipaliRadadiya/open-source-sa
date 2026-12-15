@@ -5412,6 +5412,17 @@ For a key list kept somewhere else (central), where a key is known by its **fing
   "system_user": {"id": 2, "username": "alice"}, "created_at": "28-10-2026 19:50:00", "created_at_human": "1 minute ago"}]}
 ```
 
+**Paged, one item per key** (since 2026-12-15): send `page` and/or `per_page` (`10 | 20 | 50 | 100`, default 10). Each item is one key (fingerprint) with **every** user that has it, newest key first; `meta` is as on `/system-users`. `system_user_id` still chooses which keys are listed (the keys that user has), but each item names all of the key's users. `fingerprint` still filters. Without `page`/`per_page` the response is the one-row-per-user list above, unchanged.
+```json
+{"ssh_keys": [{"fingerprint": "SHA256:…", "name": "Dipali laptop", "public_key": "ssh-ed25519 AAAA… dipali@laptop", "type": "ssh-ed25519",
+  "users_count": 2,
+  "users": [{"id": 2, "username": "alice", "ssh_key_id": 4, "name": "Dipali laptop", "created_at": "28-10-2026 19:50:00"},
+            {"id": 3, "username": "bob", "ssh_key_id": 5, "name": "Dipali laptop", "created_at": "28-10-2026 19:50:00"}],
+  "created_at": "28-10-2026 19:50:00", "created_at_human": "1 minute ago", "last_added_at": "28-10-2026 19:50:00"}],
+ "meta": {"current_page": 1, "per_page": 10, "total": 14, "last_page": 2}}
+```
+`name` is the most recently added copy's; each user's own name is in `users[].name`. `ssh_key_id` is that user's row for `DELETE /system-users/{id}/ssh-keys/{ssh_key_id}`.
+
 #### POST `/ssh-keys/deploy`
 **Permission:** `system_user` (manage) | **Throttle:** 30/min
 
