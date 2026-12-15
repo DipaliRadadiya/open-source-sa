@@ -149,14 +149,9 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 
 ## OSS backend · Dipali (oss-api)
 
-_Merged 15 Dec: OB-2, 3, 4, 6, 7, 8, 9, 10, 11 (`59bee54be`, `c83760654`)._
+_Merged 15 Dec: OB-2, 3, 4, 6, 7, 8, 9, 10, 11, 12 (`59bee54be`, `c83760654`, `401b42084`)._
 
-**Found 15 Dec**
-
-- [ ] **OB-12. ⚪ Git deploy log shows a bare `404` after `$ verify` on a succeeded deploy.**
-  - Steps: deploy a repo whose `/` answers 404 (e.g. redirects to a missing page) → deployment → Build log.
-  - Actual: `$ verify` then just `404`; the deploy is Succeeded, which is correct (`GitDeployer::verifyDeploy` counts any status below 500 as up), but the log doesn't say so.
-  - Fix: write e.g. "Site answered HTTP 404, counted as up (only 5xx fails a deploy)."
+_No open items._
 
 ## OSS frontend · Krishna (oss-app)
 
