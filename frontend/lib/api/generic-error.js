@@ -20,7 +20,7 @@ export function rateLimitedMessage() {
 }
 
 let noAnswer =
-  "No answer from the server. It may or may not have happened — reload the page to see where it stands.";
+  "The server didn't reply in time. Reload the page to see if it worked.";
 
 export function setNoAnswerMessage(next) {
   if (typeof next === "string" && next.trim()) noAnswer = next;

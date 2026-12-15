@@ -1517,7 +1517,7 @@
       }
     },
     "whatToDo": "Was zu tun ist",
-    "noAnswer": "Keine Antwort vom Server. Es kann ausgeführt worden sein oder nicht — laden Sie die Seite neu, um den aktuellen Stand zu sehen.",
+    "noAnswer": "Der Server hat nicht rechtzeitig geantwortet. Laden Sie die Seite neu, um zu sehen, ob es geklappt hat.",
     "serverRestarting": "Der Server startet gerade einen Dienst neu. Versuchen Sie es gleich noch einmal."
   },
   "logs": {
@@ -1686,7 +1686,7 @@
       "reload": "{name} konnte nicht neu geladen werden — nichts wurde verändert.",
       "enable": "{name} konnte nicht auf Start beim Systemstart gesetzt werden — nichts hat sich geändert.",
       "disable": "{name} konnte nicht vom Systemstart entfernt werden — nichts hat sich geändert.",
-      "noAnswer": "Keine Antwort vom Server zu {name}. Es kann ausgeführt worden sein oder nicht — die Liste zeigt in wenigen Sekunden den tatsächlichen Zustand."
+      "noAnswer": "Der Server hat zu {name} nicht rechtzeitig geantwortet. Die Liste zeigt in wenigen Sekunden, ob es geklappt hat."
     },
     "undoStop": "Wieder starten",
     "retry": "Erneut versuchen",
@@ -2976,7 +2976,7 @@
       "confirmLine": "Auswahl: {choice}",
       "scheduleDeleteAllHint": "Alles löschen leert alle Logs. Erwägen Sie, es nur auszuführen, wenn die Festplattennutzung über {percent} % liegt.",
       "useThreshold": "{percent} % verwenden",
-      "nothingAtChoice": "Mit dieser Auswahl gibt es nichts zu bereinigen. Eine kürzere kann mehr freigeben.",
+      "nothingAtChoice": "Hier ist nichts älter als das. Behalten Sie weniger Tage, um mehr Platz freizugeben.",
       "deleteAllItems": "Alles in {items} wird entfernt, auch von heute. Nicht rückgängig zu machen.",
       "deleteAllSiteLogs": "Anwendungen verlieren ihren Besucher- und Fehlerverlauf.",
       "scheduleLegacy": "Gespeichert, bevor es diese Auswahl gab: Bis Sie speichern, behält es 7 Tage Journal und temporäre Dateien und entfernt alles andere."
@@ -3864,7 +3864,7 @@
       "sourcesLabel": "Protokollquelle",
       "proxyHint": "Das sind die Protokolle des Webservers — die eigene Ausgabe Ihrer Anwendung steht unter „Anwendungsausgabe“.",
       "empty": {
-        "badge": "leer"
+        "badge": "Leer"
       },
       "noSources": {
         "title": "Keine Protokolle für diese Anwendung",
@@ -4720,7 +4720,7 @@
         "branchHint": "Der Branch, den jedes Deployment auscheckt.",
         "script": "Deploy-Skript",
         "scriptHint": "Läuft nach dem Holen des Codes, als Benutzer Ihrer Anwendung.",
-        "scriptFallbackHint": "Es ist nichts Eigenes gesetzt, also ist dies der Build-Befehl, der heute läuft. Bearbeiten Sie ihn, um ihn zu Ihrem zu machen.",
+        "scriptFallbackHint": "Es ist nichts Eigenes gesetzt, daher läuft dieser Standard-Build-Befehl bei jedem Deployment. Bearbeiten Sie ihn, um ihn anzupassen.",
         "placeholders": "Sie können verwenden:",
         "resetScript": "Auf Standard zurücksetzen",
         "save": "Deploy-Einstellungen speichern",
@@ -7648,7 +7648,7 @@
         "database": "Nur Datenbank"
       },
       "sizePending": "Noch nicht",
-      "sizeNone": "Kein Archiv",
+      "sizeNone": "Keine Datei",
       "anyTime": "Jederzeit",
       "lastDays": "Letzte {count} Tage",
       "retry": "Erneut versuchen",
@@ -7680,7 +7680,7 @@
         "deleting": "Wird gelöscht…",
         "done": "{count, plural, one {# Backup} other {# Backups}} gelöscht.",
         "partial": "{done} gelöscht; {failed} konnten nicht gelöscht werden.",
-        "noneDeleted": "{count, plural, one {Das Backup} other {Keines der # Backups}} konnte nicht gelöscht werden.",
+        "noneDeleted": "{count, plural, one {Das Backup konnte nicht gelöscht werden.} other {Keines der # Backups konnte gelöscht werden.}}",
         "failed": "Die Backups konnten nicht gelöscht werden.",
         "failures": {
           "title": "Diese konnten nicht gelöscht werden",
@@ -7805,7 +7805,7 @@
         },
         "empty": {
           "title": "Noch kein Backup zum Wiederherstellen",
-          "body": "Backups sind geplant, aber im Moment gibt es keins. Starten Sie eins, um sicherzugehen, dass es funktioniert."
+          "body": "Der Zeitplan ist aktiv, das nächste Backup steht unten. Drücken Sie „Jetzt sichern“, um zu prüfen, ob es funktioniert."
         }
       },
       "lastRun": "Zuletzt ausgeführt {when}",
@@ -7846,7 +7846,7 @@
       "editSettings": "Einstellungen bearbeiten",
       "setUp": "Backups einrichten",
       "sizePending": "Noch nicht",
-      "sizeNone": "Kein Archiv",
+      "sizeNone": "Keine Datei",
       "sizeUnknown": "Unbekannt",
       "retryStarted": "Dieses Backup wird erneut versucht.",
       "retryFailed": "Dieses Backup konnte nicht erneut versucht werden.",

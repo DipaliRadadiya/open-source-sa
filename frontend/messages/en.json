@@ -1517,7 +1517,7 @@
       }
     },
     "whatToDo": "What to do",
-    "noAnswer": "No answer from the server. It may or may not have happened — reload the page to see where it stands.",
+    "noAnswer": "The server didn't reply in time. Reload the page to see if it worked.",
     "serverRestarting": "The server is restarting a service. Try again in a moment."
   },
   "logs": {
@@ -1686,7 +1686,7 @@
       "reload": "Could not reload {name} — it was left as it was.",
       "enable": "Could not set {name} to start on boot — nothing changed.",
       "disable": "Could not stop {name} starting on boot — nothing changed.",
-      "noAnswer": "No answer from the server about {name}. It may or may not have happened — the list shows its real state in a few seconds."
+      "noAnswer": "The server didn't reply in time about {name}. The list shows whether it worked in a few seconds."
     },
     "undoStop": "Start again",
     "retry": "Try again",
@@ -2976,7 +2976,7 @@
       "confirmLine": "Choice: {choice}",
       "scheduleDeleteAllHint": "Delete all clears every log. Consider running it only when disk usage is above {percent}%.",
       "useThreshold": "Use {percent}%",
-      "nothingAtChoice": "Nothing to clean with this choice. A shorter one may free more.",
+      "nothingAtChoice": "Nothing here is older than this. Keep fewer days to free more space.",
       "deleteAllItems": "Everything in {items} is removed, even today's. Can't be undone.",
       "deleteAllSiteLogs": "Applications lose their visitor and error history.",
       "scheduleLegacy": "Saved before this choice existed: until you save, it keeps 7 days of journal and temporary files and removes everything else."
@@ -3864,7 +3864,7 @@
       "sourcesLabel": "Log source",
       "proxyHint": "These are the web server's logs — your application's own output is under \"Application output\".",
       "empty": {
-        "badge": "empty"
+        "badge": "Empty"
       },
       "noSources": {
         "title": "No logs for this application",
@@ -4720,7 +4720,7 @@
         "branchHint": "The branch each deploy checks out.",
         "script": "Deploy script",
         "scriptHint": "Runs after the code is fetched, as your application user.",
-        "scriptFallbackHint": "Nothing custom is set, so this is the build command that runs today. Edit it to make it your own.",
+        "scriptFallbackHint": "Nothing custom is set, so this default build command runs on every deploy. Edit it to make it your own.",
         "placeholders": "You can use:",
         "resetScript": "Reset to default",
         "save": "Save deploy settings",
@@ -7648,7 +7648,7 @@
         "database": "Database only"
       },
       "sizePending": "Not yet",
-      "sizeNone": "No archive",
+      "sizeNone": "No file",
       "anyTime": "Any time",
       "lastDays": "Last {count} days",
       "retry": "Retry",
@@ -7680,7 +7680,7 @@
         "deleting": "Deleting…",
         "done": "Deleted {count, plural, one {# backup} other {# backups}}.",
         "partial": "Deleted {done}; {failed} could not be deleted.",
-        "noneDeleted": "{count, plural, one {The backup} other {None of the # backups}} could not be deleted.",
+        "noneDeleted": "{count, plural, one {The backup could not be deleted.} other {None of the # backups could be deleted.}}",
         "failed": "The backups could not be deleted.",
         "failures": {
           "title": "These could not be deleted",
@@ -7805,7 +7805,7 @@
         },
         "empty": {
           "title": "No backup to restore from yet",
-          "body": "Backups are scheduled, but none exists right now. Run one to be sure it works."
+          "body": "The schedule is on, and the next backup is shown below. Press Back up now to check it works."
         }
       },
       "lastRun": "Last run {when}",
@@ -7846,7 +7846,7 @@
       "editSettings": "Edit settings",
       "setUp": "Set up backups",
       "sizePending": "Not yet",
-      "sizeNone": "No archive",
+      "sizeNone": "No file",
       "sizeUnknown": "Unknown",
       "retryStarted": "Retrying that backup.",
       "retryFailed": "That backup could not be retried.",

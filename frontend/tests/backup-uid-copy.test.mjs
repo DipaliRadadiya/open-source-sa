@@ -5,7 +5,7 @@ import { backupHasArchive, BACKUP_SUCCEEDED } from "../lib/schemas/backup.js";
 
 /*
  * Reported: the copy button beside a backup's destination "copies a random
- * string" — on a row reading Failed / No archive / "The archive could not be
+ * string" — on a row reading Failed / No file / "The archive could not be
  * uploaded".
  *
  * The string is not random. `uid` is documented in BackupResource as "the name

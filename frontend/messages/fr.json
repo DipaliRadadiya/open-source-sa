@@ -1517,7 +1517,7 @@
       }
     },
     "whatToDo": "Que faire",
-    "noAnswer": "Aucune réponse du serveur. L'action a pu être effectuée ou non : rechargez la page pour voir où elle en est.",
+    "noAnswer": "Le serveur n'a pas répondu à temps. Rechargez la page pour voir si cela a fonctionné.",
     "serverRestarting": "Le serveur redémarre un service. Réessayez dans un instant."
   },
   "logs": {
@@ -1686,7 +1686,7 @@
       "reload": "Impossible de recharger {name} — il est resté tel quel.",
       "enable": "Impossible de faire démarrer {name} au boot — rien n'a changé.",
       "disable": "Impossible d'empêcher {name} de démarrer au boot — rien n'a changé.",
-      "noAnswer": "Aucune réponse du serveur pour {name}. L'action a pu être effectuée ou non : la liste affichera son état réel dans quelques secondes."
+      "noAnswer": "Le serveur n'a pas répondu à temps pour {name}. La liste indiquera dans quelques secondes si cela a fonctionné."
     },
     "undoStop": "Redémarrer",
     "retry": "Réessayer",
@@ -2976,7 +2976,7 @@
       "confirmLine": "Choix : {choice}",
       "scheduleDeleteAllHint": "Tout supprimer vide tous les journaux. Envisagez de ne l'exécuter que lorsque l'utilisation du disque dépasse {percent} %.",
       "useThreshold": "Utiliser {percent} %",
-      "nothingAtChoice": "Rien à nettoyer avec ce choix. Un choix plus court peut libérer davantage.",
+      "nothingAtChoice": "Rien n'est plus ancien que cela. Conservez moins de jours pour libérer plus d'espace.",
       "deleteAllItems": "Tout dans {items} est supprimé, même celui d’aujourd’hui. Irréversible.",
       "deleteAllSiteLogs": "Les applications perdent leur historique de visites et d'erreurs.",
       "scheduleLegacy": "Enregistré avant l'existence de ce choix : jusqu'à l'enregistrement, il conserve 7 jours du journal et des fichiers temporaires et supprime tout le reste."
@@ -3864,7 +3864,7 @@
       "sourcesLabel": "Source du journal",
       "proxyHint": "Voici les journaux du serveur web — la sortie de votre application se trouve sous « Sortie de l'application ».",
       "empty": {
-        "badge": "vide"
+        "badge": "Vide"
       },
       "noSources": {
         "title": "Aucun journal pour cette application",
@@ -4720,7 +4720,7 @@
         "branchHint": "La branche que chaque déploiement récupère.",
         "script": "Script de déploiement",
         "scriptHint": "Exécuté après la récupération du code, en tant qu'utilisateur de l'application.",
-        "scriptFallbackHint": "Aucun script personnalisé n'est défini, donc voici la commande de build exécutée aujourd'hui. Modifiez-la pour la personnaliser.",
+        "scriptFallbackHint": "Aucun script personnalisé n'est défini, donc cette commande de build par défaut s'exécute à chaque déploiement. Modifiez-la pour la personnaliser.",
         "placeholders": "Vous pouvez utiliser :",
         "resetScript": "Restaurer le défaut",
         "save": "Enregistrer les paramètres de déploiement",
@@ -7648,7 +7648,7 @@
         "database": "Base de données uniquement"
       },
       "sizePending": "Pas encore",
-      "sizeNone": "Aucune archive",
+      "sizeNone": "Aucun fichier",
       "anyTime": "N'importe quand",
       "lastDays": "{count} derniers jours",
       "retry": "Réessayer",
@@ -7680,7 +7680,7 @@
         "deleting": "Suppression…",
         "done": "{count, plural, one {# sauvegarde supprimée} other {# sauvegardes supprimées}}.",
         "partial": "{done} supprimée(s) ; {failed} n'ont pas pu être supprimées.",
-        "noneDeleted": "{count, plural, one {La sauvegarde n'a pas pu être supprimée} other {Aucune des # sauvegardes n'a pu être supprimée}}.",
+        "noneDeleted": "{count, plural, one {La sauvegarde n'a pas pu être supprimée.} other {Aucune des # sauvegardes n'a pu être supprimée.}}",
         "failed": "Les sauvegardes n'ont pas pu être supprimées.",
         "failures": {
           "title": "Celles-ci n'ont pas pu être supprimées",
@@ -7805,7 +7805,7 @@
         },
         "empty": {
           "title": "Aucune sauvegarde à restaurer pour l'instant",
-          "body": "Les sauvegardes sont planifiées, mais il n'en existe aucune pour le moment. Lancez-en une pour vérifier que tout fonctionne."
+          "body": "La planification est active et la prochaine sauvegarde est indiquée ci-dessous. Cliquez sur Sauvegarder maintenant pour vérifier que tout fonctionne."
         }
       },
       "lastRun": "Dernière exécution {when}",
@@ -7846,7 +7846,7 @@
       "editSettings": "Modifier les paramètres",
       "setUp": "Configurer les sauvegardes",
       "sizePending": "Pas encore",
-      "sizeNone": "Aucune archive",
+      "sizeNone": "Aucun fichier",
       "sizeUnknown": "Inconnu",
       "retryStarted": "Nouvelle tentative de cette sauvegarde.",
       "retryFailed": "Cette sauvegarde n'a pas pu être relancée.",

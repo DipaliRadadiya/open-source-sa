@@ -1517,7 +1517,7 @@
       }
     },
     "whatToDo": "Qué hacer",
-    "noAnswer": "El servidor no respondió. Puede que se haya hecho o no; recarga la página para ver cómo quedó.",
+    "noAnswer": "El servidor no respondió a tiempo. Recarga la página para ver si funcionó.",
     "serverRestarting": "El servidor está reiniciando un servicio. Inténtalo de nuevo en un momento."
   },
   "logs": {
@@ -1686,7 +1686,7 @@
       "reload": "No se pudo recargar {name}: se quedó como estaba.",
       "enable": "No se pudo hacer que {name} se inicie al arrancar: no cambió nada.",
       "disable": "No se pudo evitar que {name} se inicie al arrancar: no cambió nada.",
-      "noAnswer": "El servidor no respondió sobre {name}. Puede que se haya hecho o no; la lista mostrará su estado real en unos segundos."
+      "noAnswer": "El servidor no respondió a tiempo sobre {name}. En unos segundos la lista mostrará si funcionó."
     },
     "undoStop": "Iniciar de nuevo",
     "retry": "Reintentar",
@@ -2976,7 +2976,7 @@
       "confirmLine": "Opción: {choice}",
       "scheduleDeleteAllHint": "Eliminar todo vacía todos los registros. Considera ejecutarlo solo cuando el uso del disco supere el {percent}%.",
       "useThreshold": "Usar {percent}%",
-      "nothingAtChoice": "No hay nada que limpiar con esta opción. Una más corta puede liberar más.",
+      "nothingAtChoice": "Aquí no hay nada más antiguo. Conserva menos días para liberar más espacio.",
       "deleteAllItems": "Se elimina todo en {items}, incluso lo de hoy. No se puede deshacer.",
       "deleteAllSiteLogs": "Las aplicaciones pierden su historial de visitas y errores.",
       "scheduleLegacy": "Guardado antes de que existiera esta opción: hasta que guardes, conserva 7 días del diario y de los archivos temporales y elimina todo lo demás."
@@ -3864,7 +3864,7 @@
       "sourcesLabel": "Fuente de registro",
       "proxyHint": "Estos son los registros del servidor web — la salida de tu aplicación está en «Salida de la aplicación».",
       "empty": {
-        "badge": "vacío"
+        "badge": "Vacío"
       },
       "noSources": {
         "title": "Sin registros para esta aplicación",
@@ -4720,7 +4720,7 @@
         "branchHint": "La rama que descarga cada despliegue.",
         "script": "Script de despliegue",
         "scriptHint": "Se ejecuta tras descargar el código, con el usuario de tu aplicación.",
-        "scriptFallbackHint": "No hay nada personalizado, así que este es el comando de compilación que se ejecuta hoy. Edítalo para hacerlo tuyo.",
+        "scriptFallbackHint": "No hay nada personalizado, así que este comando de compilación predeterminado se ejecuta en cada despliegue. Edítalo para hacerlo tuyo.",
         "placeholders": "Puedes usar:",
         "resetScript": "Restablecer al valor por defecto",
         "save": "Guardar ajustes de despliegue",
@@ -7680,7 +7680,7 @@
         "deleting": "Eliminando…",
         "done": "Se {count, plural, one {eliminó # copia} other {eliminaron # copias}}.",
         "partial": "Se eliminaron {done}; {failed} no se pudieron eliminar.",
-        "noneDeleted": "{count, plural, one {La copia} other {Ninguna de las # copias}} se pudo eliminar.",
+        "noneDeleted": "{count, plural, one {No se pudo eliminar la copia.} other {No se pudo eliminar ninguna de las # copias.}}",
         "failed": "No se pudieron eliminar las copias.",
         "failures": {
           "title": "No se pudieron eliminar",
@@ -7805,7 +7805,7 @@
         },
         "empty": {
           "title": "Todavía no hay ninguna copia para restaurar",
-          "body": "Las copias están programadas, pero ahora mismo no existe ninguna. Haz una para comprobar que funciona."
+          "body": "La programación está activa y la próxima copia aparece abajo. Pulsa Copiar ahora para comprobar que funciona."
         }
       },
       "lastRun": "Última ejecución {when}",

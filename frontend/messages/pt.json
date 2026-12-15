@@ -1517,7 +1517,7 @@
       }
     },
     "whatToDo": "O que fazer",
-    "noAnswer": "Sem resposta do servidor. Pode ter acontecido ou não — recarregue a página para ver como ficou.",
+    "noAnswer": "O servidor não respondeu a tempo. Recarregue a página para ver se funcionou.",
     "serverRestarting": "O servidor está reiniciando um serviço. Tente novamente em instantes."
   },
   "logs": {
@@ -1686,7 +1686,7 @@
       "reload": "Não foi possível recarregar {name} — ficou como estava.",
       "enable": "Não foi possível definir {name} para iniciar com o servidor — nada mudou.",
       "disable": "Não foi possível impedir {name} de iniciar com o servidor — nada mudou.",
-      "noAnswer": "Sem resposta do servidor sobre {name}. Pode ter acontecido ou não — a lista mostra o estado real em alguns segundos."
+      "noAnswer": "O servidor não respondeu a tempo sobre {name}. Em alguns segundos, a lista mostra se funcionou."
     },
     "undoStop": "Iniciar novamente",
     "retry": "Tentar novamente",
@@ -2976,7 +2976,7 @@
       "confirmLine": "Escolha: {choice}",
       "scheduleDeleteAllHint": "Excluir tudo esvazia todos os logs. Considere executá-lo só quando o uso do disco passar de {percent}%.",
       "useThreshold": "Usar {percent}%",
-      "nothingAtChoice": "Nada a limpar com esta escolha. Uma mais curta pode liberar mais.",
+      "nothingAtChoice": "Nada aqui é mais antigo que isso. Mantenha menos dias para liberar mais espaço.",
       "deleteAllItems": "Tudo em {items} é removido, até o de hoje. Não dá para desfazer.",
       "deleteAllSiteLogs": "As aplicações perdem o histórico de visitas e erros.",
       "scheduleLegacy": "Salvo antes desta opção existir: até você salvar, ele mantém 7 dias do journal e dos arquivos temporários e remove todo o resto."
@@ -3864,7 +3864,7 @@
       "sourcesLabel": "Origem do log",
       "proxyHint": "Estes são os logs do servidor web — a saída da sua aplicação está em \"Saída da aplicação\".",
       "empty": {
-        "badge": "vazio"
+        "badge": "Vazio"
       },
       "noSources": {
         "title": "Sem logs para esta aplicação",
@@ -4720,7 +4720,7 @@
         "branchHint": "A branch que cada deploy faz checkout.",
         "script": "Script de deploy",
         "scriptHint": "Roda após o código ser baixado, como seu usuário da aplicação.",
-        "scriptFallbackHint": "Nada personalizado está definido, então este é o comando de build que roda hoje. Edite para torná-lo seu.",
+        "scriptFallbackHint": "Nada personalizado está definido, então este comando de build padrão roda a cada deploy. Edite para torná-lo seu.",
         "placeholders": "Você pode usar:",
         "resetScript": "Restaurar padrão",
         "save": "Salvar configurações de deploy",
@@ -7680,7 +7680,7 @@
         "deleting": "Excluindo…",
         "done": "{count, plural, one {# backup excluído} other {# backups excluídos}}.",
         "partial": "{done} excluídos; {failed} não puderam ser excluídos.",
-        "noneDeleted": "{count, plural, one {O backup não pôde ser excluído} other {Nenhum dos # backups pôde ser excluído}}.",
+        "noneDeleted": "{count, plural, one {O backup não pôde ser excluído.} other {Nenhum dos # backups pôde ser excluído.}}",
         "failed": "Os backups não puderam ser excluídos.",
         "failures": {
           "title": "Estes não puderam ser excluídos",
@@ -7805,7 +7805,7 @@
         },
         "empty": {
           "title": "Ainda não há backup para restaurar",
-          "body": "Os backups estão agendados, mas nenhum existe agora. Execute um para ter certeza de que funciona."
+          "body": "O agendamento está ativo e o próximo backup aparece abaixo. Clique em Fazer backup agora para verificar se funciona."
         }
       },
       "lastRun": "Última execução {when}",
