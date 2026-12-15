@@ -15,8 +15,10 @@ test("every settings card shows its icon, and colour lives in the chip, not the 
   // 23 Nov: the chip moved to components/ui/head-icon.jsx so every card heading shares it.
   assert.match(row, /<HeadIcon icon=\{Icon\} tone=\{destructive \? "destructive" : "default"\} \/>/);
   const chip = read("components/ui/head-icon.jsx");
-  assert.match(chip, /default: "border-primary\/45 bg-primary\/10/);
-  assert.match(chip, /destructive: "border-destructive\/45 bg-destructive\/10 text-destructive"/);
+  // 15 Dec: Central's gradient tile; the colour still lives in the chip.
+  assert.match(chip, /default: ICON_TILE_TONES\.info,/);
+  assert.match(chip, /destructive: ICON_TILE_TONES\.destructive,/);
+  assert.match(chip, /destructive: "from-destructive\/20 to-destructive\/\[0\.06\] ring-destructive\/20 text-destructive"/);
   assert.doesNotMatch(row, /destructive && "text-destructive"/, "a red title reads as an error");
 });
 

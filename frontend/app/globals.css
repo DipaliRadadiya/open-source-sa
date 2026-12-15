@@ -76,13 +76,15 @@
      * other screen look worse, and a shadow that only works against a grey page
      * is not a shadow, it is a cutout.
      */
-    /* Steel UI: edges come from hairline borders, not shadows. e3 stays for floating layers. */
-    --shadow-e1: none;
+    /* Steel UI: edges come from hairline borders. Cards add a barely-there shadow, --card-shadow
+       per theme (Krishna, 15 Dec, matching Central). e3 stays for floating layers. */
+    --shadow-e1: var(--card-shadow);
     --shadow-e2: none;
     --shadow-e3: 0 8px 24px -8px rgb(0 0 0 / 0.35);
 }
 
 :root {
+    --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     /*
      * White cards on a faintly cool page, with a soft shadow. Chosen with
      * Krishna on 6 Oct 2026 from the redesign prototype: the all-white page
@@ -168,6 +170,7 @@
 }
 
 .dark {
+    --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35);
     --background: oklch(0.15 0.003 250);
     --card-head: oklch(0.209 0.0064 255);
     --foreground: oklch(0.935 0.0045 255);
@@ -482,8 +485,17 @@
 [data-slot="badge"][data-variant="success"] { background: color-mix(in oklch, var(--success) 12%, transparent); }
 [data-slot="badge"][data-variant="warning"] { background: color-mix(in oklch, var(--warning) 12%, transparent); }
 [data-slot="badge"][data-variant="destructive"] { background: color-mix(in oklch, var(--destructive) 10%, transparent); }
-/* Cards: hairline edge, no float. */
-[data-slot="card"] { box-shadow: none; }
+/* Cards: hairline edge and a barely-there shadow (Krishna, 15 Dec, matching Central). */
+[data-slot="card"] { box-shadow: var(--card-shadow); }
+/* Every hand-built bordered box (notes, inner panels, option rows, chips) takes the card's corner,
+   and a hand-built card frame its shadow too. Unlayered, so it beats the rounded-* utility;
+   shadcn parts (data-slot) keep their own corners. */
+:where(.border:is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-\[2px\]):not([data-slot]:not([data-slot="notice"], [data-slot="caution"], [data-slot="alert"], [data-slot="skeleton-card"], [data-slot="table-container"]), input, textarea, select, kbd)) {
+  border-radius: var(--radius-2xl);
+}
+:where(.border.bg-card:is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-\[2px\]):not([data-slot])) {
+  box-shadow: var(--card-shadow);
+}
 
 /*
  * Steel buttons, every screen (Krishna 14 Oct: "buttons look a little flat"; tried on the

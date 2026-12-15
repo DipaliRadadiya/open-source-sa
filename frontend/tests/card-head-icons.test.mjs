@@ -8,7 +8,9 @@ const read = (p) => fs.readFileSync(p, "utf8");
 // stand apart from content and pages scan quickly.
 test("one chip for every card heading", () => {
   const chip = read("components/ui/head-icon.jsx");
-  assert.match(chip, /size-9 shrink-0 items-center justify-center rounded-\[2px\] border/);
+  // 15 Dec (Krishna): Central's tile: soft gradient of the tone, thin ring, rounded like the cards.
+  assert.match(chip, /ICON_TILE = "rounded-xl bg-gradient-to-br ring-1 ring-inset"/);
+  assert.match(chip, /"flex size-9 shrink-0 items-center justify-center", ICON_TILE,/);
   const card = read("components/ui/card.jsx");
   assert.match(card, /icon && "flex flex-nowrap items-center gap-3"/);
   assert.match(card, /<HeadIcon icon=\{icon\} tone=\{iconTone\} \/>/);

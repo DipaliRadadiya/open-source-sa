@@ -5,13 +5,14 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, ChevronRight, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionJumpLink } from "@/components/ui/section-jump-link";
+import { ICON_TILE, ICON_TILE_TONES } from "@/components/ui/head-icon";
 
 const TONE = {
-  success: { tile: "border-success/45 bg-success/10 text-success", value: "text-foreground" },
-  warning: { tile: "border-warning/45 bg-warning/10 text-warning", value: "text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning" },
-  destructive: { tile: "border-destructive/45 bg-destructive/10 text-destructive", value: "text-destructive" },
-  info: { tile: "border-primary/45 bg-primary/10 text-[var(--primary-700,var(--primary))] dark:text-primary", value: "text-foreground" },
-  neutral: { tile: "border-border bg-muted/40 text-muted-foreground", value: "text-foreground" },
+  success: { tile: ICON_TILE_TONES.success, value: "text-foreground" },
+  warning: { tile: ICON_TILE_TONES.warning, value: "text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning" },
+  destructive: { tile: ICON_TILE_TONES.destructive, value: "text-destructive" },
+  info: { tile: ICON_TILE_TONES.info, value: "text-foreground" },
+  neutral: { tile: ICON_TILE_TONES.neutral, value: "text-foreground" },
 };
 const LABEL = "font-mono text-xs font-medium tracking-[0.1em] break-words hyphens-auto text-muted-foreground uppercase";
 
@@ -24,7 +25,7 @@ export function Tile({ icon: Icon, label, value, detail, tone, href, action, com
   );
   const body = compact ? (
     <div className="flex items-center gap-3">
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-[2px] border", t.tile)}>
+      <span className={cn("flex size-10 shrink-0 items-center justify-center", ICON_TILE, t.tile)}>
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
@@ -37,7 +38,7 @@ export function Tile({ icon: Icon, label, value, detail, tone, href, action, com
   ) : (
     <>
       <div className="flex items-center gap-3">
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[2px] border", t.tile)}>
+        <span className={cn("flex size-9 shrink-0 items-center justify-center", ICON_TILE, t.tile)}>
           <Icon className="size-[18px]" aria-hidden />
         </span>
         <span className={cn("min-w-0 flex-1", LABEL)}>{label}</span>

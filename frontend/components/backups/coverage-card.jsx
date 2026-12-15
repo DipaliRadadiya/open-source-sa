@@ -25,6 +25,8 @@ import { CoverageTable } from "@/components/backups/coverage-table";
 import { CoverageCards } from "@/components/backups/coverage-cards";
 import { SetupBackupsDialog } from "@/components/backups/setup-backups-dialog";
 import { DENIED } from "@/components/ui/reason-tooltip";
+import { ICON_TILE, ICON_TILE_TONES } from "@/components/ui/head-icon";
+import { cn } from "@/lib/utils";
 
 const JUST_STARTED_MS = 90_000;
 
@@ -145,9 +147,11 @@ export function CoverageCard({
           }`}
         >
           <span
-            className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
-              allCovered ? "bg-success/10 text-success" : "bg-warning/15 text-warning"
-            }`}
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center",
+              ICON_TILE,
+              ICON_TILE_TONES[allCovered ? "success" : "warning"],
+            )}
           >
             {allCovered ? <ShieldCheck className="size-5" /> : <ShieldAlert className="size-5" />}
           </span>

@@ -4,6 +4,7 @@ import { AppWindow, ChevronRight, Clock, Database, ShieldAlert, ShieldCheck, Shi
 import { cn } from "@/lib/utils";
 import { FirewallQuickSwitch } from "@/components/dashboard/firewall-quick-switch";
 import { HoverHint } from "@/components/ui/hover-hint";
+import { ICON_TILE, ICON_TILE_TONES } from "@/components/ui/head-icon";
 
 const CELL = "min-w-0 bg-card shadow-[inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]";
 
@@ -14,18 +15,12 @@ const FIREWALL = {
   unknown: { icon: ShieldQuestion, tone: "neutral", value: "text-muted-foreground" },
 };
 
-const TONES = {
-  info: "border-primary/45 bg-primary/10 text-[var(--primary-700,var(--primary))] dark:text-primary",
-  success: "border-success/45 bg-success/10 text-success",
-  warning: "border-warning/45 bg-warning/10 text-warning",
-  destructive: "border-destructive/45 bg-destructive/10 text-destructive",
-  neutral: "border-border bg-muted/40 text-muted-foreground",
-};
+const TONES = ICON_TILE_TONES;
 
 function Tile({ href, icon: Icon, label, value, sub, hint, tone = "info", valueTone, control, className }) {
   const body = (
     <>
-      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[2px] border", TONES[tone])}>
+      <span className={cn("flex size-9 shrink-0 items-center justify-center", ICON_TILE, TONES[tone])}>
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
