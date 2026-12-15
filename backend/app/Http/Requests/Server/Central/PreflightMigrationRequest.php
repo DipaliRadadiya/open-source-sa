@@ -100,6 +100,19 @@ class PreflightMigrationRequest extends FormRequest
             'workers.*' => ['array'],
             'workers.*.name' => ['required', 'string', 'max:255'],
             'workers.*.enabled' => ['sometimes', 'boolean'],
+
+            // For the `notes` only (what the user is told before starting). `source.domain` is the
+            // site's address on the source: whether it keeps it here decides the certificate and
+            // how the copy is tested. `ssh_login` is the source facts' answer, passed on.
+            'source' => ['sometimes', 'nullable', 'array'],
+            'source.domain' => ['sometimes', 'nullable', 'string', 'max:253', new Hostname],
+            'ssh_login' => ['sometimes', 'nullable', 'array'],
+            'ssh_login.ok' => ['required_with:ssh_login', 'boolean'],
+            'ssh_login.user' => ['sometimes', 'nullable', 'string', 'max:32'],
+            'ssh_login.code' => ['sometimes', 'nullable', 'string', 'max:60', 'regex:/^[a-z_]+$/'],
+            'ssh_login.message' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'ssh_login.params' => ['sometimes', 'nullable', 'array', 'max:5'],
+            'ssh_login.params.*' => ['nullable', 'string', 'max:255'],
         ];
     }
 

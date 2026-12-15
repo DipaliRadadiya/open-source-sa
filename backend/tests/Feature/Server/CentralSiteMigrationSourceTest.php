@@ -13,6 +13,7 @@ use App\Models\Worker;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\CentralTokenManager;
 use App\Services\Server\Migrations\MigrationAuthorizedKeys;
+use App\Services\Server\Migrations\SourceFacts;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -650,4 +651,19 @@ it('lists this site\'s cron jobs and workers in its facts and the facts file, an
         // The source's own keep running: the move never touches them.
         ->and([Cronjob::orderBy('id')->get()->toArray(), Worker::orderBy('id')->get()->toArray()])->toBe($before)
         ->and(collect(SourceMoveFake::$commands)->flatten()->implode(' '))->not->toContain('supervisorctl')->not->toContain('/etc/cron.d');
+});
+
+it('says in the facts whether the site owner can log in over SSH, and why not', function () {
+    $site = smSite();
+
+    smCall('GET', "source/sites/{$site->id}")->assertOk()->assertJsonPath('data.ssh_login', ['ok' => true, 'user' => 'shopowner']);
+
+    // Asked for an outside address: no target is known yet.
+    expect(collect(SourceMoveFake::ran('sshd'))->flatten()->implode(' '))->toContain('addr='.SourceFacts::OUTSIDE_ADDRESS);
+
+    SourceMoveFake::$shell = '/usr/sbin/nologin';
+    smCall('GET', "source/sites/{$site->id}")->assertOk()
+        ->assertJsonPath('data.ssh_login.ok', false)
+        ->assertJsonPath('data.ssh_login.code', 'source_shell_disabled')
+        ->assertJsonPath('data.ssh_login.params', ['user' => 'shopowner', 'shell' => '/usr/sbin/nologin']);
 });

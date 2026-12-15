@@ -359,6 +359,16 @@ it('is not there for anyone but Central', function () {
 
 // ── Create ──────────────────────────────────────────────────────────────────
 
+it('answers a create with the notes the preflight gives', function () {
+    $response = smTarget('POST', '', smBody())->assertStatus(202);
+
+    expect(collect($response->json('data.notes'))->pluck('code')->all())->toContain('copy_files', 'how_it_runs', 'old_site', 'require_disk')
+        ->and(collect($response->json('data.notes'))->firstWhere('code', 'copy_ssl')['message'])->toBe('The site has no SSL certificate to copy.')
+        // The certificate's domain stays unknown; the source's domain decides how the copy is tested.
+        ->and(collect($response->json('data.notes'))->firstWhere('code', 'how_it_runs')['message'])->toContain('Then you test the copy on shop.test.example.com.')
+        ->and($response->json('data.id'))->not->toBeNull();
+});
+
 it('creates the site, a new system user and the database in the other MySQL flavour', function () {
     $response = smTarget('POST', '', smBody())
         ->assertStatus(202)

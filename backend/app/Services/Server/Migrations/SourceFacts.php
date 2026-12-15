@@ -5,6 +5,7 @@ namespace App\Services\Server\Migrations;
 use App\Enums\ApplicationStatus;
 use App\Enums\DomainType;
 use App\Exceptions\Server\Application\UnsupportedWebServerException;
+use App\Exceptions\Server\MigrationFailed;
 use App\Models\Application;
 use App\Models\Database;
 use App\Services\Server\Applications\EngineVersionSupport;
@@ -95,8 +96,42 @@ class SourceFacts
             // Recreated on the target switched off, and switched on at the final move; the ones
             // here keep running. Central passes both on to the preflight, which lists them.
             ...$this->backgroundJobs->export($application),
+            // Whether the copy will be able to read the site: it logs in as the site's owner.
+            // Central passes it on to the preflight, whose `notes` say what to fix.
+            'ssh_login' => $this->sshLogin((string) $application->systemUser?->username),
             'blockers' => $blockers,
         ];
+    }
+
+    /**
+     * An address outside this server for sshd's per-host rules: no target is known yet. The
+     * authorize call checks again with the real target address.
+     */
+    public const OUTSIDE_ADDRESS = '192.0.2.1';
+
+    /**
+     * `ok` true, or false with the code and message of what stops the owner logging in; null when
+     * it could not be asked.
+     *
+     * @return array{ok: bool, user: string, code?: string, params?: array<string, string>, message?: string}|null
+     */
+    private function sshLogin(string $username): ?array
+    {
+        if ($username === '') {
+            return null;
+        }
+
+        try {
+            $problem = app(MigrationSource::class)->loginProblem($username, self::OUTSIDE_ADDRESS);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+
+        return $problem === null
+            ? ['ok' => true, 'user' => $username]
+            : ['ok' => false, 'user' => $username, 'code' => $problem->failure, 'params' => array_map('strval', $problem->params), 'message' => MigrationFailed::message($problem->failure, $problem->params)];
     }
 
     /** `10.11.6-MariaDB-0ubuntu0.24.04.1` → `10.11.6`; the preflight compares major.minor. */

@@ -723,7 +723,8 @@ it('lists every problem in one answer', function () {
 
     $response = preflight(migrationBody())->assertUnprocessable();
 
-    expect($response->json())->toBe([
+    // The notes have their own tests below.
+    expect(collect($response->json())->except('notes')->all())->toBe([
         'message' => 'This site can\'t be moved to this server yet. Fix the 4 problems below.',
         'errors' => [
             'name' => ['A site named “shop” already exists on this server.'],
@@ -834,4 +835,96 @@ it('lists the cron jobs and workers the move carries over, and the names that ge
     preflight(migrationBody(['cron_jobs' => [], 'workers' => []]))
         ->assertOk()
         ->assertJsonPath('data.checks.9.detail', 'The source site has no cron jobs or workers.');
+});
+
+// ── Notes: what the user is told before starting ───────────────────────────
+
+function preflightNotes($response): array
+{
+    return collect($response->json('notes') ?? $response->json('data.notes'))->mapWithKeys(fn ($note) => [$note['code'] => $note['message']])->all();
+}
+
+it('tells the user what is copied, what they do, how it runs, about the old site and what is needed, from the facts', function () {
+    $response = preflight(migrationBody([
+        'source' => ['domain' => 'shop.example.com'],
+        'php_settings' => ['memory_limit' => '512M', 'max_execution_time' => 120],
+        'ssl' => ['type' => 'letsencrypt', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2027-02-01T00:00:00+00:00', 'expired' => false],
+        'cron_jobs' => [['name' => 'a', 'active' => true], ['name' => 'b', 'active' => false]],
+        'workers' => [['name' => 'queue', 'enabled' => true]],
+        'ssh_login' => ['ok' => true, 'user' => 'shopowner'],
+    ]))->assertOk();
+
+    // Every note has the same shape; codes and groups in a fixed order.
+    expect(collect($response->json('data.notes'))->map(fn ($note) => array_keys($note))->unique()->values()->all())->toBe([['code', 'group', 'message']])
+        ->and(collect($response->json('data.notes'))->map(fn ($note) => $note['group'].':'.$note['code'])->all())->toBe([
+            'copied:copy_files', 'copied:copy_database', 'copied:copy_php_settings', 'copied:copy_ssl', 'copied:copy_background_jobs',
+            'not_copied:user_dns', 'not_copied:user_letsencrypt', 'not_copied:not_managed',
+            'how:how_it_runs', 'old_site:old_site',
+            'requirements:require_web_server', 'requirements:require_ssh', 'requirements:require_disk',
+        ]);
+
+    expect(preflightNotes($response))->toMatchArray([
+        'copy_database' => 'Its database shop_db (100.0 MB) is copied. It gets a new database user and password here, and the site\'s settings are updated to use them.',
+        'copy_php_settings' => 'The PHP settings changed on the source are copied (memory_limit, max_execution_time). A value this server doesn\'t allow is skipped and named.',
+        'copy_ssl' => 'The Let\'s Encrypt SSL certificate for shop.example.com is copied at the switch, because the site keeps its domain.',
+        'copy_background_jobs' => 'Its cron jobs (2) and workers (1) are copied switched off, and turned on only at the switch.',
+        'user_dns' => 'After the switch, point shop.example.com to this server\'s IP address at your DNS provider. The panel doesn\'t change DNS.',
+        'user_letsencrypt' => 'The copied Let\'s Encrypt certificate doesn\'t renew on this server. Issue a new one on the site\'s SSL screen once DNS points here.',
+        'how_it_runs' => 'First the site is copied while it stays online. Then you test the copy by pointing shop.example.com to this server in your own computer\'s hosts file. At the switch the old site is put in maintenance for a short time while the last changes are copied; how long depends mostly on the database size (100.0 MB). It is never zero downtime.',
+        // Only what runs there is named.
+        'old_site' => 'The panel doesn\'t delete, pause or change the old site after the move. Its cron jobs (1) and workers (1) keep running there: stop them if the old site stays online.',
+        'require_web_server' => 'Both servers must use the same web server: Nginx.',
+        'require_ssh' => 'The source site\'s system user (shopowner) can log in over SSH, which the copy needs.',
+        // (500 MB + 100 MB) × 1.2.
+        'require_disk' => 'This server needs about 720.0 MB of free disk space for the copy.',
+    ]);
+});
+
+it('words the notes for another domain, no certificate, no database and an SSH problem, in the reader\'s language', function () {
+    $body = migrationBody([
+        'domain' => 'shop-test.example.com', 'aliases' => [], 'database' => null,
+        'source' => ['domain' => 'shop.example.com'],
+        'ssl' => ['type' => 'custom', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2027-02-01T00:00:00+00:00'],
+        'ssh_login' => ['ok' => false, 'user' => 'shopowner', 'code' => 'source_shell_disabled', 'params' => ['user' => 'shopowner', 'shell' => '/usr/sbin/nologin'], 'message' => 'in the source\'s language'],
+    ]);
+
+    $notes = preflightNotes(preflight($body)->assertOk());
+    expect($notes)->not->toHaveKey('copy_database')
+        ->and($notes['copy_ssl'])->toBe('The SSL certificate isn\'t copied, because the site gets another domain here (shop-test.example.com instead of shop.example.com).')
+        ->and($notes['user_letsencrypt'])->toBe('For HTTPS on shop-test.example.com, issue a Let\'s Encrypt certificate on the site\'s SSL screen once DNS points here.')
+        ->and($notes['how_it_runs'])->toContain('Then you test the copy on shop-test.example.com.')->toContain('how long depends on how many files changed')
+        ->and($notes['copy_php_settings'])->toBe('The site uses the default PHP settings, so this server\'s defaults apply.')
+        ->and($notes['copy_background_jobs'])->toBe('The site has no cron jobs or workers in the panel.')
+        ->and($notes['old_site'])->toBe('The panel doesn\'t delete, pause or change the old site after the move.')
+        ->and($notes['require_ssh'])->toBe('The source site\'s system user (shopowner) can\'t log in over SSH yet, which the copy needs: The system user “shopowner” on the source server can\'t log in (its shell is /usr/sbin/nologin), so the copy can\'t read the site. Give it a login shell such as /bin/bash in System Users, then try again.');
+
+    $german = preflightNotes($this->postJson('/api/central/migrations/preflight', $body, ['Authorization' => 'Bearer '.$this->token, 'Accept-Language' => 'de']));
+    expect($german['copy_files'])->toBe('Die Dateien der Website werden auf diesen Server kopiert.')
+        ->and($german['require_ssh'])->toStartWith('Der Systembenutzer der Quellwebsite (shopowner) kann sich noch nicht per SSH anmelden')
+        ->and($german['require_ssh'])->not->toContain('in the source\'s language');
+});
+
+it('keeps an uploaded certificate the user\'s to renew, and says an expired one is not copied', function () {
+    $custom = preflightNotes(preflight(migrationBody(['source' => ['domain' => 'shop.example.com'], 'ssl' => ['type' => 'custom', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2027-02-01T00:00:00+00:00']])));
+    expect($custom['copy_ssl'])->toBe('The Uploaded SSL certificate for shop.example.com is copied at the switch, because the site keeps its domain.')
+        ->and($custom)->not->toHaveKey('user_letsencrypt');
+
+    $expired = preflightNotes(preflight(migrationBody(['ssl' => ['type' => 'letsencrypt', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2026-11-01T00:00:00+00:00', 'expired' => true]])));
+    expect($expired['copy_ssl'])->toBe('The SSL certificate isn\'t copied: it expired on 2026-11-01.')
+        ->and($expired)->toHaveKey('user_letsencrypt');
+
+    // Nothing said about the domain or SSH: the general wording.
+    $unknown = preflightNotes(preflight(migrationBody()));
+    expect($unknown['how_it_runs'])->toContain('Then you test the copy. ')
+        ->and($unknown['require_ssh'])->toBe('The source site\'s system user must be able to log in over SSH: the copy reads the site through it.');
+});
+
+it('gives the notes with a 422 too, so the user reads them while fixing the problems', function () {
+    Application::factory()->create(['name' => 'shop', 'slug' => 'shop']);
+
+    $response = preflight(migrationBody())->assertUnprocessable();
+
+    expect($response->json('codes'))->toHaveKey('name')
+        ->and(collect($response->json('notes'))->pluck('code')->first())->toBe('copy_files')
+        ->and(collect($response->json('notes')))->toHaveCount(13);
 });

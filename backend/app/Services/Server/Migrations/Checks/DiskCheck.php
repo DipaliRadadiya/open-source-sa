@@ -28,7 +28,7 @@ class DiskCheck implements MigrationCheck
     /** Where Ubuntu's MySQL and MariaDB packages both keep their data. */
     public const DATA_DIR = '/var/lib/mysql';
 
-    private const MARGIN = 1.2;
+    public const MARGIN = 1.2;
 
     private const FIELD = 'size_bytes';
 

@@ -2,6 +2,7 @@
 
 namespace App\Exceptions\Server;
 
+use App\Services\Server\Migrations\MigrationNotes;
 use App\Services\Server\Migrations\Problem;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -22,10 +23,12 @@ class MigrationPreflightFailed extends Exception
 {
     /**
      * @param  list<Problem>  $problems
+     * @param  list<array{code: string, group: string, message: string}>  $notes  {@see MigrationNotes}
      */
     public function __construct(
         public readonly array $problems = [],
         private readonly ?string $busyName = null,
+        public readonly array $notes = [],
     ) {
         parent::__construct('Site migration preflight failed.');
     }
@@ -67,6 +70,8 @@ class MigrationPreflightFailed extends Exception
             'codes' => $codes,
             // An object even when empty, so the client reads one type.
             'suggestions' => (object) $suggestions,
+            // What the user should know before starting, also when something must be fixed first.
+            'notes' => $this->notes,
         ], 422);
     }
 }

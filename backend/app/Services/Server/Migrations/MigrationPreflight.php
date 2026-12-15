@@ -84,7 +84,7 @@ class MigrationPreflight
         $problems = array_merge(...array_map(fn (CheckResult $result) => $result->problems, $results));
 
         if ($problems !== []) {
-            throw new MigrationPreflightFailed($problems);
+            throw new MigrationPreflightFailed($problems, notes: app(MigrationNotes::class)->for($input));
         }
 
         return $results;

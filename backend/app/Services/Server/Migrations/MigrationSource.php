@@ -421,31 +421,42 @@ class MigrationSource
      */
     private function assertLoginPossible(string $username, array $allowFrom): void
     {
+        if (($problem = $this->loginProblem($username, $allowFrom[0])) !== null) {
+            throw $problem;
+        }
+    }
+
+    /**
+     * Why the owner could not log in over SSH from `$address`, or null when nothing stops it (or
+     * sshd could not be asked: the copy then reports a real denial itself). Read-only; the source
+     * facts ask it with an outside address before any target is known.
+     */
+    public function loginProblem(string $username, string $address): ?MigrationFailed
+    {
         $context = ['feature' => 'site_migration', 'op' => 'source_login_check', 'system_user' => $username];
         $entry = $this->serverOps->run(['getent', 'passwd', $username], $context, timeout: 10, expectedExitCodes: [2]);
 
         if ($entry->failed() || trim($entry->output()) === '') {
-            throw new MigrationFailed('source_owner_missing', ['name' => $username], $entry->reference);
+            return new MigrationFailed('source_owner_missing', ['name' => $username], $entry->reference);
         }
 
         $shell = (string) (explode(':', trim($entry->output()))[6] ?? '');
 
         if ($shell === '' || preg_match('#/(nologin|false)$#', $shell) === 1) {
-            throw new MigrationFailed('source_shell_disabled', ['user' => $username, 'shell' => $shell]);
+            return new MigrationFailed('source_shell_disabled', ['user' => $username, 'shell' => $shell]);
         }
 
         $rrsync = $this->serverOps->run(['test', '-x', self::RRSYNC], $context, timeout: 10, expectedExitCodes: [1]);
 
         if (! $rrsync->ok || $rrsync->exitCode() !== 0) {
-            throw new MigrationFailed('source_rrsync_missing');
+            return new MigrationFailed('source_rrsync_missing');
         }
 
-        $address = $allowFrom[0];
         $effective = $this->serverOps->run(['sshd', '-T', '-C', "user={$username},host={$address},addr={$address}"], $context, timeout: 15);
 
         // sshd could not be asked: not a reason to refuse (the copy reports a real denial itself).
         if ($effective->failed()) {
-            return;
+            return null;
         }
 
         $config = [];
@@ -472,8 +483,10 @@ class MigrationSource
             || $matches($config['denygroups'] ?? [], $groups);
 
         if ($blocked) {
-            throw new MigrationFailed('source_ssh_not_allowed', ['user' => $username]);
+            return new MigrationFailed('source_ssh_not_allowed', ['user' => $username]);
         }
+
+        return null;
     }
 
     private function must(array $command, SiteMigration $migration, string $op): void

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Server\Central;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\Central\PreflightMigrationRequest;
 use App\Http\Resources\MigrationPreflightResource;
+use App\Services\Server\Migrations\MigrationNotes;
 use App\Services\Server\Migrations\MigrationPreflight;
 
 /**
@@ -13,8 +14,10 @@ use App\Services\Server\Migrations\MigrationPreflight;
  */
 class MigrationPreflightController extends Controller
 {
-    public function store(PreflightMigrationRequest $request, MigrationPreflight $preflight): MigrationPreflightResource
+    public function store(PreflightMigrationRequest $request, MigrationPreflight $preflight, MigrationNotes $notes): MigrationPreflightResource
     {
-        return new MigrationPreflightResource($preflight->run($request->validated()));
+        $input = $request->validated();
+
+        return new MigrationPreflightResource($preflight->run($input), $notes->for($input));
     }
 }

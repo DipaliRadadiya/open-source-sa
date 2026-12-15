@@ -7978,6 +7978,8 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 | `size_bytes.files` / `.database` | bytes, integers ≥ 0 |
 | `php_settings` | optional (2026-12-15), the source facts' `php_settings` passed on: an object of scalars (strings ≤ 4000). Informational: lists what the move carries over; the target copies the values from the source's own facts file and checks each one when it applies it |
 | `ssl` | optional (2026-12-15), the source facts' `ssl` passed on (`type`: `letsencrypt` / `custom` / `self_signed`, `domain`, `names[]`, `expires_at`, `expired`, `force_https`), or `null` when the source site has none. Informational |
+| `source.domain` | optional (2026-12-15), the site's domain on the source (required on create). For `notes` only: whether the site keeps its domain decides the certificate note and how the copy is tested |
+| `ssh_login` | optional (2026-12-15), the source facts' `ssh_login` passed on (`ok`, `user`, and when not ok `code`, `params`, `message`). For `notes` only |
 | `cron_jobs`, `workers` | optional (2026-12-15), the source facts' lists passed on (each item needs `name`, ≤ 255; `cron_jobs.*.active`, `cron_jobs.*.runs_as_site_user`, `workers.*.enabled` booleans when sent; other keys are ignored; ≤ 1000 items each). Informational: the target reads them from the source's facts file when it copies |
 
 **Response `200`:**
@@ -7998,6 +8000,26 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 `status` is `ok`, or `skipped` (the `database` check when `database` is `null`).
 
 **`php_settings` and `certificate` (2026-12-15) are never a problem**: they say what the move carries over. `php_settings` is `skipped` when the body has no `php_settings`; its detail lists the values, or says the source uses the defaults. `certificate` is `skipped` (with the reason in `detail`) when the body has no `ssl`, the source has no certificate, the site uses **another domain here** than on the source, or the certificate has expired; otherwise `ok`, with a Let's Encrypt next step when it is one.
+
+**`notes`** (2026-12-15), in the **200 and the 422** (and in the create answer, `data.notes`): what the user should know before starting, for Central to show on the wizard's first screen. A list of `{"code", "group", "message"}`, always in this order; `code` and `group` are stable, `message` is translated (`Accept-Language`, 8 locales) and built from the body's real facts:
+
+| `group` | `code` | Says (wording depends on the facts) |
+|---|---|---|
+| `copied` | `copy_files` | the site's files are copied |
+| `copied` | `copy_database` | only with a database: its name and size; a new database user and password here, the site's settings updated |
+| `copied` | `copy_php_settings` | the names of the PHP settings changed on the source, or "the defaults apply" |
+| `copied` | `copy_ssl` | copied at the switch (type, names) when the site keeps its domain; else not copied: another domain here (both named), expired (date), or none |
+| `copied` | `copy_background_jobs` | cron jobs (N) and workers (M) copied switched off, turned on only at the switch; or none |
+| `not_copied` | `user_dns` | point the domain to this server after the switch; the panel doesn't change DNS |
+| `not_copied` | `user_letsencrypt` | only when needed: the copied Let's Encrypt certificate doesn't renew here (issue a new one after DNS), or issue one for the (new) domain after DNS. Absent when an uploaded certificate is copied |
+| `not_copied` | `not_managed` | what the panel doesn't manage isn't copied (hand-made crontab entries, services and files outside the site folder, IP allowlists naming the old server) |
+| `how` | `how_it_runs` | first copy while the site stays online → test (on the new domain, or through a hosts-file entry when the domain stays the same, or generally when `source.domain` is unknown) → switch with a short maintenance window whose length depends on the database size (or the changed files); never zero downtime |
+| `old_site` | `old_site` | the panel doesn't delete, pause or change the old site; its switched-on cron jobs / workers (counted) keep running there: stop them if it stays online |
+| `requirements` | `require_web_server` | the same web server on both (this body's `web_server` label) |
+| `requirements` | `require_ssh` | the source owner must log in over SSH; with `ssh_login`: "can" (named), or "can't yet" plus the reason (translated here from its `code`) |
+| `requirements` | `require_disk` | about (files + database) × 1.2 of free disk space needed here |
+
+The 409 `busy` has no notes.
 
 **`background_jobs` (2026-12-15) is never a problem either**: `skipped` when the body has neither `cron_jobs` nor `workers`; otherwise `ok`, and `detail` gives the counts plus, when they apply: the cron jobs that run as another account than the site's (not copied), the cron job names already used on this server (copied with a `-2`, `-3`… suffix; cron job names are server-wide, worker names are per site so they never clash), and that Supervisor is missing here (installed during the first copy).
 
@@ -8077,12 +8099,15 @@ The user changes DNS themselves (MVP). The old site stays on the source until th
   "php_settings": {"memory_limit": "512M", "upload_max_filesize": "64M", "post_max_size": "64M", "max_execution_time": 120, "php_timezone": "Europe/Berlin", "open_basedir_enabled": true},
   "ssl": {"type": "letsencrypt", "domain": "shop.example.com", "names": ["shop.example.com"], "expires_at": "2027-02-01T10:00:00+00:00", "expired": false, "force_https": true},
   "cron_jobs": [{"name": "wp-cron", "expression": "* * * * *", "command": "/usr/bin/php8.3 /home/shopuser/shop/public_html/wp-cron.php", "user": "shopuser", "runs_as_site_user": true, "active": true, "application_owned": true}],
+  "ssh_login": {"ok": true, "user": "shopuser"},
   "workers": [{"name": "queue", "command": "php8.3 artisan queue:work --sleep=3 --tries=3", "kind": "queue", "directory": null, "processes": 2, "stop_wait_seconds": 3600, "auto_restart": true, "auto_start": true, "restart_on_deploy": true, "enabled": true, "user": "shopuser", "runs_as_site_user": true, "log_file": null, "log_level": null, "extra_config": null}],
   "blockers": []}}
 ```
 `blockers[]` (`code` + translated `message`): `site_type_unsupported`, `multiple_databases`, `db_engine_unsupported`, `site_not_active`. Never a password.
 
 **`php_settings`** (2026-12-15): the values the owner set on the site's PHP Settings screen, only those that are set (a value at the default stays the target's default). Keys: `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time`, `max_input_vars`, `session_gc_maxlifetime`, `php_timezone`, `disable_functions`, `allow_url_fopen`, `open_basedir_enabled`, `open_basedir_paths`, `auto_prepend_file`, `additional_directives`. **Pool sizing (`pm_*`) is not carried**: the target sizes the pool for its own memory. **`ssl`**: the site's certificate as it would be copied, or `null` (none, or not active). Never the key or any file content. Pass both on to the preflight.
+
+**`ssh_login`** (2026-12-15): whether the site's owner can log in over SSH, which the copy needs: `{"ok": true, "user": "shopuser"}`, or `{"ok": false, "user", "code", "params", "message"}` with the same codes as authorize's 422 (`source_owner_missing`, `source_shell_disabled`, `source_rrsync_missing`, `source_ssh_not_allowed`), or `null` when it could not be asked. sshd's per-host rules are read for an outside address (`192.0.2.1`), since no target is known yet; authorize checks again with the real one. Pass it on to the preflight for its `notes`.
 
 **`cron_jobs`, `workers`** (2026-12-15): the site's cron jobs (its Cron Jobs screen: `application_id` = this site) and workers (its Workers screen), as the panel stores them, sorted by name, at most 201 each. Nothing else (no environment: the panel stores none for workers). Pass both on to the preflight. **The source's own are never changed**, at any step: they keep running after the move.
 
@@ -8110,7 +8135,7 @@ Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block
 **`DELETE …/source/{id}`**: revoke. Removes the key line, the dump files **and the exported certificate and key**, and turns maintenance off if the migration turned it on. Repeatable. **Automatic** at expiry: `migrations:expire-access` runs every 5 minutes, and sshd already refuses an expired key (`expiry-time`).
 
 ### Target endpoints
-**`POST /central/migrations`**: the preflight body plus `"source": {"host": "<source IP>", "domain": "<the site's domain on the source>"}` (and optionally `web_root`). The preflight runs again (same 422/409). Then it creates the system user (`mode: new`; with `existing` it uses the user picked on purpose and never deletes it), the site (vhost from **this** server's web server driver, nothing installed), the database and user (names as asked, a **new** password), and an Ed25519 key pair for this migration. **202**:
+**`POST /central/migrations`** (answer also has `data.notes`, as the preflight's): the preflight body plus `"source": {"host": "<source IP>", "domain": "<the site's domain on the source>"}` (and optionally `web_root`). The preflight runs again (same 422/409). Then it creates the system user (`mode: new`; with `existing` it uses the user picked on purpose and never deletes it), the site (vhost from **this** server's web server driver, nothing installed), the database and user (names as asked, a **new** password), and an Ed25519 key pair for this migration. **202**:
 ```json
 {"data": {"id": "defc4f1d-…", "status": "creating", "step": "provisioning", "application_id": 1, "database_id": null, "system_user_id": 1,
   "created_system_user": true, "public_key": "ssh-ed25519 AAAA… panel-migration-defc4f1d-…",

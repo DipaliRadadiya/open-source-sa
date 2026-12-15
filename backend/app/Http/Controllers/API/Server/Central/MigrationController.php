@@ -7,6 +7,7 @@ use App\Http\Requests\Server\Central\ConnectMigrationRequest;
 use App\Http\Requests\Server\Central\StartMigrationRequest;
 use App\Http\Resources\SiteMigrationResource;
 use App\Models\SiteMigration;
+use App\Services\Server\Migrations\MigrationNotes;
 use App\Services\Server\Migrations\MigrationTarget;
 use Illuminate\Http\JsonResponse;
 
@@ -16,11 +17,16 @@ use Illuminate\Http\JsonResponse;
  */
 class MigrationController extends Controller
 {
-    public function store(StartMigrationRequest $request, MigrationTarget $target): JsonResponse
+    public function store(StartMigrationRequest $request, MigrationTarget $target, MigrationNotes $notes): JsonResponse
     {
-        return (new SiteMigrationResource($target->create($request->validated())))
-            ->response()
-            ->setStatusCode(202);
+        $input = $request->validated();
+        $response = (new SiteMigrationResource($target->create($input)))->response()->setStatusCode(202);
+
+        // The same notes as the preflight, for a client that starts without asking it first.
+        $body = $response->getData(true);
+        $body['data']['notes'] = $notes->for($input);
+
+        return $response->setData($body);
     }
 
     public function show(SiteMigration $migration): SiteMigrationResource
