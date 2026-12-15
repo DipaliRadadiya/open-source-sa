@@ -60,11 +60,6 @@ class ApplicationResource extends JsonResource
             'path' => $this->resource->systemUser ? $this->resource->codePath() : null,
             'site_type' => $this->site_type,
             'site_type_title' => app(SiteTypeText::class)->title((string) $this->site_type),
-            // The screens this application really has: the site type's list plus the per-app and
-            // per-server rules (Environment for a container that loads its `.env`, no WAF on
-            // OpenLiteSpeed, no PHP on a git site that serves none). Sent so a client such as Central
-            // never keeps its own copy of those rules. Not filtered by the caller's permissions.
-            'features' => $this->resource->features(),
             'origin' => app(ApplicationOrigin::class)->describe($this->resource),
             // What the last Detect found. `suggested` is null unless relabelling is allowed, so the
             // frontend reimplements none of the rules (see SiteTypeSuggestion).

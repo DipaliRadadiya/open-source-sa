@@ -928,7 +928,6 @@ Registry membership wins, including retired recipes and recipe sites with stored
 {"applications": [{
   "id": 1, "name": "shop", "domain": "shop.example.com",
   "site_type": "wordpress", "site_type_title": "WordPress",
-  "features": ["app_dashboard", "app_domain", "app_environment", "…"],
   "origin": {"kind": "other", "recipe": null, "image": null},
   "serving_profile": "php", "rendering_type": null,
   "status": "active", "status_title": "Active", "deployed": true,
@@ -938,7 +937,6 @@ Registry membership wins, including retired recipes and recipe sites with stored
   "created_at": "25-07-2026 14:30:00", "created_at_human": "2 weeks ago"
 }]}
 ```
-**`features`** (since 2026-12-15, list and single application): the screens this application really has, as permission keys (`app_environment`, `app_php`, `app_firewall`, …). It is the site type's list plus the per-app and per-server rules: Environment on a Docker app whose compose file loads its `.env`, no WAF on OpenLiteSpeed, no PHP on a git site that serves none. **Not filtered by the caller's permissions**; `GET /applications/{id}/sidebar` is the per-user menu. Use it instead of keeping a copy of these rules (Central's `BuildPanelMenu`).
 
 ---
 
