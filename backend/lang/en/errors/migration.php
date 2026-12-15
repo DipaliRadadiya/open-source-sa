@@ -146,6 +146,8 @@ return [
         'cron_job_not_enabled' => 'Cron job “:name” was copied but couldn\'t be switched on (reference :reference). Switch it on on the site\'s Cron Jobs screen.',
         'worker_not_started' => 'Worker “:name” was copied but didn\'t start (reference :reference). Check its command on the site\'s Workers screen, then start it.',
         'source_background_running' => 'The old site\'s :cron_jobs cron jobs and :workers workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.',
+        'source_crons_running' => 'The old site\'s :cron_jobs cron jobs are still running on the source server. Stop them there if the old site stays online, or the work is done twice.',
+        'source_workers_running' => 'The old site\'s :workers workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.',
         'background_too_many' => 'The source site has :count cron jobs or workers; only the first :max were copied.',
         'background_jobs_failed' => 'The cron jobs and workers couldn\'t be copied: :reason. Add them on the site\'s Cron Jobs and Workers screens.',
     ],

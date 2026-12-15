@@ -146,6 +146,8 @@ return [
         'cron_job_not_enabled' => 'Cronjob „:name“ wurde übernommen, konnte aber nicht eingeschaltet werden (Referenz :reference). Schalten Sie ihn in der Cronjob-Ansicht der Website ein.',
         'worker_not_started' => 'Worker „:name“ wurde übernommen, ist aber nicht gestartet (Referenz :reference). Prüfen Sie seinen Befehl in der Worker-Ansicht der Website und starten Sie ihn.',
         'source_background_running' => 'Die :cron_jobs Cronjobs und :workers Worker der alten Website laufen auf dem Quellserver weiter. Halten Sie sie dort an, wenn die alte Website online bleibt, sonst wird die Arbeit doppelt erledigt.',
+        'source_crons_running' => 'Die :cron_jobs Cronjobs der alten Website laufen auf dem Quellserver weiter. Halten Sie sie dort an, wenn die alte Website online bleibt, sonst wird die Arbeit doppelt erledigt.',
+        'source_workers_running' => 'Die :workers Worker der alten Website laufen auf dem Quellserver weiter. Halten Sie sie dort an, wenn die alte Website online bleibt, sonst wird die Arbeit doppelt erledigt.',
         'background_too_many' => 'Die Quellwebsite hat :count Cronjobs oder Worker; nur die ersten :max wurden übernommen.',
         'background_jobs_failed' => 'Die Cronjobs und Worker konnten nicht übernommen werden: :reason. Legen Sie sie in den Cronjob- und Worker-Ansichten der Website an.',
     ],

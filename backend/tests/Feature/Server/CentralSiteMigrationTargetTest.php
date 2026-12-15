@@ -1430,6 +1430,22 @@ it('installs supervisor when it is missing and copies the workers on the next pa
     expect(Worker::where('enabled', false)->count())->toBe(1);
 });
 
+it('names only what still runs on the source', function (array $overrides, string $message) {
+    $migration = smWithBackground($overrides);
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = smBackground($migration, $overrides + ['frozen' => true]);
+
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    $warnings = smWarnings($migration);
+    expect($migration->fresh()->status)->toBe('completed')
+        ->and(collect($warnings)->filter(fn ($text, $key) => str_starts_with($key, 'source_'))->values()->all())->toBe($message === '' ? [] : [$message]);
+})->with([
+    'cron jobs only' => [['workers' => []], 'The old site\'s 1 cron jobs are still running on the source server. Stop them there if the old site stays online, or the work is done twice.'],
+    'workers only' => [['cron_jobs' => []], 'The old site\'s 1 workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.'],
+    'nothing switched on there' => [['cron_jobs' => [], 'workers' => []], ''],
+]);
+
 it('finishes the move with a warning when a worker will not start at cutover, leaving it off', function () {
     $migration = smWithBackground();
     smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);

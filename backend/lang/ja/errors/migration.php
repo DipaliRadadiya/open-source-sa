@@ -146,6 +146,8 @@ return [
         'cron_job_not_enabled' => 'cronジョブ「:name」はコピーされましたが、有効にできませんでした (参照 :reference)。サイトのcronジョブ画面で有効にしてください。',
         'worker_not_started' => 'ワーカー「:name」はコピーされましたが、起動しませんでした (参照 :reference)。サイトのワーカー画面でコマンドを確認してから起動してください。',
         'source_background_running' => '旧サイトの :cron_jobs 件のcronジョブと :workers 件のワーカーは、移行元サーバーで動き続けています。旧サイトをオンラインのままにする場合は、処理が二重に行われないよう、そちらで停止してください。',
+        'source_crons_running' => '旧サイトの :cron_jobs 件のcronジョブは、移行元サーバーで動き続けています。旧サイトをオンラインのままにする場合は、処理が二重に行われないよう、そちらで停止してください。',
+        'source_workers_running' => '旧サイトの :workers 件のワーカーは、移行元サーバーで動き続けています。旧サイトをオンラインのままにする場合は、処理が二重に行われないよう、そちらで停止してください。',
         'background_too_many' => '移行元サイトには :count 件のcronジョブまたはワーカーがあります。最初の :max 件だけがコピーされました。',
         'background_jobs_failed' => 'cronジョブとワーカーをコピーできませんでした: :reason。サイトのcronジョブ画面とワーカー画面で追加してください。',
     ],

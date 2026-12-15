@@ -146,6 +146,8 @@ return [
         'cron_job_not_enabled' => 'La tâche cron « :name » a été copiée mais n\'a pas pu être activée (référence :reference). Activez-la dans l\'écran Tâches cron du site.',
         'worker_not_started' => 'Le worker « :name » a été copié mais n\'a pas démarré (référence :reference). Vérifiez sa commande dans l\'écran Workers du site, puis démarrez-le.',
         'source_background_running' => 'Les :cron_jobs tâches cron et les :workers workers de l\'ancien site tournent toujours sur le serveur source. Arrêtez-les là-bas si l\'ancien site reste en ligne, sinon le travail sera fait deux fois.',
+        'source_crons_running' => 'Les :cron_jobs tâches cron de l\'ancien site tournent toujours sur le serveur source. Arrêtez-les là-bas si l\'ancien site reste en ligne, sinon le travail sera fait deux fois.',
+        'source_workers_running' => 'Les :workers workers de l\'ancien site tournent toujours sur le serveur source. Arrêtez-les là-bas si l\'ancien site reste en ligne, sinon le travail sera fait deux fois.',
         'background_too_many' => 'Le site source a :count tâches cron ou workers ; seuls les :max premiers ont été copiés.',
         'background_jobs_failed' => 'Les tâches cron et les workers n\'ont pas pu être copiés : :reason. Ajoutez-les dans les écrans Tâches cron et Workers du site.',
     ],

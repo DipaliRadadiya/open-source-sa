@@ -146,6 +146,8 @@ return [
         'cron_job_not_enabled' => 'A tarefa cron “:name” foi copiada, mas não pôde ser ativada (referência :reference). Ative-a na tela Tarefas cron do site.',
         'worker_not_started' => 'O worker “:name” foi copiado, mas não iniciou (referência :reference). Verifique o comando na tela Workers do site e inicie-o.',
         'source_background_running' => 'As :cron_jobs tarefas cron e os :workers workers do site antigo continuam rodando no servidor de origem. Pare-os lá se o site antigo continuar online, ou o trabalho será feito duas vezes.',
+        'source_crons_running' => 'As :cron_jobs tarefas cron do site antigo continuam rodando no servidor de origem. Pare-as lá se o site antigo continuar online, ou o trabalho será feito duas vezes.',
+        'source_workers_running' => 'Os :workers workers do site antigo continuam rodando no servidor de origem. Pare-os lá se o site antigo continuar online, ou o trabalho será feito duas vezes.',
         'background_too_many' => 'O site de origem tem :count tarefas cron ou workers; apenas os primeiros :max foram copiados.',
         'background_jobs_failed' => 'Não foi possível copiar as tarefas cron e os workers: :reason. Adicione-os nas telas Tarefas cron e Workers do site.',
     ],

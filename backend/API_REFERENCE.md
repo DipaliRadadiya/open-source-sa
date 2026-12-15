@@ -8159,7 +8159,7 @@ Statuses: `creating` → `created` → `connected` → `syncing` → `synced` �
 | `workers_waiting_for_supervisor` | sync: Supervisor is being installed | `… The workers (queue) are copied by the next sync.` |
 | `workers_not_copied` | cutover: Supervisor still missing | |
 | `cron_job_not_enabled` / `worker_not_started` | cutover: copied, but could not be switched on / did not start (left off) | `Worker “queue” was copied but didn't start (reference …). …` |
-| `source_background_running` | cutover, when the source has any switched on | `The old site's 1 cron jobs and 1 workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.` |
+| `source_background_running` / `source_crons_running` / `source_workers_running` | cutover, when the source has any switched on (both kinds / only cron jobs / only workers; params `cron_jobs`, `workers`) | `The old site's 1 cron jobs and 1 workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.` |
 | `background_too_many` | more than 200 of either; the first 200 are copied | |
 | `background_jobs_failed` | the step failed as a whole | |
 

@@ -209,9 +209,16 @@ class MigrationBackgroundJobs
         ];
 
         // The panel never pauses the old site after a move (the user decides): say what is still
-        // running there.
-        if ($running['cron_jobs'] + $running['workers'] > 0) {
-            $migration->addWarning('source_background_running', $running);
+        // running there, naming only what there is.
+        $code = match (true) {
+            $running['cron_jobs'] > 0 && $running['workers'] > 0 => 'source_background_running',
+            $running['cron_jobs'] > 0 => 'source_crons_running',
+            $running['workers'] > 0 => 'source_workers_running',
+            default => null,
+        };
+
+        if ($code !== null) {
+            $migration->addWarning($code, $running);
         }
 
         $this->log($migration, 'background jobs enabled', $enabled);
