@@ -45,6 +45,11 @@ class JournalTarget extends AbstractCleanupTarget
      * file with a new preallocated one, so those free nothing net.
      *
      * An archived journal's mtime is its newest entry, the same timestamp `--vacuum-time` compares.
+     *
+     * Only this machine's folder, `/var/log/journal/<machine-id>`: journald writes there and
+     * `journalctl --vacuum-*` cleans nothing else. An image or clone that kept an older machine-id
+     * folder holds files the vacuum never touches, which the estimate used to promise and the
+     * clean then freed 0 B of (OB-10).
      */
     public function estimate(?int $keepDays = null): int
     {
@@ -55,7 +60,13 @@ class JournalTarget extends AbstractCleanupTarget
 
     public function estimates(array $choices): array
     {
-        $archived = $this->scan(['find', '/var/log/journal', '-type', 'f', '-name', '*@*.journal*']);
+        $directory = $this->machineDirectory();
+
+        // Nothing is promised when the folder is unknown: guessing wide is how the estimate
+        // came to overstate.
+        $archived = $directory === null
+            ? []
+            : $this->scan(['find', $directory, '-type', 'f', '-name', '*@*.journal*']);
 
         return collect($choices)
             ->mapWithKeys(fn (int $days) => [$days => $this->sumOlderThan($archived, KeepDays::cutoff($days))])
@@ -79,6 +90,29 @@ class JournalTarget extends AbstractCleanupTarget
             ['feature' => 'disk_cleaner', 'op' => 'clean', 'target' => $this->key()],
             120,
         );
+    }
+
+    /**
+     * `/var/log/journal/<machine-id>`, or null when the id cannot be read.
+     *
+     * Read through ServerOps like every other command here. The id is checked against the shape
+     * systemd writes (32 hex digits) before it becomes part of a path.
+     */
+    private function machineDirectory(): ?string
+    {
+        $result = $this->serverOps->run(
+            ['cat', '/etc/machine-id'],
+            ['feature' => 'disk_cleaner', 'op' => 'estimate', 'target' => $this->key()],
+            timeout: 10,
+        );
+
+        $id = strtolower(trim($result->output()));
+
+        if ($result->failed() || preg_match('/^[0-9a-f]{32}$/', $id) !== 1) {
+            return null;
+        }
+
+        return '/var/log/journal/'.$id;
     }
 
     /** The keep choice, defaulting to the recommended week for requests that predate the choice. */

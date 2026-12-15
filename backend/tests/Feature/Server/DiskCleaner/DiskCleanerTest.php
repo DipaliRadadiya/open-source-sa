@@ -234,16 +234,29 @@ describe('the journal estimate', function () {
      * Fake whose journal directory holds one open file and two archived ones (a fresh one and
      * one 10 days old), answered per -name pattern the way find would.
      */
-    function dcFakeJournal(ArrayObject $ran): void
+    function dcMachineId(): string
+    {
+        return '2cfa0bd5a1b24d3c8e9f7a6b5c4d3e2f';
+    }
+
+    /**
+     * @param  array<string, array<string, array{0: int, 1: int}>>|null  $folders  folder under
+     *                                                                             /var/log/journal => name => [size, mtime]; defaults to this machine's folder with the files above
+     * @param  string  $machineId  what `/etc/machine-id` holds ('' = unreadable)
+     */
+    function dcFakeJournal(ArrayObject $ran, ?array $folders = null, ?string $machineId = null): void
     {
         $now = now()->getTimestamp();
-        $files = [
-            'system.journal' => [8192, $now],
-            'system@aa-01.journal' => [1024, $now - 3600],
-            'system@aa-02.journal' => [2048, $now - 10 * 86400],
+        $machineId ??= dcMachineId();
+        $folders ??= [
+            dcMachineId() => [
+                'system.journal' => [8192, $now],
+                'system@aa-01.journal' => [1024, $now - 3600],
+                'system@aa-02.journal' => [2048, $now - 10 * 86400],
+            ],
         ];
 
-        Process::fake(function ($process) use ($ran, $files) {
+        Process::fake(function ($process) use ($ran, $folders, $machineId) {
             if ($found = answerFind($process)) {
                 return $found;
             }
@@ -251,13 +264,30 @@ describe('the journal estimate', function () {
             $args = ($process->command[0] ?? '') === 'sudo' ? array_slice($process->command, 2) : $process->command;
             $ran->append($args);
 
-            if (($args[0] ?? '') === 'find' && ($args[1] ?? '') === '/var/log/journal') {
-                $pattern = $args[array_search('-name', $args, true) + 1];
+            if ($args === ['cat', '/etc/machine-id']) {
+                return $machineId === ''
+                    ? Process::result(errorOutput: 'No such file or directory', exitCode: 1)
+                    : Process::result(output: $machineId."\n");
+            }
 
-                return Process::result(output: collect($files)
-                    ->filter(fn ($file, string $name) => fnmatch($pattern, $name))
-                    ->map(fn (array $file) => "{$file[0]}\t{$file[1]}\n")
-                    ->implode(''));
+            // Answered per folder, the way find would: a folder it was not pointed at adds nothing.
+            if (($args[0] ?? '') === 'find' && str_starts_with((string) ($args[1] ?? ''), '/var/log/journal')) {
+                $pattern = $args[array_search('-name', $args, true) + 1];
+                $output = '';
+
+                foreach ($folders as $folder => $files) {
+                    if ($args[1] !== '/var/log/journal' && $args[1] !== '/var/log/journal/'.$folder) {
+                        continue;
+                    }
+
+                    foreach ($files as $name => $file) {
+                        if (fnmatch($pattern, $name)) {
+                            $output .= "{$file[0]}\t{$file[1]}\n";
+                        }
+                    }
+                }
+
+                return Process::result(output: $output);
             }
 
             // Deliberately large: the number that would come back if the estimate still asked
@@ -277,6 +307,36 @@ describe('the journal estimate', function () {
         // the open one and a time vacuum never removes it, so the estimate must not count it.
         expect(app(JournalTarget::class)->estimate())->toBe(2048);
     });
+
+    it('counts only this machine\'s folder, since a vacuum cleans nothing else (OB-10)', function () {
+        $ran = new ArrayObject;
+        $now = now()->getTimestamp();
+        // An image that kept the folder of a previous machine-id: 4096 B of archive that
+        // `journalctl --vacuum-*` never removes, so the clean freed 0 B of what was promised.
+        dcFakeJournal($ran, [
+            dcMachineId() => ['system@aa-02.journal' => [2048, $now - 10 * 86400]],
+            'ffffffffffffffffffffffffffffffff' => ['system@bb-01.journal' => [4096, $now - 20 * 86400]],
+        ]);
+
+        expect(app(JournalTarget::class)->estimates([0, 7]))->toBe([0 => 2048, 7 => 2048]);
+
+        // Pointed at the machine's own folder, never the whole tree.
+        $finds = collect($ran)->filter(fn (array $c) => $c[0] === 'find')->pluck(1)->unique()->values()->all();
+        expect($finds)->toBe(['/var/log/journal/'.dcMachineId()]);
+    });
+
+    it('promises nothing when the machine id cannot be read, rather than guessing the whole tree', function (string $machineId) {
+        $ran = new ArrayObject;
+        dcFakeJournal($ran, machineId: $machineId);
+
+        expect(app(JournalTarget::class)->estimates([0, 7]))->toBe([0 => 0, 7 => 0])
+            // Whatever it holds never becomes part of a path.
+            ->and(collect($ran)->contains(fn (array $c) => $c[0] === 'find'))->toBeFalse();
+    })->with([
+        'unreadable' => '',
+        'not a machine id' => '../../etc',
+        'too short' => 'abc123',
+    ]);
 
     it('prices every keep choice from what each would remove', function () {
         $ran = new ArrayObject;
