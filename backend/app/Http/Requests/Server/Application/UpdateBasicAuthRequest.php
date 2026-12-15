@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Server\Application;
 
 use App\Models\Application;
+use App\Rules\MaxBytes;
 use App\Services\Applications\SiteTypeManager;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,7 +37,9 @@ class UpdateBasicAuthRequest extends FormRequest
                 Rule::requiredIf($this->boolean('enabled')),
                 'string',
                 'min:8',
-                'max:255',
+                // bcrypt reads only the first 72 bytes: longer, and another password with the same
+                // first 72 bytes would open the site too.
+                new MaxBytes(72),
             ],
         ];
     }

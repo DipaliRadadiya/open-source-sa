@@ -3077,6 +3077,7 @@ Enable/disable HTTP Basic Auth for this site.
 {"enabled": true, "username": "shopuser", "password": "secretpass"}
 ```
 To disable: `{"enabled": false}`
+`password`: 8 characters to **72 bytes** (since 2026-12-15; was 255 characters). The hash is bcrypt, which reads only the first 72 bytes, so a longer password would let any password with the same first 72 bytes in. A non-English letter counts as more than one byte. Error: `validation.max_bytes`.
 
 **Response `200`:** `{"application": {"id": 1, "basic_auth_enabled": true}}`
 

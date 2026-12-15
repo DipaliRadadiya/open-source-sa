@@ -143,6 +143,26 @@ it('rejects a username a browser cannot send reliably', function (string $userna
         ->assertJsonPath('errors.username.0', __('validation.basic_auth_username'));
 })->with(['accented' => 'josé', 'cyrillic' => 'админ', 'devanagari' => 'प्रयोक्ता', 'space' => 'my user']);
 
+it('refuses a password longer than the 72 bytes bcrypt reads', function (string $password) {
+    // bcrypt cuts at 72 bytes: any password sharing the first 72 would open the site too.
+    $this->withHeaders(securityHeaders())
+        ->putJson(securityUrl(), ['enabled' => true, 'username' => 'preview', 'password' => $password])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['password']);
+})->with([
+    '73 ASCII characters' => str_repeat('a', 73),
+    // 37 characters, 74 bytes: a character limit would let it through.
+    'multibyte over 72 bytes' => str_repeat('é', 37),
+]);
+
+it('accepts a password of exactly 72 bytes', function () {
+    fakeSecurityWebServer();
+
+    $this->withHeaders(securityHeaders())
+        ->putJson(securityUrl(), ['enabled' => true, 'username' => 'preview', 'password' => str_repeat('a', 72)])
+        ->assertOk();
+});
+
 it('accepts a username of letters, digits and symbols', function () {
     fakeSecurityWebServer();
 

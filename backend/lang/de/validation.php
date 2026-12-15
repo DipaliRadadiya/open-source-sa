@@ -285,6 +285,7 @@ return [
     'filter_content_string' => 'Die Filter-Konfiguration muss Text sein.',
     'filter_content_max' => 'Die Filter-Konfiguration ist zu groß (max. 65535 Zeichen).',
     'basic_auth_conflicts' => 'Passwortschutz kann nicht mit :type verwendet werden. Dessen eigene Oberfläche meldet sich über den Authorization-Header an, den HTTP nur einmal pro Anfrage erlaubt — Basic Auth würde ihn belegen und die Anwendung unerreichbar machen. :type verlangt bereits eigene Zugangsdaten.',
+    'max_bytes' => 'Das Feld :attribute darf höchstens :max Bytes lang sein. Buchstaben außerhalb des englischen Alphabets, etwa mit Akzent, zählen als mehr als ein Byte.',
     'basic_auth_username' => 'Der Benutzername darf nur englische Buchstaben, Ziffern und Symbole enthalten, ohne Leerzeichen und ohne Doppelpunkt (:). Browser können andere Zeichen nicht zuverlässig senden.',
     'git_repository_unreachable' => 'Das Repository war nicht erreichbar. Prüfen Sie die Adresse und ob das Konto (oder das Repository, falls öffentlich) den Zugriff erlaubt.',
     'git_host_unreachable' => 'Der Server konnte den Git-Host nicht erreichen. Prüfen Sie seine Netzwerkverbindung und versuchen Sie es erneut.',
