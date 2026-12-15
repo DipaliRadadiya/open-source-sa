@@ -20,6 +20,7 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 - **15 Dec, server screens:** Fail2ban, SSH keys, disk cleaner, build tools, Node runtimes, settings, logs, operations, activity (panel update not testable: already newest).
 - **15 Dec, roles/account/admin:** custom roles in depth, 2FA app + backup codes, IP whitelist, API tokens, referral/notifications, admin users/servers/plans/promo codes. Permissions held everywhere.
 - **14 Dec, managed server (DigitalOcean):** create, usage/charges, power off/on, resize screen, Open panel, delete at the provider. All worked.
+- **15 Dec, live integrations:** GitHub and Bitbucket private-repo deploy (history, redeploy, webhook auto-deploy), Cloudflare (zones, settings, DNS records, read-only), cloud servers on DigitalOcean and Linode (create, Open panel, delete at the provider). All worked; nothing left in the accounts.
 
 ---
 
@@ -47,6 +48,11 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 - [ ] **CB-6. ⚪ "Not allowed to hand out a permission" shows the internal key.** As a member with Members manage only, `POST /organizations/{id}/members {"role_id":<Admin>}` → 403 "You don't have the permission organization at this level yourself…" — `organization` is the key; the editor calls it "Overview". Use the permission's title (`PermissionNotHeldException`; same wording in `server-shares.php`).
 - [ ] **CB-7. ⚪ The fifth wrong 2FA login code says "This login attempt has expired."** Codes 1–4 say "The code is incorrect… N attempts remaining"; the real reason for the 5th is too many attempts. Say "Too many wrong codes. Please sign in again." (`VerifyTwoFactorChallenge`).
 - [ ] **CB-8. ⚪ Activity log type/action labels.** "Downloaded the auth log" shows Action "Create" under Type "Servers"; "Started installing Node.js …" is also "Create"; "Ran the enable action on service postfix" (OSS says "Enabled the Postfix service on boot").
+- [ ] **CB-9. ⚪ Linode servers get the hostname `localhost`; DigitalOcean servers get the server name.**
+  - Steps: create a cloud server on Linode (e.g. `qa-linode`) → server dashboard → Server information.
+  - Actual: `Hostname localhost` (also `"hostname":"localhost"` from the servers API). A DigitalOcean server shows its name.
+  - Cause: Central sets no hostname anywhere (`CreateCloudServer`, `LinodeApi`); DigitalOcean does it by itself from the droplet name, Linode does not.
+  - Fix: set the hostname to the server name in the Linode create/user-data step. Seen once.
 
 ## Central frontend · Krishna / Mukesh / Bhavik
 
@@ -129,6 +135,10 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 - [ ] **CF-27. ⚪ Empty states tell a view-only member to create things** ("No databases yet · Create a database or adopt an existing one." with no button). Show the create text only with Manage.
 - [ ] **CF-28. ⚪ A joined organization keeps the owner's default name "Personal"** in the switcher, leave dialog and toast ("Leave Personal?"). Use "Personal · <owner name>" everywhere, as the overview already does.
 - [ ] **CF-29. ⚪ Admin → Servers status filter and row labels differ:** filter Waiting for install / Creating / Installing / Connecting / Installed / Failed; rows show Online / Not responding; "Installed" returns both and there's no "Online" option.
+- [ ] **CF-30. ⚪ A failed first deploy of a Git site shows only a support reference, not the reason.**
+  - Steps: create a Git site whose build command fails (e.g. a Laravel repo whose `composer install --no-dev` fails in `package:discover`).
+  - Actual: the app page says "Setup failed · Support reference …" with the steps and "Retry setup", no reason. The real error is only in the deployment's output (`GET …/applications/{id}/deployments/{id}` → `output`); `failed_reason` is null for a script failure.
+  - Fix: on the failed card, show the last lines of the deploy output or link to that deployment.
 
 (Time zones seen again on Environment restore dialog vs diff dialog, Settings → Updates & restart and Disk cleaner history — covered by CF-13.)
 
@@ -167,6 +177,10 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 - [ ] **OB-9. 🟡 Security updates: "nothing to do" comes back as `packages_upgraded: null`.** `SecurityUpdateOutput::packagesUpgraded()` (`:73`) returns null unless "Packages that will be upgraded:" appears, so the "No packages found that can be upgraded unattended" output is not 0.
 - [ ] **OB-10. ⚪ Disk cleaner estimates journal space it can't free.** `JournalTarget::estimates()` scans every `/var/log/journal/*`, but `journalctl --vacuum-*` only cleans the current machine-id folder (images with stale machine-id folders show e.g. 8 MB, then "Freed 0 B"). Estimate only `/var/log/journal/$(cat /etc/machine-id)`.
 - [ ] **OB-11. ⚪ Small leftovers after deleting:** a deleted worker leaves `logs/supervisor-<name>.log`; restoring a file from the trash leaves its empty `.panel/trash/<time>.paths` file.
+- [ ] **OB-12. ⚪ Git deploy log shows a bare `404` after `$ verify` on a succeeded deploy.**
+  - Steps: deploy a repo whose `/` answers 404 (e.g. redirects to a missing page) → deployment → Build log.
+  - Actual: `$ verify` then just `404`; the deploy is Succeeded, which is correct (`GitDeployer::verifyDeploy` counts any status below 500 as up), but the log doesn't say so.
+  - Fix: write e.g. "Site answered HTTP 404, counted as up (only 5xx fails a deploy)."
 
 ## OSS frontend · Krishna (oss-app)
 
