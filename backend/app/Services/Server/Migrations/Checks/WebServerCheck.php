@@ -50,11 +50,18 @@ class WebServerCheck implements MigrationCheck
         }
 
         $detail = implode(' ', MigrationWebServer::consequences($pair, $source, $target, $input));
+        $atRisk = MigrationWebServer::rulesAtRisk($source, $target, $input);
 
         return new CheckResult(
             $this->key(),
             detail: $detail === '' ? null : $detail,
-            needsConfirmation: $pair === MigrationWebServer::NEEDS_CONFIRMATION,
+            needsConfirmation: MigrationWebServer::confirmationNeeded($pair, $source, $target, $input),
+            extra: [
+                // For Central's UI: the site's `.htaccess` rules may not work after this move, and
+                // which files hold them (to check after the move).
+                'htaccess_rules_may_not_work' => $atRisk !== [],
+                'htaccess_files' => array_values(array_map(fn (array $file) => (string) ($file['path'] ?? ''), $atRisk)),
+            ],
         );
     }
 

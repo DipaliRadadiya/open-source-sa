@@ -31,6 +31,7 @@ return [
     'web_server_different' => 'このサーバーは :target、移行元は :source を使用しています。異なる Web サーバー間の移行はまだサポートされていません。',
     'web_server_htaccess_both' => ':source → :target: Apacheは.htaccessファイルのすべてのルールを読み、:source が無視していたルールも含まれます。このサーバーはサイト用に独自の設定を書きます。',
     'web_server_to_ols' => ':source → :target: OpenLiteSpeedは.htaccessファイルに書ける内容の一部しか適用しません (たとえばApacheからコピーしたリダイレクトが効かないことがあります)。そのため、サイトの一部のルールはここで動かなくなる可能性があります。',
+    'web_server_to_ols_confirm' => ':source → :target には確認が必要です: OpenLiteSpeedは一部の.htaccessルールを無視します (テストではリダイレクト、RewriteRule … [R=301] を含めて効きませんでした)。そのため、移行後にサイト独自のルールが動かない可能性があります。',
     'web_server_to_nginx' => ':source → :target には確認が必要です: Nginxは.htaccessファイルを読まないため、その中のルールはこのサーバーでは動かなくなります。',
     'web_server_to_nginx_files' => '独自のルールがあるファイル: :files。必要なものは移行後にサイトのWeb設定ページで作り直してください。',
     'web_server_to_nginx_none' => 'サイトの.htaccessファイルには、WordPress自身のもの以外のルールはありません。',

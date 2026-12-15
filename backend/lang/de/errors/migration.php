@@ -31,6 +31,7 @@ return [
     'web_server_different' => 'Auf diesem Server läuft :target, auf der Quelle :source. Ein Umzug zwischen verschiedenen Webservern wird noch nicht unterstützt.',
     'web_server_htaccess_both' => ':source → :target: Apache liest jede Regel in .htaccess-Dateien, auch solche, die :source ignoriert hat. Dieser Server schreibt seine eigene Konfiguration für die Website.',
     'web_server_to_ols' => ':source → :target: OpenLiteSpeed wendet nur einen Teil dessen an, was in .htaccess-Dateien stehen kann (eine von Apache übernommene Weiterleitung kann zum Beispiel wirkungslos sein), daher funktionieren manche Regeln der Website hier eventuell nicht mehr.',
+    'web_server_to_ols_confirm' => ':source → :target braucht Ihre Bestätigung: OpenLiteSpeed ignoriert manche .htaccess-Regeln (im Test blieben Weiterleitungen, auch RewriteRule … [R=301], dort wirkungslos), daher funktionieren die eigenen Regeln der Website nach dem Umzug eventuell nicht.',
     'web_server_to_nginx' => ':source → :target braucht Ihre Bestätigung: Nginx liest keine .htaccess-Dateien, die Regeln darin wirken auf diesem Server also nicht mehr.',
     'web_server_to_nginx_files' => 'Dateien mit eigenen Regeln: :files. Legen Sie, was Sie noch brauchen, nach dem Umzug in der Webkonfiguration der Website neu an.',
     'web_server_to_nginx_none' => 'Keine .htaccess-Datei der Website enthält Regeln über die von WordPress hinaus.',

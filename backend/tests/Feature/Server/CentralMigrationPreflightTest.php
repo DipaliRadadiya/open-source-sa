@@ -715,7 +715,11 @@ it('names the .htaccess files whose rules stop working on Nginx, and the hand-ed
 
     expect($check)->toBe(['check' => 'web_server', 'status' => 'needs_confirmation', 'detail' => 'Apache → Nginx needs your confirmation: Nginx doesn\'t read .htaccess files, so the rules in them stop working on this server.'
         .' Files with rules of their own: public_html/.htaccess (redirects, headers), public_html/private/.htaccess (access rules). Recreate what you still need on the site\'s Web Configuration page after the move.'
-        .' The site\'s hand-edited web configuration (/etc/apache2/sites-available/shop.conf) isn\'t copied; this server writes its own.']);
+        .' The site\'s hand-edited web configuration (/etc/apache2/sites-available/shop.conf) isn\'t copied; this server writes its own.',
+        // For Central: the rules may not work, and in which files.
+        'htaccess_rules_may_not_work' => true,
+        'htaccess_files' => ['public_html/.htaccess', 'public_html/private/.htaccess'],
+    ]);
 
     expect(webServerCheck(preflight(migrationBody(['web_server' => 'apache', 'htaccess' => []])))['detail'])->toContain('None of the site\'s .htaccess files has rules beyond WordPress\'s own.');
 
@@ -732,12 +736,22 @@ it('says Nginx rules are not carried to Apache or OpenLiteSpeed, and which ignor
     expect($check['status'])->toBe('needs_confirmation')
         ->and($check['detail'])->toBe('Nginx → OpenLiteSpeed needs your confirmation: the site\'s Nginx rules aren\'t copied; this server writes its own OpenLiteSpeed configuration. These .htaccess files have rules Nginx ignored, which start to apply here: public_html/old/.htaccess (rewrites).');
 
-    // Apache → OpenLiteSpeed: no confirmation, but OpenLiteSpeed applies only part of a .htaccess
-    // (a copied Redirect did nothing there, live), so the files are named.
+    // Apache → OpenLiteSpeed with rules of its own: confirmation (Dipali, 2026-12-15), because
+    // OpenLiteSpeed ignores some (a copied Redirect did nothing there, live); the files are named.
     asTarget('openlitespeed', 'ols');
     $check = webServerCheck(preflight(migrationBody(['web_server' => 'apache', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]]])));
+    expect($check['status'])->toBe('needs_confirmation')
+        ->and($check['htaccess_rules_may_not_work'])->toBeTrue()
+        ->and($check['htaccess_files'])->toBe(['public_html/.htaccess'])
+        ->and($check['detail'])->toBe('Apache → OpenLiteSpeed needs your confirmation: OpenLiteSpeed ignores some .htaccess rules (in tests, redirects, including RewriteRule … [R=301], did nothing there), so the site\'s own rules may not work after the move. Files with rules of their own: public_html/.htaccess (redirects). Recreate what you still need on the site\'s Web Configuration page after the move.');
+
+    // Without rules of its own: as before, no confirmation, no flag.
+    asTarget('openlitespeed', 'ols');
+    $check = webServerCheck(preflight(migrationBody(['web_server' => 'apache', 'htaccess' => []])));
     expect($check['status'])->toBe('ok')
-        ->and($check['detail'])->toBe('Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold (a redirect copied from Apache, for example, may do nothing), so some of the site\'s rules may stop working here. Files with rules of their own: public_html/.htaccess (redirects). Recreate what you still need on the site\'s Web Configuration page after the move.');
+        ->and($check['htaccess_rules_may_not_work'])->toBeFalse()
+        ->and($check['htaccess_files'])->toBe([])
+        ->and($check['detail'])->toStartWith('Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold');
 
     // OpenLiteSpeed → Apache: everything in the files applies again.
     asTarget('apache', 'lamp');
@@ -782,6 +796,37 @@ it('creates a migration across Nginx and Apache only when the user confirmed it'
     $this->postJson('/api/central/migrations', $body + ['confirm_web_server_change' => true], ['Authorization' => 'Bearer '.$this->token])->assertStatus(202);
     expect(Application::count())->toBe(1);
 });
+
+it('needs the confirmation from Apache to OpenLiteSpeed only when the site has .htaccess rules of its own', function () {
+    Bus::fake([RunSiteMigration::class]);
+    asTarget('openlitespeed', 'ols');
+    $body = migrationBody(['web_server' => 'apache', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]], 'source' => ['host' => '198.51.100.20', 'domain' => 'shop.example.com']]);
+
+    $this->postJson('/api/central/migrations', $body, ['Authorization' => 'Bearer '.$this->token])
+        ->assertUnprocessable()
+        ->assertJsonPath('codes', ['confirm_web_server_change' => 'web_server_change_needs_confirmation'])
+        ->assertJsonPath('errors.confirm_web_server_change.0', 'This move changes the web server from Apache to OpenLiteSpeed. Read what changes in the web server check, then confirm the change to start.');
+    expect(Application::count())->toBe(0);
+
+    $this->postJson('/api/central/migrations', $body + ['confirm_web_server_change' => true], ['Authorization' => 'Bearer '.$this->token])->assertStatus(202);
+    expect(Application::count())->toBe(1);
+});
+
+it('flags .htaccess rules only on moves that may break them', function (string $source, string $target, string $stack, bool $flag) {
+    asTarget($target, $stack);
+
+    $check = webServerCheck(preflight(migrationBody(['web_server' => $source, 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]]])));
+
+    expect($check['htaccess_rules_may_not_work'])->toBe($flag)
+        ->and($check['htaccess_files'])->toBe($flag ? ['public_html/.htaccess'] : []);
+})->with([
+    'apache → nginx' => ['apache', 'nginx', 'lemp', true],
+    'openlitespeed → nginx' => ['openlitespeed', 'nginx', 'lemp', true],
+    'apache → openlitespeed' => ['apache', 'openlitespeed', 'ols', true],
+    'openlitespeed → apache' => ['openlitespeed', 'apache', 'lamp', false],
+    'apache → apache' => ['apache', 'apache', 'lamp', false],
+    'nginx → apache' => ['nginx', 'apache', 'lamp', false],
+]);
 
 it('needs no confirmation between Apache and OpenLiteSpeed', function () {
     Bus::fake([RunSiteMigration::class]);

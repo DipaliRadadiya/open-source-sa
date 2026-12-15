@@ -99,6 +99,35 @@ class MigrationWebServer
             : self::BLOCKED;
     }
 
+    /**
+     * The source's `.htaccess` files whose rules may stop working on this move: all of them on
+     * Nginx (it reads none), and on OpenLiteSpeed coming from Apache (it applies only part).
+     *
+     * @param  array<string, mixed>  $facts  `htaccess`
+     * @return list<array<string, mixed>>
+     */
+    public static function rulesAtRisk(string $source, string $target, array $facts): array
+    {
+        $htaccess = array_values(array_filter((array) ($facts['htaccess'] ?? []), 'is_array'));
+
+        $atRisk = ($target === 'nginx' && in_array($source, self::HTACCESS, true))
+            || ($source === 'apache' && $target === 'openlitespeed');
+
+        return $atRisk ? $htaccess : [];
+    }
+
+    /**
+     * Whether creating the migration needs `confirm_web_server_change`: Nginx ↔ the others, and
+     * Apache → OpenLiteSpeed when the site has `.htaccess` rules of its own (Dipali, 2026-12-15).
+     *
+     * @param  array<string, mixed>  $facts
+     */
+    public static function confirmationNeeded(string $pair, string $source, string $target, array $facts): bool
+    {
+        return $pair === self::NEEDS_CONFIRMATION
+            || ($pair === self::COMPATIBLE && $source === 'apache' && $target === 'openlitespeed' && self::rulesAtRisk($source, $target, $facts) !== []);
+    }
+
     /** This server's web server (driver name), or null when it cannot be told. */
     public function target(): ?string
     {
@@ -266,8 +295,11 @@ class MigrationWebServer
 
         if ($pair === self::COMPATIBLE && $target === 'openlitespeed') {
             // Seen live (2026-12-15): a site's `Redirect` and `RewriteRule … [R=301]` from Apache did
-            // nothing on the panel's OpenLiteSpeed vhost, even after a restart.
-            $sentences[] = __('errors/migration.web_server_to_ols', $labels);
+            // nothing on the panel's OpenLiteSpeed vhost, even after a restart. With rules of its own
+            // the move needs the user's confirmation ({@see confirmationNeeded()}).
+            $sentences[] = $htaccess === []
+                ? __('errors/migration.web_server_to_ols', $labels)
+                : __('errors/migration.web_server_to_ols_confirm', $labels);
             $sentences[] = $htaccess === []
                 ? __('errors/migration.web_server_to_nginx_none')
                 : __('errors/migration.web_server_to_nginx_files', ['files' => self::listed($htaccess)]);

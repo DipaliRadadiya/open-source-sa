@@ -8006,13 +8006,20 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 | Source → this server | `status` | `detail` |
 |---|---|---|
 | the same | `ok` | `null` (or the hand-edited-vhost sentence) |
-| Apache → OpenLiteSpeed | `ok` (no confirmation) | "Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold (a redirect copied from Apache, for example, may do nothing), so some of the site's rules may stop working here. Files with rules of their own: …" — seen live: a `Redirect` and a `RewriteRule … [R=301]` from Apache did nothing on the panel's OpenLiteSpeed vhost |
+| Apache → OpenLiteSpeed, **no** `.htaccess` rules of its own | `ok` (no confirmation) | "Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold … None of the site's .htaccess files has rules beyond WordPress's own." |
+| Apache → OpenLiteSpeed **with** `.htaccess` rules of its own (`htaccess` not empty) | `needs_confirmation` (Dipali, 2026-12-15) | "Apache → OpenLiteSpeed needs your confirmation: OpenLiteSpeed ignores some .htaccess rules (in tests, redirects, including RewriteRule … [R=301], did nothing there), so the site's own rules may not work after the move. Files with rules of their own: …" — seen live: a `Redirect` and a `RewriteRule … [R=301]` copied from Apache did nothing on the panel's OpenLiteSpeed vhost |
 | OpenLiteSpeed → Apache | `ok` | "OpenLiteSpeed → Apache: Apache reads every rule in .htaccess files, including any OpenLiteSpeed ignored. … These .htaccess files have rules OpenLiteSpeed ignored, which start to apply here: …" |
 | Apache/OpenLiteSpeed → Nginx | `needs_confirmation` | "… Nginx doesn't read .htaccess files, so the rules in them stop working on this server. Files with rules of their own: public_html/.htaccess (redirects, headers), …" (or "None of the site's .htaccess files has rules beyond WordPress's own.") |
 | Nginx → Apache/OpenLiteSpeed | `needs_confirmation` | "… the site's Nginx rules aren't copied; this server writes its own Apache configuration." plus, if any, "These .htaccess files have rules Nginx ignored, which start to apply here: …" |
 | a MERN or Docker server, either end | **422** `web_server: web_server_different` | "This server runs Nginx (MERN); the source runs Apache. Moving between different web servers isn't supported yet." |
 
-Any pair adds "The site's hand-edited web configuration (…) isn't copied; this server writes its own." when the source's vhost was edited on the Web Configuration page. Rule kinds are translated (`redirects`, `rewrites`, `access rules`, `password protection`, `headers`, `PHP settings`, `caching`, `error pages`, `directory options`, `file types`, `other rules`). Central shows the detail with a checkbox and sends `confirm_web_server_change: true` on create.
+Any pair adds "The site's hand-edited web configuration (…) isn't copied; this server writes its own." when the source's vhost was edited on the Web Configuration page.
+
+The `web_server` entry also has two **machine-readable** keys (2026-12-15), for Central to show a clear flag next to the confirmation checkbox: **`htaccess_rules_may_not_work`** (`true` when the site has `.htaccess` files with rules of their own and the move may break them: to Nginx from Apache/OpenLiteSpeed, and Apache → OpenLiteSpeed; else `false`) and **`htaccess_files`** (their paths, relative to the site folder; `[]` when the flag is `false`):
+```json
+{"check": "web_server", "status": "needs_confirmation", "detail": "Apache → OpenLiteSpeed needs your confirmation: …",
+ "htaccess_rules_may_not_work": true, "htaccess_files": ["public_html/.htaccess", "public_html/wp-content/plugins/akismet/.htaccess"]}
+``` Rule kinds are translated (`redirects`, `rewrites`, `access rules`, `password protection`, `headers`, `PHP settings`, `caching`, `error pages`, `directory options`, `file types`, `other rules`). Central shows the detail with a checkbox and sends `confirm_web_server_change: true` on create.
 
 **`php_settings` and `certificate` (2026-12-15) are never a problem**: they say what the move carries over. `php_settings` is `skipped` when the body has no `php_settings`; its detail lists the values, or says the source uses the defaults. `certificate` is `skipped` (with the reason in `detail`) when the body has no `ssl`, the source has no certificate, the site uses **another domain here** than on the source, or the certificate has expired; otherwise `ok`, with a Let's Encrypt next step when it is one.
 

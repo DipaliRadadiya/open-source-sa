@@ -31,6 +31,7 @@ return [
     'web_server_different' => 'यह सर्वर :target चलाता है; सोर्स :source चलाता है। अलग-अलग वेब सर्वरों के बीच ले जाना अभी समर्थित नहीं है।',
     'web_server_htaccess_both' => ':source → :target: Apache .htaccess फ़ाइलों का हर नियम पढ़ता है, उनमें वे भी जिन्हें :source अनदेखा करता था। यह सर्वर साइट के लिए अपना कॉन्फ़िगरेशन लिखता है।',
     'web_server_to_ols' => ':source → :target: OpenLiteSpeed .htaccess फ़ाइलों में लिखी बातों का सिर्फ़ एक हिस्सा लागू करता है (जैसे Apache से कॉपी किया गया रीडायरेक्ट शायद कुछ न करे), इसलिए साइट के कुछ नियम यहाँ काम करना बंद कर सकते हैं।',
+    'web_server_to_ols_confirm' => ':source → :target के लिए आपकी पुष्टि चाहिए: OpenLiteSpeed कुछ .htaccess नियमों को अनदेखा करता है (टेस्ट में रीडायरेक्ट, RewriteRule … [R=301] भी, वहाँ कुछ नहीं करते थे), इसलिए मूव के बाद साइट के अपने नियम शायद काम न करें।',
     'web_server_to_nginx' => ':source → :target के लिए आपकी पुष्टि चाहिए: Nginx .htaccess फ़ाइलें नहीं पढ़ता, इसलिए उनके नियम इस सर्वर पर काम करना बंद कर देते हैं।',
     'web_server_to_nginx_files' => 'अपने नियमों वाली फ़ाइलें: :files। मूव के बाद जो अब भी चाहिए, उसे साइट के Web Configuration पेज पर फिर से बनाएँ।',
     'web_server_to_nginx_none' => 'साइट की किसी .htaccess फ़ाइल में WordPress के अपने नियमों के अलावा कोई नियम नहीं है।',

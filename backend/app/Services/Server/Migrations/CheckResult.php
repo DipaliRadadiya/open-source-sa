@@ -19,6 +19,9 @@ final readonly class CheckResult
         public ?string $detail = null,
         public bool $skipped = false,
         public bool $needsConfirmation = false,
+        // Machine-readable facts of one check, added to its entry (`web_server`: whether
+        // `.htaccess` rules may stop working, and which files).
+        public array $extra = [],
     ) {}
 
     public function status(): string
@@ -32,10 +35,10 @@ final readonly class CheckResult
     }
 
     /**
-     * @return array{check: string, status: string, detail: string|null}
+     * @return array<string, mixed> `check`, `status`, `detail`, and the check's `extra` keys
      */
     public function toArray(): array
     {
-        return ['check' => $this->check, 'status' => $this->status(), 'detail' => $this->detail];
+        return ['check' => $this->check, 'status' => $this->status(), 'detail' => $this->detail, ...$this->extra];
     }
 }
