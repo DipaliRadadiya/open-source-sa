@@ -29,7 +29,9 @@ use Throwable;
  *  - dump: a consistent database dump (`--single-transaction --routines --triggers`, password in a
  *    0600 defaults file) plus a small facts file, both in `.panel/migration/`, readable by the
  *    site owner only (root-owned, group = owner, 0640), so the restricted key can fetch them.
- *  - revoke: the line, the dump and maintenance mode go; automatic at expiry too.
+ *  - dump also exports the site's PHP settings (facts file) and its certificate with key
+ *    (next to the dump, same protection; {@see MigrationCertificate}).
+ *  - revoke: the line, the dump, the certificate and maintenance mode go; automatic at expiry too.
  */
 class MigrationSource
 {
@@ -50,6 +52,8 @@ class MigrationSource
         private SshKeyManager $keys,
         private DatabaseManager $databases,
         private SecuritySettings $security,
+        private MigrationCertificate $certificates,
+        private MigrationPhpSettings $phpSettings,
     ) {}
 
     /**
@@ -213,6 +217,12 @@ class MigrationSource
                 // written after an earlier dump would be lost.
                 'frozen' => $frozen,
                 'database' => null,
+                // What the owner set on the PHP Settings screen, and where the site lives so the
+                // target can move paths in them.
+                'php_settings' => $this->phpSettings->export($application->loadMissing('phpSettings')),
+                'paths' => $this->phpSettings->paths($application),
+                // The certificate and its key go next to the dump, with its protection.
+                'ssl' => $this->certificates->export($migration, $application, $directory, $owner, $work),
             ];
 
             if ($database !== null) {
@@ -321,8 +331,10 @@ class MigrationSource
             }
 
             $directory = $application->panelPath().'/'.SiteMigration::SOURCE_DIRECTORY;
+            $certificate = MigrationCertificate::files($directory.'/'.$migration->uuid);
+            // The certificate's key goes with the dump: it must not outlive the access.
             $this->serverOps->run(
-                ['rm', '-f', $directory.'/'.$migration->uuid.'.sql', $directory.'/'.$migration->uuid.'.json'],
+                ['rm', '-f', $directory.'/'.$migration->uuid.'.sql', $directory.'/'.$migration->uuid.'.json', $certificate['certificate'], $certificate['private_key']],
                 ['feature' => 'site_migration', 'op' => 'dump_remove', 'migration' => $migration->uuid],
             );
 

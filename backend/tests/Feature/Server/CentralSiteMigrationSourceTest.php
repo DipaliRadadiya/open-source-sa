@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Application;
+use App\Models\ApplicationPhpSettings;
+use App\Models\Certificate;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\SiteMigration;
@@ -12,6 +14,7 @@ use App\Services\Server\Migrations\MigrationAuthorizedKeys;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\TestCertificates;
 
 /**
  * Site migration, SOURCE end (routes/api/server/central-migrations.php, `source/...`).
@@ -37,8 +40,16 @@ class SourceMoveFake
     /** @var list<array<int, string>> */
     public static array $commands = [];
 
+    /** @var array<string, string> root-only files `cat` can read (certificates) */
+    public static array $files = [];
+
+    /** @var array<string, string> what `install` put where: the content, or `from:<path>` for a root-to-root copy */
+    public static array $installed = [];
+
     public static function reset(): void
     {
+        self::$files = [];
+        self::$installed = [];
         self::$authorizedKeys = [];
         self::$shell = '/bin/bash';
         self::$rrsync = true;
@@ -83,6 +94,13 @@ beforeEach(function () {
             $bin === 'test' => Process::result(exitCode: SourceMoveFake::$rrsync ? 0 : 1),
             $bin === 'sshd' => Process::result(output: SourceMoveFake::$sshdConfig),
             $bin === 'id' => Process::result(output: SourceMoveFake::$groups),
+            $bin === 'cat' && array_key_exists($cmd[1], SourceMoveFake::$files) => Process::result(output: SourceMoveFake::$files[$cmd[1]]),
+            $bin === 'install' && ! in_array('-d', $cmd, true) => (function () use ($cmd) {
+                [$from, $to] = array_slice($cmd, -2);
+                SourceMoveFake::$installed[$to] = is_readable($from) ? (string) file_get_contents($from) : 'from:'.$from;
+
+                return Process::result();
+            })(),
             $bin === 'cat' && str_ends_with($cmd[1], 'authorized_keys') => array_key_exists($cmd[1], SourceMoveFake::$authorizedKeys)
                 ? Process::result(output: SourceMoveFake::$authorizedKeys[$cmd[1]])
                 : Process::result(errorOutput: "cat: {$cmd[1]}: No such file or directory", exitCode: 1),
@@ -426,3 +444,139 @@ it('removes only its own block from authorized_keys', function () {
 
     expect($keys->without($file, 'x'))->toBe("a\n".MigrationAuthorizedKeys::begin('y')."\nkey y\n".MigrationAuthorizedKeys::end('y')."\nb\n");
 });
+
+// ── PHP settings and certificate ────────────────────────────────────────────
+
+const SM_ID = '6f1c2a34-1111-4a2b-9c3d-123456789abc';
+const SM_FULLCHAIN = '/etc/letsencrypt/live/shop/fullchain.pem';
+const SM_PRIVKEY = '/etc/letsencrypt/live/shop/privkey.pem';
+
+/** A site with PHP settings the owner changed and a live Let's Encrypt certificate. */
+function smSiteWithExtras(int $days = 60): array
+{
+    $site = smSite();
+    ApplicationPhpSettings::create([
+        'application_id' => $site->id,
+        'memory_limit' => '512M', 'upload_max_filesize' => '64M', 'post_max_size' => '64M',
+        'max_execution_time' => 120, 'php_timezone' => 'Europe/Berlin',
+        'open_basedir_paths' => '/home/shopowner/shop:/tmp',
+        // Sized for this server's memory: never carried.
+        'pm_max_children' => 7,
+    ]);
+
+    $pair = TestCertificates::pair('shop.example.com', $days);
+    Certificate::create([
+        'application_id' => $site->id, 'type' => 'letsencrypt', 'status' => 'active',
+        'domains' => ['shop.example.com'], 'certificate_path' => SM_FULLCHAIN, 'private_key_path' => SM_PRIVKEY,
+        'chain_path' => '/etc/letsencrypt/live/shop/chain.pem', 'force_https' => true,
+        'expires_at' => now()->addDays($days),
+    ]);
+    SourceMoveFake::$files[SM_FULLCHAIN] = $pair['certificate'];
+
+    return [$site, $pair];
+}
+
+function smMetaWritten(): array
+{
+    return json_decode(SourceMoveFake::$installed['/home/shopowner/shop/.panel/migration/'.SM_ID.'.json'], true);
+}
+
+it('reports the PHP settings the owner set and what certificate would be copied, never a key', function () {
+    [$site, $pair] = smSiteWithExtras();
+
+    $response = smCall('GET', "source/sites/{$site->id}")
+        ->assertOk()
+        ->assertJsonPath('data.php_settings', [
+            'memory_limit' => '512M', 'upload_max_filesize' => '64M', 'post_max_size' => '64M',
+            'max_execution_time' => 120, 'php_timezone' => 'Europe/Berlin',
+            // Stored as the row says (the column defaults to off): that is what is in force.
+            'open_basedir_enabled' => false, 'open_basedir_paths' => '/home/shopowner/shop:/tmp',
+        ])
+        ->assertJsonPath('data.ssl.type', 'letsencrypt')
+        ->assertJsonPath('data.ssl.domain', 'shop.example.com')
+        ->assertJsonPath('data.ssl.names', ['shop.example.com'])
+        ->assertJsonPath('data.ssl.expired', false)
+        ->assertJsonPath('data.ssl.force_https', true);
+
+    expect(json_encode($response->json()))->not->toContain('PRIVATE KEY')->not->toContain('privkey');
+});
+
+it('reports no certificate and no settings for a site that has neither', function () {
+    $site = smSite();
+
+    smCall('GET', "source/sites/{$site->id}")->assertOk()->assertJsonPath('data.php_settings', [])->assertJsonPath('data.ssl', null);
+});
+
+it('exports the certificate next to the dump with its protection, copying the key root to root', function () {
+    [$site, $pair] = smSiteWithExtras();
+    smDatabase($site, 'mariadb');
+    smAuthorize($site)->assertCreated();
+
+    smCall('POST', 'source/'.SM_ID.'/dump')->assertStatus(202);
+
+    $directory = '/home/shopowner/shop/.panel/migration/';
+    $install = fn (string $to) => collect(SourceMoveFake::ran('install'))->first(fn ($cmd) => end($cmd) === $to);
+
+    // Same protection as the dump: root-owned, readable by the site owner's group only.
+    expect($install($directory.SM_ID.'.crt'))->toContain('-o', 'root', '-g', 'shopowner', '-m', '0640')
+        ->and($install($directory.SM_ID.'.key'))->toContain('-o', 'root', '-g', 'shopowner', '-m', '0640', SM_PRIVKEY)
+        ->and(SourceMoveFake::$installed[$directory.SM_ID.'.crt'])->toBe($pair['certificate'])
+        ->and(SourceMoveFake::$installed[$directory.SM_ID.'.key'])->toBe('from:'.SM_PRIVKEY);
+
+    // The key is never read by the panel here.
+    expect(collect(SourceMoveFake::ran('cat'))->flatten()->all())->not->toContain(SM_PRIVKEY);
+
+    $meta = smMetaWritten();
+    expect($meta['ssl'])->toMatchArray([
+        'status' => 'exported', 'type' => 'letsencrypt', 'names' => ['shop.example.com'], 'force_https' => true,
+        'sha256' => hash('sha256', $pair['certificate']),
+        'serial' => strtoupper(openssl_x509_parse($pair['certificate'])['serialNumberHex']),
+    ])
+        ->and($meta['php_settings'])->toMatchArray(['memory_limit' => '512M', 'max_execution_time' => 120])
+        ->and($meta['php_settings'])->not->toHaveKey('pm_max_children')
+        ->and($meta['paths'])->toBe(['root' => '/home/shopowner/shop', 'home' => '/home/shopowner'])
+        ->and(json_encode($meta))->not->toContain('PRIVATE KEY');
+
+    // The working copy of the certificate does not outlive the dump.
+    expect(is_dir(storage_path('app/site-migrations/'.SM_ID)))->toBeFalse();
+});
+
+it('does not export an expired certificate, and says so in the facts', function () {
+    // OpenSSL will not sign an already-expired certificate: make a one-day one and wait.
+    [$site] = smSiteWithExtras(days: 1);
+    $this->travel(2)->days();
+    smAuthorize($site)->assertCreated();
+
+    smCall('POST', 'source/'.SM_ID.'/dump')->assertStatus(202);
+
+    expect(smMetaWritten()['ssl']['status'])->toBe('expired')
+        ->and(array_keys(SourceMoveFake::$installed))->not->toContain('/home/shopowner/shop/.panel/migration/'.SM_ID.'.key');
+});
+
+it('says the certificate is unreadable when its files cannot be read', function () {
+    [$site] = smSiteWithExtras();
+    SourceMoveFake::$files = [];
+    smAuthorize($site)->assertCreated();
+
+    smCall('POST', 'source/'.SM_ID.'/dump')->assertStatus(202);
+
+    expect(smMetaWritten()['ssl']['status'])->toBe('unreadable')
+        ->and(array_keys(SourceMoveFake::$installed))->not->toContain('/home/shopowner/shop/.panel/migration/'.SM_ID.'.key');
+});
+
+it('removes the certificate and its key with the dump on revoke and at expiry', function (string $how) {
+    [$site] = smSiteWithExtras();
+    smAuthorize($site, ['expires_in_minutes' => 30])->assertCreated();
+    smCall('POST', 'source/'.SM_ID.'/dump')->assertStatus(202);
+    SourceMoveFake::$commands = [];
+
+    if ($how === 'revoke') {
+        smCall('DELETE', 'source/'.SM_ID)->assertOk();
+    } else {
+        $this->travel(31)->minutes();
+        $this->artisan('migrations:expire-access')->assertSuccessful();
+    }
+
+    $removed = collect(SourceMoveFake::ran('rm'))->flatten()->all();
+    expect($removed)->toContain('/home/shopowner/shop/.panel/migration/'.SM_ID.'.key', '/home/shopowner/shop/.panel/migration/'.SM_ID.'.crt');
+})->with(['revoke', 'expiry']);

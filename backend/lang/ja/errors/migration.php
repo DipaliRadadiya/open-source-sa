@@ -48,6 +48,18 @@ return [
     'reason_disk_unmeasured' => ':path を測定できませんでした',
     'db_flavour_detail' => ':source → :target（インポート時にダンプが調整されます）',
 
+    // What the move carries over (preflight `checks` details).
+    'what_php_settings' => 'PHP設定',
+    'what_certificate' => 'SSL証明書',
+    'php_settings_defaults' => '移行元サイトはデフォルトのPHP設定を使用しています。このサーバーのデフォルトが適用されます。',
+    'php_settings_detail' => 'サイト作成後にコピーされます：:settings。このサーバーで許可されていない値は警告付きでスキップされます。',
+    'php_settings_unexpected' => '予期しないエラー（サーバーログを確認してください）',
+    'certificate_none' => '移行元サイトにはSSL証明書がありません。',
+    'certificate_domain_changed' => 'コピーされません：このサーバーではサイトが別のドメインを使用しています（:source ではなく :domain）。DNSがこのサーバーを指したら新しい証明書を発行してください。',
+    'certificate_expired' => 'コピーされません：移行元の証明書は :expires に期限切れになりました。DNSがこのサーバーを指したら新しい証明書を発行してください。',
+    'certificate_detail' => ':names の :type 証明書（:expires まで有効）は最終移行時にコピーされます。',
+    'certificate_letsencrypt_detail' => ':names の :type 証明書（:expires まで有効）は最終移行時にコピーされます。DNSがこのサーバーを指したら、ここで新しいLet\'s Encrypt証明書を発行してください。',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => ':type のサイトはまだ移行できません。移行できるのは WordPress と PHP のサイトだけです。',
@@ -102,5 +114,16 @@ return [
     'warning' => [
         'credentials_rewritten' => 'データベース設定を更新しました：:files。',
         'credentials_not_found' => '古いデータベースパスワードを含む設定ファイルが見つかりませんでした。サイトのデータベース設定を手動で更新してください：データベース :database、ユーザー :user（パスワードはデータベースで確認できます）。',
+        'php_settings_copied' => 'PHP設定をコピーしました：:settings。',
+        'php_setting_skipped' => 'PHP設定 :setting（:value）はコピーされませんでした：:reason',
+        'php_settings_not_applied' => 'PHP設定（:settings）をこのサーバーに適用できませんでした：:reason。サイトはこのサーバーのデフォルトで動作しています。PHP設定で設定してください。',
+        'ssl_copied' => 'SSL証明書をコピーしました（:type、:names、:expires まで有効）。',
+        'ssl_letsencrypt_next' => 'これは移行元のLet\'s Encrypt証明書で、:expires まで有効です。このサーバーでは更新されません。DNSがこのサーバーを指したら、サイトのSSL画面で新しいLet\'s Encrypt証明書を発行してください。',
+        'ssl_domain_changed' => 'SSL証明書はコピーされませんでした：このサーバーではサイトが別のドメインを使用しています（:source ではなく :domain）。DNSがこのサーバーを指したら新しい証明書を発行してください。',
+        'ssl_expired' => 'SSL証明書はコピーされませんでした：移行元の証明書は :expires に期限切れになりました。DNSがこのサーバーを指したら新しい証明書を発行してください。',
+        'ssl_unreadable' => 'SSL証明書はコピーされませんでした：移行元サーバーの証明書ファイルを読み取れませんでした。DNSがこのサーバーを指したら新しい証明書を発行してください。',
+        'ssl_refused' => 'SSL証明書はコピーされませんでした：:reason',
+        'ssl_import_failed' => 'SSL証明書はコピーされませんでした：このサーバーにインストールできませんでした（参照 :reference）。サイトのSSL画面で新しい証明書を発行してください。',
+        'ssl_force_https_failed' => '証明書はコピーされましたが、HTTPSの強制を有効にできませんでした。サイトのSSL画面で有効にしてください。',
     ],
 ];

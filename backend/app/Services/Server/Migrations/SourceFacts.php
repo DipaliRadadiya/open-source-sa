@@ -24,6 +24,8 @@ class SourceFacts
     public function __construct(
         private WebServerManager $webServers,
         private EngineVersionSupport $versions,
+        private MigrationPhpSettings $phpSettings,
+        private MigrationCertificate $certificates,
     ) {}
 
     /**
@@ -31,7 +33,7 @@ class SourceFacts
      */
     public function of(Application $application): array
     {
-        $application->loadMissing(['systemUser', 'domains']);
+        $application->loadMissing(['systemUser', 'domains', 'phpSettings', 'certificate']);
 
         $databases = Database::query()->where('application_id', $application->id)->with('users')->get();
         $database = $databases->first();
@@ -84,6 +86,11 @@ class SourceFacts
                 'files' => (int) ($application->directory_size_bytes ?? 0),
                 'database' => (int) ($database?->size_bytes ?? 0),
             ],
+            // Copied to the target after it is created (refused values are skipped there with a
+            // warning). Central can pass both straight on to the preflight, which lists them.
+            'php_settings' => $this->phpSettings->export($application),
+            // Copied at cutover when the site keeps this domain. No key, ever.
+            'ssl' => $this->certificates->summary($application),
             'blockers' => $blockers,
         ];
     }

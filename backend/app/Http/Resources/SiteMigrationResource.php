@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Exceptions\Server\MigrationFailed;
 use App\Models\SiteMigration;
+use App\Support\LocalizedText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -42,7 +43,12 @@ class SiteMigrationResource extends JsonResource
             ],
             'warnings' => collect((array) $this->warnings)->map(fn (array $warning) => [
                 'code' => $warning['code'],
-                'message' => __("errors/migration.warning.{$warning['code']}", (array) ($warning['params'] ?? [])),
+                // A param can be a text captured in every locale (another screen's validation
+                // message, LocalizedText): the reader's language is picked here.
+                'message' => __("errors/migration.warning.{$warning['code']}", array_map(
+                    fn ($param) => LocalizedText::pick($param),
+                    (array) ($warning['params'] ?? []),
+                )),
             ])->values()->all(),
             'connected_at' => $this->connected_at?->toIso8601String(),
             'synced_at' => $this->synced_at?->toIso8601String(),

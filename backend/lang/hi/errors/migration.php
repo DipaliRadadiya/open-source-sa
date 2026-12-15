@@ -48,6 +48,18 @@ return [
     'reason_disk_unmeasured' => ':path को मापा नहीं जा सका',
     'db_flavour_detail' => ':source → :target (इम्पोर्ट के समय डंप को अनुकूलित किया जाता है)',
 
+    // What the move carries over (preflight `checks` details).
+    'what_php_settings' => 'PHP सेटिंग्स',
+    'what_certificate' => 'SSL सर्टिफ़िकेट',
+    'php_settings_defaults' => 'सोर्स साइट डिफ़ॉल्ट PHP सेटिंग्स इस्तेमाल करती है; इस सर्वर की डिफ़ॉल्ट सेटिंग्स लागू होंगी।',
+    'php_settings_detail' => 'साइट बनने के बाद कॉपी होंगी: :settings। जिस वैल्यू की यह सर्वर अनुमति नहीं देता, उसे चेतावनी के साथ छोड़ दिया जाएगा।',
+    'php_settings_unexpected' => 'एक अनपेक्षित त्रुटि (सर्वर लॉग देखें)',
+    'certificate_none' => 'सोर्स साइट पर कोई SSL सर्टिफ़िकेट नहीं है।',
+    'certificate_domain_changed' => 'कॉपी नहीं होगा: इस सर्वर पर साइट दूसरा डोमेन इस्तेमाल करती है (:source की जगह :domain)। DNS यहाँ पॉइंट होने के बाद नया सर्टिफ़िकेट जारी करें।',
+    'certificate_expired' => 'कॉपी नहीं होगा: सोर्स का सर्टिफ़िकेट :expires को एक्सपायर हो गया। DNS यहाँ पॉइंट होने के बाद नया सर्टिफ़िकेट जारी करें।',
+    'certificate_detail' => ':names के लिए :type सर्टिफ़िकेट (:expires तक मान्य) अंतिम मूव में कॉपी होगा।',
+    'certificate_letsencrypt_detail' => ':names के लिए :type सर्टिफ़िकेट (:expires तक मान्य) अंतिम मूव में कॉपी होगा। DNS इस सर्वर पर पॉइंट होने के बाद यहाँ नया Let\'s Encrypt सर्टिफ़िकेट जारी करें।',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => ':type साइटें अभी ले जाई नहीं जा सकतीं। केवल WordPress और PHP साइटें ही ले जाई जा सकती हैं।',
@@ -102,5 +114,16 @@ return [
     'warning' => [
         'credentials_rewritten' => 'इनमें डेटाबेस सेटिंग्स अपडेट की गईं: :files।',
         'credentials_not_found' => 'पुराने डेटाबेस पासवर्ड वाली कोई कॉन्फ़िगरेशन फ़ाइल नहीं मिली। साइट की डेटाबेस सेटिंग्स हाथ से अपडेट करें: डेटाबेस :database, यूज़र :user (पासवर्ड डेटाबेस में)।',
+        'php_settings_copied' => 'PHP सेटिंग्स कॉपी हुईं: :settings।',
+        'php_setting_skipped' => 'PHP सेटिंग :setting (:value) कॉपी नहीं हुई: :reason',
+        'php_settings_not_applied' => 'PHP सेटिंग्स (:settings) इस सर्वर पर लागू नहीं हो सकीं: :reason। साइट इस सर्वर की डिफ़ॉल्ट सेटिंग्स पर चल रही है; इन्हें PHP Settings में सेट करें।',
+        'ssl_copied' => 'SSL सर्टिफ़िकेट कॉपी हुआ (:type, :names, :expires तक मान्य)।',
+        'ssl_letsencrypt_next' => 'यह सोर्स का Let\'s Encrypt सर्टिफ़िकेट है, :expires तक मान्य। यह इस सर्वर पर रिन्यू नहीं होगा: DNS यहाँ पॉइंट होने के बाद साइट की SSL स्क्रीन पर नया Let\'s Encrypt सर्टिफ़िकेट जारी करें।',
+        'ssl_domain_changed' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: इस सर्वर पर साइट दूसरा डोमेन इस्तेमाल करती है (:source की जगह :domain)। DNS यहाँ पॉइंट होने के बाद नया जारी करें।',
+        'ssl_expired' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: सोर्स का सर्टिफ़िकेट :expires को एक्सपायर हो गया। DNS यहाँ पॉइंट होने के बाद नया जारी करें।',
+        'ssl_unreadable' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: सोर्स सर्वर पर सर्टिफ़िकेट की फ़ाइलें पढ़ी नहीं जा सकीं। DNS यहाँ पॉइंट होने के बाद नया जारी करें।',
+        'ssl_refused' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: :reason',
+        'ssl_import_failed' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: इसे इस सर्वर पर इंस्टॉल नहीं किया जा सका (रेफ़रेंस :reference)। साइट की SSL स्क्रीन पर नया जारी करें।',
+        'ssl_force_https_failed' => 'सर्टिफ़िकेट कॉपी हो गया, लेकिन Force HTTPS चालू नहीं हो सका। इसे साइट की SSL स्क्रीन पर चालू करें।',
     ],
 ];

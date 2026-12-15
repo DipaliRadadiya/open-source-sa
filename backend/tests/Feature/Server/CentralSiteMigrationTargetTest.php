@@ -1,7 +1,11 @@
 <?php
 
+use App\Actions\Server\Application\SetForceHttps;
+use App\Actions\Server\Application\UploadCertificate;
+use App\Exceptions\Server\Application\ProvisioningFailedException;
 use App\Jobs\RunSiteMigration;
 use App\Models\Application;
+use App\Models\Certificate;
 use App\Models\Database;
 use App\Models\ServerCapability;
 use App\Models\SiteMigration;
@@ -10,14 +14,22 @@ use App\Models\User;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 use App\Services\Server\CentralTokenManager;
+use App\Services\Server\Certificates\CertificateFiles;
 use App\Services\Server\Migrations\ConfigFixups;
 use App\Services\Server\Migrations\DumpRewriter;
+use App\Services\Server\Migrations\MigrationCertificate;
 use App\Services\Server\Migrations\MigrationTarget;
 use App\Services\Server\Migrations\TransferChannel;
+use App\Services\Server\Php\MemoryBudget;
 use App\Services\Server\Php\PhpVersionManager;
+use App\Services\Server\Php\PoolIsolator;
+use App\Services\Server\Php\PoolManager;
 use App\Services\Server\ServerOpsResult;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
+use Tests\Support\TestCertificates;
 
 /**
  * Site migration, TARGET end (routes/api/server/central-migrations.php).
@@ -65,8 +77,12 @@ class TargetMoveFake
 
     public static bool $wpCli = true;
 
+    /** @var array{certificate: string, private_key: string}|null what the source exported; null = not there */
+    public static ?array $pair = null;
+
     public static function reset(): void
     {
+        self::$pair = null;
         self::$installed = ['mariadb'];
         self::$version = '10.11.6-MariaDB-0ubuntu0.24.04.1';
         self::$meta = null;
@@ -182,6 +198,16 @@ function smTargetAnswer($process)
             }
 
             file_put_contents($last, json_encode(TargetMoveFake::$meta));
+
+            return Process::result();
+        }
+
+        if (str_ends_with($remote, '.crt') || str_ends_with($remote, '.key')) {
+            if (TargetMoveFake::$pair === null) {
+                return Process::result(errorOutput: 'rsync: [sender] link_stat "/.panel/migration/x.crt" failed: No such file or directory (2)', exitCode: 23);
+            }
+
+            file_put_contents($last, TargetMoveFake::$pair[str_ends_with($remote, '.crt') ? 'certificate' : 'private_key']);
 
             return Process::result();
         }
@@ -725,3 +751,332 @@ it('names transfer failures by what the user can do about them', function () {
         ->and($channel->failure($result('rsync error: received SIGINT, SIGTERM, or SIGHUP (code 20)', 20))->failure)->toBe('transfer_stopped')
         ->and($channel->failure($result('something odd', 12))->failure)->toBe('transfer_failed');
 });
+
+// ── PHP settings ────────────────────────────────────────────────────────────
+
+/**
+ * The pool side of saving PHP settings has its own tests; here only what it is asked to write.
+ * `$pool` answers apply() in turn (the last one repeats). Called after the site is created: the
+ * partial mocks skip their constructors, which the create step's checks need.
+ */
+function smPools(array ...$pool): object
+{
+    $pool = $pool ?: [['ok' => true, 'reason' => null, 'reference' => null]];
+    $state = (object) ['applied' => [], 'republished' => 0];
+
+    test()->partialMock(PoolManager::class, function ($mock) use ($pool, $state) {
+        $mock->shouldReceive('supported')->andReturn(true);
+        $mock->shouldReceive('apply')->andReturnUsing(function ($application, $settings) use ($pool, $state) {
+            $state->applied[] = $settings->only(['memory_limit', 'upload_max_filesize', 'max_input_vars', 'php_timezone', 'auto_prepend_file', 'additional_directives']);
+
+            return $pool[min(count($state->applied), count($pool)) - 1];
+        });
+    });
+    test()->partialMock(PoolIsolator::class, function ($mock) use ($state) {
+        $mock->shouldReceive('supported')->andReturn(true);
+        $mock->shouldReceive('republish')->andReturnUsing(function () use ($state) {
+            $state->republished++;
+        });
+    });
+    test()->partialMock(MemoryBudget::class, fn ($mock) => $mock->shouldReceive('totalMemoryBytes')->andReturn(2 * 1024 ** 3));
+
+    return $state;
+}
+
+/** A connected migration whose site has its own pool, as provisioning leaves it. */
+function smIsolated(array $body = []): SiteMigration
+{
+    $migration = smConnected($body);
+    $migration->application->forceFill(['isolated_at' => now()])->save();
+
+    return $migration;
+}
+
+function smWarnings(SiteMigration $migration, string $locale = 'en'): array
+{
+    return collect(test()->withHeader('Accept-Language', $locale)->json('GET', '/api/central/migrations/'.$migration->uuid, [], ['Authorization' => 'Bearer '.test()->token])->json('data.warnings'))
+        ->mapWithKeys(fn ($w, $i) => [$w['code'].'#'.$i => $w['message']])->all();
+}
+
+it('applies the source\'s PHP settings through the PHP Settings rules, moving paths to this site', function () {
+    $migration = smIsolated();
+    $pools = smPools();
+    TargetMoveFake::$meta = smMeta($migration, [
+        'php_settings' => [
+            'memory_limit' => '512M', 'upload_max_filesize' => '64M', 'post_max_size' => '64M',
+            'max_execution_time' => 120, 'php_timezone' => 'Europe/Berlin',
+            'auto_prepend_file' => '/home/shopowner/shop/public_html/prepend.php',
+            // Not carried, even if a source sent it.
+            'pm_max_children' => 99,
+        ],
+        'paths' => ['root' => '/home/shopowner/shop', 'home' => '/home/shopowner'],
+    ]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $settings = $migration->application->fresh()->phpSettings;
+    expect($migration->fresh()->status)->toBe('synced')
+        ->and($settings->only(['memory_limit', 'upload_max_filesize', 'post_max_size', 'max_execution_time', 'php_timezone']))
+        ->toBe(['memory_limit' => '512M', 'upload_max_filesize' => '64M', 'post_max_size' => '64M', 'max_execution_time' => 120, 'php_timezone' => 'Europe/Berlin'])
+        // The source's site folder became this one's.
+        ->and($settings->auto_prepend_file)->toBe($migration->application->rootPath().'/public_html/prepend.php')
+        ->and($settings->pm_max_children)->not->toBe(99)
+        // Written by the pool, and the vhost re-rendered (post_max_size is also a vhost limit).
+        ->and($pools->applied)->toHaveCount(1)
+        ->and($pools->republished)->toBe(1);
+
+    expect(smWarnings($migration))->toContain('PHP settings copied: memory_limit 512M, upload_max_filesize 64M, post_max_size 64M, max_execution_time 120, php_timezone Europe/Berlin, auto_prepend_file '.$migration->application->rootPath().'/public_html/prepend.php.');
+});
+
+it('skips a value this server refuses with the reason in the reader\'s language, and copies the rest', function () {
+    $migration = smIsolated();
+    smPools();
+    TargetMoveFake::$meta = smMeta($migration, ['php_settings' => [
+        // Above this server's 2 GB of RAM, and below the minimum of 100.
+        'memory_limit' => '4G', 'max_input_vars' => 50, 'max_execution_time' => 120,
+    ]]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $settings = $migration->application->fresh()->phpSettings;
+    expect($migration->fresh()->status)->toBe('synced')
+        ->and($settings->max_execution_time)->toBe(120)
+        ->and($settings->memory_limit)->toBeNull()
+        ->and($settings->max_input_vars)->toBeNull();
+
+    $english = implode("\n", smWarnings($migration));
+    expect($english)->toContain('PHP setting memory_limit (4G) wasn\'t copied: ')
+        ->toContain('PHP setting max_input_vars (50) wasn\'t copied: ')
+        ->toContain('PHP settings copied: max_execution_time 120.');
+
+    // The reason is the PHP Settings screen's own message, in the language of whoever reads it.
+    $german = implode("\n", smWarnings($migration, 'de'));
+    expect($german)->toContain('PHP-Einstellung memory_limit (4G) wurde nicht übernommen: ')
+        ->and($german)->not->toBe($english);
+    app()->setLocale('de');
+    expect($german)->toContain(__('php_settings.errors.memory_over_ram', ['ram' => '2 GB']));
+    app()->setLocale('en');
+    expect($english)->toContain(__('php_settings.errors.memory_over_ram', ['ram' => '2 GB']));
+});
+
+it('goes on with this server\'s defaults when the pool test refuses the settings', function () {
+    $migration = smIsolated();
+    smPools(['ok' => false, 'reason' => 'config_test_failed', 'reference' => 'ref-1']);
+    TargetMoveFake::$meta = smMeta($migration, ['php_settings' => ['memory_limit' => '512M']]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    expect($migration->fresh()->status)->toBe('synced')
+        ->and($migration->application->fresh()->phpSettings?->memory_limit)->toBeNull();
+    expect(implode("\n", smWarnings($migration)))->toContain('The PHP settings (memory_limit 512M) couldn\'t be applied on this server: '.__('php_settings.errors.config_test_failed'));
+});
+
+it('drops the free-text directives when the pool test refuses them, and keeps the rest', function () {
+    $migration = smIsolated();
+    $pools = smPools(['ok' => false, 'reason' => 'config_test_failed', 'reference' => 'ref-1'], ['ok' => true, 'reason' => null, 'reference' => null]);
+    TargetMoveFake::$meta = smMeta($migration, ['php_settings' => ['memory_limit' => '512M', 'additional_directives' => 'php_value[short_open_tag] = On']]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $settings = $migration->application->fresh()->phpSettings;
+    expect($settings->memory_limit)->toBe('512M')
+        ->and($settings->additional_directives)->toBeNull()
+        ->and($pools->applied)->toHaveCount(2);
+    expect(implode("\n", smWarnings($migration)))->toContain('PHP setting additional_directives (php_value[short_open_tag] = On) wasn\'t copied: '.__('php_settings.errors.config_test_failed'))
+        ->toContain('PHP settings copied: memory_limit 512M.');
+});
+
+it('writes the settings into the vhost-carried ini on a stack without pools', function () {
+    $migration = smConnected();
+    $state = (object) ['republished' => 0];
+    $this->partialMock(PoolManager::class, fn ($mock) => $mock->shouldReceive('supported')->andReturn(false)->shouldReceive('apply')->never());
+    $this->partialMock(PoolIsolator::class, fn ($mock) => $mock->shouldReceive('supported')->andReturn(false)->shouldReceive('republish')->andReturnUsing(function () use ($state) {
+        $state->republished++;
+    }));
+    TargetMoveFake::$meta = smMeta($migration, ['php_settings' => ['max_execution_time' => 120]]);
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    expect($migration->application->fresh()->phpSettings->max_execution_time)->toBe(120)
+        ->and($state->republished)->toBe(1);
+});
+
+// ── Certificate ─────────────────────────────────────────────────────────────
+
+/**
+ * The upload itself (files, vhost, URL) has its own tests; here what it is given. Returns the
+ * calls seen.
+ */
+function smUploads(): object
+{
+    $seen = (object) ['uploads' => [], 'forced' => 0];
+
+    test()->mock(UploadCertificate::class, function ($mock) use ($seen) {
+        $mock->shouldReceive('execute')->andReturnUsing(function (Application $application, array $data) use ($seen) {
+            $seen->uploads[] = $data;
+
+            return Certificate::create([
+                'application_id' => $application->id, 'type' => 'custom', 'status' => 'active',
+                'domains' => app(CertificateFiles::class)->subjectNames($data['certificate']),
+                'certificate_path' => '/etc/ssl/certs/x.crt', 'private_key_path' => '/etc/ssl/private/x.key',
+                'expires_at' => now()->addDays(60),
+            ]);
+        });
+    });
+    test()->mock(SetForceHttps::class, function ($mock) use ($seen) {
+        $mock->shouldReceive('execute')->andReturnUsing(function ($certificate) use ($seen) {
+            $seen->forced++;
+
+            return $certificate;
+        });
+    });
+
+    return $seen;
+}
+
+/** The source's `ssl` facts for an exported pair. */
+function smSsl(array $pair, array $overrides = []): array
+{
+    return array_merge([
+        'status' => 'exported', 'type' => 'letsencrypt', 'names' => ['shop.example.com'],
+        'expires_at' => now()->addDays(60)->toIso8601String(), 'force_https' => true,
+        'sha256' => hash('sha256', $pair['certificate']),
+    ], $overrides);
+}
+
+/** Synced, then the final move with the given certificate facts. The site keeps its domain unless told otherwise. */
+function smCutoverWithCertificate(array $ssl, array $body = ['domain' => 'shop.example.com', 'aliases' => []]): SiteMigration
+{
+    $migration = smConnected($body);
+    TargetMoveFake::$meta = smMeta($migration);
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = smMeta($migration, ['frozen' => true, 'ssl' => $ssl]);
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    return $migration->fresh();
+}
+
+it('installs the source\'s certificate at cutover through the upload, when the site keeps its domain', function () {
+    $seen = smUploads();
+    $logged = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$logged) {
+        $logged[] = $event->message.' '.json_encode($event->context);
+    });
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+
+    $migration = smCutoverWithCertificate(smSsl(TargetMoveFake::$pair));
+
+    expect($migration->status)->toBe('completed')
+        ->and($seen->uploads)->toHaveCount(1)
+        ->and($seen->uploads[0]['certificate'])->toBe(TargetMoveFake::$pair['certificate'])
+        ->and($seen->uploads[0]['private_key'])->toBe(TargetMoveFake::$pair['private_key'])
+        ->and($seen->uploads[0]['type'])->toBe('custom')
+        // Force HTTPS as it was on the source.
+        ->and($seen->forced)->toBe(1);
+
+    // Fetched from the folder Central named at connect, next to the facts file.
+    $remotes = collect(TargetMoveFake::ran('rsync'))->map(fn ($cmd) => $cmd[count($cmd) - 2])->filter(fn ($r) => str_contains($r, $migration->uuid));
+    expect($remotes->all())->toContain('shopowner@198.51.100.20:.panel/migration/'.$migration->uuid.'.crt', 'shopowner@198.51.100.20:.panel/migration/'.$migration->uuid.'.key');
+
+    $warnings = implode("\n", smWarnings($migration));
+    $expires = now()->addDays(60)->utc()->toDateString();
+    expect($warnings)->toContain("SSL certificate copied (Let's Encrypt, shop.example.com, valid until {$expires}).")
+        ->toContain("This is the source's Let's Encrypt certificate, valid until {$expires}. It doesn't renew on this server");
+
+    // The key is never in an answer or a log line.
+    $keyLine = explode("\n", TargetMoveFake::$pair['private_key'])[1];
+    expect(json_encode(smTarget('GET', "/{$migration->uuid}")->json()))->not->toContain('PRIVATE KEY')->not->toContain($keyLine)
+        ->and(implode("\n", $logged))->not->toContain('PRIVATE KEY')->not->toContain($keyLine)
+        ->and(implode("\n", $logged))->toContain('certificate imported');
+});
+
+it('imports a custom certificate without the Let\'s Encrypt next step', function () {
+    $seen = smUploads();
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+
+    $migration = smCutoverWithCertificate(smSsl(TargetMoveFake::$pair, ['type' => 'custom', 'force_https' => false]));
+
+    $warnings = implode("\n", smWarnings($migration));
+    expect($seen->uploads)->toHaveCount(1)->and($seen->forced)->toBe(0)
+        ->and($warnings)->toContain('SSL certificate copied (Uploaded')
+        ->not->toContain('Let\'s Encrypt certificate, valid until');
+});
+
+it('does not copy the certificate when the site uses another domain here', function () {
+    $seen = smUploads();
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+
+    $migration = smCutoverWithCertificate(smSsl(TargetMoveFake::$pair), body: []);
+
+    expect($migration->status)->toBe('completed')
+        ->and($seen->uploads)->toBe([])
+        ->and(collect(TargetMoveFake::ran('rsync'))->contains(fn ($cmd) => str_ends_with((string) $cmd[count($cmd) - 2], '.key')))->toBeFalse();
+    expect(implode("\n", smWarnings($migration)))->toContain('SSL certificate not copied: the site uses a different domain on this server (shop.test.example.com instead of shop.example.com). Issue a new one after DNS points here.');
+});
+
+it('does not copy an expired or unreadable certificate, and finishes the move', function (string $status, string $message) {
+    $seen = smUploads();
+
+    $migration = smCutoverWithCertificate(['status' => $status, 'type' => 'letsencrypt', 'names' => ['shop.example.com'], 'expires_at' => '2026-11-01T00:00:00+00:00']);
+
+    expect($migration->status)->toBe('completed')->and($seen->uploads)->toBe([]);
+    expect(implode("\n", smWarnings($migration)))->toContain($message);
+})->with([
+    ['expired', 'SSL certificate not copied: the source\'s certificate expired on 2026-11-01.'],
+    ['unreadable', 'SSL certificate not copied: the source server\'s certificate files couldn\'t be read.'],
+]);
+
+it('refuses a certificate the SSL screen would refuse, with its reason', function (string $case, string $message) {
+    $seen = smUploads();
+    $pair = TestCertificates::pair($case === 'not_covered' ? 'other.example.org' : 'shop.example.com');
+
+    if ($case === 'key_mismatch') {
+        $pair['private_key'] = TestCertificates::pair('shop.example.com')['private_key'];
+    }
+
+    TargetMoveFake::$pair = $pair;
+    $migration = smCutoverWithCertificate(smSsl($pair));
+
+    expect($migration->status)->toBe('completed')->and($seen->uploads)->toBe([]);
+    expect(implode("\n", smWarnings($migration)))->toContain('SSL certificate not copied: '.$message);
+})->with([
+    ['key_mismatch', 'The private key does not match the certificate.'],
+    ['not_covered', 'This certificate does not cover any domain on this application'],
+]);
+
+it('refuses a certificate file that is not the one the source described', function () {
+    $seen = smUploads();
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+
+    $migration = smCutoverWithCertificate(smSsl(TargetMoveFake::$pair, ['sha256' => str_repeat('0', 64)]));
+
+    expect($seen->uploads)->toBe([]);
+    expect(implode("\n", smWarnings($migration)))->toContain('SSL certificate not copied: the source server\'s certificate files couldn\'t be read.');
+});
+
+it('finishes the move with a warning when the certificate cannot be installed', function () {
+    $this->mock(UploadCertificate::class, fn ($mock) => $mock->shouldReceive('execute')->andThrow(new ProvisioningFailedException('write_certificate', 'ref-42')));
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+
+    $migration = smCutoverWithCertificate(smSsl(TargetMoveFake::$pair));
+
+    expect($migration->status)->toBe('completed');
+    expect(implode("\n", smWarnings($migration)))->toContain('SSL certificate not copied: it couldn\'t be installed on this server (reference ref-42).');
+});
+
+it('deletes the fetched certificate and key right after the import, whatever happens', function (bool $uploadFails) {
+    $uploadFails
+        ? $this->mock(UploadCertificate::class, fn ($mock) => $mock->shouldReceive('execute')->andThrow(new RuntimeException('boom')))
+        : smUploads();
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+    $migration = smConnected(['domain' => 'shop.example.com', 'aliases' => []]);
+    $directory = storage_path("app/site-migrations/{$migration->uuid}");
+
+    app(MigrationCertificate::class)->import($migration, $migration->application, ['ssl' => smSsl(TargetMoveFake::$pair)], app(TransferChannel::class));
+
+    // The migration's own folder is still there (the key to the source lives in it) ...
+    expect(is_dir($directory))->toBeTrue()
+        // ... but not the certificate's private key or the certificate.
+        ->and(file_exists("{$directory}/private_key.pem"))->toBeFalse()
+        ->and(file_exists("{$directory}/certificate.pem"))->toBeFalse();
+})->with(['installed' => false, 'upload fails' => true]);

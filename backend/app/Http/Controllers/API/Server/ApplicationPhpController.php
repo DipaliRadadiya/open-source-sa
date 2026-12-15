@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\API\Server;
 
+use App\Actions\Server\Application\SavePhpSettings;
+use App\Exceptions\Server\PhpSettingsRefused;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\Application\SavePhpSettingsRequest;
 use App\Http\Requests\Server\Application\TranslateV7ExtraConfRequest;
 use App\Http\Resources\ApplicationPhpSettingsResource;
 use App\Models\Application;
-use App\Models\ApplicationPhpSettings;
 use App\Services\ActivityLogger;
 use App\Services\Server\Cron\CronPhpBinary;
 use App\Services\Server\Php\PoolIsolator;
-use App\Services\Server\Php\PoolManager;
 use App\Services\Server\Php\V7PhpExtraConf;
 use App\Support\ActivityChanges;
 use Illuminate\Http\JsonResponse;
@@ -78,86 +78,20 @@ class ApplicationPhpController extends Controller
     public function update(
         SavePhpSettingsRequest $request,
         Application $application,
-        PoolManager $pools,
-        PoolIsolator $isolator,
+        SavePhpSettings $save,
         ActivityLogger $activity,
     ): JsonResponse {
-        $data = $request->validated();
-        $version = $data['php_version'] ?? null;
-        unset($data['php_version']);
-
-        // True when the settings live somewhere other than a pool file: OpenLiteSpeed has no pools,
-        // so each site gets its own ini written with its vhost. {@see SitePhpIni}
-        $appliedWithoutPool = ! $isolator->supported();
-
-        // These values are enforced by the pool file. Without a pool or another carrier they would
-        // be stored and never applied, so refuse. The version is exempt: the vhost carries it.
-        if ($data !== [] && $application->isolated_at === null && ! $appliedWithoutPool) {
+        try {
+            $saved = $save->execute($application, $request->validated());
+        } catch (PhpSettingsRefused $refused) {
             throw ValidationException::withMessages([
-                'settings' => [__('php_settings.errors.needs_isolation')],
+                'settings' => [__('php_settings.errors.'.$refused->reason)],
             ]);
-        }
-
-        $settings = $this->settingsFor($application);
-        // For the activity entry: the values in force (an unset limit is the pool's default).
-        $inForce = fn () => ['php_version' => $application->php_version]
-            + array_intersect_key($settings->effective(), $data)
-            + $settings->only(array_keys($data));
-        $before = $inForce();
-        $settings->fill($data);
-
-        // The version lives on the application (the vhost and the pool path depend on it). Nothing
-        // is persisted until the pool for the new version is live: a failed `apply()` must leave
-        // the site on the version it was already serving, with its old pool.
-        $previousVersion = $application->php_version;
-        $versionChanged = $version !== null && $version !== $previousVersion;
-
-        if ($versionChanged) {
-            // In memory only — `apply()` derives the pool path from it.
-            $application->php_version = $version;
-        }
-
-        if ($application->isolated_at !== null) {
-            $result = $pools->apply($application, $settings);
-
-            if (! $result['ok']) {
-                $application->php_version = $previousVersion;
-
-                throw ValidationException::withMessages([
-                    'settings' => [__('php_settings.errors.'.$result['reason'])],
-                ]);
-            }
-        }
-
-        if ($versionChanged) {
-            $application->forceFill(['php_version' => $version])->save();
-
-            // Only now: a version change moves the pool between directories, so the old one goes,
-            // but never before its replacement exists.
-            if ($application->isolated_at !== null && $previousVersion !== null) {
-                $pools->remove($application, $previousVersion);
-            }
-        }
-
-        $settings->save();
-
-        // Re-applied whenever anything changed, not only on a version change: on a stack with no
-        // pools the driver writes the site's ini while rendering the vhost, so this is the only way
-        // the settings reach the server. `post_max_size` is included because the vhost carries the
-        // request-body limit too; otherwise the web server would keep refusing uploads at the old value.
-        $bodyLimitChanged = array_key_exists('post_max_size', $data);
-
-        if ($version !== null || $bodyLimitChanged || ($appliedWithoutPool && $data !== [])) {
-            $isolator->republish($application);
         }
 
         $activity->log('application.php_settings_updated', $application, [
             'name' => $application->name,
-            'changes' => ActivityChanges::between(
-                $before,
-                $inForce(),
-                ['php_version', ...array_keys($data)],
-            ),
+            'changes' => ActivityChanges::between($saved['before'], $saved['after'], $saved['keys']),
         ]);
 
         return response()->json([
@@ -166,13 +100,6 @@ class ApplicationPhpController extends Controller
             'cronjobs_to_review' => $application->php_version
                 ? app(CronPhpBinary::class)->review($application, (string) $application->php_version)
                 : [],
-        ]);
-    }
-
-    private function settingsFor(Application $application): ApplicationPhpSettings
-    {
-        return $application->phpSettings ?? new ApplicationPhpSettings([
-            'application_id' => $application->id,
         ]);
     }
 

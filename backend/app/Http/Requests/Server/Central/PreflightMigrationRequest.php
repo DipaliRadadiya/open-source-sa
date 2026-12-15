@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Server\Central;
 
+use App\Enums\CertificateType;
 use App\Models\Application;
 use App\Rules\Hostname;
 use App\Rules\NotPanelHost;
 use App\Rules\SingleLine;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Migrations\MigrationPhpSettings;
 use App\Services\Server\Migrations\MigrationPreflight;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -65,6 +68,24 @@ class PreflightMigrationRequest extends FormRequest
             'size_bytes' => ['required', 'array'],
             'size_bytes.files' => ['required', 'integer', 'min:0'],
             'size_bytes.database' => ['sometimes', 'integer', 'min:0'],
+
+            // The source's facts, passed on so the preflight can say what will be carried over.
+            // Informational here: the target copies them from the source's own facts file, and
+            // checks every PHP value against its own rules when it applies them.
+            'php_settings' => ['sometimes', 'nullable', 'array', 'max:'.count(MigrationPhpSettings::KEYS)],
+            'php_settings.*' => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! is_scalar($value) || (is_string($value) && mb_strlen($value) > 4000)) {
+                    $fail(__('validation.string', ['attribute' => $attribute]));
+                }
+            }],
+            'ssl' => ['sometimes', 'nullable', 'array'],
+            'ssl.type' => ['required_with:ssl', Rule::enum(CertificateType::class)],
+            'ssl.domain' => ['sometimes', 'nullable', 'string', 'max:253'],
+            'ssl.names' => ['sometimes', 'array', 'max:100'],
+            'ssl.names.*' => ['string', 'max:253'],
+            'ssl.expires_at' => ['sometimes', 'nullable', 'date'],
+            'ssl.expired' => ['sometimes', 'boolean'],
+            'ssl.force_https' => ['sometimes', 'boolean'],
         ];
     }
 

@@ -39,9 +39,11 @@ use Throwable;
  *                site (vhost from THIS server's driver, nothing installed), database + user with
  *                a fresh password, and the migration's own key pair.
  *  2. connect  — the source's SSH details and host keys; a listing proves they work.
- *  3. sync     — files (site stays live on the source), database, credentials, URLs. Repeatable.
+ *  3. sync     — files (site stays live on the source), database, credentials, URLs, PHP
+ *                settings ({@see MigrationPhpSettings}). Repeatable.
  *  4. cutover  — only with a dump made while the source was in maintenance: final files, checksum
- *                verify (before any fixup), database, credentials, URLs; the migration is done.
+ *                verify (before any fixup), database, credentials, URLs, PHP settings, and the
+ *                source's certificate when the domain stayed the same; the migration is done.
  *  cancel      — stop a running copy, then remove what this migration created.
  */
 class MigrationTarget
@@ -56,6 +58,8 @@ class MigrationTarget
         private ConfigFixups $fixups,
         private SshKeyManager $keys,
         private ActivityLogger $activity,
+        private MigrationPhpSettings $phpSettings,
+        private MigrationCertificate $certificates,
     ) {}
 
     /**
@@ -310,9 +314,22 @@ class MigrationTarget
         $migration->warnings = null;
         $this->fixups->apply($migration, $application, $database, $facts);
 
+        // Every pass, from the facts of that pass: the copy runs with the source's limits while
+        // it is tested, and the warnings describe the latest pass.
+        $migration->update(['step' => 'applying_php_settings']);
+        $this->phpSettings->apply($migration, $application, $facts);
+
         if ($application->status !== ApplicationStatus::Active) {
             $application->status = ApplicationStatus::Active;
             $application->save();
+        }
+
+        if ($final) {
+            // Last, once the site is complete: the upload rewrites the vhost and, for WordPress,
+            // the address to https. Only when the site kept the source's domain.
+            $migration->update(['step' => 'installing_certificate']);
+            $this->certificates->import($migration, $application->fresh(['systemUser', 'domains', 'certificate']), $facts, $this->channel);
+            $migration->save();
         }
 
         $migration->update([

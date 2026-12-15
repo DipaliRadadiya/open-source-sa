@@ -14,7 +14,9 @@ use App\Services\Server\Php\MemoryBudget;
 use App\Services\Server\Php\PhpVersionManager;
 use App\Services\Server\Php\PoolIsolator;
 use Closure;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -41,6 +43,22 @@ class SavePhpSettingsRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->canManage('app_php') ?? false;
+    }
+
+    /**
+     * These rules, run on a body that is not a request's own, for a site: a site migration
+     * applying the source's settings checks each one exactly as the PHP Settings screen would.
+     * No user and no `authorize()`: the caller decided who may save.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function check(Application $application, array $data): ValidatorContract
+    {
+        $request = static::create('/', 'PUT', $data);
+        $request->setContainer(app());
+        $request->forApplication = $application;
+
+        return ValidatorFactory::make($data, $request->rules(), $request->messages())->after($request->after());
     }
 
     /**

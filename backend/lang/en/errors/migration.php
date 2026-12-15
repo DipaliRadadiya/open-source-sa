@@ -48,6 +48,18 @@ return [
     'reason_disk_unmeasured' => ':path couldn\'t be measured',
     'db_flavour_detail' => ':source → :target (the dump is adapted on import)',
 
+    // What the move carries over (preflight `checks` details).
+    'what_php_settings' => 'the PHP settings',
+    'what_certificate' => 'the SSL certificate',
+    'php_settings_defaults' => 'The source site uses the default PHP settings; this server\'s defaults apply.',
+    'php_settings_detail' => 'Copied after the site is created: :settings. A value this server doesn\'t allow is skipped with a warning.',
+    'php_settings_unexpected' => 'an unexpected error (see the server log)',
+    'certificate_none' => 'The source site has no SSL certificate.',
+    'certificate_domain_changed' => 'Not copied: the site uses a different domain on this server (:domain instead of :source). Issue a new certificate after DNS points here.',
+    'certificate_expired' => 'Not copied: the source\'s certificate expired on :expires. Issue a new certificate after DNS points here.',
+    'certificate_detail' => 'The :type certificate for :names (valid until :expires) is copied at the final move.',
+    'certificate_letsencrypt_detail' => 'The :type certificate for :names (valid until :expires) is copied at the final move. Issue a new Let\'s Encrypt certificate here once DNS points to this server.',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => ':type sites can\'t be moved yet. Only WordPress and PHP sites can.',
@@ -102,5 +114,16 @@ return [
     'warning' => [
         'credentials_rewritten' => 'Database settings updated in: :files.',
         'credentials_not_found' => 'No configuration file with the old database password was found. Update the site\'s database settings by hand: database :database, user :user (password in Databases).',
+        'php_settings_copied' => 'PHP settings copied: :settings.',
+        'php_setting_skipped' => 'PHP setting :setting (:value) wasn\'t copied: :reason',
+        'php_settings_not_applied' => 'The PHP settings (:settings) couldn\'t be applied on this server: :reason. The site runs with this server\'s defaults; set them in PHP Settings.',
+        'ssl_copied' => 'SSL certificate copied (:type, :names, valid until :expires).',
+        'ssl_letsencrypt_next' => 'This is the source\'s Let\'s Encrypt certificate, valid until :expires. It doesn\'t renew on this server: issue a new Let\'s Encrypt certificate on the site\'s SSL screen once DNS points here.',
+        'ssl_domain_changed' => 'SSL certificate not copied: the site uses a different domain on this server (:domain instead of :source). Issue a new one after DNS points here.',
+        'ssl_expired' => 'SSL certificate not copied: the source\'s certificate expired on :expires. Issue a new one after DNS points here.',
+        'ssl_unreadable' => 'SSL certificate not copied: the source server\'s certificate files couldn\'t be read. Issue a new one after DNS points here.',
+        'ssl_refused' => 'SSL certificate not copied: :reason',
+        'ssl_import_failed' => 'SSL certificate not copied: it couldn\'t be installed on this server (reference :reference). Issue a new one on the site\'s SSL screen.',
+        'ssl_force_https_failed' => 'The certificate was copied, but Force HTTPS couldn\'t be turned on. Turn it on on the site\'s SSL screen.',
     ],
 ];

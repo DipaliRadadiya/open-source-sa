@@ -6,11 +6,41 @@ use App\Enums\CertificateType;
 use App\Models\Application;
 use App\Models\Certificate;
 use App\Services\Server\Certificates\CertificateFiles;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Illuminate\Validation\Rule;
 
 class StoreCertificateRequest extends FormRequest
 {
+    /**
+     * The site the certificate is for. Set directly when these rules run on a body that is not
+     * this request's own (a site migration importing the source's certificate).
+     */
+    public ?Application $forApplication = null;
+
+    public function target(): mixed
+    {
+        return $this->forApplication ?? $this->route('application');
+    }
+
+    /**
+     * These rules, run on a certificate that did not come from a form: a site migration imports
+     * the source's certificate only when it passes exactly what an upload on the SSL screen must
+     * (a certificate, not expired, covering the site, matching its key). No user and no
+     * `authorize()`: the caller decided who may install it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function check(Application $application, array $data): ValidatorContract
+    {
+        $request = static::create('/', 'POST', $data);
+        $request->setContainer(app());
+        $request->forApplication = $application;
+
+        return ValidatorFactory::make($data, $request->rules(), $request->messages())->after($request->after());
+    }
+
     public function authorize(): bool
     {
         return $this->user()->canManage('app_domain');
@@ -91,7 +121,7 @@ class StoreCertificateRequest extends FormRequest
     private function checkCoverage($validator, array $names): void
     {
         /** @var Application $application */
-        $application = $this->route('application');
+        $application = $this->target();
         $candidate = new Certificate(['domains' => $names]);
         $attached = $application->domains()->pluck('domain')->push($application->domain)->unique();
 

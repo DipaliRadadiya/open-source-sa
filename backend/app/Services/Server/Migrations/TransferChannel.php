@@ -190,6 +190,39 @@ class TransferChannel
     }
 
     /**
+     * Fetch the certificate and key the source exported next to the facts file (same folder,
+     * `<uuid>.crt` / `.key`), 0600 and owned by the panel. Derived from the facts path Central
+     * passed at connect, never from the facts file, so the source cannot point this anywhere else.
+     *
+     * @return array{certificate: string, private_key: string} local paths; the caller deletes them
+     */
+    public function pullCertificate(SiteMigration $migration): array
+    {
+        $this->prepare($migration);
+
+        $directory = $this->directory($migration);
+        $account = $this->panelAccount();
+        $remote = MigrationCertificate::files(dirname((string) $migration->source['meta_path']).'/'.$migration->uuid);
+        $local = ['certificate' => $directory.'/certificate.pem', 'private_key' => $directory.'/private_key.pem'];
+
+        foreach (['certificate', 'private_key'] as $part) {
+            $result = $this->rsync($migration, [
+                '-og', '--chown='.$account.':'.$account, '--chmod=F600',
+                $this->remote($migration, $remote[$part]),
+                $local[$part],
+            ], 'pull_certificate', 120);
+
+            if ($result->failed()) {
+                @unlink($local['certificate']);
+
+                throw $this->failure($result);
+            }
+        }
+
+        return $local;
+    }
+
+    /**
      * Remove this migration's key, pinned host keys and pulled files.
      */
     public function forget(SiteMigration $migration): void

@@ -242,8 +242,9 @@ it('answers 200 with every check when the site can move here', function () {
     preflight(migrationBody())
         ->assertOk()
         ->assertJsonPath('data.ok', true)
-        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'disk'])
-        ->assertJsonPath('data.checks.*.status', array_fill(0, 7, 'ok'))
+        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'disk', 'php_settings', 'certificate'])
+        // The carry-over checks only describe what the body sends; this one sends neither.
+        ->assertJsonPath('data.checks.*.status', [...array_fill(0, 7, 'ok'), 'skipped', 'skipped'])
         // 600 MB × 1.2 needed; 50 GB free less the 10 GB reserve.
         ->assertJsonPath('data.checks.6.detail', '40.0 GB free, 720.0 MB needed');
 });
@@ -667,4 +668,54 @@ it('answers in the caller\'s language', function () {
         'Authorization' => 'Bearer '.$this->token,
         'Accept-Language' => 'de',
     ])->assertJsonPath('errors.name.0', 'Auf diesem Server gibt es bereits eine Website namens „shop“.');
+});
+
+// ── What is carried over (never a blocker) ─────────────────────────────────
+
+it('lists the PHP settings the move carries over', function () {
+    preflight(migrationBody(['php_settings' => ['memory_limit' => '512M', 'max_execution_time' => 120, 'allow_url_fopen' => false, 'pm_max_children' => 9]]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.7', [
+            'check' => 'php_settings', 'status' => 'ok',
+            'detail' => 'Copied after the site is created: memory_limit 512M, max_execution_time 120, allow_url_fopen off. A value this server doesn\'t allow is skipped with a warning.',
+        ]);
+
+    preflight(migrationBody(['php_settings' => []]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.7.detail', 'The source site uses the default PHP settings; this server\'s defaults apply.');
+});
+
+it('says whether the certificate comes along, and never blocks the move over it', function (array $ssl, string $status, string $detail) {
+    preflight(migrationBody(['ssl' => $ssl]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.8', ['check' => 'certificate', 'status' => $status, 'detail' => $detail]);
+})->with([
+    'same domain, Let\'s Encrypt' => [
+        ['type' => 'letsencrypt', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2027-02-01T00:00:00+00:00', 'expired' => false],
+        'ok', 'The Let\'s Encrypt certificate for shop.example.com (valid until 2027-02-01) is copied at the final move. Issue a new Let\'s Encrypt certificate here once DNS points to this server.',
+    ],
+    'same domain, uploaded' => [
+        ['type' => 'custom', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2027-02-01T00:00:00+00:00'],
+        'ok', 'The Uploaded certificate for shop.example.com (valid until 2027-02-01) is copied at the final move.',
+    ],
+    'another domain here' => [
+        ['type' => 'letsencrypt', 'domain' => 'shop.old-host.com', 'names' => ['shop.old-host.com'], 'expires_at' => '2027-02-01T00:00:00+00:00'],
+        'skipped', 'Not copied: the site uses a different domain on this server (shop.example.com instead of shop.old-host.com). Issue a new certificate after DNS points here.',
+    ],
+    'expired' => [
+        ['type' => 'custom', 'domain' => 'shop.example.com', 'names' => ['shop.example.com'], 'expires_at' => '2026-11-01T00:00:00+00:00', 'expired' => true],
+        'skipped', 'Not copied: the source\'s certificate expired on 2026-11-01. Issue a new certificate after DNS points here.',
+    ],
+]);
+
+it('says when the source site has no certificate', function () {
+    preflight(migrationBody(['ssl' => null]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.8', ['check' => 'certificate', 'status' => 'skipped', 'detail' => 'The source site has no SSL certificate.']);
+});
+
+it('refuses carry-over facts of the wrong shape', function () {
+    preflight(migrationBody(['php_settings' => ['memory_limit' => ['nested']], 'ssl' => ['type' => 'acme']]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['php_settings.memory_limit', 'ssl.type']);
 });

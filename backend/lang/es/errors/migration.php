@@ -48,6 +48,18 @@ return [
     'reason_disk_unmeasured' => 'no se pudo medir :path',
     'db_flavour_detail' => ':source → :target (el volcado se adapta al importarlo)',
 
+    // What the move carries over (preflight `checks` details).
+    'what_php_settings' => 'los ajustes de PHP',
+    'what_certificate' => 'el certificado SSL',
+    'php_settings_defaults' => 'El sitio de origen usa los ajustes de PHP predeterminados; se aplican los de este servidor.',
+    'php_settings_detail' => 'Se copian después de crear el sitio: :settings. Un valor que este servidor no permite se omite con un aviso.',
+    'php_settings_unexpected' => 'un error inesperado (consulta el registro del servidor)',
+    'certificate_none' => 'El sitio de origen no tiene certificado SSL.',
+    'certificate_domain_changed' => 'No se copia: el sitio usa otro dominio en este servidor (:domain en lugar de :source). Emite un certificado nuevo cuando el DNS apunte aquí.',
+    'certificate_expired' => 'No se copia: el certificado del origen caducó el :expires. Emite un certificado nuevo cuando el DNS apunte aquí.',
+    'certificate_detail' => 'El certificado :type para :names (válido hasta el :expires) se copia en el traslado final.',
+    'certificate_letsencrypt_detail' => 'El certificado :type para :names (válido hasta el :expires) se copia en el traslado final. Emite aquí un certificado nuevo de Let\'s Encrypt cuando el DNS apunte a este servidor.',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => 'Los sitios de tipo :type todavía no se pueden mover. Solo se pueden mover sitios WordPress y PHP.',
@@ -102,5 +114,16 @@ return [
     'warning' => [
         'credentials_rewritten' => 'Configuración de base de datos actualizada en: :files.',
         'credentials_not_found' => 'No se encontró ningún archivo de configuración con la contraseña antigua de la base de datos. Actualiza a mano la configuración de base de datos del sitio: base de datos :database, usuario :user (contraseña en Bases de datos).',
+        'php_settings_copied' => 'Ajustes de PHP copiados: :settings.',
+        'php_setting_skipped' => 'El ajuste de PHP :setting (:value) no se copió: :reason',
+        'php_settings_not_applied' => 'Los ajustes de PHP (:settings) no se pudieron aplicar en este servidor: :reason. El sitio funciona con los valores predeterminados de este servidor; configúralos en Ajustes de PHP.',
+        'ssl_copied' => 'Certificado SSL copiado (:type, :names, válido hasta el :expires).',
+        'ssl_letsencrypt_next' => 'Este es el certificado de Let\'s Encrypt del origen, válido hasta el :expires. No se renueva en este servidor: emite un certificado nuevo de Let\'s Encrypt en la pantalla SSL del sitio cuando el DNS apunte aquí.',
+        'ssl_domain_changed' => 'Certificado SSL no copiado: el sitio usa otro dominio en este servidor (:domain en lugar de :source). Emite uno nuevo cuando el DNS apunte aquí.',
+        'ssl_expired' => 'Certificado SSL no copiado: el certificado del origen caducó el :expires. Emite uno nuevo cuando el DNS apunte aquí.',
+        'ssl_unreadable' => 'Certificado SSL no copiado: no se pudieron leer los archivos del certificado en el servidor de origen. Emite uno nuevo cuando el DNS apunte aquí.',
+        'ssl_refused' => 'Certificado SSL no copiado: :reason',
+        'ssl_import_failed' => 'Certificado SSL no copiado: no se pudo instalar en este servidor (referencia :reference). Emite uno nuevo en la pantalla SSL del sitio.',
+        'ssl_force_https_failed' => 'El certificado se copió, pero no se pudo activar Forzar HTTPS. Actívalo en la pantalla SSL del sitio.',
     ],
 ];

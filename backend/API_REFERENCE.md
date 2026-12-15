@@ -7976,6 +7976,8 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 | `system_user.username` | Linux name: `[a-z_][a-z0-9_-]{0,31}` |
 | `database` | `null` for a site without a database; else `engine` (`mysql`, `mariadb`), `version` (the source's, `10.11` or `10.11.6`), `name` (`[A-Za-z0-9_]{1,63}`, not a system schema), `user` (`[A-Za-z0-9_]{1,32}`, not a system account) |
 | `size_bytes.files` / `.database` | bytes, integers ≥ 0 |
+| `php_settings` | optional (2026-12-15), the source facts' `php_settings` passed on: an object of scalars (strings ≤ 4000). Informational: lists what the move carries over; the target copies the values from the source's own facts file and checks each one when it applies it |
+| `ssl` | optional (2026-12-15), the source facts' `ssl` passed on (`type`: `letsencrypt` / `custom` / `self_signed`, `domain`, `names[]`, `expires_at`, `expired`, `force_https`), or `null` when the source site has none. Informational |
 
 **Response `200`:**
 ```json
@@ -7986,10 +7988,14 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
   {"check": "system_user", "status": "ok", "detail": null},
   {"check": "database", "status": "ok", "detail": null},
   {"check": "runtime", "status": "ok", "detail": null},
-  {"check": "disk", "status": "ok", "detail": "40.0 GB free, 720.0 MB needed"}
+  {"check": "disk", "status": "ok", "detail": "40.0 GB free, 720.0 MB needed"},
+  {"check": "php_settings", "status": "ok", "detail": "Copied after the site is created: memory_limit 512M, max_execution_time 120. A value this server doesn't allow is skipped with a warning."},
+  {"check": "certificate", "status": "ok", "detail": "The Let's Encrypt certificate for shop.example.com (valid until 2027-02-01) is copied at the final move. Issue a new Let's Encrypt certificate here once DNS points to this server."}
 ]}}
 ```
 `status` is `ok`, or `skipped` (the `database` check when `database` is `null`).
+
+**`php_settings` and `certificate` (2026-12-15) are never a problem**: they say what the move carries over. `php_settings` is `skipped` when the body has no `php_settings`; its detail lists the values, or says the source uses the defaults. `certificate` is `skipped` (with the reason in `detail`) when the body has no `ssl`, the source has no certificate, the site uses **another domain here** than on the source, or the certificate has expired; otherwise `ok`, with a Let's Encrypt next step when it is one.
 
 **Response `422`** — Laravel's `message` + `errors`, plus two members keyed by the same fields: `codes` (one stable code per field, for Central to branch on) and `suggestions` (a free value to offer instead; every suggestion was itself checked free). `errors` and `message` are translated (`Accept-Language`); codes are not.
 ```json
@@ -8063,9 +8069,13 @@ The user changes DNS themselves (MVP). The old site stays on the source until th
   "system_user": {"username": "shopuser"},
   "database": {"engine": "mariadb", "version": "10.11.14", "name": "shop_db", "user": "shop_user"},
   "size_bytes": {"files": 5368709, "database": 1048576},
+  "php_settings": {"memory_limit": "512M", "upload_max_filesize": "64M", "post_max_size": "64M", "max_execution_time": 120, "php_timezone": "Europe/Berlin", "open_basedir_enabled": true},
+  "ssl": {"type": "letsencrypt", "domain": "shop.example.com", "names": ["shop.example.com"], "expires_at": "2027-02-01T10:00:00+00:00", "expired": false, "force_https": true},
   "blockers": []}}
 ```
 `blockers[]` (`code` + translated `message`): `site_type_unsupported`, `multiple_databases`, `db_engine_unsupported`, `site_not_active`. Never a password.
+
+**`php_settings`** (2026-12-15): the values the owner set on the site's PHP Settings screen, only those that are set (a value at the default stays the target's default). Keys: `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time`, `max_input_vars`, `session_gc_maxlifetime`, `php_timezone`, `disable_functions`, `allow_url_fopen`, `open_basedir_enabled`, `open_basedir_paths`, `auto_prepend_file`, `additional_directives`. **Pool sizing (`pm_*`) is not carried**: the target sizes the pool for its own memory. **`ssl`**: the site's certificate as it would be copied, or `null` (none, or not active). Never the key or any file content. Pass both on to the preflight.
 
 **`POST /central/migrations/source/sites/{application}/authorize`**: `{"migration_id": "<target id>", "public_key": "ssh-ed25519 AAAA… panel-migration-…", "allow_from": ["203.0.113.7"], "expires_in_minutes": 360}` (10–1440, default 360).
 Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block (`# BEGIN panel-migration <id>`), outside the panel's managed keys:
@@ -8084,9 +8094,11 @@ Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block
 
 **`GET /central/migrations/source/{id}`**: the same resource; `connection` while the access is active. **`POST …/source/{id}/dump`**: **202**, queued. A consistent dump (`--single-transaction --routines --triggers --hex-blob`, `--set-gtid-purged=OFF` on MySQL; the password only in a 0600 defaults file) and a facts file go into `.panel/migration/` (root-owned, group = site owner, 0640). `dump.status`: `queued` → `running` → `ready` | `failed` (`error.code` `dump_failed`). `dump.frozen` is true when the site was in maintenance at the time. **409** `dump_running`, `access_revoked`.
 
+**Also in each dump (2026-12-15).** The facts file carries `php_settings` (as above), `paths` (`root`, `home`: the target moves those prefixes in `open_basedir_paths`, `auto_prepend_file` and `additional_directives` to its own) and `ssl`. When the site has an active certificate that has not expired, its **full chain** and **private key** are written next to the dump as `.panel/migration/<id>.crt` / `<id>.key`, with the dump's protection (root-owned folder; files `root:<site owner>` 0640, so only the restricted key reads them). The key is copied root to root with `install`; it is never read by the panel on the source, never logged, never in a response. `ssl` in the facts file: `status` (`exported`, `expired` — not exported —, or `unreadable`), `type`, `names`, `expires_at`, `serial`, `fingerprint_sha256`, `sha256` (of the `.crt` as written), `force_https`. A dump made again after the certificate was removed deletes the old pair.
+
 **`POST …/source/{id}/maintenance`** `{"enabled": true|false}`: on = the panel's "unavailable" page (the same as Disable). `enabled_by_migration` is only set when the site was live, so "off" never re-enables a site its owner had disabled. **409** `access_revoked`.
 
-**`DELETE …/source/{id}`**: revoke. Removes the key line and the dump files, and turns maintenance off if the migration turned it on. Repeatable. **Automatic** at expiry: `migrations:expire-access` runs every 5 minutes, and sshd already refuses an expired key (`expiry-time`).
+**`DELETE …/source/{id}`**: revoke. Removes the key line, the dump files **and the exported certificate and key**, and turns maintenance off if the migration turned it on. Repeatable. **Automatic** at expiry: `migrations:expire-access` runs every 5 minutes, and sshd already refuses an expired key (`expiry-time`).
 
 ### Target endpoints
 **`POST /central/migrations`**: the preflight body plus `"source": {"host": "<source IP>", "domain": "<the site's domain on the source>"}` (and optionally `web_root`). The preflight runs again (same 422/409). Then it creates the system user (`mode: new`; with `existing` it uses the user picked on purpose and never deletes it), the site (vhost from **this** server's web server driver, nothing installed), the database and user (names as asked, a **new** password), and an Ed25519 key pair for this migration. **202**:
@@ -8096,7 +8108,7 @@ Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block
   "source": {"host": "198.51.100.20", "domain": "shop.example.com", "ssh_port": null, "ssh_user": null},
   "error": null, "warnings": [], "connected_at": null, "synced_at": null, "cancel_requested_at": null, "finished_at": null}}
 ```
-Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`.
+Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`, `applying_php_settings` (2026-12-15), `installing_certificate` (cutover only, 2026-12-15).
 
 **`POST /central/migrations/{id}/connect`**: `{"host", "ssh_port", "ssh_user", "host_keys": [...], "files_path", "dump_path", "meta_path"}` (step 4's `connection` + the source IP). Writes a known_hosts file for this migration only (`StrictHostKeyChecking=yes`, global file ignored), then lists the folder over the restricted key. **200** `connected`. **422** with a code the user can act on:
 | `code` | when |
@@ -8108,7 +8120,27 @@ Statuses: `creating` → `created` → `connected` → `syncing` → `synced` �
 
 **`POST /central/migrations/{id}/sync`**, **`/cutover`**: **202**, queued; **409** `wrong_state` (also when a step already runs), `not_synced` (cutover before a first sync). A pass reads the source's facts file, copies the files (`rsync -rlptog --delete --chown=<new site user>`, no `--numeric-ids`, caches excluded), pulls the dump and checks its SHA-256 against the facts file, adapts it (`DEFINER`s dropped; GTID/binlog lines dropped; MySQL → MariaDB: `utf8mb4_0900_*` → `utf8mb4_unicode_520_ci`, `_0900_bin`/`_0900_as_cs` → `utf8mb4_bin`, MySQL-only `/*!80xxx */` removed; MariaDB → MySQL: sandbox line and six-digit `/*!1xxxxx */` removed, `utf8mb4_uca1400_*` → `utf8mb4_0900_ai_ci`), drops and re-creates the copy's database, and imports it **as the site's own database user**. It then rewrites credentials: WordPress `DB_NAME`/`DB_USER`/`DB_PASSWORD` in wp-config.php in place, `.env` values, and for plain PHP the usual config files (config.php, configuration.php, …) that contain the old password. It also rewrites WordPress URLs (serialized-safe `wp search-replace`) when the domain changed. **Cutover** additionally requires a dump made in maintenance (`source_not_frozen`), and checksum-verifies every file (`rsync --checksum --dry-run`) **before** any fixup (`verify_failed`, with the count). On `completed` the key is deleted on the target.
 `error.code` on `failed`: the connect codes above plus `source_dump_missing`, `source_dump_unreadable`, `dump_checksum_mismatch`, `source_not_frozen`, `verify_failed`, `target_disk_full`, `db_import_failed`, `wp_config_missing`, `wp_config_unrecognised`, `config_write_failed`, `url_rewrite_failed`, `transfer_failed`, `create_failed`, `sync_failed`, `cutover_failed`. Every one comes with a translated `message` and a `reference` into the server-ops log.
-`warnings[]`: `credentials_rewritten` (`Database settings updated in: wp-config.php.`), `credentials_not_found` (plain PHP site where no config file held the old password: the user must edit it by hand).
+`warnings[]`: `credentials_rewritten` (`Database settings updated in: wp-config.php.`), `credentials_not_found` (plain PHP site where no config file held the old password: the user must edit it by hand). `warnings` describe the latest pass (each sync or cutover starts them again).
+
+**PHP settings (2026-12-15), every pass.** After the config fixups, the source's `php_settings` (from its facts file, paths moved to this site) are checked with **this server's PHP Settings rules** (the same as `PUT /applications/{id}/php`: memory not above this server's RAM, `max_input_vars` 100–100000, timezones, directives this stack allows, …) and saved through the same action, so this server's driver writes the pool (PHP-FPM, tested with `php-fpm -t` before the reload) or the site's ini (OpenLiteSpeed, with the vhost). A refused value is left out; the move goes on.
+
+**Certificate (2026-12-15), cutover only, last.** Only when the site's domain here equals `source.domain`. The `.crt` / `.key` are fetched from the folder of `meta_path` (never a path from the facts file), the `.crt` is compared with the facts' `sha256`, and the pair must pass **the SSL screen's upload rules** (a certificate, not expired or not yet valid, covering a domain of the site, key matching). It is then installed as an uploaded (`custom`) certificate through the same action as `POST /applications/{id}/certificate`: files in `/etc/ssl`, this server's driver writes the vhost's TLS and reloads, WordPress's address becomes `https://`. Force HTTPS is turned on when it was on at the source. The fetched copies are deleted right after, whatever happened. Nothing about the certificate ever fails the move. A Let's Encrypt certificate is imported as it is and **does not renew here**: certbot's renewal state stays on the source, and its HTTP challenge only passes once DNS points here. The panel has no "issue when DNS resolves" trigger, so the next step is the user's (or Central's): `POST /applications/{id}/certificate {"type": "letsencrypt"}` after the DNS change.
+
+| `warnings[].code` | When | Example message |
+|---|---|---|
+| `php_settings_copied` | values put in force | `PHP settings copied: memory_limit 512M, max_execution_time 120.` |
+| `php_setting_skipped` | one value this server refused (one per value) | `PHP setting memory_limit (4G) wasn't copied: <the PHP Settings screen's own reason>` |
+| `php_settings_not_applied` | the pool test refused the whole set; the site keeps this server's defaults | `The PHP settings (…) couldn't be applied on this server: <reason>. …` |
+| `ssl_copied` | the certificate is installed | `SSL certificate copied (Let's Encrypt, shop.example.com, valid until 2027-02-01).` |
+| `ssl_letsencrypt_next` | it was a Let's Encrypt certificate | `… It doesn't renew on this server: issue a new Let's Encrypt certificate on the site's SSL screen once DNS points here.` |
+| `ssl_domain_changed` | the site uses another domain here | `SSL certificate not copied: the site uses a different domain on this server (… instead of …). Issue a new one after DNS points here.` |
+| `ssl_expired` | the source's certificate had expired (not exported) | `SSL certificate not copied: the source's certificate expired on 2026-11-01. …` |
+| `ssl_unreadable` | the source could not read its certificate files, or the fetched `.crt` is not the one the facts describe | |
+| `ssl_refused` | the pair fails the upload rules (key mismatch, not covering the site, …); the reason is the SSL screen's own | `SSL certificate not copied: The private key does not match the certificate.` |
+| `ssl_import_failed` | the install itself failed | `… (reference <server-ops reference>) …` |
+| `ssl_force_https_failed` | the certificate is in, Force HTTPS could not be turned on | |
+
+Messages are translated when read (`Accept-Language`), the reasons included.
 
 **`POST /central/migrations/{id}/cancel`**: **202**. A running copy is stopped (its rsync is killed); then the target removes the database, the site (vhost, pool, folder) and the system user if it created it and nothing else uses it, plus the key. **409** `already_completed`: a finished move is a real site; delete it with the normal Delete Site.
 
