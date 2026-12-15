@@ -928,6 +928,7 @@ Registry membership wins, including retired recipes and recipe sites with stored
 {"applications": [{
   "id": 1, "name": "shop", "domain": "shop.example.com",
   "site_type": "wordpress", "site_type_title": "WordPress",
+  "features": ["app_dashboard", "app_domain", "app_environment", "…"],
   "origin": {"kind": "other", "recipe": null, "image": null},
   "serving_profile": "php", "rendering_type": null,
   "status": "active", "status_title": "Active", "deployed": true,
@@ -937,6 +938,7 @@ Registry membership wins, including retired recipes and recipe sites with stored
   "created_at": "25-07-2026 14:30:00", "created_at_human": "2 weeks ago"
 }]}
 ```
+**`features`** (since 2026-12-15, list and single application): the screens this application really has, as permission keys (`app_environment`, `app_php`, `app_firewall`, …). It is the site type's list plus the per-app and per-server rules: Environment on a Docker app whose compose file loads its `.env`, no WAF on OpenLiteSpeed, no PHP on a git site that serves none. **Not filtered by the caller's permissions**; `GET /applications/{id}/sidebar` is the per-user menu. Use it instead of keeping a copy of these rules (Central's `BuildPanelMenu`).
 
 ---
 
@@ -2167,9 +2169,11 @@ Each `GET …/environment/history` row carries **`safety_copy`** (since 2026-10-
   ],
   "backups": [
     {"name": ".env.bak-20260728-141530", "created_at": "28-07-2026 14:15:30"}
-  ]
+  ],
+  "backups_keep": 20
 }}
 ```
+**`backups_keep`** (since 2026-12-15): how many saves are kept on disk (`ApplicationEnvironment::KEEP_BACKUPS`). Show "Only the N latest saves are kept" from it, never a hardcoded number. `GET …/environment/history` sends the same value as `meta.backups_keep`: a history row older than that can no longer be restored.
 
 All of this comes from **one read** of the file. A raw endpoint plus a parsed endpoint plus a checks endpoint would read it three times and can return three different answers if someone saves in between.
 
@@ -2415,8 +2419,9 @@ Read a file.
 
 **Response `200`:**
 ```json
-{"path": "wp-config.php", "content": "<?php\ndefine('DB_NAME', 'shop');\n…", "size": 4096, "version": "3f786850e387550fdab836ed7e6dc881de23001b", "backups": [{"name": "wp-config.php.bak-20260728-141530", "created_at": "28-07-2026 14:15:30"}]}
+{"path": "wp-config.php", "content": "<?php\ndefine('DB_NAME', 'shop');\n…", "size": 4096, "version": "3f786850e387550fdab836ed7e6dc881de23001b", "backups": [{"name": "wp-config.php.bak-20260728-141530", "created_at": "28-07-2026 14:15:30"}], "backups_keep": 5}
 ```
+**`backups_keep`** (since 2026-12-15): how many copies of a file are kept (`FileBrowser::KEEP_BACKUPS`); use it instead of a hardcoded number.
 
 Binary files return `422` (`reason: not_text`); files over the editor limit `422` (`reason: too_large`).
 

@@ -67,6 +67,8 @@ class ApplicationEnvironmentResource extends JsonResource
             'checks' => $exists ? $inspector->checks($raw, $framework, $exposed) : [],
 
             'backups' => $files->backups($application),
+            // How many saves are kept on disk; older history rows can no longer be restored.
+            'backups_keep' => ApplicationEnvironment::KEEP_BACKUPS,
         ];
     }
 }

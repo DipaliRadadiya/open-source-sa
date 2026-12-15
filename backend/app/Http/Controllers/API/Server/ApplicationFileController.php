@@ -114,6 +114,8 @@ class ApplicationFileController extends Controller
             'size' => $file['size'],
             'version' => $file['version'],
             'backups' => $file['backups'],
+            // How many copies a save keeps, so a client never hardcodes the limit.
+            'backups_keep' => FileBrowser::KEEP_BACKUPS,
         ]);
     }
 

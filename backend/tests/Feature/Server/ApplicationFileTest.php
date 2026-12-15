@@ -1591,7 +1591,9 @@ describe('browsing', function () {
         $response = $this->actingAs($this->admin)->getJson(filesUrl('/content?path=index.php'))->assertOk();
 
         expect($response->json('backups'))->toHaveCount(1)
-            ->and($response->json('backups.0.name'))->toStartWith('index.php.bak-');
+            ->and($response->json('backups.0.name'))->toStartWith('index.php.bak-')
+            // The limit travels with the list, so no client hardcodes it.
+            ->and($response->json('backups_keep'))->toBe(FileBrowser::KEEP_BACKUPS);
     });
 
     it('downloads a file with attachment headers, never sniffed content-type', function () {

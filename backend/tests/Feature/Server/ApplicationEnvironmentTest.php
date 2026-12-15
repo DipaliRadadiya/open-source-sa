@@ -6,6 +6,7 @@ use App\Models\Application;
 use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Services\Server\Applications\ApplicationEnvironment;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Process;
@@ -428,6 +429,17 @@ describe('when the panel cannot tell', function () {
 });
 
 describe('the history of who changed it', function () {
+    it('says how many saves are kept, on the screen and on the history', function () {
+        // A client shows "Only the N latest saves are kept" from these, never its own copy.
+        $this->backupNames = ['.env.bak-20260907-120000'];
+        fakeSite();
+
+        expect($this->actingAs($this->admin)->getJson(envUrl())->assertOk()->json('environment.backups_keep'))
+            ->toBe(ApplicationEnvironment::KEEP_BACKUPS)
+            ->and($this->actingAs($this->admin)->getJson(envUrl('/history'))->assertOk()->json('meta.backups_keep'))
+            ->toBe(ApplicationEnvironment::KEEP_BACKUPS);
+    });
+
     it('names the person, the keys they changed and the version they replaced', function () {
         $this->backupNames = ['.env.bak-20260907-120000'];
         fakeSite();

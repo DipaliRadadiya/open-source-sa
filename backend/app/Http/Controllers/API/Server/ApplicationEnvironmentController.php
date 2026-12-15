@@ -172,6 +172,8 @@ class ApplicationEnvironmentController extends Controller
                 'per_page' => $paginator->perPage(),
                 'total' => $paginator->total(),
                 'last_page' => $paginator->lastPage(),
+                // Only this many saves stay on disk: an older row's version can no longer be restored.
+                'backups_keep' => ApplicationEnvironment::KEEP_BACKUPS,
             ],
         ]);
     }

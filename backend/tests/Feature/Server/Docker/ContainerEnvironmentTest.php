@@ -144,6 +144,24 @@ function relativeEnvPath(): string
     return str_repeat('../', count($from)).implode('/', $to);
 }
 
+it('sends the same answer in the application itself, for clients that build their own menu', function () {
+    // Central cannot read the compose file; `features` carries OSS's per-app answer.
+    $ghost = Application::forceCreate([
+        'system_user_id' => $this->systemUser->id,
+        'name' => 'Ghost', 'slug' => 'ghosty', 'domain' => 'ghosty.test',
+        'site_type' => 'ghost', 'serving_profile' => 'docker', 'web_root' => '',
+        'app_port' => 20012, 'status' => 'active',
+    ]);
+
+    $features = fn (Application $app) => test()->actingAs(test()->admin)
+        ->getJson('/api/applications/'.$app->id)->assertOk()->json('application.features');
+
+    expect($features($this->application))->toContain('app_environment')->toContain('app_compose')
+        ->and($features($ghost))->not->toContain('app_environment')->toContain('app_compose')
+        ->and(collect(test()->actingAs(test()->admin)->getJson('/api/applications')->assertOk()->json('applications'))
+            ->firstWhere('id', $this->application->id)['features'] ?? null)->toContain('app_environment');
+});
+
 it('does not offer it for unreadable compose text', function () {
     $this->application->forceFill(['compose' => "services: [unclosed\n"])->save();
 
