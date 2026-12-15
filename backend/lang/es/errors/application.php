@@ -113,6 +113,7 @@ return [
     'archive_failed' => [
         'timed_out' => 'El archivo comprimido tardó más de lo que permite el servidor y se detuvo. Prueba con una selección más pequeña.',
         'command_failed' => 'El servidor no pudo terminar el archivo comprimido. No se dejó nada a medio escribir.',
+        'extract_incomplete' => 'El archivo comprimido se descomprimió, pero no todos los archivos se pudieron mover a la carpeta. Puede que algunos ya estén allí; revisa la carpeta antes de volver a intentarlo.',
         'application_missing' => 'La aplicación se eliminó antes de poder crear el archivo comprimido.',
         'worker' => 'El proceso se detuvo inesperadamente en el servidor y no terminó.',
         'unknown' => 'El archivo comprimido no se completó.',

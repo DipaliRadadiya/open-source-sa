@@ -113,6 +113,7 @@ return [
     'archive_failed' => [
         'timed_out' => 'O arquivo demorou mais do que o servidor permite e foi interrompido. Experimente uma seleção menor.',
         'command_failed' => 'O servidor não conseguiu terminar o arquivo. Não ficou nada escrito pela metade.',
+        'extract_incomplete' => 'O arquivo foi descompactado, mas nem todos os arquivos puderam ser movidos para a pasta. Alguns podem já estar lá; verifique a pasta antes de tentar novamente.',
         'application_missing' => 'A aplicação foi removida antes de o arquivo poder ser criado.',
         'worker' => 'O processo parou inesperadamente no servidor e não terminou.',
         'unknown' => 'O arquivo não foi concluído.',

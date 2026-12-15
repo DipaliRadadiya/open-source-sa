@@ -21,6 +21,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\FakeCommandPipe;
 
 /**
@@ -589,6 +590,15 @@ class FileBrowserFake
     /** @var array<int, string> */
     public static array $cwds = [];
 
+    /** Stderr for `tar -tvzf` (GNU tar's "Removing leading ..." notes). */
+    public static ?string $tarListStderr = null;
+
+    /** Makes `tar -xzf`/`unzip -o` write the first entry and then fail, as a corrupt member does. */
+    public static bool $extractFails = false;
+
+    /** Makes the `cp -R -l` that moves a staged extract into place fail. */
+    public static bool $extractMoveFails = false;
+
     public static function reset(): void
     {
         self::$fs = ['' => ['type' => 'd']];
@@ -597,6 +607,9 @@ class FileBrowserFake
         self::$breakdownFails = false;
         self::$unzipStderr = null;
         self::$cwds = [];
+        self::$tarListStderr = null;
+        self::$extractFails = false;
+        self::$extractMoveFails = false;
     }
 }
 
@@ -969,6 +982,10 @@ function fakeFileBrowserServer(): void
 
                 $entryRel = $targetRel === '' ? $name : "{$targetRel}/{$name}";
                 FileBrowserFake::$fs[$entryRel] = ['type' => $e['type'] === 'd' ? 'd' : 'f', 'size' => $e['size'], 'content' => 'extracted'];
+
+                if (FileBrowserFake::$extractFails) {
+                    return Process::result(exitCode: 2, errorOutput: 'error: invalid compressed data to inflate');
+                }
             }
 
             $warning = FileBrowserFake::$unzipStderr ?? ($converted ? "warning:  {$inner[4]} appears to use backslashes as path separators\n" : null);
@@ -987,12 +1004,23 @@ function fakeFileBrowserServer(): void
             $lines = [];
 
             foreach ($entries as $e) {
+                // `raw`: a line verbatim, as GNU tar prints it.
+                if (isset($e['raw'])) {
+                    $lines[] = $e['raw'];
+
+                    continue;
+                }
+
                 $perm = $e['type'].str_repeat('-', 9);
-                $name = $e['type'] === 'l' ? "{$e['name']} -> elsewhere" : $e['name'];
+                $name = match ($e['type']) {
+                    'l' => "{$e['name']} -> elsewhere",
+                    'h' => "{$e['name']} link to {$e['link']}",
+                    default => $e['name'],
+                };
                 $lines[] = "{$perm} root/root {$e['size']} 26-08-05 08:53 {$name}";
             }
 
-            return Process::result(output: implode("\n", $lines));
+            return Process::result(output: implode("\n", $lines), errorOutput: FileBrowserFake::$tarListStderr ?? '');
         }
 
         if ($binary === 'tar' && ($inner[1] ?? null) === '-xzf') {
@@ -1009,6 +1037,30 @@ function fakeFileBrowserServer(): void
 
                 $entryRel = $targetRel === '' ? $name : "{$targetRel}/{$name}";
                 FileBrowserFake::$fs[$entryRel] = ['type' => $e['type'] === 'd' ? 'd' : 'f', 'size' => $e['size'], 'content' => 'extracted'];
+
+                if (FileBrowserFake::$extractFails) {
+                    return Process::result(exitCode: 2, errorOutput: 'gzip: stdin: invalid compressed data--crc error');
+                }
+            }
+
+            return Process::result(exitCode: 0);
+        }
+
+        // ['cp', '-R', '-l', '--remove-destination', '--', "{$stage}/.", "{$target}/"]: a staged
+        // extract merged into its folder, replacing same-named files.
+        if ($binary === 'cp' && ($inner[1] ?? null) === '-R' && ($inner[2] ?? null) === '-l') {
+            if (FileBrowserFake::$extractMoveFails) {
+                return Process::result(exitCode: 1, errorOutput: 'cp: cannot create hard link: Permission denied');
+            }
+
+            $stageRel = $relative(substr($inner[5], 0, -2));
+            $targetRel = $relative(rtrim($inner[6], '/'));
+
+            foreach (FileBrowserFake::$fs as $path => $entry) {
+                if (str_starts_with($path, "{$stageRel}/")) {
+                    $name = substr($path, strlen($stageRel) + 1);
+                    FileBrowserFake::$fs[$targetRel === '' ? $name : "{$targetRel}/{$name}"] = $entry;
+                }
             }
 
             return Process::result(exitCode: 0);
@@ -2150,6 +2202,167 @@ describe('extracting', function () {
         $this->actingAs($this->admin)
             ->postJson(filesUrl('/extract'), extractPayload('wp-content/plugins/thing.tar.gz'))
             ->assertStatus(422);
+    });
+
+    /*
+     * OB-7: the tar listing was read with `^([-dl])…`, so a hard link (`h`), a device (`c`/`b`) or a
+     * fifo (`p`) line was skipped: never checked, never counted, and still extracted by tar.
+     */
+    function extractTar(array $entries): TestResponse
+    {
+        FileBrowserFake::$fs['wp-content/plugins/thing.tar.gz'] = ['type' => 'f', 'size' => 100];
+        FileBrowserFake::$archives['wp-content/plugins/thing.tar.gz'] = $entries;
+
+        return test()->actingAs(test()->admin)->postJson(filesUrl('/extract'), extractPayload('wp-content/plugins/thing.tar.gz'));
+    }
+
+    function tarExtractRan(): bool
+    {
+        return collect(FileBrowserFake::$ran)->contains(fn (string $c) => str_contains($c, ' -- tar -xzf'));
+    }
+
+    it('refuses a hard link to anything but a file the same archive unpacks', function (string $link) {
+        fakeFileBrowserServer();
+
+        extractTar([
+            ['type' => '-', 'size' => 5, 'name' => 'a.txt'],
+            ['type' => 'h', 'size' => 0, 'name' => 'hl-out', 'link' => $link],
+        ])->assertUnprocessable()->assertJsonPath('message', __('errors/application.archive_unsafe_entry'));
+
+        expect(tarExtractRan())->toBeFalse();
+    })->with([
+        'climbing out' => '../../secret',
+        'absolute' => '/etc/passwd',
+        // tar resolves it inside the target: a second name for a file already on disk, not one it unpacked.
+        'a file already there' => 'wp-config.php',
+        'a later entry' => 'z.txt',
+    ]);
+
+    it('extracts a hard link to a file the same archive unpacked', function () {
+        fakeFileBrowserServer();
+
+        extractTar([
+            ['type' => '-', 'size' => 5, 'name' => 'my-plugin/a.txt'],
+            ['type' => 'h', 'size' => 0, 'name' => 'my-plugin/b.txt', 'link' => 'my-plugin/a.txt'],
+        ])->assertAccepted();
+
+        expect(tarExtractRan())->toBeTrue();
+    });
+
+    it('refuses the archive when tar had to strip a leading / or ../ from a name or link', function () {
+        // GNU tar lists `hl-out link to secret` for a `../../secret` target and says so only on stderr.
+        fakeFileBrowserServer();
+        FileBrowserFake::$tarListStderr = "tar: Removing leading `../../' from hard link targets\n";
+
+        extractTar([
+            ['type' => '-', 'size' => 5, 'name' => 'secret'],
+            ['type' => 'h', 'size' => 0, 'name' => 'hl-out', 'link' => 'secret'],
+        ])->assertUnprocessable();
+
+        expect(tarExtractRan())->toBeFalse();
+    });
+
+    it('refuses device, fifo and other special entries outright', function (string $line) {
+        fakeFileBrowserServer();
+
+        extractTar([
+            ['type' => '-', 'size' => 5, 'name' => 'a.txt'],
+            ['raw' => $line],
+        ])->assertUnprocessable()->assertJsonPath('message', __('errors/application.archive_unsafe_entry'));
+
+        expect(tarExtractRan())->toBeFalse();
+    })->with([
+        'character device' => 'crw-r--r-- 0/0             1,3 1970-01-01 00:00 dev',
+        'block device' => 'brw-r--r-- 0/0             8,0 1970-01-01 00:00 blk',
+        'fifo' => 'prw-r--r-- 0/0               0 1970-01-01 00:00 fifo',
+        'socket' => 'srwxr-xr-x 0/0               0 1970-01-01 00:00 sock',
+    ]);
+
+    it('refuses an archive with a tar line it cannot read, rather than skipping it', function () {
+        fakeFileBrowserServer();
+
+        extractTar([
+            ['type' => '-', 'size' => 5, 'name' => 'a.txt'],
+            ['raw' => 'garbage that is not a listing line'],
+        ])->assertUnprocessable()->assertJsonPath('message', __('errors/application.archive_unreadable'));
+
+        expect(tarExtractRan())->toBeFalse();
+    });
+
+    it('reads a sticky-bit file, which the old pattern skipped unchecked', function () {
+        fakeFileBrowserServer();
+
+        extractTar([
+            ['raw' => '-rw-r--r-T 0/0               1 1970-01-01 00:00 ../../escape.txt'],
+        ])->assertUnprocessable()->assertJsonPath('message', __('errors/application.archive_unsafe_entry'));
+
+        expect(tarExtractRan())->toBeFalse();
+    });
+
+    it('counts hard links toward the entry limit', function () {
+        fakeFileBrowserServer();
+        $limit = FileBrowser::MAX_ARCHIVE_ENTRIES;
+
+        $entries = [['type' => '-', 'size' => 1, 'name' => 'a.txt']];
+
+        for ($i = 0; $i < $limit; $i++) {
+            $entries[] = ['type' => 'h', 'size' => 0, 'name' => "l{$i}", 'link' => 'a.txt'];
+        }
+
+        extractTar($entries)->assertUnprocessable()->assertJsonPath('message', __('errors/application.archive_too_many_entries'));
+    });
+
+    it('unpacks into a staging folder above the document root and moves it into place', function () {
+        fakeFileBrowserServer();
+        FileBrowserFake::$fs['wp-content/plugins/my-plugin'] = ['type' => 'd'];
+        FileBrowserFake::$fs['wp-content/plugins/my-plugin/old.php'] = ['type' => 'f', 'content' => 'kept'];
+
+        extractTar([['type' => '-', 'size' => 5, 'name' => 'my-plugin/plugin.php']])->assertAccepted();
+
+        $stage = '/home/siteowner/shop/.panel/extract/'.FileArchiveJob::latest('id')->value('id');
+
+        expect(FileBrowserFake::$ran)->toContain("runuser -u siteowner -- tar -xzf /home/siteowner/shop/public_html/wp-content/plugins/thing.tar.gz -C {$stage}")
+            ->toContain("runuser -u siteowner -- cp -R -l --remove-destination -- {$stage}/. /home/siteowner/shop/public_html/wp-content/plugins/")
+            ->and(FileBrowserFake::$fs)->toHaveKey('wp-content/plugins/my-plugin/plugin.php')
+            ->and(FileBrowserFake::$fs['wp-content/plugins/my-plugin/old.php']['content'])->toBe('kept')
+            ->and(collect(array_keys(FileBrowserFake::$fs))->contains(fn (string $k) => str_starts_with($k, $stage)))->toBeFalse()
+            ->and(FileArchiveJob::latest('id')->first()->status)->toBe(FileArchiveStatus::Completed);
+    });
+
+    it('leaves nothing behind when the unpack fails part-way', function (string $archive) {
+        fakeFileBrowserServer();
+        FileBrowserFake::$fs["wp-content/plugins/{$archive}"] = ['type' => 'f', 'size' => 100];
+        FileBrowserFake::$archives["wp-content/plugins/{$archive}"] = [
+            ['type' => '-', 'size' => 5, 'name' => 'my-plugin/first.php'],
+            ['type' => '-', 'size' => 5, 'name' => 'my-plugin/second.php'],
+        ];
+        FileBrowserFake::$extractFails = true;
+
+        Queue::fake();
+        $this->actingAs($this->admin)->postJson(filesUrl('/extract'), extractPayload("wp-content/plugins/{$archive}"))->assertAccepted();
+        $job = FileArchiveJob::latest('id')->first();
+
+        expect(fn () => app()->call([new RunFileArchive($job->id), 'handle']))->toThrow(FileOperationException::class);
+
+        // The first entry was written (to the stage) before the failure; none of it survives anywhere.
+        expect(collect(array_keys(FileBrowserFake::$fs))->contains(fn (string $k) => str_contains($k, 'first.php')))->toBeFalse()
+            ->and(FileBrowserFake::$fs)->not->toHaveKey('wp-content/plugins/my-plugin')
+            ->and($job->fresh()->reason)->toBe('command_failed')
+            ->and($job->fresh()->message())->toBe(__('errors/application.archive_failed.command_failed'));
+    })->with(['thing.tar.gz', 'thing.zip']);
+
+    it('says some files may be in place when only the move into place failed', function () {
+        fakeFileBrowserServer();
+        FileBrowserFake::$extractMoveFails = true;
+
+        Queue::fake();
+        extractTar([['type' => '-', 'size' => 5, 'name' => 'my-plugin/plugin.php']])->assertAccepted();
+        $job = FileArchiveJob::latest('id')->first();
+
+        expect(fn () => app()->call([new RunFileArchive($job->id), 'handle']))->toThrow(FileOperationException::class);
+
+        expect($job->fresh()->reason)->toBe('extract_incomplete')
+            ->and(collect(array_keys(FileBrowserFake::$fs))->contains(fn (string $k) => str_contains($k, '.panel/extract/')))->toBeFalse();
     });
 });
 

@@ -113,6 +113,7 @@ return [
     'archive_failed' => [
         'timed_out' => 'The archive took longer than the server allows and was stopped. Try a smaller selection.',
         'command_failed' => 'The server could not finish the archive. Nothing was left half-written.',
+        'extract_incomplete' => 'The archive was unpacked, but not every file could be moved into the folder. Some of its files may already be there; check the folder before trying again.',
         'application_missing' => 'The application was removed before the archive could be built.',
         'worker' => 'The archive stopped unexpectedly on the server and did not finish.',
         'unknown' => 'The archive did not finish.',

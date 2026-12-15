@@ -2590,6 +2590,21 @@ one `422` with its own `message`:
 
 **Response `202`:** `{"job": {"id": 5, "operation": "extract", "target": "wp-content/plugins", "status": "queued", …}}` — runs in the background; follow it on `GET …/files/archive-jobs` (`status`: `queued` → `running` → `completed` / `failed`, with `message` and `reference` on failure). Corrected 2026-09-29: this said `200 {"extracted": true}`.
 
+**Entry types** (2026-12-15, OB-7). Every entry of a `.tar.gz` is read, whatever its type, and an
+unreadable listing line refuses the archive (`archive_unreadable`) instead of being skipped. A
+**hard link** is accepted only when it points at a file the same archive unpacks earlier; one
+pointing outside, at an absolute path, or at a file already on disk is `422`
+`archive_unsafe_entry`, as is an archive whose names or link targets GNU tar would have to strip a
+leading `/` or `../` from. **Devices, fifos and sockets** are always refused (`archive_unsafe_entry`).
+Hard links count toward the 10,000-entry limit.
+
+**Nothing half-unpacked is left behind** (2026-12-15). The archive is unpacked into
+`.panel/extract/<job id>` (above the document root) and moved into `target` only once it is
+complete, with hard links (`cp -l`), so no second copy of the data. A failed unpack removes the
+staging folder: `reason` `command_failed`, and its `message` ("Nothing was left half-written") is
+now true. If the move into place itself fails, `reason` is **`extract_incomplete`**: some files may
+already be in `target`. All of it runs as the site's user.
+
 ---
 
 ### POST `/applications/{application}/files/directories`

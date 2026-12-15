@@ -112,6 +112,7 @@ return [
     'archive_failed' => [
         'timed_out' => 'L\'archive a pris plus de temps que le serveur ne l\'autorise et a été arrêtée. Essayez une sélection plus petite.',
         'command_failed' => 'Le serveur n\'a pas pu terminer l\'archive. Rien n\'a été laissé à moitié écrit.',
+        'extract_incomplete' => 'L\'archive a été décompressée, mais tous les fichiers n\'ont pas pu être déplacés dans le dossier. Certains y sont peut-être déjà ; vérifiez le dossier avant de réessayer.',
         'application_missing' => 'L’application a été supprimée avant que l\'archive puisse être créée.',
         'worker' => 'Le traitement s\'est arrêté de façon inattendue sur le serveur et ne s\'est pas terminé.',
         'unknown' => 'L\'archive ne s\'est pas terminée.',

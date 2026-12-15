@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\FileArchiveStatus;
+use App\Exceptions\Server\Application\ArchiveIncompleteException;
 use App\Exceptions\Server\Application\FileOperationException;
 use App\Jobs\Concerns\ExpiresUniqueLock;
 use App\Models\FileArchiveJob;
@@ -86,7 +87,12 @@ class RunFileArchive implements ShouldBeUnique, ShouldQueue
             $job->update([
                 'status' => FileArchiveStatus::Failed,
                 // `timed_out` gets its own code: nothing is broken, the advice is a smaller selection.
-                'reason' => $e->timedOut ? 'timed_out' : 'command_failed',
+                'reason' => match (true) {
+                    // First: even when the move timed out, the honest news is that files may be in place.
+                    $e instanceof ArchiveIncompleteException => 'extract_incomplete',
+                    $e->timedOut => 'timed_out',
+                    default => 'command_failed',
+                },
                 'reference' => $e->reference,
                 'finished_at' => now(),
             ]);
@@ -108,6 +114,13 @@ class RunFileArchive implements ShouldBeUnique, ShouldQueue
             'archive_job_id' => $this->archiveJobId,
             'exception' => $e ? $e::class.': '.$e->getMessage() : null,
         ]);
+
+        // A killed extract leaves its staging folder; nothing else will ever remove it.
+        $job = FileArchiveJob::with('application')->find($this->archiveJobId);
+
+        if ($job !== null) {
+            rescue(fn () => app(FileBrowser::class)->discardExtractStage($job), report: false);
+        }
 
         FileArchiveJob::where('id', $this->archiveJobId)
             ->whereIn('status', FileArchiveJob::IN_FLIGHT)

@@ -3,6 +3,7 @@
 namespace App\Services\Server\Applications;
 
 use App\Enums\FileArchiveStatus;
+use App\Exceptions\Server\Application\ArchiveIncompleteException;
 use App\Exceptions\Server\Application\FileOperationException;
 use App\Exceptions\Server\Application\FileRefusedException;
 use App\Jobs\MeasureApplicationSize;
@@ -1397,17 +1398,7 @@ class FileBrowser
         $timeout = (int) config('server.files.archive_job_timeout', 21600);
 
         if ($job->operation === 'extract') {
-            $archive = $this->resolve($application, $sources[0] ?? '');
-            $zip = $this->archiveFormat($sources[0] ?? '') === 'zip';
-
-            $this->run(
-                $application,
-                $zip ? ['unzip', '-o', '-d', $target, $archive] : ['tar', '-xzf', $archive, '-C', $target],
-                'extract',
-                timeout: $timeout,
-                tolerated: $zip ? self::onlyBackslashWarning(...) : null,
-            );
-
+            $this->extractStaged($job, $application, $target, $timeout);
             $this->sizeChanged($application);
 
             return;
@@ -1439,6 +1430,83 @@ class FileBrowser
         }
 
         $this->sizeChanged($application);
+    }
+
+    /**
+     * Unpacks into a private folder first and moves the result into place only once it is complete.
+     *
+     * Straight into the target, a failed tar or unzip (a corrupt member, a full disk, the time limit)
+     * left every file it had already written, mixed in with the site's own. The staging folder is in
+     * `.panel/extract/<job>`, above the document root (a half-unpacked `.php` is never served) and on
+     * the site's filesystem, so the move is `cp -l`: hard links, no second copy of the data. Every step
+     * runs as the site user, like the extract before it.
+     */
+    private function extractStaged(FileArchiveJob $job, Application $application, string $target, int $timeout): void
+    {
+        $sources = (array) $job->sources;
+        $archive = $this->resolve($application, $sources[0] ?? '');
+        $zip = $this->archiveFormat($sources[0] ?? '') === 'zip';
+        $stage = $this->extractStage($application, $job);
+
+        $this->panelDirectory->ensure($application, 'extract');
+        $this->discardExtractStage($job);
+        $this->run($application, ['mkdir', $stage], 'extract_stage');
+
+        try {
+            $this->run(
+                $application,
+                $zip ? ['unzip', '-o', '-d', $stage, $archive] : ['tar', '-xzf', $archive, '-C', $stage],
+                'extract',
+                timeout: $timeout,
+                tolerated: $zip ? self::onlyBackslashWarning(...) : null,
+            );
+        } catch (FileOperationException $e) {
+            $this->discardExtractStage($job);
+
+            throw $e;
+        }
+
+        try {
+            // `-R` without `-p`: an existing folder keeps its own mode (`stage/.` must not reset the
+            // target's), a new one takes the archive's. `--remove-destination` replaces a same-named file,
+            // as unzip -o and tar did. Nothing in the stage is a link: symlink entries were refused.
+            $this->run(
+                $application,
+                ['cp', '-R', '-l', '--remove-destination', '--', "{$stage}/.", "{$target}/"],
+                'extract_move',
+                timeout: $timeout,
+            );
+        } catch (FileOperationException $e) {
+            // Unlike a failed unpack, some files may already be in place: say so rather than claim a clean
+            // failure.
+            throw new ArchiveIncompleteException($e->reference, busy: $e->busy, staleLock: $e->staleLock, denied: $e->denied, timedOut: $e->timedOut);
+        } finally {
+            $this->discardExtractStage($job);
+        }
+    }
+
+    /**
+     * Removes an extract job's staging folder, if any. Best-effort and unchecked, like the compress
+     * clean-up: losing the original error to report a failed `rm` is worse than leaving the folder.
+     */
+    public function discardExtractStage(FileArchiveJob $job): void
+    {
+        $application = $job->application;
+
+        if ($job->operation !== 'extract' || $application === null) {
+            return;
+        }
+
+        $this->serverOps->run(
+            $this->asUser($application, ['rm', '-rf', '--', $this->extractStage($application, $job)]),
+            ['feature' => 'application', 'op' => 'file_extract_cleanup', 'application' => $application->id],
+            timeout: 600,
+        );
+    }
+
+    private function extractStage(Application $application, FileArchiveJob $job): string
+    {
+        return $application->panelPath().'/extract/'.$job->id;
     }
 
     /** Bytes the finished archive occupies, or 0 when there is no single file to measure (every extract). */
@@ -1491,7 +1559,10 @@ class FileBrowser
     /**
      * The zip-slip/zip-bomb checks, shared by both archive formats so the safety rules cannot drift.
      *
-     * @param  array<int, array{name: string, type: string, size: int, host?: string}>  $entries
+     * Admitted: files, folders, and (tar only) a hard link to a file the same archive already unpacked.
+     * Refused: symlinks, devices, fifos, sockets and any type not named here.
+     *
+     * @param  array<int, array{name: string, type: string, size: int, host?: string, link?: string}>  $entries
      */
     private function validateArchiveEntries(Application $application, array $entries, string $target): int
     {
@@ -1500,13 +1571,30 @@ class FileBrowser
 
         $appRoot = $this->root($application);
         $totalBytes = 0;
+        $files = [];
 
         foreach ($entries as $entry) {
             abort_if($entry['type'] === 'l', 422, __('errors/application.archive_has_symlink'));
             // `?`: no file type recorded (zips written by Python, Java, ...); unzip extracts it as a plain file.
-            abort_unless(in_array($entry['type'], ['-', 'd', '?'], true), 422, __('errors/application.archive_unsafe_entry'));
+            abort_unless(in_array($entry['type'], ['-', 'd', '?', 'h'], true), 422, __('errors/application.archive_unsafe_entry'));
+
+            if ($entry['type'] === 'h') {
+                // tar resolves a hard link's target inside the folder it extracts to. Only a file this
+                // archive wrote earlier is admitted: never `..`, an absolute path, or a file already on disk
+                // (a second name for the site's own `wp-config.php` would survive deleting the original).
+                $link = $entry['link'] ?? '';
+                abort_unless(
+                    SafeRelativePath::isSafe($link) && isset($files[$link]),
+                    422,
+                    __('errors/application.archive_unsafe_entry'),
+                );
+            }
 
             $name = rtrim($this->extractedName($entry), '/');
+
+            if (in_array($entry['type'], ['-', '?'], true)) {
+                $files[$name] = true;
+            }
 
             if ($name === '') {
                 continue;
@@ -1608,7 +1696,14 @@ class FileBrowser
      * One line per tar entry via `tar -tvzf`: permission string, owner/group, size, date, time, name.
      * A symlink's `-> target` suffix is never read: symlink entries are rejected by type alone.
      *
-     * @return array<int, array{name: string, type: string, size: int}>
+     * Every entry type is read (`h` hard link, `c`/`b` device, `p` fifo, ...), not only files, folders
+     * and symlinks: a line this skipped would be extracted unchecked and uncounted. So every line must
+     * parse, or the archive is refused. A device's size column is `major,minor`.
+     *
+     * A hard link's ` link to <target>` suffix is kept, because what a hard link points at decides
+     * whether it is safe; see {@see validateArchiveEntries()}.
+     *
+     * @return array<int, array{name: string, type: string, size: int, link?: string}>
      */
     private function listTarEntries(Application $application, string $archive): array
     {
@@ -1620,14 +1715,35 @@ class FileBrowser
 
         abort_if($result->failed(), 422, __('errors/application.archive_unreadable'));
 
+        // GNU tar strips a leading `/` or `../` from a name or a hard link target, says so on stderr and
+        // lists (and would extract) the shortened path. An archive that needs that is not one a user
+        // meant to unpack here.
+        abort_if(str_contains($result->errorOutput(), 'Removing leading'), 422, __('errors/application.archive_unsafe_entry'));
+
         $entries = [];
 
         foreach (explode("\n", $result->output()) as $line) {
-            if (preg_match('/^([-dl])[-rwxsSt]{9}\s+\S+\s+(\d+)\s+\S+\s+\S+\s+(.*)$/', $line, $m) !== 1) {
+            if (trim($line) === '') {
                 continue;
             }
 
-            $entries[] = ['type' => $m[1], 'size' => (int) $m[2], 'name' => $m[3]];
+            abort_unless(
+                preg_match('/^(\S)\S{9}\s+\S+\s+(\d+(?:,\s*\d+)?)\s+\S+\s+\S+\s+(.*)$/', $line, $m) === 1,
+                422,
+                __('errors/application.archive_unreadable'),
+            );
+
+            $entry = ['type' => $m[1], 'size' => str_contains($m[2], ',') ? 0 : (int) $m[2], 'name' => $m[3]];
+
+            if ($m[1] === 'h') {
+                // `name link to target`; a name or target that itself holds ` link to ` cannot be split
+                // with certainty, so it is refused rather than guessed.
+                $parts = explode(' link to ', $m[3]);
+                abort_unless(count($parts) === 2, 422, __('errors/application.archive_unsafe_entry'));
+                $entry = ['type' => 'h', 'size' => 0, 'name' => $parts[0], 'link' => $parts[1]];
+            }
+
+            $entries[] = $entry;
         }
 
         return $entries;

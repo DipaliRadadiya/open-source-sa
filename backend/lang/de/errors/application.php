@@ -112,6 +112,7 @@ return [
     'archive_failed' => [
         'timed_out' => 'Das Archiv hat länger gedauert als der Server zulässt und wurde gestoppt. Versuchen Sie eine kleinere Auswahl.',
         'command_failed' => 'Der Server konnte das Archiv nicht fertigstellen. Es wurde nichts halb geschrieben zurückgelassen.',
+        'extract_incomplete' => 'Das Archiv wurde entpackt, aber nicht jede Datei konnte in den Ordner verschoben werden. Einige Dateien sind möglicherweise schon dort; prüfen Sie den Ordner, bevor Sie es erneut versuchen.',
         'application_missing' => 'Die Website wurde entfernt, bevor das Archiv erstellt werden konnte.',
         'worker' => 'Der Vorgang wurde auf dem Server unerwartet beendet und ist nicht fertig geworden.',
         'unknown' => 'Das Archiv wurde nicht fertiggestellt.',
