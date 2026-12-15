@@ -8006,9 +8006,10 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 | Source → this server | `status` | `detail` |
 |---|---|---|
 | the same | `ok` | `null` (or the hand-edited-vhost sentence) |
-| Apache ↔ OpenLiteSpeed | `ok` | "Apache → OpenLiteSpeed: both read .htaccess files, so the site's rules there keep working. …" |
+| Apache → OpenLiteSpeed | `ok` (no confirmation) | "Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold (a redirect copied from Apache, for example, may do nothing), so some of the site's rules may stop working here. Files with rules of their own: …" — seen live: a `Redirect` and a `RewriteRule … [R=301]` from Apache did nothing on the panel's OpenLiteSpeed vhost |
+| OpenLiteSpeed → Apache | `ok` | "OpenLiteSpeed → Apache: Apache reads every rule in .htaccess files, including any OpenLiteSpeed ignored. … These .htaccess files have rules OpenLiteSpeed ignored, which start to apply here: …" |
 | Apache/OpenLiteSpeed → Nginx | `needs_confirmation` | "… Nginx doesn't read .htaccess files, so the rules in them stop working on this server. Files with rules of their own: public_html/.htaccess (redirects, headers), …" (or "None of the site's .htaccess files has rules beyond WordPress's own.") |
-| Nginx → Apache/OpenLiteSpeed | `needs_confirmation` | "… the site's Nginx rules aren't copied; this server writes its own Apache configuration." plus, if any, "These .htaccess files were ignored on Nginx and start to apply here: …" |
+| Nginx → Apache/OpenLiteSpeed | `needs_confirmation` | "… the site's Nginx rules aren't copied; this server writes its own Apache configuration." plus, if any, "These .htaccess files have rules Nginx ignored, which start to apply here: …" |
 | a MERN or Docker server, either end | **422** `web_server: web_server_different` | "This server runs Nginx (MERN); the source runs Apache. Moving between different web servers isn't supported yet." |
 
 Any pair adds "The site's hand-edited web configuration (…) isn't copied; this server writes its own." when the source's vhost was edited on the Web Configuration page. Rule kinds are translated (`redirects`, `rewrites`, `access rules`, `password protection`, `headers`, `PHP settings`, `caching`, `error pages`, `directory options`, `file types`, `other rules`). Central shows the detail with a checkbox and sends `confirm_web_server_change: true` on create.
@@ -8207,7 +8208,8 @@ Statuses: `creating` → `created` → `connected` → `syncing` → `synced` �
 | `background_too_many` | more than 200 of either; the first 200 are copied | |
 | `web_server_changed` | the source ran another web server | `The site moved from Nginx to OpenLiteSpeed; this server wrote its own OpenLiteSpeed configuration for it.` |
 | `htaccess_not_applied` | to Nginx, with `.htaccess` files of their own | `Nginx doesn't read .htaccess files, so these rules don't work here: public_html/.htaccess (redirects, headers). …` |
-| `htaccess_now_applied` | from Nginx, with `.htaccess` files Nginx ignored | `These .htaccess files were ignored on Nginx and now apply here: … Check that the site still works as expected.` |
+| `htaccess_now_applied` | from Nginx (or OpenLiteSpeed → Apache), with `.htaccess` files of their own | `These .htaccess files have rules Nginx ignored, which now apply here: … Check that the site still works as expected.` |
+| `htaccess_partly_applied` | Apache → OpenLiteSpeed, with `.htaccess` files of their own | `OpenLiteSpeed applies only part of what .htaccess files can hold. Check these rules on the copy: public_html/.htaccess (redirects). …` |
 | `web_config_not_copied` | the source's vhost was hand-edited (any pair) | `The site's hand-edited web configuration on the source (…) wasn't copied; this server wrote its own. …` |
 | `htaccess_wordpress_added` / `htaccess_wordpress_missing` | WordPress on Apache/OpenLiteSpeed whose `.htaccess` lacked WordPress's block: written / could not be written | `WordPress's .htaccess rules were written, so its pretty links work on OpenLiteSpeed.` |
 | `background_jobs_failed` | the step failed as a whole | |

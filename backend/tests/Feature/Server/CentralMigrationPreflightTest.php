@@ -730,10 +730,20 @@ it('says Nginx rules are not carried to Apache or OpenLiteSpeed, and which ignor
     $check = webServerCheck(preflight(migrationBody(['web_server' => 'nginx', 'htaccess' => [['path' => 'public_html/old/.htaccess', 'rules' => ['rewrite']]]])));
 
     expect($check['status'])->toBe('needs_confirmation')
-        ->and($check['detail'])->toBe('Nginx → OpenLiteSpeed needs your confirmation: the site\'s Nginx rules aren\'t copied; this server writes its own OpenLiteSpeed configuration. These .htaccess files were ignored on Nginx and start to apply here: public_html/old/.htaccess (rewrites).');
+        ->and($check['detail'])->toBe('Nginx → OpenLiteSpeed needs your confirmation: the site\'s Nginx rules aren\'t copied; this server writes its own OpenLiteSpeed configuration. These .htaccess files have rules Nginx ignored, which start to apply here: public_html/old/.htaccess (rewrites).');
 
+    // Apache → OpenLiteSpeed: no confirmation, but OpenLiteSpeed applies only part of a .htaccess
+    // (a copied Redirect did nothing there, live), so the files are named.
     asTarget('openlitespeed', 'ols');
-    expect(webServerCheck(preflight(migrationBody(['web_server' => 'apache'])))['detail'])->toBe('Apache → OpenLiteSpeed: both read .htaccess files, so the site\'s rules there keep working. This server writes its own configuration for the site.');
+    $check = webServerCheck(preflight(migrationBody(['web_server' => 'apache', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]]])));
+    expect($check['status'])->toBe('ok')
+        ->and($check['detail'])->toBe('Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold (a redirect copied from Apache, for example, may do nothing), so some of the site\'s rules may stop working here. Files with rules of their own: public_html/.htaccess (redirects). Recreate what you still need on the site\'s Web Configuration page after the move.');
+
+    // OpenLiteSpeed → Apache: everything in the files applies again.
+    asTarget('apache', 'lamp');
+    $check = webServerCheck(preflight(migrationBody(['web_server' => 'openlitespeed', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['headers']]]])));
+    expect($check['status'])->toBe('ok')
+        ->and($check['detail'])->toBe('OpenLiteSpeed → Apache: Apache reads every rule in .htaccess files, including any OpenLiteSpeed ignored. This server writes its own configuration for the site. These .htaccess files have rules OpenLiteSpeed ignored, which start to apply here: public_html/.htaccess (headers).');
 });
 
 it('puts the web server pair in the notes', function () {

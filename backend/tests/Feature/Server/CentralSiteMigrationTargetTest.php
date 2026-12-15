@@ -1519,7 +1519,7 @@ it('says what changed coming from Nginx, and writes WordPress\'s .htaccess block
 
     $warnings = implode("\n", smWarnings($migration));
     expect($warnings)->toContain('The site moved from Nginx to OpenLiteSpeed; this server wrote its own OpenLiteSpeed configuration for it.')
-        ->toContain('These .htaccess files were ignored on Nginx and now apply here: public_html/old/.htaccess (rewrites).')
+        ->toContain('These .htaccess files have rules Nginx ignored, which now apply here: public_html/old/.htaccess (rewrites).')
         ->toContain('The site\'s hand-edited web configuration on the source (/etc/nginx/sites-available/shop.conf) wasn\'t copied')
         ->toContain('WordPress\'s .htaccess rules were written, so its pretty links work on OpenLiteSpeed.');
 });
@@ -1560,4 +1560,20 @@ it('names the .htaccess rules that stop working on Nginx, in the reader\'s langu
         ->and(smWarnings($migration, 'de'))->toContain('Nginx liest keine .htaccess-Dateien, diese Regeln wirken hier also nicht: public_html/.htaccess (Weiterleitungen, Header). Legen Sie, was Sie noch brauchen, in der Webkonfiguration der Website neu an.')
         // No .htaccess block is written for Nginx: it serves WordPress's links itself.
         ->and(collect(TargetMoveFake::$commands)->contains(fn ($cmd) => in_array('flush', $cmd, true)))->toBeFalse();
+});
+
+it('names the .htaccess rules to check after a move from Apache to OpenLiteSpeed', function () {
+    $migration = smConnected();
+    smOnTarget('openlitespeed');
+    TargetMoveFake::$meta = smMeta($migration, [
+        'web_server' => 'apache',
+        'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects'], 'lines' => 1]],
+    ]);
+    TargetMoveFake::$written[$migration->application->fresh()->documentRoot().'/.htaccess'] = "Redirect 301 /a /b\n# BEGIN WordPress\n# END WordPress\n";
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $warnings = smWarnings($migration);
+    expect($warnings)->toContain('OpenLiteSpeed applies only part of what .htaccess files can hold. Check these rules on the copy: public_html/.htaccess (redirects). Recreate what doesn\'t work on the site\'s Web Configuration page.')
+        ->and(collect($warnings)->keys()->contains(fn ($key) => str_starts_with($key, 'htaccess_now_applied')))->toBeFalse();
 });

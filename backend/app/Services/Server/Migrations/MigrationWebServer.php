@@ -20,7 +20,9 @@ use Throwable;
  * Moving a site between web servers (2026-12-15).
  *
  * Which pairs may move:
- *  - the same web server, or Apache ↔ OpenLiteSpeed (both read `.htaccess`): yes;
+ *  - the same web server, or Apache ↔ OpenLiteSpeed (both read `.htaccess`): yes, without a
+ *    confirmation; OpenLiteSpeed applies only part of a `.htaccess` (a `Redirect` copied from Apache
+ *    did nothing there, live), so the files with rules of their own are named;
  *  - Nginx → Apache/OpenLiteSpeed and back: yes, once the user confirms what changes
  *    (`.htaccess` rules stop working on Nginx; Nginx rules are not carried to the others);
  *  - a MERN or Docker server, either end: no (they host no WordPress/PHP sites).
@@ -262,8 +264,19 @@ class MigrationWebServer
         $webConfig = (array) ($facts['web_config'] ?? []);
         $sentences = [];
 
-        if ($pair === self::COMPATIBLE) {
+        if ($pair === self::COMPATIBLE && $target === 'openlitespeed') {
+            // Seen live (2026-12-15): a site's `Redirect` and `RewriteRule … [R=301]` from Apache did
+            // nothing on the panel's OpenLiteSpeed vhost, even after a restart.
+            $sentences[] = __('errors/migration.web_server_to_ols', $labels);
+            $sentences[] = $htaccess === []
+                ? __('errors/migration.web_server_to_nginx_none')
+                : __('errors/migration.web_server_to_nginx_files', ['files' => self::listed($htaccess)]);
+        } elseif ($pair === self::COMPATIBLE) {
             $sentences[] = __('errors/migration.web_server_htaccess_both', $labels);
+
+            if ($htaccess !== []) {
+                $sentences[] = __('errors/migration.web_server_htaccess_now_applied', ['source' => $labels['source'], 'files' => self::listed($htaccess)]);
+            }
         } elseif ($pair === self::NEEDS_CONFIRMATION && $target === 'nginx') {
             $sentences[] = __('errors/migration.web_server_to_nginx', $labels);
             $sentences[] = $htaccess === []
@@ -273,7 +286,7 @@ class MigrationWebServer
             $sentences[] = __('errors/migration.web_server_from_nginx', $labels);
 
             if ($htaccess !== []) {
-                $sentences[] = __('errors/migration.web_server_htaccess_now_applied', ['files' => self::listed($htaccess)]);
+                $sentences[] = __('errors/migration.web_server_htaccess_now_applied', ['source' => $labels['source'], 'files' => self::listed($htaccess)]);
             }
         }
 
@@ -305,8 +318,14 @@ class MigrationWebServer
                     $migration->addWarning('htaccess_not_applied', ['files' => LocalizedText::capture(fn () => self::listed($htaccess))]);
                 }
 
-                if ($source === 'nginx' && $htaccess !== []) {
-                    $migration->addWarning('htaccess_now_applied', ['files' => LocalizedText::capture(fn () => self::listed($htaccess))]);
+                // Rules the source's web server ignored now apply: Nginx reads no .htaccess, and
+                // OpenLiteSpeed only part of one.
+                if (($source === 'nginx' || ($source === 'openlitespeed' && $target === 'apache')) && $htaccess !== []) {
+                    $migration->addWarning('htaccess_now_applied', ['source' => self::label($source), 'files' => LocalizedText::capture(fn () => self::listed($htaccess))]);
+                }
+
+                if ($target === 'openlitespeed' && $source !== 'nginx' && $htaccess !== []) {
+                    $migration->addWarning('htaccess_partly_applied', ['files' => LocalizedText::capture(fn () => self::listed($htaccess))]);
                 }
             }
 
