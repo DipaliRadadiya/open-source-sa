@@ -241,6 +241,10 @@ put server-operation logic directly in controllers. Keep secrets and generated
 files out of commits. Run the relevant tests, formatting/static analysis and
 build checks before submitting a pull request.
 
-**Licence:** there is currently no project licence file at the repository root.
-Dependency/framework licences do not establish the licence for this project;
-clarify permitted use and redistribution with the maintainers.
+**Licence:** GNU Affero General Public License, version 3 only (`AGPL-3.0-only`); see [LICENSE](LICENSE).
+Copyright (C) 2026 ServerAvatar Cloud Technologies Private Limited. If you run a changed version of
+this panel for other people over a network, that licence requires you to offer them its source code.
+The ServerAvatar name and logos are not part of the licence; see [TRADEMARKS.md](TRADEMARKS.md).
+
+Outside contributions need a signed contributor agreement. It will be published here before the
+first outside pull request is merged.

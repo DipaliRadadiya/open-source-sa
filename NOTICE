@@ -1,0 +1,29 @@
+ServerAvatar OSS
+Copyright (C) 2026 ServerAvatar Cloud Technologies Private Limited
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License, version 3, as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+General Public License in the file LICENSE for more details.
+
+The ServerAvatar name and logos are not covered by that licence: see TRADEMARKS.md.
+
+Third-party material in this repository
+frontend/public/site-types/: logos of the application types the panel installs (Adminer, Akaunting, Craft CMS, Docker, Git, HTML5, Joomla, Mautic, Moodle, n8n, Nextcloud, Node-RED, NodeBB, PHP, phpMyAdmin, PrestaShop, Statamic, Uptime Kuma, WordPress); owners: those projects; a product logo, used to name that product.
+frontend/public/runtimes/: logos of Apache, MariaDB, MongoDB, MySQL, nginx, Node.js, PostgreSQL and Redis; owners: those projects; a product logo, used to name that product.
+frontend/public/db-engines/: logos of MariaDB, MongoDB, MySQL and PostgreSQL; owners: those projects; a product logo, used to name that product.
+frontend/public/git-providers/: logos of Bitbucket, GitHub and GitLab; owners: Atlassian, GitHub, GitLab; a product logo, used to name that product.
+backend/resources/recipes/*/icon.svg: icons of the one-click applications (86 files); owners: those projects; source, licence and changes of each icon are listed in backend/resources/recipes/ICONS.md (the joplin icon is original panel artwork under this repository's licence).
+backend/resources/waf/8g-firewall-maps.conf, backend/resources/waf/8g-apache-setenvif.conf: 8G Firewall rules, adapted; Jeff Starr (Perishable Press), nginx and Apache versions by Tonkünstler-on-the-Bund; 8G Firewall licence (free to use and modify, the two credit lines kept), the nginx and Apache versions GPL-3.0.
+backend/resources/recipes/supabase/starter/: configuration and SQL files adapted from Supabase's self-hosting files; Supabase, Inc.; Apache-2.0.
+backend/resources/recipes/dify/starter/: nginx and squid configuration pre-rendered from Dify 1.17.1's Docker templates; LangGenius, Inc.; Dify Open Source License (Apache-2.0 with additional conditions).
+backend/resources/recipes/crawl4ai/starter/config.yml: Crawl4AI's Docker configuration for v0.9.5 with changed values; UncleCode; Apache-2.0.
+backend/resources/recipes/erpnext/starter/frappe.conf.template: nginx template adapted from frappe_docker; Frappe Technologies; MIT.
+backend/resources/recipes/plausible/starter/: ClickHouse configuration from Plausible Community Edition's Docker setup; Plausible Insights; MIT.
+backend/resources/recipes/searxng/starter/settings.yml: settings based on SearXNG's settings template; SearXNG contributors; AGPL-3.0.
+Product names and logos of other projects belong to their owners and are used only to name those products.
+
+Packages installed by Composer and npm keep their own licences. Their names and versions are in
+backend/composer.lock and frontend/package-lock.json.

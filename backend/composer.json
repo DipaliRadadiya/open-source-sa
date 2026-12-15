@@ -1,10 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "serveravatar/oss-backend",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "ServerAvatar OSS: the API of the self-hosted server control panel.",
+    "keywords": ["serveravatar", "server", "control panel"],
+    "license": "AGPL-3.0-only",
     "require": {
         "php": "^8.3",
         "composer/semver": "^3.4",
