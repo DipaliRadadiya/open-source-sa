@@ -5,13 +5,13 @@ namespace App\Http\Controllers\API\Server;
 use App\Actions\Server\Docker\CreateDockerDatabase;
 use App\Actions\Server\Docker\DeleteDockerDatabase;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Server\Docker\DestroyDockerDatabaseRequest;
 use App\Http\Requests\Server\Docker\StoreDockerDatabaseRequest;
 use App\Http\Resources\DockerDatabaseResource;
 use App\Models\DockerDatabase;
 use App\Services\ActivityLogger;
 use App\Services\Server\Docker\DatabaseContainerFailedException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Databases running as containers, for the container sites to connect to.
@@ -87,10 +87,10 @@ class DockerDatabaseController extends Controller
         ]);
     }
 
-    public function destroy(Request $request, DockerDatabase $dockerDatabase, DeleteDockerDatabase $action): JsonResponse
+    public function destroy(DestroyDockerDatabaseRequest $request, DockerDatabase $dockerDatabase, DeleteDockerDatabase $action): JsonResponse
     {
         try {
-            $action->execute($dockerDatabase, $request->boolean('remove_data'));
+            $image = $action->execute($dockerDatabase, $request->removeData(), $request->removeImage());
         } catch (DatabaseContainerFailedException $e) {
             // Still listed: the container or its data remains, and the row lets the user retry.
             return response()->json([
@@ -100,6 +100,20 @@ class DockerDatabaseController extends Controller
             ], 422);
         }
 
-        return response()->json(['message' => __('errors/docker.database_deleted')]);
+        if ($image === null) {
+            return response()->json(['message' => __('errors/docker.database_deleted')]);
+        }
+
+        // The database is gone either way: a kept image is a warning beside the success, not a failure.
+        return response()->json(array_filter([
+            'message' => __('errors/docker.database_deleted'),
+            'image' => $image,
+            'warning' => match ($image['reason'] ?? null) {
+                'in_use' => __('errors/docker.database_image_in_use', ['image' => $image['name'], 'containers' => implode(', ', $image['used_by'] ?? [])]),
+                'unknown' => __('errors/docker.database_image_unknown', ['image' => $image['name']]),
+                'remove_failed' => __('errors/docker.database_image_remove_failed', ['image' => $image['name']]),
+                default => null,
+            },
+        ], fn (mixed $value): bool => $value !== null));
     }
 }

@@ -496,6 +496,132 @@ it('counts a volume that is already gone as removed, so a retry can finish', fun
 });
 
 /*
+ * OB-4: the image the database ran (`redis:8-alpine`) stayed on the server, and only a site's delete
+ * offered to remove images. Opt-in, and only when no other container, running or stopped, uses it.
+ */
+
+function ranImageRemove(array $ran): bool
+{
+    return collect($ran)->contains(fn (array $a) => ($a[0] ?? '') === 'docker' && ($a[1] ?? '') === 'image' && ($a[2] ?? '') === 'rm');
+}
+
+function askedImageUsers(array $ran): bool
+{
+    return collect($ran)->contains(fn (array $a) => ($a[0] ?? '') === 'docker' && collect($a)->contains(fn (string $arg) => str_starts_with($arg, 'ancestor=')));
+}
+
+it('removes the image when asked and no other container uses it', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $image = DockerDatabase::find($id)->image();
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => null, $ran);
+
+    $this->withHeaders(dbHeaders())
+        ->deleteJson("/api/docker/databases/{$id}", ['remove_image' => true])
+        ->assertOk()
+        ->assertJsonPath('image', ['name' => $image, 'removed' => true])
+        ->assertJsonMissingPath('warning');
+
+    expect(collect($ran)->contains(fn (array $a) => $a === ['docker', 'ps', '-a', '--no-trunc', '--filter', "ancestor={$image}", '--format', '{{.Names}}']))->toBeTrue()
+        ->and(collect($ran)->contains(fn (array $a) => $a === ['docker', 'image', 'rm', '--', $image]))->toBeTrue()
+        ->and(DockerDatabase::find($id))->toBeNull()
+        ->and(ActivityLog::where('type', 'docker_database')->where('action', 'deleted')->sole()->properties['image']['removed'])->toBeTrue();
+});
+
+it('keeps the image another container uses, stopped or not, and says which', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $image = DockerDatabase::find($id)->image();
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => askedImageUsers([$a]) ? Process::result(output: "sv-db-cache-redis-1\n") : null, $ran);
+
+    $this->withHeaders(dbHeaders())
+        ->deleteJson("/api/docker/databases/{$id}", ['remove_image' => true])
+        ->assertOk()
+        ->assertJsonPath('image.removed', false)
+        ->assertJsonPath('image.reason', 'in_use')
+        ->assertJsonPath('image.used_by', ['sv-db-cache-redis-1'])
+        ->assertJsonPath('warning', __('errors/docker.database_image_in_use', ['image' => $image, 'containers' => 'sv-db-cache-redis-1']));
+
+    expect(ranImageRemove($ran))->toBeFalse()
+        ->and(DockerDatabase::find($id))->toBeNull();
+});
+
+it('keeps the image when Docker cannot say who uses it', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => askedImageUsers([$a]) ? Process::result(exitCode: 1, errorOutput: 'Cannot connect to the Docker daemon') : null, $ran);
+
+    $this->withHeaders(dbHeaders())
+        ->deleteJson("/api/docker/databases/{$id}", ['remove_image' => true])
+        ->assertOk()
+        ->assertJsonPath('image.reason', 'unknown');
+
+    expect(ranImageRemove($ran))->toBeFalse();
+});
+
+it('leaves the image alone by default', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => null, $ran);
+
+    $this->withHeaders(dbHeaders())
+        ->deleteJson("/api/docker/databases/{$id}")
+        ->assertOk()
+        ->assertJsonMissingPath('image');
+
+    expect(ranImageRemove($ran))->toBeFalse()
+        ->and(askedImageUsers($ran))->toBeFalse();
+});
+
+it('refuses a remove_image it cannot read, before removing anything', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => null, $ran);
+
+    $this->withHeaders(dbHeaders())
+        ->deleteJson("/api/docker/databases/{$id}?remove_image=maybe")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('remove_image');
+
+    expect(DockerDatabase::find($id))->not->toBeNull()
+        ->and(collect($ran)->contains(fn (array $a) => in_array('down', $a, true)))->toBeFalse();
+});
+
+it('accepts remove_image as a query parameter', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => null, $ran);
+
+    $this->withHeaders(dbHeaders())->deleteJson("/api/docker/databases/{$id}?remove_image=true")->assertOk();
+
+    expect(ranImageRemove($ran))->toBeTrue();
+});
+
+it('refuses removing a database, image and all, without docker manage', function () {
+    [, $id] = createDb(['engine' => 'redis', 'version' => '8']);
+    $viewer = User::factory()->create();
+    $viewer->roles()->attach(Role::create(['name' => 'Viewer', 'slug' => 'viewer']));
+    $ran = [];
+
+    fakeDockerDelete(fn (array $a) => null, $ran);
+    // The guard keeps the admin the create request authenticated; the next request must resolve its own.
+    app('auth')->forgetGuards();
+
+    $this->withHeaders(['Authorization' => 'Bearer '.$viewer->createToken('t')->plainTextToken])
+        ->deleteJson("/api/docker/databases/{$id}", ['remove_image' => true])
+        ->assertForbidden();
+
+    expect(DockerDatabase::find($id))->not->toBeNull()
+        ->and(ranImageRemove($ran))->toBeFalse();
+});
+
+/*
  * Access and availability.
  */
 

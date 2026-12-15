@@ -436,6 +436,29 @@ class DockerResources
     }
 
     /**
+     * Every container, running or stopped, created from this image or one built on it (Docker's own
+     * `ancestor` filter, so a container that names the image by ID or by another tag still counts).
+     *
+     * Null when Docker did not answer, which callers must treat as "unknown", never as "none".
+     *
+     * @return list<string>|null container names
+     */
+    public function containersUsingImage(string $image): ?array
+    {
+        $result = $this->serverOps->run(
+            ['docker', 'ps', '-a', '--no-trunc', '--filter', "ancestor={$image}", '--format', '{{.Names}}'],
+            ['feature' => 'docker', 'op' => 'docker_image_users'],
+            timeout: 30,
+        );
+
+        if ($result->failed()) {
+            return null;
+        }
+
+        return array_values(array_filter(array_map('trim', explode("\n", $result->output())), fn (string $name): bool => $name !== ''));
+    }
+
+    /**
      * Remove an image — never with `--force`, so Docker itself refuses one a container still uses.
      */
     public function removeImage(string $image): ServerOpsResult

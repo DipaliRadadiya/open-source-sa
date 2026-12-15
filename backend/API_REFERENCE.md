@@ -7372,6 +7372,40 @@ For a **This server** (`local`) destination the success message gives the free s
 
 ---
 
+## Docker — removing a database
+
+### DELETE `/docker/databases/{dockerDatabase}`
+**Permission:** `docker` (manage) | **Throttle:** 20/min | Docker servers only (`409` elsewhere)
+
+Stops and removes the database's container and its compose folder. **Request body or query (all optional, default `false`):**
+
+| Flag | Effect |
+|---|---|
+| `remove_data` | also remove its data volume (`sv-db-…_data`). A volume already gone counts as removed. |
+| `remove_image` (2026-12-15, OB-4) | also remove the image it ran (e.g. `redis:8-alpine`), but only when **no other container** on the server, running or stopped, was created from it (Docker's `ancestor` filter, asked after this database's container is gone). Never `--force`. |
+
+Both accept `true`/`false`/`1`/`0`; anything else is a `422` on the field, before anything is removed.
+
+**Response `200`:** `{"message": "The database was removed."}`. With `remove_image: true` it also has `image`:
+
+```json
+{"message": "The database was removed.", "image": {"name": "redis:8-alpine", "removed": true}}
+```
+
+A kept image never fails the delete (the database is gone); it adds `image.reason` and a localized `warning`:
+
+| `image.reason` | `warning` key | When |
+|---|---|---|
+| `in_use` | `errors/docker.database_image_in_use` | other containers use it; their names are in `image.used_by` |
+| `unknown` | `errors/docker.database_image_unknown` | Docker did not answer the check, so the image is kept |
+| `remove_failed` | `errors/docker.database_image_remove_failed` | `docker image rm` refused (an image already gone counts as removed) |
+
+The `docker_database.deleted` activity row records `data_removed` and, when asked, the same `image` object.
+
+**`422`** `{"message", "step", "reference"}` when the container (`db_down`) or the volume (`volume_remove`) could not be removed; the database stays listed so a retry can finish.
+
+---
+
 ## Docker — Image discovery (search, versions, inspect)
 
 Added 2026-10-07 (DS-02). These three endpoints let the Docker create form fill itself in. They read registry APIs and **never pull**: nothing lands on the server until the user deploys. They are only on Docker servers (`409` elsewhere). Each needs `application` (view). Passing `registry_id` also needs `registry` (view).
