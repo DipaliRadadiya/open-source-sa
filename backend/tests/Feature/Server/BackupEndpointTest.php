@@ -665,6 +665,39 @@ describe('downloading a backup', function () {
             ->and($response->json('download.filename'))->toEndWith('-full.tar.gz');
     });
 
+    it('signs the link with the friendly file name so the browser does not save it under the object key', function () {
+        // The regression this guards: the signed link carried no `response-content-disposition`,
+        // so a backup on Wasabi/S3 was saved as `<uuid>.tar.gz` although the API already computed
+        // the friendly name.
+        $captured = null;
+        $disk = Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('exists')->andReturn(true);
+        $disk->shouldReceive('providesTemporaryUrls')->andReturn(true);
+        $disk->shouldReceive('temporaryUrl')
+            ->once()
+            ->andReturnUsing(function ($key, $expiresAt, array $options = []) use (&$captured) {
+                $captured = $options;
+
+                return 'https://bucket.example.com/a1b2c3.tar.gz?X-Amz-Signature=deadbeef';
+            });
+
+        $this->app->bind(
+            DestinationDisk::class,
+            fn () => new DestinationDisk(app(StorageDriverFactory::class), builder: fn (array $config) => $disk),
+        );
+
+        $response = $this->withHeaders(backupHeaders())
+            ->getJson("/api/backups/{$this->backup->id}/download")
+            ->assertOk();
+
+        $filename = $response->json('download.filename');
+
+        expect($captured)->toBe([
+            'ResponseContentDisposition' => 'attachment; filename="'.$filename.'"',
+        ])
+            ->and($filename)->toEndWith('-full.tar.gz');
+    });
+
     it('says download is unavailable rather than answering 500', function () {
         // The regression this guards: a disk that cannot sign URLs (FTP, SFTP, a service-account
         // Drive) reached `temporaryUrl()` and threw `RuntimeException: This driver does not support

@@ -406,7 +406,7 @@ class BackupController extends Controller
 
         // Before the log entry: making it can still be refused (no signed links), and a
         // refused download must not be logged as "Downloaded".
-        $url = $driverUrl ?? $this->signedUrl($disk, $key, $expiresAt);
+        $url = $driverUrl ?? $this->signedUrl($disk, $key, $expiresAt, $backup->downloadFilename());
 
         // The audit trail records who asked, never the URL: it is a working credential.
         $activity->log('backup.downloaded', $backup, [
@@ -431,8 +431,10 @@ class BackupController extends Controller
      *
      * Guarded: `temporaryUrl()` throws a RuntimeException on every adapter but S3, which would
      * surface as a 500, so a driver that cannot sign gets a named reason instead.
+     *
+     * `$filename` is what the download is saved as ({@see Backup::downloadFilename()}).
      */
-    private function signedUrl(Filesystem $disk, string $key, CarbonInterface $expiresAt): string
+    private function signedUrl(Filesystem $disk, string $key, CarbonInterface $expiresAt, string $filename): string
     {
         if (! $disk instanceof FilesystemAdapter || ! $disk->providesTemporaryUrls()) {
             throw ValidationException::withMessages([
@@ -440,7 +442,16 @@ class BackupController extends Controller
             ]);
         }
 
-        return $disk->temporaryUrl($key, $expiresAt);
+        // The object key is a uuid and the storage server answers with no file name of its own, so
+        // without this the browser saves the archive under the key. S3 signs the override into the
+        // link (`response-content-disposition`), so it cannot be dropped from the URL afterwards.
+        // The name is already a slug; quotes, backslashes and control characters are stripped anyway
+        // because they would end the quoted string (or the header) early.
+        $safeName = preg_replace('/["\\\\\x00-\x1f\x7f]/', '', $filename);
+
+        return $disk->temporaryUrl($key, $expiresAt, [
+            'ResponseContentDisposition' => 'attachment; filename="'.$safeName.'"',
+        ]);
     }
 
     /** Poll one backup while it runs. */
