@@ -1,14 +1,14 @@
 # ServerAvatar v8 test report – Central + OSS panel
 
-Last checked: **14 December 2026**, against the code and the test site. Only **open** items are listed; fixed ones are removed.
+Last checked: **15 December 2026**, against the code and the test site. Only **open** items are listed; fixed ones are removed.
 
 🟠 medium · 🟡 small · ⚪ cosmetic. IDs: **CB** Central backend · **CF** Central frontend · **OB** OSS panel backend (oss-api) · **OF** OSS panel frontend (oss-app). "(was #N)" is the number in the earlier version of this file.
 
 | Group | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | CB-1 |
-| Central frontend | Krishna / Mukesh / Bhavik | CF-1 … CF-14 |
-| OSS backend | Dipali (oss-api) | OB-1 … OB-5 |
+| Central backend | Jayshree / Vishal | CB-1 … CB-8 |
+| Central frontend | Krishna / Mukesh / Bhavik | CF-1 … CF-29 |
+| OSS backend | Dipali (oss-api) | OB-1 … OB-11 |
 | OSS frontend | Krishna (oss-app) | OF-1 |
 
 ## What was tested (all main flows work)
@@ -16,6 +16,9 @@ Last checked: **14 December 2026**, against the code and the test site. Only **o
 - **11 Dec, Central pages:** before login and inside Central (organizations, server forms, integrations, billing, admin), all 8 languages, desktop and phone. No data leaks, no way around permissions, no crashes or blank pages.
 - **12 Dec, a server installed through Central (LEMP):** install, server pages, Open panel, database engine + databases, WordPress/PHP sites with SSL, system users, cron, firewall, services, storage, every server screen.
 - **14 Dec, backups and more (LEMP + Docker servers):** backup and restore to Wasabi (full, database-only, undo, download, delete), Git deploy from a public repo, server sharing with limited rights, Docker apps/networks/volumes/databases, Server Sync, notifications/alerts, delete and restore a server.
+- **15 Dec, site screens:** file manager (incl. escape attempts), staging/clone, .env editor, workers, WAF/bot blocker/fail2ban/root lock, web config/web root, site PHP + version switch, SFTP/magic login/WP-CLI/logs, domains + custom certificate.
+- **15 Dec, server screens:** Fail2ban, SSH keys, disk cleaner, build tools, Node runtimes, settings, logs, operations, activity (panel update not testable: already newest).
+- **15 Dec, roles/account/admin:** custom roles in depth, 2FA app + backup codes, IP whitelist, API tokens, referral/notifications, admin users/servers/plans/promo codes. Permissions held everywhere.
 - **14 Dec, managed server (DigitalOcean):** create, usage/charges, power off/on, resize screen, Open panel, delete at the provider. All worked.
 
 ---
@@ -25,6 +28,25 @@ Last checked: **14 December 2026**, against the code and the test site. Only **o
 ## Central backend · Jayshree / Vishal
 
 - [ ] **CB-1. 🟡 Two-factor switch turns 2FA on instantly. _(was #3)_** Account › Security: one click enables email-code 2FA with no setup step, while the text says "set up an authenticator app and backup codes". Change the behaviour or the text. _Still the same on 14 Dec._
+
+
+**Found 15 Dec (site screens, server screens, roles/account/admin)**
+
+- [ ] **CB-2. 🟡 Activity log: "Turned on automatic security updates" for saves that only changed reboot settings.**
+  - Steps: Server → Settings → Updates & restart, leave "Install security updates automatically" on, change "Reboot at" → Save.
+  - Actual: a new "Turned on automatic security updates on server …" entry every save, though it was on before and after (OSS's own log is right).
+  - Cause: `SettingsController::updates` (`:112`) logs from the request's boolean, not from a change. Log only when the value changes.
+- [ ] **CB-3. 🟡 Installing a Node version that's already installed is logged as "Started installing".**
+  - Steps: `POST …/node/versions {"version":"26.15.0"}` on a server that has it → 202 "Node 26.15.0 is already installed."
+  - Actual: activity "Started installing Node.js 26.15.0" although nothing was installed. Cause: `NodeController::install` (`:35`) logs every accepted call; skip it on the "already installed" answer.
+- [ ] **CB-4. 🟡 Logging out with the personal API token switches the account's API access off.**
+  - Steps: Account → API access on; `POST /api/v1/auth/logout` with that token.
+  - Actual: 200 "You have been logged out.", the token is deleted and API access shows Off; a script that "logs out" at the end kills its own integration.
+  - Cause: `LogoutController` revokes the current token for any token type. Expected: refuse or ignore logout for the personal API token (confirm the intent).
+- [ ] **CB-5. 🟡 "Environment" (and Magic Login) offer View in the permission catalogue but every route needs Manage.** `can_view: true` for `application.environment` while `routes/v1/application-panel.php:246` requires manage for reads too. Set it so View can't be granted alone (frontend side: CF-15).
+- [ ] **CB-6. ⚪ "Not allowed to hand out a permission" shows the internal key.** As a member with Members manage only, `POST /organizations/{id}/members {"role_id":<Admin>}` → 403 "You don't have the permission organization at this level yourself…" — `organization` is the key; the editor calls it "Overview". Use the permission's title (`PermissionNotHeldException`; same wording in `server-shares.php`).
+- [ ] **CB-7. ⚪ The fifth wrong 2FA login code says "This login attempt has expired."** Codes 1–4 say "The code is incorrect… N attempts remaining"; the real reason for the 5th is too many attempts. Say "Too many wrong codes. Please sign in again." (`VerifyTwoFactorChallenge`).
+- [ ] **CB-8. ⚪ Activity log type/action labels.** "Downloaded the auth log" shows Action "Create" under Type "Servers"; "Started installing Node.js …" is also "Create"; "Ran the enable action on service postfix" (OSS says "Enabled the Postfix service on boot").
 
 ## Central frontend · Krishna / Mukesh / Bhavik
 
@@ -82,6 +104,35 @@ Last checked: **14 December 2026**, against the code and the test site. Only **o
   - Why: reading the `.env` shows secrets, so every Environment route needs **Manage** (Central `routes/v1/application-panel.php:246`, same as OSS `routes/api/server/application-environment.php`, all `app_environment,manage`). View alone grants nothing.
   - Fix (Dipali): in the role editor (organization roles and admin roles), ticking **Environment View** also ticks **Manage**, and unticking Manage unticks View, so a saved role never holds View without Manage for Environment. Same rule for Magic Login, which is manage-only too.
 
+**Found 15 Dec — site screens**
+
+- [ ] **CF-16. 🟠 Staging "Push to live" fails by default on every site without a backup plan.**
+  - Steps: WordPress site with no backup plan → Staging → Create staging copy → Push to live → any mode → Push to production.
+  - Actual: "Back up the live application first" is shown ticked; push fails "The server panel did not accept the request. The server said: Backups are not set up for this application yet." (422 `{"errors":{"backup":[…]}}`). With `backup:false` it works (202).
+  - Cause: `…/applications/[application]/staging/page.jsx:66` `canBackUp={Boolean(backupPlan?.ok && backupPlan.data)}` — with no plan the API returns `data: {backup_target: null}`, which is truthy, so the box shows and starts ticked (`staging-move-dialog.jsx:66`). Check `backupPlan.data.backup_target`.
+- [ ] **CF-17. 🟡 Lists show the old state for 3–13 s after an action.** Add worker: toast "Worker saved." but "No workers yet" for ~13 s; Start/Stop state late; Fail2ban banned list after Unban; Node versions after install/remove; file manager list 4–5 s after rename/move/delete. The server is done in 1–2 s. Refetch on success or update the row at once.
+- [ ] **CF-18. 🟡 Worker command error gives no reason.** A command with `; | & $ < > ( )` or a backtick is refused with "The command field format is invalid." (the panel runs workers without a shell on purpose). Show a hint under the field: "No shell: these characters can't be used — put the command in a script." (OSS side: OB-8.)
+- [ ] **CF-19. ⚪ SFTP card offers a password that can't be used on this server.** The Dashboard SFTP card shows Password / Copy / Email me while password SSH login is off; the System Users page already shows "Password sign-in over SSH is off on this server…" (`system-users.jsx:229`). Show the same note.
+- [ ] **CF-20. ⚪ The same site type has two names:** "Blank PHP application" (create page, header, Settings) vs "Plain PHP" (Change site type dialog).
+- [ ] **CF-21. ⚪ WP-CLI card always offers "Install WP-CLI"** even when installed (the answer is "WP-CLI is already installed."). Show "Installed".
+- [ ] **CF-22. ⚪ Clearing a log leaves the tab showing the old size** ("Error log 812 B", "Last written 6:42 AM") while the pane says "The log is empty."
+
+**Found 15 Dec — server screens**
+
+- [ ] **CF-23. 🟡 "Run security updates now" says "Security updates installed" when nothing was installed.** `security-update-progress.jsx:131–137` shows "installed" for `packages_upgraded: null` and "No security updates were waiting" only for 0. Treat `null` as "nothing done / unknown" wording (OSS side: OB-9 returns 0 for that case).
+- [ ] **CF-24. ⚪ SSH Keys: "Add a key" is disabled with no reason when the server has no system users** (`server-ssh-keys-sheet.jsx:192`). Say "Create a system user first" with a link.
+
+**Found 15 Dec — roles, account, admin**
+
+- [ ] **CF-25. 🟡 The role form offers "Save anyway" for a role with no permission, and the server always refuses it** (422 "Select at least one permission for the role."; backend `251e53d1`). Remove the "Save anyway" dialog (`components/roles/role-form.jsx:241–262`, also the admin role form) and show the error at the save bar.
+- [ ] **CF-26. ⚪ IP whitelist "Added in 13 seconds" (future time)** for rows added in the same page visit. `ip-whitelist-settings.jsx:187` `<DateCell>` without `past`; check other `DateCell`s of rows created in-page.
+- [ ] **CF-27. ⚪ Empty states tell a view-only member to create things** ("No databases yet · Create a database or adopt an existing one." with no button). Show the create text only with Manage.
+- [ ] **CF-28. ⚪ A joined organization keeps the owner's default name "Personal"** in the switcher, leave dialog and toast ("Leave Personal?"). Use "Personal · <owner name>" everywhere, as the overview already does.
+- [ ] **CF-29. ⚪ Admin → Servers status filter and row labels differ:** filter Waiting for install / Creating / Installing / Connecting / Installed / Failed; rows show Online / Not responding; "Installed" returns both and there's no "Online" option.
+
+(Time zones seen again on Environment restore dialog vs diff dialog, Settings → Updates & restart and Disk cleaner history — covered by CF-13.)
+
+
 ---
 
 # OSS panel
@@ -111,6 +162,16 @@ Last checked: **14 December 2026**, against the code and the test site. Only **o
   - Steps: a cron job created outside the panel (e.g. running `/bin/true`) → Server Sync → Scan.
   - Actual: the preview row reads `qa-r3-sync:bintrue-qa-r3-sync-job-248384` (slashes stripped, a number added); after adding, Cron Jobs shows it as `qa-r3-sync-job`.
   - Fix: the preview should show the same name the cron job gets when added.
+
+
+**Found 15 Dec**
+
+- [ ] **OB-6. 🟠 "Fix permissions" only reset the served web root** (Laravel `/public`: `storage/`, `bootstrap/cache`, `artisan` stayed broken while it said "fixed"). **Fixed on branch `fix/fix-permissions-code-root-dipali`** (whole `public_html`, executables kept 0755, 600 s, shared-pool sites keep the web-root reset) — waiting for merge.
+- [ ] **OB-7. 🟡 A tar with a hard-link entry skips the archive checks, and a failed extract keeps what it already wrote** while saying "Nothing was left half-written." `FileBrowser::listTarEntries()` parses `tar -tv` with `/^([-dl])…/`, so type `h` entries aren't checked or counted. GNU tar refused the `..` target here (no escape), so it's defence in depth; also fix the message.
+- [ ] **OB-8. 🟡 Worker command refusal has Laravel's generic message.** `SaveWorkerRequest` allows `/^[^\n\r;|&`$<>()]+$/` on purpose; give it a custom message (8 locales) naming the characters.
+- [ ] **OB-9. 🟡 Security updates: "nothing to do" comes back as `packages_upgraded: null`.** `SecurityUpdateOutput::packagesUpgraded()` (`:73`) returns null unless "Packages that will be upgraded:" appears, so the "No packages found that can be upgraded unattended" output is not 0.
+- [ ] **OB-10. ⚪ Disk cleaner estimates journal space it can't free.** `JournalTarget::estimates()` scans every `/var/log/journal/*`, but `journalctl --vacuum-*` only cleans the current machine-id folder (images with stale machine-id folders show e.g. 8 MB, then "Freed 0 B"). Estimate only `/var/log/journal/$(cat /etc/machine-id)`.
+- [ ] **OB-11. ⚪ Small leftovers after deleting:** a deleted worker leaves `logs/supervisor-<name>.log`; restoring a file from the trash leaves its empty `.panel/trash/<time>.paths` file.
 
 ## OSS frontend · Krishna (oss-app)
 
