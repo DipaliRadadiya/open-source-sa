@@ -149,33 +149,10 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 
 ## OSS backend · Dipali (oss-api)
 
-- [ ] **OB-2. ⚪ Backup download from S3-compatible storage is saved under the object key. _(was #25)_**
-  - Steps: a backup on Wasabi → Download.
-  - Actual: the file is saved as `2026-12-14-1117-<uuid>.tar.gz`; the API already computes the friendly name (`<site>-<date>-full.tar.gz`), but the signed link has no `response-content-disposition` and the response has no Content-Disposition.
-  - Cause: `BackupController::signedUrl()` calls `$disk->temporaryUrl($key, $expiresAt)` without `ResponseContentDisposition`.
-  - Fix: pass `['ResponseContentDisposition' => 'attachment; filename="…"']` with the friendly name.
-- [ ] **OB-3. ⚪ "Last backup" counts a restore's safety copy. _(was #26)_**
-  - Steps: restore a site → look at the backup plan card.
-  - Actual: "Last backup: 18 seconds ago", the safety copy, while the last real backup was minutes older.
-  - Cause: `BackupRunner` sets the target's `last_run_at` for every run, safety copies included.
-  - Fix: skip `last_run_at` for safety runs (or report the last non-safety backup).
-- [ ] **OB-4. ⚪ Removing a Docker database leaves its image. _(was #27)_**
-  - Steps: Docker server → Databases → create Redis → remove it.
-  - Actual: `docker images` still lists `redis:8-alpine`; the app delete dialog has "Also remove its Docker images", the database one doesn't, and nothing else removes images.
-  - Fix: the same "remove its image" option when removing a Docker database (only if no other container uses it).
-- [ ] **OB-5. ⚪ Server Sync preview shows a cron job as a raw slug. _(was #28)_**
-  - Steps: a cron job created outside the panel (e.g. running `/bin/true`) → Server Sync → Scan.
-  - Actual: the preview row reads `qa-r3-sync:bintrue-qa-r3-sync-job-248384` (slashes stripped, a number added); after adding, Cron Jobs shows it as `qa-r3-sync-job`.
-  - Fix: the preview should show the same name the cron job gets when added.
-
+_Merged 15 Dec: OB-2, 3, 4, 6, 7, 8, 9, 10, 11 (`59bee54be`, `c83760654`)._
 
 **Found 15 Dec**
 
-- [ ] **OB-7. 🟡 A tar with a hard-link entry skips the archive checks, and a failed extract keeps what it already wrote** while saying "Nothing was left half-written." `FileBrowser::listTarEntries()` parses `tar -tv` with `/^([-dl])…/`, so type `h` entries aren't checked or counted. GNU tar refused the `..` target here (no escape), so it's defence in depth; also fix the message.
-- [ ] **OB-8. 🟡 Worker command refusal has Laravel's generic message.** `SaveWorkerRequest` allows `/^[^\n\r;|&`$<>()]+$/` on purpose; give it a custom message (8 locales) naming the characters.
-- [ ] **OB-9. 🟡 Security updates: "nothing to do" comes back as `packages_upgraded: null`.** `SecurityUpdateOutput::packagesUpgraded()` (`:73`) returns null unless "Packages that will be upgraded:" appears, so the "No packages found that can be upgraded unattended" output is not 0.
-- [ ] **OB-10. ⚪ Disk cleaner estimates journal space it can't free.** `JournalTarget::estimates()` scans every `/var/log/journal/*`, but `journalctl --vacuum-*` only cleans the current machine-id folder (images with stale machine-id folders show e.g. 8 MB, then "Freed 0 B"). Estimate only `/var/log/journal/$(cat /etc/machine-id)`.
-- [ ] **OB-11. ⚪ Small leftovers after deleting:** a deleted worker leaves `logs/supervisor-<name>.log`; restoring a file from the trash leaves its empty `.panel/trash/<time>.paths` file.
 - [ ] **OB-12. ⚪ Git deploy log shows a bare `404` after `$ verify` on a succeeded deploy.**
   - Steps: deploy a repo whose `/` answers 404 (e.g. redirects to a missing page) → deployment → Build log.
   - Actual: `$ verify` then just `404`; the deploy is Succeeded, which is correct (`GitDeployer::verifyDeploy` counts any status below 500 as up), but the log doesn't say so.
@@ -183,7 +160,11 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
 
 ## OSS frontend · Krishna (oss-app)
 
-_No open items (OF-1 fixed in `ca9eb0ba2`: the texts now say "recreated if the image changed"; a Restart action already exists)._
+- [ ] **OF-2. ⚪ Server Sync preview shows a cron job as a raw slug** (was OB-5).
+  - Steps: a cron job created outside the panel (e.g. running `/bin/true`) → Server Sync → Scan.
+  - Actual: the preview row reads `qa-r3-sync:bintrue-qa-r3-sync-job-248384`; after adding, Cron Jobs shows `qa-r3-sync-job`.
+  - Backend is done (`13695b619` on main): each cron row now carries the name it gets on adoption in `evidence.name`.
+  - Fix: `frontend/lib/server/sync-names.js` should show `evidence.name` when present instead of cutting it from `resource_key`. Keep `resource_key` itself as it is (ignores are stored by it).
 
 ---
 
