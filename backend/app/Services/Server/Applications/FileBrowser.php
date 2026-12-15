@@ -1202,7 +1202,39 @@ class FileBrowser
         $this->run($application, ['mkdir', '-p', dirname($target)], 'trash_restore_dir');
         $this->run($application, ['mv', $source, $target], 'trash_restore');
 
+        $this->forgetFinishedBatch($application, $batch);
+
         $this->sizeChanged($application);
+    }
+
+    /**
+     * Once nothing of a batch is left in the trash, drop the record and the empty folders it leaves
+     * behind (OB-11).
+     *
+     * Restoring takes the files out, but `<batch>.paths` and the `<batch>/qa/` scaffolding stay until
+     * the retention window sweeps them: harmless to the listing, which only shows what is still there,
+     * but a leftover file for every restore.
+     *
+     * Only when the listing says nothing remains, and then only the record and *empty* folders: the
+     * `find` cannot delete a file, so an entry the listing missed survives.
+     */
+    private function forgetFinishedBatch(Application $application, string $batch): void
+    {
+        $remaining = array_filter(
+            $this->trash($application),
+            fn (array $entry): bool => $entry['batch'] === $batch,
+        );
+
+        if ($remaining !== []) {
+            return;
+        }
+
+        $directory = $this->trashDirectory($application);
+
+        // Tolerant: the restore itself succeeded, so a failed tidy-up must not turn it into a 500.
+        // `rm -f` is silent about a record that is already gone and `find` only exits 1 for a missing folder.
+        $this->tolerant($application, ['rm', '-f', "{$directory}/{$batch}.paths"], 'trash_forget_record');
+        $this->tolerant($application, ['find', "{$directory}/{$batch}", '-depth', '-type', 'd', '-empty', '-delete'], 'trash_forget_folders');
     }
 
     /**
@@ -1249,6 +1281,11 @@ class FileBrowser
             } else {
                 $failed[] = ['path' => $path, 'reason' => 'failed'];
             }
+        }
+
+        // Only a batch that restored completely is finished: one that left paths behind still lists them.
+        if ($failed === []) {
+            $this->forgetFinishedBatch($application, $batch);
         }
 
         $this->sizeChanged($application);

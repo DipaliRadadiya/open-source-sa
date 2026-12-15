@@ -1669,6 +1669,63 @@ it('refuses a new worker that never loaded with a 422 and keeps no row', functio
     expect(Worker::count())->toBe(0);
 });
 
+describe('the log a deleted worker leaves (OB-11)', function () {
+    it('deletes the log file supervisord wrote, once the program is gone, without following links', function () {
+        fakeWorkerSupervisor();
+        $id = $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload())->assertCreated()->json('worker.id');
+        // Where the Logs screen and the program's template point, whatever the program is called.
+        $logFile = app(WorkerSupervisor::class)->logFile(Worker::findOrFail($id));
+        WorkerFake::$ran = [];
+
+        $this->actingAs($this->admin)->deleteJson(workerUrl('/'.$id))->assertNoContent();
+
+        // `logs/` is root's, so this is root's delete; `find -type f -delete` unlinks the named
+        // regular file and leaves a link (or a linked `logs`) alone.
+        $logs = $this->application->logsPath();
+        $find = "find {$logs} -maxdepth 1 -type f -name ".basename($logFile).' -delete';
+        $ran = collect(WorkerFake::$ran);
+
+        expect(dirname($logFile))->toBe($logs)
+            ->and($ran->contains($find))->toBeTrue()
+            // After the reload that makes supervisord forget the program, never while a copy runs.
+            ->and($ran->search($find))->toBeGreaterThan($ran->search(fn (string $c) => str_starts_with($c, 'supervisorctl update')));
+    });
+
+    it('keeps a log the owner pointed somewhere else', function () {
+        fakeWorkerSupervisor();
+        $id = $this->actingAs($this->admin)
+            ->postJson(workerUrl(), workerPayload(['log_file' => '/var/log/own-queue.log']))
+            ->assertCreated()->json('worker.id');
+        WorkerFake::$ran = [];
+
+        $this->actingAs($this->admin)->deleteJson(workerUrl('/'.$id))->assertNoContent();
+
+        expect(collect(WorkerFake::$ran)->contains(fn (string $c) => str_starts_with($c, 'find ') && str_contains($c, '-delete')))->toBeFalse();
+    });
+
+    it('leaves the log alone when the worker could not be removed', function () {
+        $worker = Worker::create(workerPayload() + ['application_id' => $this->application->id])->refresh();
+        $worker->forceFill(['program' => 'queue-worker'])->save();
+        $ran = [];
+        Process::fake(function ($process) use (&$ran) {
+            $args = (array) $process->command;
+            $ran[] = implode(' ', $args);
+            if ($args[0] === 'supervisorctl' && ($args[1] ?? '') === 'stop') {
+                return Process::result(exitCode: 1);
+            }
+            if ($args[0] === 'supervisorctl' && ($args[1] ?? '') === 'status') {
+                return Process::result(output: 'queue-worker:queue-worker_00 RUNNING pid 123', exitCode: 0);
+            }
+
+            return Process::result();
+        });
+
+        $this->actingAs($this->admin)->deleteJson(workerUrl('/'.$worker->id))->assertStatus(500);
+
+        expect(collect($ran)->contains(fn (string $c) => str_contains($c, '-delete')))->toBeFalse();
+    });
+});
+
 it('deletes a worker whose program supervisord does not have loaded', function () {
     $worker = Worker::create(workerPayload() + ['application_id' => $this->application->id])->refresh();
     $worker->forceFill(['program' => 'queue-worker'])->save();

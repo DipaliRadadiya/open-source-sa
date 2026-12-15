@@ -520,6 +520,47 @@ class WorkerSupervisor
         // which owns a possibly still-configured program. Already absent is
         // idempotent: reread the deletion but do not update a nonexistent group.
         $this->checkedReload($worker, $loaded);
+
+        // Last, and only once the program is really gone: before that a running copy still writes it.
+        $this->removeLog($worker);
+    }
+
+    /**
+     * Delete the log file supervisord wrote for this worker (OB-11).
+     *
+     * Only the file the panel names itself, `logs/<program>.log`: a worker whose Log file was set to
+     * somewhere else keeps its log, which the owner chose and may want. It is kept for an adopted
+     * program too when its block named another file.
+     *
+     * Done as root, because `logs/` is root's and the site user cannot unlink in it
+     * ({@see ApplicationLogDirectory}), and written so a link is never followed: `find -type f -delete`
+     * unlinks a regular file by name inside that one directory and leaves a link, or a `logs` that is
+     * itself a link, alone. A name that is not plain characters is skipped rather than quoted into a
+     * `-name` pattern.
+     *
+     * Best-effort: the worker is already removed, so a log that stays is clutter, not a failed delete.
+     */
+    private function removeLog(Worker $worker): void
+    {
+        if (filled($worker->log_file)) {
+            return;
+        }
+
+        $directory = $worker->application->logsPath();
+        $path = $this->logFile($worker);
+        $name = basename($path);
+
+        if (dirname($path) !== $directory || preg_match('/^[A-Za-z0-9._-]+$/', $name) !== 1) {
+            return;
+        }
+
+        $this->serverOps->run(
+            ['find', $directory, '-maxdepth', '1', '-type', 'f', '-name', $name, '-delete'],
+            $this->context($worker, 'worker_remove_log') + ['path' => $path],
+            timeout: 30,
+            // No logs folder yet: find exits 1, and there is nothing to remove.
+            expectedExitCodes: [1],
+        );
     }
 
     public function start(Worker $worker): void

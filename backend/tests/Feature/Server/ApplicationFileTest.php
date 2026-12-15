@@ -757,6 +757,30 @@ function fakeFileBrowserServer(): void
                 ."\t1700000000\t{$mode}\t{$owner}\t{$group}\t{$targetType}\t{$linkTarget}";
         };
 
+        // `find <batch> -depth -type d -empty -delete` — empty folders only, deepest first; a file is
+        // never removed, which is why the trash tidy-up may use it.
+        if ($binary === 'find' && in_array('-empty', $inner, true) && in_array('-delete', $inner, true)) {
+            $top = $relative($inner[1]);
+            $known = array_key_exists($top, FileBrowserFake::$fs);
+            $folders = array_filter(
+                array_keys(FileBrowserFake::$fs),
+                fn (string $path): bool => ($path === $top || str_starts_with($path, $top.'/'))
+                    && (FileBrowserFake::$fs[$path]['type'] ?? null) === 'd',
+            );
+            usort($folders, fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+
+            foreach ($folders as $folder) {
+                $holdsSomething = collect(array_keys(FileBrowserFake::$fs))
+                    ->contains(fn (string $path): bool => str_starts_with($path, $folder.'/'));
+
+                if (! $holdsSomething) {
+                    unset(FileBrowserFake::$fs[$folder]);
+                }
+            }
+
+            return Process::result(exitCode: $known ? 0 : 1);
+        }
+
         // `find <trash> … -name '*.paths' -exec grep -H '' {} +` — each batch's
         // record, printed the way grep -H prints it: `<file>:<line>`.
         if ($binary === 'find' && in_array('*.paths', $inner, true)) {
@@ -3350,6 +3374,93 @@ describe('trash', function () {
             ->assertJsonPath('succeeded', ['qa/note.txt']);
 
         expect(FileBrowserFake::$fs['qa/note.txt']['content'] ?? null)->toBe('hello v1');
+    });
+
+    describe('after a restore (OB-11)', function () {
+        // What a batch leaves in the trash directory, as the fake file system holds it.
+        function trashLeftovers(): array
+        {
+            return array_values(array_filter(
+                array_keys(FileBrowserFake::$fs),
+                fn (string $path): bool => str_contains($path, '/.panel/trash/'),
+            ));
+        }
+
+        it('removes the batch\'s record and its empty folders once everything is back', function () {
+            fakeFileBrowserServer();
+            FileBrowserFake::$fs['qa'] = ['type' => 'd'];
+            FileBrowserFake::$fs['qa/note.txt'] = ['type' => 'f', 'size' => 9, 'content' => 'hello v1'];
+
+            $this->actingAs($this->admin)->deleteJson(filesUrl(), ['path' => 'qa/note.txt', 'confirm' => true])->assertOk();
+
+            $batch = $this->actingAs($this->admin)->getJson(filesUrl('/trash'))->json('trash.0.batch');
+            // The deletion left a record and `<batch>/qa/` scaffolding, as it does on the real disk.
+            expect(trashLeftovers())->not->toBeEmpty();
+
+            $this->actingAs($this->admin)
+                ->postJson(filesUrl('/trash/restore'), ['batch' => $batch, 'path' => 'qa/note.txt'])
+                ->assertOk();
+
+            expect(FileBrowserFake::$fs['qa/note.txt']['content'])->toBe('hello v1')
+                ->and(trashLeftovers())->toBe([]);
+        });
+
+        it('does the same when the whole batch is restored at once', function () {
+            fakeFileBrowserServer();
+            FileBrowserFake::$fs['other.txt'] = ['type' => 'f', 'size' => 7, 'content' => 'also gone'];
+
+            $this->actingAs($this->admin)
+                ->deleteJson(filesUrl(), ['paths' => ['old.txt', 'other.txt'], 'count' => 2, 'confirm' => true])
+                ->assertOk();
+
+            $batch = $this->actingAs($this->admin)->getJson(filesUrl('/trash'))->json('trash.0.batch');
+
+            $this->actingAs($this->admin)->postJson(filesUrl('/trash/restore'), ['batch' => $batch])
+                ->assertOk()->assertJsonPath('restored', true);
+
+            expect(trashLeftovers())->toBe([]);
+        });
+
+        it('keeps the record while something of the batch is still in the trash', function () {
+            fakeFileBrowserServer();
+            FileBrowserFake::$fs['other.txt'] = ['type' => 'f', 'size' => 7, 'content' => 'also gone'];
+
+            $this->actingAs($this->admin)
+                ->deleteJson(filesUrl(), ['paths' => ['old.txt', 'other.txt'], 'count' => 2, 'confirm' => true])
+                ->assertOk();
+
+            $batch = $this->actingAs($this->admin)->getJson(filesUrl('/trash'))->json('trash.0.batch');
+
+            $this->actingAs($this->admin)
+                ->postJson(filesUrl('/trash/restore'), ['batch' => $batch, 'path' => 'old.txt'])
+                ->assertOk();
+
+            // other.txt is still recoverable, so it must still be listed.
+            $listed = $this->actingAs($this->admin)->getJson(filesUrl('/trash'))->json('trash');
+
+            expect(collect($listed)->pluck('path')->all())->toBe(['other.txt'])
+                ->and(collect(trashLeftovers())->contains(fn (string $path): bool => str_ends_with($path, '.paths')))->toBeTrue();
+        });
+
+        it('keeps the record when the batch restore left a path behind', function () {
+            fakeFileBrowserServer();
+            FileBrowserFake::$fs['other.txt'] = ['type' => 'f', 'size' => 7, 'content' => 'also gone'];
+
+            $this->actingAs($this->admin)
+                ->deleteJson(filesUrl(), ['paths' => ['old.txt', 'other.txt'], 'count' => 2, 'confirm' => true])
+                ->assertOk();
+
+            $batch = $this->actingAs($this->admin)->getJson(filesUrl('/trash'))->json('trash.0.batch');
+            FileBrowserFake::$fs['old.txt'] = ['type' => 'f', 'size' => 3, 'content' => 'new'];
+
+            $this->actingAs($this->admin)->postJson(filesUrl('/trash/restore'), ['batch' => $batch])
+                ->assertOk()->assertJsonPath('restored', false);
+
+            $listed = $this->actingAs($this->admin)->getJson(filesUrl('/trash'))->json('trash');
+
+            expect(collect($listed)->pluck('path')->all())->toBe(['old.txt'])
+                ->and(collect(trashLeftovers())->contains(fn (string $path): bool => str_ends_with($path, '.paths')))->toBeTrue();
+        });
     });
 
     it('empties the trash by removing what is in it, never the directory', function () {
