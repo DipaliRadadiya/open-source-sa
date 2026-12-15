@@ -74,6 +74,14 @@ Last checked: **14 December 2026**, against the code and the test site. Only **o
   - Expected: one time zone everywhere (the account's), or a label.
 - [ ] **CF-14. 🟡 Docker app texts say "container recreated" when it may not be** _(part of was #24)_. Central's `messages/en.json` has the same strings as OSS (`pulled`, `pullConfirmBody`, `redeployConfirmBody`, `saved`). Change them together with OF-1 once OB-1 decides the behaviour.
 
+**Roles**
+
+- [ ] **CF-15. 🟡 Role editor: "Environment" View must also tick Manage** _(found 15 Dec, decided by Dipali)_.
+  - Steps: Organization → Roles & permissions → create a role with Applications: Dashboard View + **Environment View** only → add a member → open an application as that member.
+  - Actual: the Environment menu item is missing and `GET …/applications/{id}/environment` answers 403 "You do not have permission to do this in this organization." The editor gives no hint.
+  - Why: reading the `.env` shows secrets, so every Environment route needs **Manage** (Central `routes/v1/application-panel.php:246`, same as OSS `routes/api/server/application-environment.php`, all `app_environment,manage`). View alone grants nothing.
+  - Fix (Dipali): in the role editor (organization roles and admin roles), ticking **Environment View** also ticks **Manage**, and unticking Manage unticks View, so a saved role never holds View without Manage for Environment. Same rule for Magic Login, which is manage-only too.
+
 ---
 
 # OSS panel
