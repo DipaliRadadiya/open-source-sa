@@ -5,6 +5,7 @@ use App\Models\SystemUser;
 use App\Models\User;
 use App\Services\Server\SshKeyManager;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
@@ -166,6 +167,30 @@ it('writes authorized_keys as the user, never as root', function () {
 
     // And no ownership fix-up over a tree the user controls.
     expect($ran->contains(fn ($command) => in_array('chown', $command, true)))->toBeFalse();
+});
+
+it('writes authorized_keys under the lock a site migration\'s transfer key takes too', function () {
+    // A key sync that read the file before a migration revoked its transfer key, and wrote after,
+    // would put the revoked key back: both writers hold `authorized_keys:<user>`.
+    $free = [];
+    Process::fake(function ($process) use (&$free) {
+        $cmd = array_slice($process->command, 4);
+
+        if (($cmd[0] ?? '') === 'tee') {
+            $probe = Cache::lock('authorized_keys:deploy', 30);
+            $free[] = $probe->get();
+            $probe->release();
+        }
+
+        return ($cmd[0] ?? '') === 'cat'
+            ? Process::result(exitCode: 1, errorOutput: "cat: {$cmd[1]}: No such file or directory")
+            : Process::result();
+    });
+
+    app(SshKeyManager::class)->sync($this->su);
+
+    expect($free)->toBe([false])
+        ->and(Cache::lock('authorized_keys:deploy', 30)->get())->toBeTrue();
 });
 
 it('refuses a public key that carries a second line', function () {

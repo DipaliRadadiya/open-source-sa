@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Database;
 use App\Models\SiteMigration;
 use App\Services\Server\Applications\EngineVersionSupport;
+use App\Services\Server\Applications\PanelDirectory;
 use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\ServerOps;
 use App\Services\Server\Settings\SecuritySettings;
@@ -205,7 +206,10 @@ class MigrationSource
 
         try {
             // Root-owned and world-traversable, like the rest of `.panel`: the owner can read what is
-            // put here (group) but cannot swap it or plant a link (PanelDirectory reclaims it too).
+            // put here (group) but cannot swap it or plant a link. `.panel` is secured first (links
+            // at its top and in root's folders removed): a site never resynced since `.panel` became
+            // root's could still hold a `migration` link, and the chmod/install below follow one.
+            app(PanelDirectory::class)->secure($application);
             $this->must(['mkdir', '-p', $directory], $migration, 'dump_directory');
             $this->must(['chown', '-h', 'root:root', $directory], $migration, 'dump_directory');
             $this->must(['chmod', '0755', $directory], $migration, 'dump_directory');
@@ -258,6 +262,10 @@ class MigrationSource
                 $this->must(['install', '-o', 'root', '-g', $owner, '-m', '0640', $temp, $directory.'/'.$migration->uuid.'.sql'], $migration, 'dump_install');
             }
 
+            // Taken out of maintenance while the dump ran: the dump is not of a frozen site.
+            $frozen = $frozen && $application->fresh()?->disabled_at !== null;
+            $meta['frozen'] = $frozen;
+
             $metaFile = $work.'/meta.json';
             file_put_contents($metaFile, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
             @chmod($metaFile, 0600);
@@ -307,7 +315,11 @@ class MigrationSource
                 app(EnableApplication::class)->execute($application->fresh(['systemUser']));
             }
 
-            $migration->update(['maintenance_by_migration' => false]);
+            // A dump made while frozen stops being the whole site the moment it takes writes
+            // again: a cutover from it would lose them. It goes; a cutover needs a new one.
+            $this->removeExports($migration, $application);
+
+            $migration->update(['maintenance_by_migration' => false, 'dump_status' => null, 'dump_frozen' => false]);
             $this->log('info', 'source out of maintenance', $migration);
         }
 
@@ -330,13 +342,7 @@ class MigrationSource
                 $failures[] = $failure;
             }
 
-            $directory = $application->panelPath().'/'.SiteMigration::SOURCE_DIRECTORY;
-            $certificate = MigrationCertificate::files($directory.'/'.$migration->uuid);
-            // The certificate's key goes with the dump: it must not outlive the access.
-            $this->serverOps->run(
-                ['rm', '-f', $directory.'/'.$migration->uuid.'.sql', $directory.'/'.$migration->uuid.'.json', $certificate['certificate'], $certificate['private_key']],
-                ['feature' => 'site_migration', 'op' => 'dump_remove', 'migration' => $migration->uuid],
-            );
+            $this->removeExports($migration, $application);
 
             try {
                 $this->maintenance($migration, false);
@@ -360,6 +366,21 @@ class MigrationSource
         $this->log('info', 'transfer key revoked', $migration, ['reason' => $reason]);
 
         return $migration->fresh();
+    }
+
+    /**
+     * The dump, its facts file and the certificate pair. The certificate's key goes with the dump:
+     * it must not outlive the access.
+     */
+    private function removeExports(SiteMigration $migration, Application $application): void
+    {
+        $directory = $application->panelPath().'/'.SiteMigration::SOURCE_DIRECTORY;
+        $certificate = MigrationCertificate::files($directory.'/'.$migration->uuid);
+
+        $this->serverOps->run(
+            ['rm', '-f', $directory.'/'.$migration->uuid.'.sql', $directory.'/'.$migration->uuid.'.json', $certificate['certificate'], $certificate['private_key']],
+            ['feature' => 'site_migration', 'op' => 'dump_remove', 'migration' => $migration->uuid],
+        );
     }
 
     /**

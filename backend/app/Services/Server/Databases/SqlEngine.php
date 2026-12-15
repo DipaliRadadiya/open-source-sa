@@ -606,8 +606,8 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
         $input = fopen($path, 'rb');
 
         try {
-            // The client runs as root and the file is someone else's (an upload, or a dump from
-            // another server): `--local-infile=0` refuses `LOAD DATA LOCAL INFILE`, which would
+            // The client runs as root and the file is someone else's (an upload, or a site moved
+            // from another server): `--local-infile=0` refuses `LOAD DATA LOCAL INFILE`, which would
             // otherwise read any file on this server into a table the file's author can see.
             // `--binary-mode` turns the client's own commands (`\! …`, `system`) off.
             $result = $this->serverOps->run(

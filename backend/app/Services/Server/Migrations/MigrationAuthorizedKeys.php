@@ -6,7 +6,6 @@ use App\Exceptions\Server\MigrationFailed;
 use App\Models\SystemUser;
 use App\Services\Server\ServerOps;
 use App\Services\Server\SshKeyManager;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * The SOURCE's half of a migration's transfer key: one line in the site owner's
@@ -83,9 +82,9 @@ class MigrationAuthorizedKeys
         $asUser = ['runuser', '-u', $user->username, '--'];
         $context = ['feature' => 'site_migration', 'op' => "transfer_key.{$op}", 'migration' => $uuid, 'system_user' => $user->username];
 
-        // One writer at a time per file: two migrations of sites of the same owner would otherwise
-        // each write the file without the other's line.
-        Cache::lock("authorized_keys:{$user->username}", 30)->block(20, function () use ($asUser, $sshDir, $file, $context, $change, $op): void {
+        // One writer at a time per file, shared with the panel's own key sync: two writers at once
+        // would each write the file without the other's change (a revoked line written back).
+        SshKeyManager::fileLock($user->username)->block(20, function () use ($asUser, $sshDir, $file, $context, $change, $op): void {
             if ($op === 'authorize') {
                 foreach ([['mkdir', '-p', $sshDir], ['chmod', '0700', $sshDir]] as $command) {
                     $result = $this->serverOps->run([...$asUser, ...$command], $context, timeout: 15);

@@ -328,6 +328,11 @@ it('makes a consistent dump with the password off the command line, readable by 
         ->and(collect($dump)->first(fn ($a) => str_starts_with($a, '--defaults-extra-file=')))->not->toBeNull()
         ->and(implode(' ', $dump))->not->toContain('old-secret-pass');
 
+    // `.panel` secured (planted links removed) before root writes into it.
+    $unlink = collect(SourceMoveFake::$commands)->search(fn ($c) => $c[0] === 'find' && $c[1] === '/home/shopowner/shop/.panel' && in_array('-type', $c, true) && in_array('l', $c, true) && in_array('-delete', $c, true));
+    $mkdir = collect(SourceMoveFake::$commands)->search(fn ($c) => $c === ['mkdir', '-p', '/home/shopowner/shop/.panel/migration']);
+    expect($unlink)->toBeInt()->and($mkdir)->toBeInt()->and($unlink)->toBeLessThan($mkdir);
+
     $installs = SourceMoveFake::ran('install');
 
     expect($installs)->toHaveCount(2)
@@ -394,6 +399,35 @@ it('puts the site into maintenance for the cutover and back out on revoke', func
     expect($site->fresh()->disabled_at)->toBeNull();
     // The dump files go with the grant.
     expect(collect(SourceMoveFake::ran('rm'))->flatten()->implode(' '))->toContain('.panel/migration/6f1c2a34-1111-4a2b-9c3d-123456789abc.sql');
+});
+
+it('drops a frozen dump when maintenance goes off, so a cutover cannot lose what the live site wrote since', function () {
+    $provisioner = Mockery::mock(ApplicationProvisioner::class);
+    $provisioner->shouldReceive('disable')->once()->andReturnUsing(fn ($app) => $app->forceFill(['disabled_at' => now()])->save());
+    $provisioner->shouldReceive('enable')->once()->andReturnUsing(fn ($app) => $app->forceFill(['disabled_at' => null])->save());
+    app()->instance(ApplicationProvisioner::class, $provisioner);
+
+    $site = smSite();
+    smDatabase($site, 'mysql');
+    smAuthorize($site)->assertCreated();
+    $id = '6f1c2a34-1111-4a2b-9c3d-123456789abc';
+
+    smCall('POST', "source/{$id}/maintenance", ['enabled' => true])->assertOk();
+    smCall('POST', "source/{$id}/dump")->assertStatus(202);
+    smCall('GET', "source/{$id}")->assertJsonPath('data.dump.status', 'ready')->assertJsonPath('data.dump.frozen', true);
+    SourceMoveFake::$commands = [];
+
+    smCall('POST', "source/{$id}/maintenance", ['enabled' => false])
+        ->assertOk()
+        ->assertJsonPath('data.maintenance.site_disabled', false)
+        ->assertJsonPath('data.dump.frozen', false);
+
+    expect(collect(SourceMoveFake::ran('rm'))->flatten()->implode(' '))
+        ->toContain(".panel/migration/{$id}.json")
+        ->toContain(".panel/migration/{$id}.sql")
+        ->toContain(".panel/migration/{$id}.key");
+    // The access itself stays: a new freeze and dump can follow.
+    expect(SiteMigration::where('uuid', $id)->value('status'))->toBe('authorized');
 });
 
 it('never re-enables a site its owner had disabled', function () {

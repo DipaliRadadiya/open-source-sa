@@ -114,6 +114,7 @@ return [
     'warning' => [
         'credentials_rewritten' => 'Definições de base de dados atualizadas em: :files.',
         'credentials_not_found' => 'Não foi encontrado nenhum ficheiro de configuração com a palavra-passe antiga da base de dados. Atualize manualmente as definições de base de dados do site: base de dados :database, utilizador :user (palavra-passe em Bases de dados).',
+        'credentials_ambiguous' => 'A base de dados do site e o seu utilizador tinham o mesmo nome (:value) na origem e, em :files, não foi possível saber qual dos dois uma definição contém, por isso ficou como estava. Defina aí manualmente a base de dados :database e o utilizador :user.',
         'php_settings_copied' => 'Configurações de PHP copiadas: :settings.',
         'php_setting_skipped' => 'A configuração de PHP :setting (:value) não foi copiada: :reason',
         'php_settings_not_applied' => 'As configurações de PHP (:settings) não puderam ser aplicadas neste servidor: :reason. O site roda com os padrões deste servidor; defina-as em Configurações de PHP.',

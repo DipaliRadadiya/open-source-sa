@@ -71,11 +71,14 @@ class ConfigFixups
         $oldUser = (array) (($old['users'] ?? [])[0] ?? []);
         $oldPassword = (string) ($oldUser['password'] ?? '');
 
-        $replace = array_filter([
-            (string) ($old['name'] ?? '') => $database->name,
-            (string) ($oldUser['username'] ?? '') => (string) $user?->username,
-            $oldPassword => (string) $user?->password,
-        ], fn ($to, $from) => $from !== '' && $to !== '' && $from !== $to, ARRAY_FILTER_USE_BOTH);
+        // A source whose database and user share one name (`shop` / `shop`) is common: those
+        // values cannot be mapped by value alone, so they are decided by the key they stand under.
+        [$replace, $ambiguous] = self::credentialMap([
+            'name' => [(string) ($old['name'] ?? ''), $database->name],
+            'user' => [(string) ($oldUser['username'] ?? ''), (string) $user?->username],
+            'password' => [$oldPassword, (string) $user?->password],
+        ]);
+        $unresolved = [];
 
         $codePath = $this->provisioner->codePath($application);
         $rewritten = [];
@@ -104,8 +107,8 @@ class ConfigFixups
         $env = $codePath.'/.env';
         $envContents = $this->read($application, $migration, $env);
 
-        if ($envContents !== null && $replace !== []) {
-            $updated = CloneEnvironment::rewrite($envContents, $replace, '', '');
+        if ($envContents !== null && ($replace !== [] || $ambiguous !== [])) {
+            $updated = CloneEnvironment::rewrite(self::envByKey($envContents, $ambiguous, $unresolved, '.env'), $replace, '', '');
 
             if ($updated !== $envContents) {
                 $this->write($application, $migration, $env, $updated);
@@ -113,7 +116,7 @@ class ConfigFixups
             }
         }
 
-        if ($application->site_type !== 'wordpress' && $oldPassword !== '' && $replace !== []) {
+        if ($application->site_type !== 'wordpress' && $oldPassword !== '' && ($replace !== [] || $ambiguous !== [])) {
             foreach (self::PHP_CONFIG_FILES as $relative) {
                 $path = $codePath.'/'.$relative;
                 $contents = $this->read($application, $migration, $path);
@@ -122,7 +125,7 @@ class ConfigFixups
                     continue;
                 }
 
-                $updated = self::replaceQuoted($contents, $replace);
+                $updated = self::replaceQuoted($contents, $replace, $ambiguous, $unresolved, $relative);
 
                 if ($updated !== $contents) {
                     $this->write($application, $migration, $path, $updated);
@@ -142,6 +145,15 @@ class ConfigFixups
             $migration->addWarning('credentials_rewritten', ['files' => implode(', ', array_unique($rewritten))]);
         }
 
+        if ($unresolved !== []) {
+            $migration->addWarning('credentials_ambiguous', [
+                'files' => implode(', ', array_unique($unresolved)),
+                'value' => (string) array_key_first($ambiguous),
+                'database' => $database->name,
+                'user' => (string) $user?->username,
+            ]);
+        }
+
         $migration->save();
     }
 
@@ -159,28 +171,191 @@ class ConfigFixups
             }
 
             $literal = "'".addcslashes($value, "\\'")."'";
-            $contents = (string) preg_replace_callback($pattern, fn (array $m) => $m[1].$literal.$m[4], $contents, 1);
+            // Every define of it: a commented-out or conditional one may come first, and the copy
+            // must not keep reading the old name from the one that is in force.
+            $contents = (string) preg_replace_callback($pattern, fn (array $m) => $m[1].$literal.$m[4], $contents);
         }
 
         return $contents;
     }
 
     /**
-     * Each old value, where it stands quoted on its own (`'shop_db'`, `"p4ss"`), replaced by the
-     * new one. Unquoted text is left alone: a database named `shop` must not rename every "shop".
+     * The old → new credentials as one map, plus the old values that stand for more than one of
+     * them with different new values (database `shop` → `shop_2`, user `shop` → `shop_u`).
      *
-     * @param  array<string, string>  $replace
+     * @param  array<string, array{0: string, 1: string}>  $pairs  kind (`name`, `user`, `password`) => [old, new]
+     * @return array{0: array<string, string>, 1: array<string, array<string, string>>} [old => new, old => [kind => new]]
      */
-    public static function replaceQuoted(string $contents, array $replace): string
+    public static function credentialMap(array $pairs): array
     {
-        foreach ($replace as $from => $to) {
-            foreach (["'", '"'] as $quote) {
-                $escapedTo = $quote === "'" ? addcslashes($to, "\\'") : addcslashes($to, '\\"$');
-                $contents = str_replace($quote.$from.$quote, $quote.$escapedTo.$quote, $contents);
+        $byOld = [];
+
+        foreach ($pairs as $kind => [$from, $to]) {
+            if ($from !== '' && $to !== '') {
+                $byOld[$from][$kind] = $to;
             }
         }
 
-        return $contents;
+        $plain = [];
+        $ambiguous = [];
+
+        foreach ($byOld as $from => $targets) {
+            $from = (string) $from;
+
+            if (count(array_unique($targets)) > 1) {
+                $ambiguous[$from] = $targets;
+            } elseif (reset($targets) !== $from) {
+                $plain[$from] = (string) reset($targets);
+            }
+        }
+
+        return [$plain, $ambiguous];
+    }
+
+    /**
+     * Which credential a setting holds, from its key: `DB_USERNAME`, `'user' =>`, `$db_pass`,
+     * `define('DB_NAME', …)`. Null when the key says nothing.
+     */
+    public static function kindOfKey(string $key): ?string
+    {
+        $key = strtolower($key);
+
+        return match (true) {
+            // Password first: `db_user_password` is a password.
+            preg_match('/pass|pwd/', $key) === 1 => 'password',
+            str_contains($key, 'user') => 'user',
+            // A database key, not any name: `APP_NAME=shop` stays.
+            preg_match('/database|schema|db_?name|^db$|_db$|^name$/', $key) === 1 => 'name',
+            default => null,
+        };
+    }
+
+    /**
+     * `.env` lines whose value is an ambiguous old credential, set by their key.
+     *
+     * @param  array<string, array<string, string>>  $ambiguous
+     * @param  list<string>  $unresolved  files where one stayed as it was
+     */
+    public static function envByKey(string $contents, array $ambiguous, array &$unresolved, string $file): string
+    {
+        if ($ambiguous === []) {
+            return $contents;
+        }
+
+        return (string) preg_replace_callback(
+            '/^(\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*)(?:"([^"\n]*)"|\'([^\'\n]*)\'|([^\s#\'"]*))/m',
+            function (array $m) use ($ambiguous, &$unresolved, $file): string {
+                [$quote, $value] = match (true) {
+                    $m[3] !== null => ['"', $m[3]],
+                    $m[4] !== null => ["'", $m[4]],
+                    default => ['', (string) $m[5]],
+                };
+
+                if (! array_key_exists($value, $ambiguous)) {
+                    return $m[0];
+                }
+
+                $kind = self::kindOfKey($m[2]);
+
+                // A key that is not a credential (`APP_NAME`) keeps its value.
+                if ($kind === null) {
+                    return $m[0];
+                }
+
+                $to = $ambiguous[$value][$kind] ?? null;
+
+                if ($to === null) {
+                    $unresolved[] = $file;
+
+                    return $m[0];
+                }
+
+                return $m[1].$quote.$to.$quote;
+            },
+            $contents,
+            flags: PREG_UNMATCHED_AS_NULL,
+        );
+    }
+
+    /**
+     * Each old value, where it stands quoted on its own (`'shop_db'`, `"p4ss"`), replaced by the
+     * new one, in one pass (a new value is never replaced again). Unquoted text is left alone: a
+     * database named `shop` must not rename every "shop". An ambiguous old value is set by the key
+     * it stands under (`'username' => 'shop'`, `$db_name = 'shop'`, `define('DB_USER', 'shop')`);
+     * positional (`new mysqli('localhost', 'shop', …)`) it stays as it was and the file is named.
+     *
+     * @param  array<string, string>  $replace
+     * @param  array<string, array<string, string>>  $ambiguous
+     * @param  list<string>  $unresolved
+     */
+    public static function replaceQuoted(string $contents, array $replace, array $ambiguous = [], array &$unresolved = [], string $file = ''): string
+    {
+        $olds = array_map('strval', array_merge(array_keys($replace), array_keys($ambiguous)));
+
+        if ($olds === []) {
+            return $contents;
+        }
+
+        usort($olds, fn (string $a, string $b) => strlen($b) <=> strlen($a));
+        $alternatives = implode('|', array_map(fn (string $old) => preg_quote($old, '/'), $olds));
+
+        return (string) preg_replace_callback(
+            '/([\'"])('.$alternatives.')\1/',
+            function (array $m) use ($contents, $replace, $ambiguous, &$unresolved, $file): string {
+                [$quote, $offset] = $m[1];
+                $old = $m[2][0];
+
+                if (array_key_exists($old, $ambiguous)) {
+                    $line = substr($contents, 0, $offset);
+                    $line = substr($line, (int) strrpos("\n".$line, "\n"));
+                    $key = self::keyBefore($line);
+                    $kind = $key === null ? null : self::kindOfKey($key);
+
+                    // Under a key that is not a credential (`'title' => 'shop'`): kept as it is.
+                    if ($key !== null && $kind === null) {
+                        return $m[0][0];
+                    }
+
+                    $to = $kind === null ? null : ($ambiguous[$old][$kind] ?? null);
+
+                    // No key at all (a positional argument): it cannot be decided, so say so.
+                    if ($to === null) {
+                        $unresolved[] = $file;
+
+                        return $m[0][0];
+                    }
+                } else {
+                    $to = $replace[$old];
+                }
+
+                $escaped = $quote === "'" ? addcslashes($to, "\\'") : addcslashes($to, '\\"$');
+
+                return $quote.$escaped.$quote;
+            },
+            $contents,
+            flags: PREG_OFFSET_CAPTURE,
+        );
+    }
+
+    /**
+     * The key a quoted value is assigned to, from the text before it on its line: an array key
+     * (`'user' =>`, `"user":`), a `define('DB_USER',`, or a variable/property (`$db_user =`).
+     */
+    private static function keyBefore(string $before): ?string
+    {
+        $patterns = [
+            '/define\(\s*([\'"])([^\'"]+)\1\s*,\s*$/i',
+            '/([\'"])([^\'"]+)\1\s*(?:=>|:)\s*$/',
+            '/()([A-Za-z_$][\w$]*(?:->\w+|\[[\'"]?\w+[\'"]?\])*)\s*[:=]\s*$/',
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $before, $m) === 1) {
+                return $m[2];
+            }
+        }
+
+        return null;
     }
 
     private function wordpressUrls(SiteMigration $migration, Application $application, string $sourceDomain): void

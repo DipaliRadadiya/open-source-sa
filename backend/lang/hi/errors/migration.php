@@ -114,6 +114,7 @@ return [
     'warning' => [
         'credentials_rewritten' => 'इनमें डेटाबेस सेटिंग्स अपडेट की गईं: :files।',
         'credentials_not_found' => 'पुराने डेटाबेस पासवर्ड वाली कोई कॉन्फ़िगरेशन फ़ाइल नहीं मिली। साइट की डेटाबेस सेटिंग्स हाथ से अपडेट करें: डेटाबेस :database, यूज़र :user (पासवर्ड डेटाबेस में)।',
+        'credentials_ambiguous' => 'सोर्स पर साइट के डेटाबेस और उसके यूज़र का नाम एक ही था (:value), और :files में यह पता नहीं चल सका कि कोई सेटिंग इनमें से किसकी है, इसलिए उसे बदला नहीं गया। वहाँ हाथ से डेटाबेस :database और यूज़र :user सेट करें।',
         'php_settings_copied' => 'PHP सेटिंग्स कॉपी हुईं: :settings।',
         'php_setting_skipped' => 'PHP सेटिंग :setting (:value) कॉपी नहीं हुई: :reason',
         'php_settings_not_applied' => 'PHP सेटिंग्स (:settings) इस सर्वर पर लागू नहीं हो सकीं: :reason। साइट इस सर्वर की डिफ़ॉल्ट सेटिंग्स पर चल रही है; इन्हें PHP Settings में सेट करें।',

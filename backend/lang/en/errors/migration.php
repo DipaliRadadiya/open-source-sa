@@ -114,6 +114,7 @@ return [
     'warning' => [
         'credentials_rewritten' => 'Database settings updated in: :files.',
         'credentials_not_found' => 'No configuration file with the old database password was found. Update the site\'s database settings by hand: database :database, user :user (password in Databases).',
+        'credentials_ambiguous' => 'The site\'s database and its user had the same name (:value) on the source, and in :files it could not be told which one a setting holds, so it was left as it was. Set the database to :database and the user to :user there by hand.',
         'php_settings_copied' => 'PHP settings copied: :settings.',
         'php_setting_skipped' => 'PHP setting :setting (:value) wasn\'t copied: :reason',
         'php_settings_not_applied' => 'The PHP settings (:settings) couldn\'t be applied on this server: :reason. The site runs with this server\'s defaults; set them in PHP Settings.',

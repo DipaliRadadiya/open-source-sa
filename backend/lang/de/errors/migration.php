@@ -114,6 +114,7 @@ return [
     'warning' => [
         'credentials_rewritten' => 'Datenbankeinstellungen aktualisiert in: :files.',
         'credentials_not_found' => 'Es wurde keine Konfigurationsdatei mit dem alten Datenbankpasswort gefunden. Aktualisieren Sie die Datenbankeinstellungen der Website von Hand: Datenbank :database, Benutzer :user (Passwort unter „Datenbanken“).',
+        'credentials_ambiguous' => 'Datenbank und Datenbankbenutzer der Website hatten auf der Quelle denselben Namen (:value). In :files ließ sich nicht erkennen, welcher der beiden gemeint ist, daher wurde der Wert nicht geändert. Tragen Sie dort von Hand die Datenbank :database und den Benutzer :user ein.',
         'php_settings_copied' => 'PHP-Einstellungen übernommen: :settings.',
         'php_setting_skipped' => 'PHP-Einstellung :setting (:value) wurde nicht übernommen: :reason',
         'php_settings_not_applied' => 'Die PHP-Einstellungen (:settings) konnten auf diesem Server nicht angewendet werden: :reason. Die Website läuft mit den Standardwerten dieses Servers; legen Sie sie unter PHP-Einstellungen fest.',

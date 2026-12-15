@@ -88,6 +88,14 @@ class DumpRewriter
     /** One line of the dump, adapted ('' drops it). */
     public function line(string $line, string $sourceEngine, string $targetEngine): string
     {
+        // Data is never rewritten: a row is one `INSERT` line (mysqldump escapes newlines inside
+        // values), and a post that mentions `DEFINER=` or a collation must arrive as written — an
+        // edit inside a serialized PHP value would also break its length prefix. The clauses this
+        // class removes only ever stand in DDL and comment lines, as ImportSanitizer assumes too.
+        if (preg_match('/^(INSERT|REPLACE)\s/i', $line) === 1) {
+            return $line;
+        }
+
         if (preg_match('/^SET @@SESSION\.SQL_LOG_BIN\s*=/i', $line) === 1
             || preg_match('/^SET @MYSQLDUMP_TEMP_LOG_BIN\s*=/i', $line) === 1) {
             return '';

@@ -398,6 +398,18 @@ it('compares versions only within one flavour', function () {
         ->assertStatus(422)->assertJsonPath('codes', ['database.version' => 'db_version_older']);
 });
 
+it('accepts only a host name as the source domain', function (string $domain) {
+    smTarget('POST', '', smBody(['source' => ['domain' => $domain]]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('source.domain');
+
+    expect(SiteMigration::count())->toBe(0);
+})->with([
+    'a wp-cli option' => ['--exec=system("id");'],
+    'a path' => ['shop.example.com/x'],
+    'a space' => ['shop example.com'],
+]);
+
 it('removes the half-made site when creating it fails', function () {
     $this->provisioner->shouldReceive('provision')->andThrow(new RuntimeException('vhost test failed'));
 
@@ -499,6 +511,11 @@ it('copies files, imports the adapted dump as the site user and rewrites wp-conf
         ->and(TargetMoveFake::$imported[0])->toContain('utf8mb4_unicode_520_ci')->not->toContain('0900');
     expect(collect(TargetMoveFake::$sql)->implode("\n"))->toContain('DROP DATABASE')->toContain('CREATE DATABASE');
 
+    // The client runs as root on a file the source wrote: no `LOAD DATA LOCAL INFILE` (it would
+    // read any file here into the moved site's database), no client commands.
+    $load = collect(TargetMoveFake::$commands)->first(fn ($cmd) => in_array('--binary-mode', $cmd, true));
+    expect($load)->toContain('--local-infile=0', '--binary-mode');
+
     // wp-config: the three defines, everything else kept.
     $config = TargetMoveFake::$written[$migration->application->documentRoot().'/wp-config.php'];
     expect($config)->toContain("define( 'DB_NAME', 'shop_db' );")
@@ -594,6 +611,42 @@ it('rewrites a plain PHP site\'s config files that hold the old password, and wa
     unset(TargetMoveFake::$written[$config]);
     smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
     smTarget('GET', "/{$migration->uuid}")->assertJsonPath('data.warnings.0.code', 'credentials_not_found');
+});
+
+it('tells the database from the user by their key when both had the same name on the source', function () {
+    $migration = smConnected(['site_type' => 'php']);
+    // `shop` / `shop` on the source; `shop_db` / `shop_user` here.
+    TargetMoveFake::$meta = smMeta($migration, ['database' => ['name' => 'shop', 'users' => [['username' => 'shop', 'password' => 'old-secret']]]]);
+    $code = $migration->application->codePath();
+    TargetMoveFake::$written[$code.'/.env'] = "DB_HOST=127.0.0.1\nDB_DATABASE=shop\nDB_USERNAME=shop\nDB_PASSWORD=old-secret\nAPP_NAME=shop\n";
+    TargetMoveFake::$written[$code.'/config.php'] = "<?php\nreturn ['database' => 'shop', 'username' => 'shop', 'password' => 'old-secret'];\n\$db_name = 'shop'; \$db_user = \"shop\";\ndefine('DB_USER', 'shop');\n\$link = new mysqli('localhost', 'shop', 'old-secret', 'shop');\n";
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $password = (string) $migration->fresh()->database->users->first()->password;
+
+    expect(TargetMoveFake::$written[$code.'/.env'])
+        ->toBe("DB_HOST=127.0.0.1\nDB_DATABASE=shop_db\nDB_USERNAME=shop_user\nDB_PASSWORD={$password}\nAPP_NAME=shop\n")
+        ->and(TargetMoveFake::$written[$code.'/config.php'])
+        ->toBe("<?php\nreturn ['database' => 'shop_db', 'username' => 'shop_user', 'password' => '{$password}'];\n\$db_name = 'shop_db'; \$db_user = \"shop_user\";\ndefine('DB_USER', 'shop_user');\n\$link = new mysqli('localhost', 'shop', '{$password}', 'shop');\n");
+
+    // The positional call cannot be decided: left as it was, and the file is named.
+    $warnings = collect(smTarget('GET', "/{$migration->uuid}")->json('data.warnings'))->keyBy('code');
+    expect($warnings['credentials_ambiguous']['message'] ?? null)->toContain('config.php')->toContain('shop_db')->toContain('shop_user')
+        ->not->toContain('.env');
+});
+
+it('replaces every old credential in one pass, so a new value is never replaced again', function () {
+    // Renamed in a circle: database `a` → `b`, user `b` → `c`.
+    expect(ConfigFixups::replaceQuoted("['db' => 'a', 'user' => 'b', \"x\" => \"a\"]", ['a' => 'b', 'b' => 'c']))
+        ->toBe("['db' => 'b', 'user' => 'c', \"x\" => \"b\"]");
+});
+
+it('sets every define of a database constant in wp-config.php, a commented-out one first included', function () {
+    $config = "<?php\n// define('DB_NAME', 'example_old');\ndefine('DB_NAME', 'real_db');\ndefine('DB_USER', 'u');\ndefine('DB_PASSWORD', 'p');\n";
+
+    expect(app(ConfigFixups::class)->wpConfig($config, 'new_db', 'v', 'q'))
+        ->toBe("<?php\n// define('DB_NAME', 'new_db');\ndefine('DB_NAME', 'new_db');\ndefine('DB_USER', 'v');\ndefine('DB_PASSWORD', 'q');\n");
 });
 
 // ── Cutover ─────────────────────────────────────────────────────────────────
@@ -722,6 +775,18 @@ it('drops DEFINER clauses so the site user owns views, triggers and routines', f
         ->and($rewriter->line("CREATE DEFINER=`root`@`localhost` PROCEDURE `p`()\n", 'mysql', 'mysql'))->toBe("CREATE PROCEDURE `p`()\n");
 });
 
+it('never rewrites data: a row that mentions a definer, a collation or a version comment arrives as written', function () {
+    $rewriter = new DumpRewriter;
+    // A tech post and a serialized option: an edit would change the text and break `s:47:`.
+    $post = "INSERT INTO `wp_posts` VALUES (1,'Use DEFINER=`root`@`localhost` and COLLATE utf8mb4_0900_ai_ci /*!80016 x */ here');\n";
+    $option = "INSERT INTO `wp_options` VALUES (2,'note','a:1:{s:4:\"text\";s:47:\"DEFINER=`old_user`@`%` with utf8mb4_uca1400_ai_ci\";}');\n";
+
+    foreach ([['mysql', 'mariadb'], ['mariadb', 'mysql'], ['mysql', 'mysql']] as [$from, $to]) {
+        expect($rewriter->line($post, $from, $to))->toBe($post)
+            ->and($rewriter->line($option, $from, $to))->toBe($option);
+    }
+});
+
 it('drops a multi-line GTID_PURGED statement', function () {
     $in = tempnam(sys_get_temp_dir(), 'dump');
     $out = $in.'.out';
@@ -739,7 +804,7 @@ it('rewrites only the database defines of wp-config.php, escaping the values', f
     $config = "<?php\ndefine('DB_NAME', \"old\");\ndefine( 'DB_USER', 'u' );\ndefine('DB_PASSWORD','p\\'q');\n// define('DB_NAME', 'x') is a comment\n";
 
     expect($fixups->wpConfig($config, 'n', 'v', "it's\\"))
-        ->toBe("<?php\ndefine('DB_NAME', 'n');\ndefine( 'DB_USER', 'v' );\ndefine('DB_PASSWORD','it\\'s\\\\');\n// define('DB_NAME', 'x') is a comment\n")
+        ->toBe("<?php\ndefine('DB_NAME', 'n');\ndefine( 'DB_USER', 'v' );\ndefine('DB_PASSWORD','it\\'s\\\\');\n// define('DB_NAME', 'n') is a comment\n")
         ->and($fixups->wpConfig("<?php\ndefine('DB_NAME', getenv('DB'));\n", 'n', 'v', 'p'))->toBeNull();
 });
 

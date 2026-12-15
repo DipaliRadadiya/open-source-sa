@@ -114,6 +114,7 @@ return [
     'warning' => [
         'credentials_rewritten' => 'Paramètres de base de données mis à jour dans : :files.',
         'credentials_not_found' => 'Aucun fichier de configuration contenant l’ancien mot de passe de la base de données n’a été trouvé. Mettez à jour à la main les paramètres de base de données du site : base de données :database, utilisateur :user (mot de passe dans Bases de données).',
+        'credentials_ambiguous' => 'La base de données du site et son utilisateur portaient le même nom (:value) sur la source, et dans :files il n’a pas été possible de savoir lequel des deux un paramètre contient : il a été laissé tel quel. Indiquez-y à la main la base de données :database et l’utilisateur :user.',
         'php_settings_copied' => 'Réglages PHP copiés : :settings.',
         'php_setting_skipped' => 'Le réglage PHP :setting (:value) n\'a pas été copié : :reason',
         'php_settings_not_applied' => 'Les réglages PHP (:settings) n\'ont pas pu être appliqués sur ce serveur : :reason. Le site fonctionne avec les valeurs par défaut de ce serveur ; définissez-les dans Réglages PHP.',

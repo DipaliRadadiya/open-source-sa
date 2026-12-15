@@ -114,6 +114,7 @@ return [
     'warning' => [
         'credentials_rewritten' => 'データベース設定を更新しました：:files。',
         'credentials_not_found' => '古いデータベースパスワードを含む設定ファイルが見つかりませんでした。サイトのデータベース設定を手動で更新してください：データベース :database、ユーザー :user（パスワードはデータベースで確認できます）。',
+        'credentials_ambiguous' => '移行元ではサイトのデータベースとそのユーザーが同じ名前（:value）だったため、:files ではどちらの設定か判別できず、そのままにしました。そこでデータベースを :database、ユーザーを :user に手動で設定してください。',
         'php_settings_copied' => 'PHP設定をコピーしました：:settings。',
         'php_setting_skipped' => 'PHP設定 :setting（:value）はコピーされませんでした：:reason',
         'php_settings_not_applied' => 'PHP設定（:settings）をこのサーバーに適用できませんでした：:reason。サイトはこのサーバーのデフォルトで動作しています。PHP設定で設定してください。',

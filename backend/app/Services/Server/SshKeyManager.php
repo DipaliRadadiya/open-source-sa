@@ -4,6 +4,9 @@ namespace App\Services\Server;
 
 use App\Exceptions\Server\SystemUser\SystemUserSshFailedException;
 use App\Models\SystemUser;
+use App\Services\Server\Migrations\MigrationAuthorizedKeys;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Support\Facades\Cache;
 
 class SshKeyManager
 {
@@ -174,6 +177,17 @@ class SshKeyManager
     }
 
     /**
+     * One writer at a time per authorized_keys file. Every writer reads, changes and writes the
+     * whole file, so two at once lose one change: the panel's keys and a site migration's transfer
+     * key ({@see MigrationAuthorizedKeys}) share this lock, or a key sync that read the file
+     * before a revoke would write the revoked transfer key back.
+     */
+    public static function fileLock(string $username): Lock
+    {
+        return Cache::lock('authorized_keys:'.$username, 30);
+    }
+
+    /**
      * Rewrite the user's authorized_keys from the DB rows (the source of truth).
      *
      * Every step runs AS THE USER (`runuser -u`), never as root. The user owns ~/.ssh and can
@@ -186,6 +200,11 @@ class SshKeyManager
      * fails with a bare "Permission denied" and no reference.
      */
     public function sync(SystemUser $systemUser, ?string $removedKey = null): void
+    {
+        self::fileLock($systemUser->username)->block(20, fn () => $this->write($systemUser, $removedKey));
+    }
+
+    private function write(SystemUser $systemUser, ?string $removedKey): void
     {
         $sshDir = rtrim($systemUser->home_path, '/').'/.ssh';
         $file = $sshDir.'/authorized_keys';
