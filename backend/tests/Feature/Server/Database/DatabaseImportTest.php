@@ -280,7 +280,7 @@ describe('a run', function () {
             // As the database's user, with client commands switched off.
             ->and($this->runs[$load]['auth'])->toContain('user="shop_user"')
             ->and($this->runs[$load]['auth'])->toContain('password="user-secret"')
-            ->and($this->runs[$load]['command'])->toEndWith('--batch --binary-mode shop_db')
+            ->and($this->runs[$load]['command'])->toEndWith('--local-infile=0 --batch --binary-mode shop_db')
             // The cleaned file, not the upload.
             ->and($this->runs[$load]['input'])->toBe("CREATE TABLE t (id int);\n");
 

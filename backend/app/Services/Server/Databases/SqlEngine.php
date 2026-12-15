@@ -555,8 +555,12 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
         $input = fopen($path, 'rb');
 
         try {
+            // The client runs as root and the file is someone else's (an upload, or a dump from
+            // another server): `--local-infile=0` refuses `LOAD DATA LOCAL INFILE`, which would
+            // otherwise read any file on this server into a table the file's author can see.
+            // `--binary-mode` turns the client's own commands (`\! …`, `system`) off.
             $result = $this->serverOps->run(
-                [$client, '--defaults-extra-file='.$authFile, '--batch', '--binary-mode', $database],
+                [$client, '--defaults-extra-file='.$authFile, '--local-infile=0', '--batch', '--binary-mode', $database],
                 ['feature' => 'database', 'engine' => $this->connection->engine, 'op' => 'import'],
                 (int) config('server.databases.import_timeout', 7200),
                 $input,
@@ -582,7 +586,9 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
             // `source` rather than stdin: a dump can exceed the PHP memory limit. The path is
             // ours (working directory + validated database name), nothing user-controlled.
             $result = $this->serverOps->run(
-                [$client, '--defaults-extra-file='.$authFile, '--batch', $database,
+                // `--local-infile=0` for the same reason as load(): the dump may come back from
+                // storage the site's owner controls, and the client runs as root.
+                [$client, '--defaults-extra-file='.$authFile, '--local-infile=0', '--batch', $database,
                     '-e', 'source '.$path],
                 ['feature' => 'database', 'engine' => $this->connection->engine, 'op' => 'restore'],
                 3600,

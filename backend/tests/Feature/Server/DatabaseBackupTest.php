@@ -298,6 +298,8 @@ describe('restoring', function () {
             ->and($dropAt)->toBeGreaterThan($dumpAt)
             ->and(DbBackupHost::ran('CREATE DATABASE `ledger`'))->toBeTrue()
             ->and(DbBackupHost::ran('source '))->toBeTrue()
+            // A dump from storage the site owner controls must not read server files as root.
+            ->and(DbBackupHost::ran('--local-infile=0'))->toBeTrue()
             ->and(DbBackupHost::ran('systemctl'))->toBeFalse()
             ->and(DbBackupHost::ran('.rollback-'))->toBeFalse();
     });
