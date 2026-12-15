@@ -227,7 +227,9 @@ class GitDeployer
 
             // Below 500 is working: an API answers 404 at `/`, an app behind a login 302 or 401.
             if ($code >= 100 && $code < 500) {
-                $this->recorder->step('verify', $result);
+                // A bare `404` under a succeeded deploy reads like a failure; say why it is not (OB-12).
+                $note = $code >= 400 ? __('deployment.verify_counted_up', ['code' => $code]) : null;
+                $this->recorder->step('verify', $result, $note);
                 $this->progress->record('verify');
 
                 return;

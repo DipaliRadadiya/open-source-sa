@@ -23,4 +23,6 @@ return [
 
     'laravel_migrate_skipped' => 'As migrações não foram executadas nesta primeira implementação: o .env acabou de ser criado a partir do .env.example. Defina a sua base de dados no ecrã Ambiente e volte a implementar para as executar.',
 
+    'verify_counted_up' => 'O site respondeu HTTP :code. Isso ainda conta como funcionando: só um erro do servidor (5xx) faz uma implantação falhar. Verifique se é isso que espera em /.',
+
 ];

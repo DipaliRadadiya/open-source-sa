@@ -23,4 +23,6 @@ return [
 
     'laravel_migrate_skipped' => 'No se ejecutaron las migraciones en este primer despliegue: el .env se acaba de crear a partir de .env.example. Configura tu base de datos en la pantalla Entorno y vuelve a desplegar para ejecutarlas.',
 
+    'verify_counted_up' => 'El sitio respondió HTTP :code. Aun así cuenta como funcionando: solo un error del servidor (5xx) hace fallar un despliegue. Compruebe que es lo que espera en /.',
+
 ];

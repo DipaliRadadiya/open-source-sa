@@ -23,4 +23,6 @@ return [
 
     'laravel_migrate_skipped' => 'Migrationen wurden bei diesem ersten Deployment nicht ausgeführt: Die .env wurde gerade aus .env.example erstellt. Lege deine Datenbank auf der Seite Umgebung fest und deploye erneut, um sie auszuführen.',
 
+    'verify_counted_up' => 'Die Website hat mit HTTP :code geantwortet. Das gilt trotzdem als funktionierend: Nur ein Serverfehler (5xx) lässt ein Deployment fehlschlagen. Prüfen Sie, ob Sie das unter / erwarten.',
+
 ];

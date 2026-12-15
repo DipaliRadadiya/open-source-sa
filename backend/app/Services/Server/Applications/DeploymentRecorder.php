@@ -50,8 +50,13 @@ class DeploymentRecorder
         ]);
     }
 
-    /** Record a finished step and whatever it printed. */
-    public function step(string $step, ?ServerOpsResult $result = null): void
+    /**
+     * Record a finished step and whatever it printed.
+     *
+     * `$note` is one line of the panel's own, written under the output: what the bare output means
+     * when it would mislead on its own (a `404` under a succeeded deploy).
+     */
+    public function step(string $step, ?ServerOpsResult $result = null, ?string $note = null): void
     {
         if ($this->deployment === null) {
             return;
@@ -66,6 +71,10 @@ class DeploymentRecorder
 
         if ($result !== null) {
             $text = trim($result->output()."\n".$result->errorOutput());
+
+            if ($note !== null) {
+                $text = trim($text."\n".$note);
+            }
 
             if ($text !== '') {
                 $this->output[] = "$ {$step}\n".$text;

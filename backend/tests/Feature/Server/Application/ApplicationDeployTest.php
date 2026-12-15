@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\DeploymentTrigger;
 use App\Jobs\DeployApplication;
 use App\Models\Application;
 use App\Models\GitAccount;
@@ -518,6 +519,28 @@ describe('the post-deploy health check', function () {
         expect($app->fresh()->failed_step)->toBeNull()
             ->and($app->fresh()->status->value)->toBe('active');
     })->with(['404', '401', '302', '200']);
+
+    it('explains a 4xx answer in the deploy log, and says nothing extra for a 2xx/3xx (OB-12)', function (string $code, bool $noted) {
+        // A bare `404` under "Succeeded" reads like a failure to whoever opens the log.
+        fakeGitWarmingUp(failFirst: 0, then: $code);
+        $app = gitApp();
+        $deployment = app(DeploymentRecorder::class)->open($app, DeploymentTrigger::Manual, null);
+
+        (new DeployApplication($app->id, null, $deployment->id))->handle(
+            app(GitDeployer::class),
+            app(ApplicationProvisioner::class),
+            app(ActivityLogger::class),
+            app(DeploymentRecorder::class),
+        );
+
+        $output = $deployment->fresh()->output;
+        $note = __('deployment.verify_counted_up', ['code' => $code]);
+
+        expect($output)->toContain("$ verify\n{$code}");
+        $noted
+            ? expect($output)->toContain("{$code}\n{$note}")
+            : expect($output)->not->toContain('5xx');
+    })->with([['404', true], ['401', true], ['302', false], ['200', false]]);
 
     it('still fails a deploy whose site answers 500', function () {
         fakeGitWarmingUp(failFirst: 0, then: '500');
