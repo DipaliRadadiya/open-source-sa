@@ -5,7 +5,9 @@ namespace App\Http\Requests\Server\Application;
 use App\Models\Application;
 use App\Models\Worker;
 use App\Rules\SingleLine;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -14,9 +16,45 @@ class SaveWorkerRequest extends FormRequest
     /** More than this and the box is the problem, not the queue depth. */
     public const MAX_PROCESSES = 16;
 
+    /** The site and worker being saved, when these rules run on a body that is not a request's own. */
+    public ?Application $forApplication = null;
+
+    public ?Worker $forWorker = null;
+
     public function authorize(): bool
     {
         return $this->user()?->canManage('app_worker') ?? false;
+    }
+
+    /**
+     * These rules, run on a body that is not a request's own, for a site: a site migration
+     * recreating the source's workers checks each one exactly as the Workers screen would. No user,
+     * so the non-admin limits apply (the site's own account, folders and logs). No `authorize()`:
+     * the caller decided who may save.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function check(Application $application, array $data, ?Worker $worker = null): ValidatorContract
+    {
+        $request = static::create('/', $worker === null ? 'POST' : 'PUT', $data);
+        $request->setContainer(app());
+        $request->forApplication = $application;
+        $request->forWorker = $worker;
+
+        $validator = ValidatorFactory::make($data, $request->rules(), $request->messages());
+        $request->withValidator($validator);
+
+        return $validator;
+    }
+
+    private function application(): Application
+    {
+        return $this->forApplication ?? $this->route('application');
+    }
+
+    private function worker(): ?Worker
+    {
+        return $this->forApplication !== null ? $this->forWorker : $this->route('worker');
     }
 
     /**
@@ -24,9 +62,8 @@ class SaveWorkerRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var Application $application */
-        $application = $this->route('application');
-        $worker = $this->route('worker');
+        $application = $this->application();
+        $worker = $this->worker();
 
         return [
             'name' => [
@@ -87,8 +124,7 @@ class SaveWorkerRequest extends FormRequest
         $validator->after(fn (Validator $validator) => $this->confine($validator));
 
         $validator->after(function (Validator $validator): void {
-            /** @var Application $application */
-            $application = $this->route('application');
+            $application = $this->application();
             $kind = $this->string('kind')->value() ?: Worker::KIND_CUSTOM;
 
             if (! in_array($kind, [Worker::KIND_QUEUE, Worker::KIND_HORIZON], true)) {
@@ -100,7 +136,7 @@ class SaveWorkerRequest extends FormRequest
             $exists = Worker::query()
                 ->where('application_id', $application->id)
                 ->where('kind', $opposite)
-                ->when($this->route('worker'), fn ($query, $worker) => $query->whereKeyNot($worker->id))
+                ->when($this->worker(), fn ($query, $worker) => $query->whereKeyNot($worker->id))
                 ->exists();
 
             if ($exists) {
@@ -124,10 +160,8 @@ class SaveWorkerRequest extends FormRequest
      */
     private function confine(Validator $validator): void
     {
-        /** @var Application $application */
-        $application = $this->route('application');
-        /** @var Worker|null $worker */
-        $worker = $this->route('worker');
+        $application = $this->application();
+        $worker = $this->worker();
         $extra = (string) $this->input('extra_config', '');
 
         // Read the way supervisord reads it; an unreadable value is refused.

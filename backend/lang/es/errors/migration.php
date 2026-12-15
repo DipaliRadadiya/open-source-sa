@@ -61,6 +61,16 @@ return [
     'certificate_detail' => 'El certificado :type para :names (válido hasta el :expires) se copia en el traslado final.',
     'certificate_letsencrypt_detail' => 'El certificado :type para :names (válido hasta el :expires) se copia en el traslado final. Emite aquí un certificado nuevo de Let\'s Encrypt cuando el DNS apunte a este servidor.',
 
+    // The cron jobs and workers the move carries over (preflight `checks` details).
+    'what_background_jobs' => 'las tareas cron y los workers',
+    'background_none' => 'El sitio de origen no tiene tareas cron ni workers.',
+    'background_detail' => 'Tareas cron: :cron_jobs, workers: :workers. Se copian desactivados y se activan en el traslado final; los del servidor de origen siguen funcionando.',
+    'background_other_account' => 'No se copian porque se ejecutan con otra cuenta distinta de la del sitio: :names.',
+    'background_renamed' => 'Nombres de tareas cron que ya se usan en este servidor, copiados con un sufijo: :names.',
+    'background_supervisor_missing' => 'Supervisor, que ejecuta los workers, no está instalado en este servidor; se instala durante la primera copia.',
+    'background_other_user' => 'se ejecuta como :user, no como el usuario del sistema del sitio',
+    'background_unexpected' => 'un error inesperado (referencia :reference)',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => 'Los sitios de tipo :type todavía no se pueden mover. Solo se pueden mover sitios WordPress y PHP.',
@@ -127,5 +137,16 @@ return [
         'ssl_refused' => 'Certificado SSL no copiado: :reason',
         'ssl_import_failed' => 'Certificado SSL no copiado: no se pudo instalar en este servidor (referencia :reference). Emite uno nuevo en la pantalla SSL del sitio.',
         'ssl_force_https_failed' => 'El certificado se copió, pero no se pudo activar Forzar HTTPS. Actívalo en la pantalla SSL del sitio.',
+        'background_copied_off' => 'Tareas cron (:cron_jobs) y workers (:workers) copiados, desactivados hasta el traslado final.',
+        'cron_job_skipped' => 'La tarea cron «:name» no se copió: :reason',
+        'cron_job_renamed' => 'La tarea cron «:name» se llama «:new_name» en este servidor (el nombre ya se usaba aquí).',
+        'worker_skipped' => 'El worker «:name» no se copió: :reason',
+        'workers_waiting_for_supervisor' => 'Se está instalando Supervisor, que ejecuta los workers, en este servidor. Los workers (:names) se copian en la próxima sincronización.',
+        'workers_not_copied' => 'Los workers (:names) no se copiaron: Supervisor aún no está instalado en este servidor. Añádelos en la pantalla Workers del sitio cuando lo esté.',
+        'cron_job_not_enabled' => 'La tarea cron «:name» se copió, pero no se pudo activar (referencia :reference). Actívala en la pantalla Tareas cron del sitio.',
+        'worker_not_started' => 'El worker «:name» se copió, pero no arrancó (referencia :reference). Revisa su comando en la pantalla Workers del sitio y arráncalo.',
+        'source_background_running' => 'Las :cron_jobs tareas cron y los :workers workers del sitio antiguo siguen funcionando en el servidor de origen. Detenlos allí si el sitio antiguo sigue en línea, o el trabajo se hará dos veces.',
+        'background_too_many' => 'El sitio de origen tiene :count tareas cron o workers; solo se copiaron los primeros :max.',
+        'background_jobs_failed' => 'No se pudieron copiar las tareas cron y los workers: :reason. Añádelos en las pantallas Tareas cron y Workers del sitio.',
     ],
 ];

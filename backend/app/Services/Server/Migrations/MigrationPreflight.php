@@ -4,6 +4,7 @@ namespace App\Services\Server\Migrations;
 
 use App\Contracts\MigrationCheck;
 use App\Exceptions\Server\MigrationPreflightFailed;
+use App\Services\Server\Migrations\Checks\BackgroundJobsCheck;
 use App\Services\Server\Migrations\Checks\CertificateCheck;
 use App\Services\Server\Migrations\Checks\DatabaseCheck;
 use App\Services\Server\Migrations\Checks\DiskCheck;
@@ -43,6 +44,7 @@ class MigrationPreflight
         // Never a blocker: what will be carried over, for the list the user reads.
         PhpSettingsCheck::class,
         CertificateCheck::class,
+        BackgroundJobsCheck::class,
     ];
 
     public function __construct(private LockCheck $lock) {}

@@ -26,6 +26,7 @@ class SourceFacts
         private EngineVersionSupport $versions,
         private MigrationPhpSettings $phpSettings,
         private MigrationCertificate $certificates,
+        private MigrationBackgroundJobs $backgroundJobs,
     ) {}
 
     /**
@@ -91,6 +92,9 @@ class SourceFacts
             'php_settings' => $this->phpSettings->export($application),
             // Copied at cutover when the site keeps this domain. No key, ever.
             'ssl' => $this->certificates->summary($application),
+            // Recreated on the target switched off, and switched on at the final move; the ones
+            // here keep running. Central passes both on to the preflight, which lists them.
+            ...$this->backgroundJobs->export($application),
             'blockers' => $blockers,
         ];
     }

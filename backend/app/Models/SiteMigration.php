@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'uuid', 'role', 'status', 'step', 'application_id',
     'system_user_id', 'created_system_user', 'database_id', 'request', 'source',
-    'host_keys', 'public_key', 'private_key', 'warnings',
+    'host_keys', 'public_key', 'private_key', 'warnings', 'background_jobs',
     'connected_at', 'synced_at', 'cancel_requested_at',
     'key_fingerprint', 'allowed_from', 'expires_at', 'revoked_at', 'maintenance_by_migration',
     'dump_status', 'dump_bytes', 'dump_sha256', 'dump_frozen', 'dumped_at',
@@ -66,6 +66,7 @@ class SiteMigration extends Model
             'request' => 'array',
             'source' => 'array',
             'warnings' => 'array',
+            'background_jobs' => 'array',
             'allowed_from' => 'array',
             'error_params' => 'array',
             // The target's half of the transfer key; it opens read access to the source site.

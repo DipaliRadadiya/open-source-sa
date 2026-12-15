@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\API\Server;
 
+use App\Actions\Server\Application\CreateWorker;
+use App\Actions\Server\Application\UpdateWorker;
 use App\Enums\InstallStatus;
 use App\Exceptions\Server\Application\ProvisioningFailedException;
-use App\Exceptions\Server\ServerOperationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\Application\SaveWorkerRequest;
 use App\Http\Resources\WorkerResource;
@@ -96,6 +97,7 @@ class WorkerController extends Controller
         Application $application,
         WorkerSupervisor $supervisor,
         ActivityLogger $activity,
+        CreateWorker $create,
     ): JsonResponse {
         // Checked before the row exists: otherwise a failed request leaves behind a worker the
         // panel lists and supervisord has never heard of. When supervisord is missing, install it
@@ -104,46 +106,13 @@ class WorkerController extends Controller
             return $this->installSupervisor($application, $supervisor, $activity, app(InstallTracker::class));
         }
 
-        // The slug naming this worker's unit is derived on the model's `creating` hook and is not
-        // fillable, so no request can choose the name of a file the panel writes.
-        $data = $request->validated();
-
-        // A queue worker not given time to finish loses its running job at every restart.
-        // A custom worker keeps the column default unless asked otherwise.
-        if (! array_key_exists('stop_wait_seconds', $data)
-            && in_array($data['kind'] ?? Worker::KIND_CUSTOM, [Worker::KIND_QUEUE, Worker::KIND_HORIZON], true)) {
-            $data['stop_wait_seconds'] = Worker::MAX_STOP_WAIT;
-        }
-
-        $worker = Worker::create($data + [
+        $worker = new Worker($request->validated() + [
             'application_id' => $application->id,
         ]);
 
-        // Columns the request omitted (enabled, processes, restart flags) exist only as database
-        // defaults; without a refresh `$worker->enabled` is null and reads as "disabled".
-        $worker->refresh();
-
-        // Written and started right away. If that fails the row goes with it, so a failed
-        // request does not leave a worker supervisord has never heard of. The exception is
-        // rethrown untouched: the catch undoes, it does not hide.
         try {
-            $supervisor->applySaved($worker->load('application.systemUser'));
+            $create->execute($worker);
         } catch (Throwable $e) {
-            // applySaved clears `program` only after verified cleanup. If it keeps one, cleanup
-            // was refused or uncertain: keep the row so a retry cannot create an untracked
-            // duplicate. Do not repeat a best-effort removal here.
-            if ($worker->program === null) {
-                $worker->delete();
-            } else {
-                Log::warning('failed worker create retains its tracked program pending recovery', [
-                    'feature' => 'application',
-                    'op' => 'worker_create_cleanup',
-                    'worker' => $worker->id,
-                    'application' => $application->id,
-                    'exception' => $e::class,
-                ]);
-            }
-
             throw $this->explainStart($e, $worker, $supervisor);
         }
 
@@ -163,36 +132,13 @@ class WorkerController extends Controller
         Worker $worker,
         WorkerSupervisor $supervisor,
         ActivityLogger $activity,
+        UpdateWorker $update,
     ): JsonResponse {
         $this->assertBelongsTo($worker, $application);
 
-        $original = clone $worker->load('application.systemUser');
-        $before = $worker->only(array_keys($request->validated()));
-
-        $worker->update($request->validated());
-
-        // A change that will not start would leave the worker removed from supervisord with the
-        // bad command saved. Put the row back and bring the old program up again; the error
-        // still reaches the user unchanged.
         try {
-            $supervisor->applySaved($worker->load('application.systemUser'), $original);
+            $update->execute($worker, $request->validated());
         } catch (Throwable $e) {
-            $worker->forceFill($before)->save();
-
-            if ($worker->hasProgram() && ! ($e instanceof ServerOperationException && $e->denied)) {
-                try {
-                    $supervisor->apply($worker->refresh()->load('application.systemUser'));
-                } catch (Throwable $restoreException) {
-                    Log::warning('restoring a worker after a failed edit also failed', [
-                        'feature' => 'application',
-                        'op' => 'worker_update_restore',
-                        'worker' => $worker->id,
-                        'application' => $application->id,
-                        'exception' => $restoreException::class,
-                    ]);
-                }
-            }
-
             throw $this->explainStart($e, $worker, $supervisor, edit: true);
         }
 

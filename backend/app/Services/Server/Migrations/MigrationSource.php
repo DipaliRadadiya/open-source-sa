@@ -30,8 +30,10 @@ use Throwable;
  *  - dump: a consistent database dump (`--single-transaction --routines --triggers`, password in a
  *    0600 defaults file) plus a small facts file, both in `.panel/migration/`, readable by the
  *    site owner only (root-owned, group = owner, 0640), so the restricted key can fetch them.
- *  - dump also exports the site's PHP settings (facts file) and its certificate with key
- *    (next to the dump, same protection; {@see MigrationCertificate}).
+ *  - dump also exports the site's PHP settings, cron jobs and workers (facts file;
+ *    {@see MigrationBackgroundJobs}) and its certificate with key (next to the dump, same
+ *    protection; {@see MigrationCertificate}). None of them is changed here: the source's cron jobs
+ *    and workers keep running after the move.
  *  - revoke: the line, the dump, the certificate and maintenance mode go; automatic at expiry too.
  */
 class MigrationSource
@@ -225,6 +227,9 @@ class MigrationSource
                 // target can move paths in them.
                 'php_settings' => $this->phpSettings->export($application->loadMissing('phpSettings')),
                 'paths' => $this->phpSettings->paths($application),
+                // The site's cron jobs and workers, and the PHP version their commands may name.
+                'php_version' => (string) $application->php_version,
+                ...app(MigrationBackgroundJobs::class)->export($application),
                 // The certificate and its key go next to the dump, with its protection.
                 'ssl' => $this->certificates->export($migration, $application, $directory, $owner, $work),
             ];

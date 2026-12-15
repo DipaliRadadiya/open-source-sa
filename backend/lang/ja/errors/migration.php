@@ -61,6 +61,16 @@ return [
     'certificate_detail' => ':names の :type 証明書（:expires まで有効）は最終移行時にコピーされます。',
     'certificate_letsencrypt_detail' => ':names の :type 証明書（:expires まで有効）は最終移行時にコピーされます。DNSがこのサーバーを指したら、ここで新しいLet\'s Encrypt証明書を発行してください。',
 
+    // The cron jobs and workers the move carries over (preflight `checks` details).
+    'what_background_jobs' => 'cronジョブとワーカー',
+    'background_none' => '移行元サイトにはcronジョブもワーカーもありません。',
+    'background_detail' => 'cronジョブ: :cron_jobs、ワーカー: :workers。無効の状態でコピーされ、最終移行時に有効になります。移行元サーバーのものは動き続けます。',
+    'background_other_account' => 'サイト自身のアカウント以外で実行されるため、コピーされません: :names。',
+    'background_renamed' => 'このサーバーで既に使われているcronジョブ名のため、接尾辞を付けてコピーします: :names。',
+    'background_supervisor_missing' => 'ワーカーを実行するSupervisorがこのサーバーにインストールされていません。最初のコピー中にインストールされます。',
+    'background_other_user' => 'サイトのシステムユーザーではなく :user として実行されます',
+    'background_unexpected' => '予期しないエラー (参照 :reference)',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => ':type のサイトはまだ移行できません。移行できるのは WordPress と PHP のサイトだけです。',
@@ -127,5 +137,16 @@ return [
         'ssl_refused' => 'SSL証明書はコピーされませんでした：:reason',
         'ssl_import_failed' => 'SSL証明書はコピーされませんでした：このサーバーにインストールできませんでした（参照 :reference）。サイトのSSL画面で新しい証明書を発行してください。',
         'ssl_force_https_failed' => '証明書はコピーされましたが、HTTPSの強制を有効にできませんでした。サイトのSSL画面で有効にしてください。',
+        'background_copied_off' => 'cronジョブ (:cron_jobs) とワーカー (:workers) をコピーしました。最終移行までは無効です。',
+        'cron_job_skipped' => 'cronジョブ「:name」はコピーされませんでした: :reason',
+        'cron_job_renamed' => 'cronジョブ「:name」はこのサーバーでは「:new_name」という名前です (この名前は既に使われていました)。',
+        'worker_skipped' => 'ワーカー「:name」はコピーされませんでした: :reason',
+        'workers_waiting_for_supervisor' => 'ワーカーを実行するSupervisorをこのサーバーにインストールしています。ワーカー (:names) は次回の同期でコピーされます。',
+        'workers_not_copied' => 'ワーカー (:names) はコピーされませんでした: このサーバーにはまだSupervisorがインストールされていません。インストール後にサイトのワーカー画面で追加してください。',
+        'cron_job_not_enabled' => 'cronジョブ「:name」はコピーされましたが、有効にできませんでした (参照 :reference)。サイトのcronジョブ画面で有効にしてください。',
+        'worker_not_started' => 'ワーカー「:name」はコピーされましたが、起動しませんでした (参照 :reference)。サイトのワーカー画面でコマンドを確認してから起動してください。',
+        'source_background_running' => '旧サイトの :cron_jobs 件のcronジョブと :workers 件のワーカーは、移行元サーバーで動き続けています。旧サイトをオンラインのままにする場合は、処理が二重に行われないよう、そちらで停止してください。',
+        'background_too_many' => '移行元サイトには :count 件のcronジョブまたはワーカーがあります。最初の :max 件だけがコピーされました。',
+        'background_jobs_failed' => 'cronジョブとワーカーをコピーできませんでした: :reason。サイトのcronジョブ画面とワーカー画面で追加してください。',
     ],
 ];

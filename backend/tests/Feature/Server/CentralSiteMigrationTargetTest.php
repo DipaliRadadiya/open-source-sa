@@ -3,15 +3,19 @@
 use App\Actions\Server\Application\SetForceHttps;
 use App\Actions\Server\Application\UploadCertificate;
 use App\Exceptions\Server\Application\ProvisioningFailedException;
+use App\Jobs\InstallSupervisor;
 use App\Jobs\RunSiteMigration;
 use App\Models\Application;
 use App\Models\Certificate;
+use App\Models\Cronjob;
 use App\Models\Database;
 use App\Models\ServerCapability;
 use App\Models\SiteMigration;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Models\Worker;
 use App\Services\Server\Applications\ApplicationProvisioner;
+use App\Services\Server\Applications\WorkerSupervisor;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 use App\Services\Server\CentralTokenManager;
 use App\Services\Server\Certificates\CertificateFiles;
@@ -27,6 +31,7 @@ use App\Services\Server\Php\PoolManager;
 use App\Services\Server\ServerOpsResult;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\TestCertificates;
@@ -80,8 +85,19 @@ class TargetMoveFake
     /** @var array{certificate: string, private_key: string}|null what the source exported; null = not there */
     public static ?array $pair = null;
 
+    /** @var list<string> accounts `getent passwd` finds */
+    public static array $users = [];
+
+    public static bool $supervisor = true;
+
+    /** Whether a started worker is reported RUNNING. */
+    public static bool $workersStart = true;
+
     public static function reset(): void
     {
+        self::$users = [];
+        self::$supervisor = true;
+        self::$workersStart = true;
         self::$pair = null;
         self::$installed = ['mariadb'];
         self::$version = '10.11.6-MariaDB-0ubuntu0.24.04.1';
@@ -118,6 +134,7 @@ beforeEach(function () {
 
     $versions = Mockery::mock(PhpVersionManager::class);
     $versions->shouldReceive('versions')->andReturn(['8.4', '8.3'])->byDefault();
+    $versions->shouldReceive('exists')->andReturnUsing(fn ($version) => in_array($version, ['8.4', '8.3'], true))->byDefault();
     app()->instance(PhpVersionManager::class, $versions);
 
     $folder = Mockery::mock(LocalBackupFolder::class);
@@ -159,7 +176,22 @@ function smTargetAnswer($process)
     }
 
     if ($bin === 'getent') {
-        return Process::result(exitCode: 2);
+        return in_array(end($cmd), TargetMoveFake::$users, true)
+            ? Process::result(output: end($cmd).':x:1500:1500::/home/'.end($cmd).':/bin/bash')
+            : Process::result(exitCode: 2);
+    }
+
+    if ($bin === 'which' && ($cmd[1] ?? '') === 'supervisorctl') {
+        return TargetMoveFake::$supervisor ? Process::result(output: '/usr/bin/supervisorctl') : Process::result(exitCode: 1);
+    }
+
+    if ($bin === 'supervisorctl' && ($cmd[1] ?? '') === 'status' && isset($cmd[2])) {
+        $program = explode(':', $cmd[2])[0];
+        $started = collect(TargetMoveFake::ran('supervisorctl'))->last(fn ($c) => in_array($c[1] ?? '', ['restart', 'start', 'stop'], true) && ($c[2] ?? '') === $cmd[2]);
+
+        return TargetMoveFake::$workersStart && in_array($started[1] ?? null, ['restart', 'start'], true)
+            ? Process::result(output: "{$program}:{$program}_00   RUNNING   pid 4321, uptime 0:00:05")
+            : Process::result(output: "{$program}:{$program}_00   STOPPED   Dec 15 08:00 AM", exitCode: 3);
     }
 
     if (in_array($bin, ['mysql', 'mariadb'], true)) {
@@ -1165,4 +1197,249 @@ it('fetches wp-cli before the import on a server that never installed WordPress,
 
     expect($migration->status)->toBe('completed')
         ->and($order)->toBe(['wp-cli fetched, then upload']);
+});
+
+// ── Cron jobs and workers ─────────────────────────────────────────────────────
+
+/** The source's facts with two cron jobs (one off) and a queue worker, on PHP 8.2 there. */
+function smBackground(SiteMigration $migration, array $overrides = []): array
+{
+    return smMeta($migration, array_replace([
+        'php_version' => '8.2',
+        'paths' => ['root' => '/home/shopowner/shop', 'home' => '/home/shopowner'],
+        'cron_jobs' => [
+            ['name' => 'wp-cron', 'expression' => '* * * * *', 'command' => '/usr/bin/php8.2 /home/shopowner/shop/public_html/wp-cron.php >> /home/shopowner/shop/logs/cron.log', 'user' => 'shopowner', 'runs_as_site_user' => true, 'active' => true, 'application_owned' => true],
+            ['name' => 'nightly report', 'expression' => '0 3 * * *', 'command' => 'php /home/shopowner/shop/public_html/report.php', 'user' => 'shopowner', 'runs_as_site_user' => true, 'active' => false, 'application_owned' => false],
+        ],
+        'workers' => [
+            ['name' => 'queue', 'command' => 'php8.2 artisan queue:work --sleep=3 --tries=3', 'kind' => 'queue', 'directory' => '/home/shopowner/shop/public_html', 'processes' => 2, 'stop_wait_seconds' => 3600, 'auto_restart' => true, 'auto_start' => true, 'restart_on_deploy' => true, 'enabled' => true, 'user' => 'shopowner', 'runs_as_site_user' => true, 'log_file' => '/home/shopowner/shop/logs/queue.log', 'log_level' => null, 'extra_config' => null],
+        ],
+    ], $overrides));
+}
+
+/** A migration connected, its site user known to the system (the provisioner made it). */
+function smWithBackground(array $overrides = []): SiteMigration
+{
+    $migration = smConnected();
+    TargetMoveFake::$users = ['shop'];
+    TargetMoveFake::$meta = smBackground($migration, $overrides);
+
+    return $migration;
+}
+
+function smCronFile(Cronjob $cronjob): ?string
+{
+    return TargetMoveFake::$written[rtrim((string) config('server.cron_d'), '/').'/'.$cronjob->slug] ?? null;
+}
+
+function smWorkerConfig(Worker $worker): ?string
+{
+    return TargetMoveFake::$written[app(WorkerSupervisor::class)->configPath($worker)] ?? null;
+}
+
+it('copies the source\'s cron jobs and workers switched off, with folders and PHP moved to this site', function () {
+    $migration = smWithBackground();
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $migration->refresh();
+    $root = $migration->application->rootPath();
+    $wpCron = Cronjob::where('name', 'wp-cron')->firstOrFail();
+    $report = Cronjob::where('name', 'nightly report')->firstOrFail();
+    $worker = Worker::where('application_id', $migration->application_id)->firstOrFail();
+
+    expect($migration->status)->toBe('synced')
+        // The site's, as its own account; the folders and the PHP the source's site ran are this site's.
+        ->and($wpCron->only(['application_id', 'system_user_id', 'username', 'expression', 'active', 'application_owned']))->toBe([
+            'application_id' => $migration->application_id, 'system_user_id' => $migration->system_user_id, 'username' => 'shop',
+            'expression' => '* * * * *', 'active' => false, 'application_owned' => true,
+        ])
+        ->and($wpCron->command)->toBe("/usr/bin/php8.3 {$root}/public_html/wp-cron.php >> {$root}/logs/cron.log")
+        // Plain `php` follows the server default and stays.
+        ->and($report->command)->toBe("php {$root}/public_html/report.php")
+        ->and($report->active)->toBeFalse()
+        // Switched off: cron has no file to run.
+        ->and(smCronFile($wpCron))->toBeNull()
+        ->and(smCronFile($report))->toBeNull();
+
+    expect($worker->only(['name', 'command', 'kind', 'directory', 'processes', 'log_file', 'enabled', 'user']))->toBe([
+        'name' => 'queue', 'command' => 'php8.3 artisan queue:work --sleep=3 --tries=3', 'kind' => 'queue',
+        'directory' => "{$root}/public_html", 'processes' => 2, 'log_file' => "{$root}/logs/queue.log", 'enabled' => false, 'user' => null,
+    ]);
+
+    // Written by the Workers screen's own writer, never started, and not started at the next boot.
+    expect(smWorkerConfig($worker))->toContain('autostart=false')->toContain('user=shop')->toContain("directory={$root}/public_html")
+        ->and(collect(TargetMoveFake::ran('supervisorctl'))->contains(fn ($cmd) => in_array($cmd[1], ['start', 'restart'], true)))->toBeFalse();
+
+    smTarget('GET', "/{$migration->uuid}")
+        ->assertJsonPath('data.background_jobs', [
+            'cron_jobs' => ['source' => 2, 'copied' => 2, 'enabled' => 0],
+            'workers' => ['source' => 1, 'copied' => 1, 'enabled' => 0],
+            'running_on_source' => ['cron_jobs' => 1, 'workers' => 1],
+        ]);
+
+    expect(smWarnings($migration))->toContain('Cron jobs (2) and workers (1) copied, switched off until the final move.');
+});
+
+it('switches them on at cutover, last, only those that ran on the source, and says the source\'s still run', function () {
+    $migration = smWithBackground();
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = smBackground($migration, ['frozen' => true]);
+
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    $migration->refresh();
+    $wpCron = Cronjob::where('name', 'wp-cron')->firstOrFail();
+    $worker = Worker::where('application_id', $migration->application_id)->firstOrFail();
+
+    expect($migration->status)->toBe('completed')
+        ->and($wpCron->active)->toBeTrue()
+        ->and(smCronFile($wpCron))->toContain('* * * * * shop')
+        // Off on the source, off here.
+        ->and(Cronjob::where('name', 'nightly report')->value('active'))->toBeFalse()
+        ->and($worker->enabled)->toBeTrue()
+        ->and(smWorkerConfig($worker))->toContain('autostart=true')
+        ->and(collect(TargetMoveFake::ran('supervisorctl'))->contains(fn ($cmd) => $cmd[1] === 'restart'))->toBeTrue();
+
+    smTarget('GET', "/{$migration->uuid}")
+        ->assertJsonPath('data.background_jobs.cron_jobs.enabled', 1)
+        ->assertJsonPath('data.background_jobs.workers.enabled', 1)
+        ->assertJsonPath('data.background_jobs.running_on_source', ['cron_jobs' => 1, 'workers' => 1]);
+
+    $warnings = smWarnings($migration);
+    expect($warnings)->toContain('The old site\'s 1 cron jobs and 1 workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.')
+        ->and(smWarnings($migration, 'de'))->toContain('Die 1 Cronjobs und 1 Worker der alten Website laufen auf dem Quellserver weiter. Halten Sie sie dort an, wenn die alte Website online bleibt, sonst wird die Arbeit doppelt erledigt.');
+});
+
+it('turns nothing on when the final move fails before its end', function () {
+    $migration = smWithBackground();
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = smBackground($migration, ['frozen' => true]);
+    TargetMoveFake::$verifyOutput = ">f..T...... public_html/index.php\n";
+
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    expect($migration->fresh()->status)->toBe('failed')
+        ->and(Cronjob::where('active', true)->count())->toBe(0)
+        ->and(Worker::where('enabled', true)->count())->toBe(0);
+});
+
+it('skips a cron job or worker this server refuses, naming it, and finishes the move', function () {
+    $migration = smWithBackground([
+        'cron_jobs' => [
+            ['name' => 'as root', 'expression' => '* * * * *', 'command' => '/usr/bin/php8.2 x.php', 'user' => 'root', 'runs_as_site_user' => false, 'active' => true],
+            ['name' => 'bad schedule', 'expression' => '61 * * * *', 'command' => 'php y.php', 'user' => 'shopowner', 'runs_as_site_user' => true, 'active' => true],
+            ['name' => 'fine', 'expression' => '*/5 * * * *', 'command' => 'php z.php', 'user' => 'shopowner', 'runs_as_site_user' => true, 'active' => true],
+        ],
+        'workers' => [
+            ['name' => 'root worker', 'command' => 'php artisan queue:work', 'kind' => 'custom', 'processes' => 1, 'enabled' => true, 'user' => 'root', 'runs_as_site_user' => false],
+            ['name' => 'outside', 'command' => 'php run.php', 'kind' => 'custom', 'directory' => '/var/www/other', 'processes' => 1, 'enabled' => true, 'user' => 'shopowner', 'runs_as_site_user' => true],
+        ],
+    ]);
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = array_replace(TargetMoveFake::$meta, ['frozen' => true]);
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    expect($migration->fresh()->status)->toBe('completed')
+        ->and(Cronjob::pluck('name')->all())->toBe(['fine'])
+        ->and(Cronjob::where('name', 'fine')->value('active'))->toBeTrue()
+        ->and(Worker::count())->toBe(0);
+
+    $warnings = implode("\n", smWarnings($migration));
+    expect($warnings)->toContain('Cron job “as root” wasn\'t copied: it runs as root, not as the site\'s system user')
+        ->toContain('Cron job “bad schedule” wasn\'t copied:')
+        ->toContain('Worker “root worker” wasn\'t copied:')
+        ->toContain('Worker “outside” wasn\'t copied:')
+        // Only what ran there and was copied.
+        ->toContain('The old site\'s 3 cron jobs and 2 workers are still running on the source server.');
+});
+
+it('gives a cron job a suffix when its name is already used on this server', function () {
+    $other = Application::factory()->create(['name' => 'keep', 'slug' => 'keep']);
+    Cronjob::create(['name' => 'wp-cron', 'slug' => 'wp-cron', 'username' => 'keep', 'application_id' => $other->id, 'command' => 'true', 'expression' => '* * * * *', 'active' => true]);
+    $migration = smWithBackground();
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    $copy = Cronjob::where('application_id', $migration->application_id)->where('expression', '* * * * *')->firstOrFail();
+    expect($copy->name)->toBe('wp-cron-2')
+        ->and(Cronjob::where('application_id', $other->id)->value('command'))->toBe('true')
+        ->and(smWarnings($migration))->toContain('Cron job “wp-cron” is called “wp-cron-2” on this server (the name was already used here).');
+});
+
+it('makes the copies match the source again on every sync, keeping unchanged ones', function () {
+    $migration = smWithBackground();
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    $wpCron = Cronjob::where('name', 'wp-cron')->firstOrFail();
+    $worker = Worker::firstOrFail();
+
+    // On the source since: the report changed, the worker was deleted.
+    $facts = smBackground($migration, ['workers' => []]);
+    $facts['cron_jobs'][1]['expression'] = '30 4 * * *';
+    TargetMoveFake::$meta = $facts;
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    expect(Cronjob::where('name', 'wp-cron')->value('id'))->toBe($wpCron->id)
+        ->and(Cronjob::where('name', 'nightly report')->value('expression'))->toBe('30 4 * * *')
+        ->and(Cronjob::count())->toBe(2)
+        ->and(Worker::find($worker->id))->toBeNull()
+        ->and($migration->fresh()->background_jobs['workers'])->toBe([]);
+});
+
+it('removes on cancel only the cron jobs and workers this migration made', function () {
+    $other = Application::factory()->create(['name' => 'keep', 'slug' => 'keep']);
+    $theirs = Cronjob::create(['name' => 'wp-cron', 'slug' => 'wp-cron', 'username' => 'keep', 'application_id' => $other->id, 'command' => 'true', 'expression' => '* * * * *', 'active' => true]);
+    $theirWorker = Worker::create(['application_id' => $other->id, 'name' => 'queue', 'command' => 'php artisan queue:work', 'kind' => 'queue']);
+    $migration = smWithBackground();
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    $ours = Worker::where('application_id', $migration->application_id)->firstOrFail();
+    $ourCrons = Cronjob::where('application_id', $migration->application_id)->get();
+    $supervisor = app(WorkerSupervisor::class);
+    TargetMoveFake::$commands = [];
+
+    smTarget('POST', "/{$migration->uuid}/cancel")->assertStatus(202)->assertJsonPath('data.status', 'cancelled');
+
+    expect(Cronjob::pluck('id')->all())->toBe([$theirs->id])
+        ->and(Worker::pluck('id')->all())->toBe([$theirWorker->id]);
+
+    // Removed by the screens' own deletes (the site's removal is mocked here, and the rows would
+    // go with the site anyway): the worker stopped and its program deleted, each cron.d path
+    // cleared. Never the other site's.
+    $removed = collect(TargetMoveFake::ran('rm'))->map(fn ($cmd) => end($cmd))->all();
+    expect(TargetMoveFake::ran('supervisorctl'))->toContain(['supervisorctl', 'stop', $supervisor->group($ours)])
+        ->and($removed)->toContain($supervisor->configPath($ours))
+        ->and($removed)->toContain(...$ourCrons->map(fn ($cron) => rtrim((string) config('server.cron_d'), '/').'/'.$cron->slug)->all())
+        ->and($removed)->not->toContain(rtrim((string) config('server.cron_d'), '/').'/wp-cron')
+        ->and(collect(TargetMoveFake::ran('supervisorctl'))->flatten()->implode(' '))->not->toContain($supervisor->program($theirWorker));
+});
+
+it('installs supervisor when it is missing and copies the workers on the next pass', function () {
+    Bus::fake([InstallSupervisor::class]);
+    TargetMoveFake::$supervisor = false;
+    $migration = smWithBackground();
+
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+
+    Bus::assertDispatched(InstallSupervisor::class);
+    expect(Worker::count())->toBe(0)
+        ->and(Cronjob::count())->toBe(2)
+        ->and(smWarnings($migration))->toContain('Supervisor, which runs workers, is being installed on this server. The workers (queue) are copied by the next sync.');
+
+    TargetMoveFake::$supervisor = true;
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    expect(Worker::where('enabled', false)->count())->toBe(1);
+});
+
+it('finishes the move with a warning when a worker will not start at cutover, leaving it off', function () {
+    $migration = smWithBackground();
+    smTarget('POST', "/{$migration->uuid}/sync")->assertStatus(202);
+    TargetMoveFake::$meta = smBackground($migration, ['frozen' => true]);
+    TargetMoveFake::$workersStart = false;
+
+    smTarget('POST', "/{$migration->uuid}/cutover")->assertStatus(202);
+
+    expect($migration->fresh()->status)->toBe('completed')
+        ->and(Worker::firstOrFail()->enabled)->toBeFalse()
+        ->and(Cronjob::where('name', 'wp-cron')->value('active'))->toBeTrue()
+        ->and(implode("\n", smWarnings($migration)))->toContain('Worker “queue” was copied but didn\'t start');
 });

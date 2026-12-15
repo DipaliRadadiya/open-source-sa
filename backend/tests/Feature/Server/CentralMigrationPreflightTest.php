@@ -3,6 +3,7 @@
 use App\Enums\CloneStatus;
 use App\Models\Application;
 use App\Models\ApplicationDomain;
+use App\Models\Cronjob;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\ServerCapability;
@@ -10,6 +11,7 @@ use App\Models\SiteClone;
 use App\Models\StagingRun;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Services\Server\Applications\WorkerSupervisor;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 use App\Services\Server\CentralTokenManager;
 use App\Services\Server\Php\PhpVersionManager;
@@ -242,9 +244,9 @@ it('answers 200 with every check when the site can move here', function () {
     preflight(migrationBody())
         ->assertOk()
         ->assertJsonPath('data.ok', true)
-        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'disk', 'php_settings', 'certificate'])
-        // The carry-over checks only describe what the body sends; this one sends neither.
-        ->assertJsonPath('data.checks.*.status', [...array_fill(0, 7, 'ok'), 'skipped', 'skipped'])
+        ->assertJsonPath('data.checks.*.check', ['lock', 'name', 'domain', 'system_user', 'database', 'runtime', 'disk', 'php_settings', 'certificate', 'background_jobs'])
+        // The carry-over checks only describe what the body sends; this one sends none of them.
+        ->assertJsonPath('data.checks.*.status', [...array_fill(0, 7, 'ok'), 'skipped', 'skipped', 'skipped'])
         // 600 MB × 1.2 needed; 50 GB free less the 10 GB reserve.
         ->assertJsonPath('data.checks.6.detail', '40.0 GB free, 720.0 MB needed');
 });
@@ -803,7 +805,33 @@ it('says when the source site has no certificate', function () {
 });
 
 it('refuses carry-over facts of the wrong shape', function () {
-    preflight(migrationBody(['php_settings' => ['memory_limit' => ['nested']], 'ssl' => ['type' => 'acme']]))
+    preflight(migrationBody(['php_settings' => ['memory_limit' => ['nested']], 'ssl' => ['type' => 'acme'], 'cron_jobs' => [['active' => true]], 'workers' => ['queue']]))
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['php_settings.memory_limit', 'ssl.type']);
+        ->assertJsonValidationErrors(['php_settings.memory_limit', 'ssl.type', 'cron_jobs.0.name', 'workers.0']);
+});
+
+it('lists the cron jobs and workers the move carries over, and the names that get a suffix here', function () {
+    $other = Application::factory()->create(['name' => 'keep', 'slug' => 'keep']);
+    Cronjob::create(['name' => 'wp-cron', 'slug' => 'wp-cron', 'username' => 'keep', 'application_id' => $other->id, 'command' => 'true', 'expression' => '* * * * *']);
+    $this->partialMock(WorkerSupervisor::class, fn ($mock) => $mock->shouldReceive('installed')->andReturn(false));
+
+    preflight(migrationBody([
+        'cron_jobs' => [
+            ['name' => 'wp-cron', 'active' => true, 'runs_as_site_user' => true, 'command' => 'php wp-cron.php'],
+            ['name' => 'backup', 'active' => true, 'runs_as_site_user' => false],
+        ],
+        'workers' => [['name' => 'queue', 'enabled' => true]],
+    ]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.9', [
+            'check' => 'background_jobs', 'status' => 'ok',
+            'detail' => 'Cron jobs: 2, workers: 1. They are copied switched off and switched on at the final move; the ones on the source server keep running.'
+                .' Not copied, because they run as another account than the site\'s own: backup.'
+                .' Cron job names already used on this server, copied with a suffix: wp-cron.'
+                .' Supervisor, which runs workers, isn\'t installed on this server; it is installed during the first copy.',
+        ]);
+
+    preflight(migrationBody(['cron_jobs' => [], 'workers' => []]))
+        ->assertOk()
+        ->assertJsonPath('data.checks.9.detail', 'The source site has no cron jobs or workers.');
 });

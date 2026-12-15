@@ -40,11 +40,14 @@ use Throwable;
  *                a fresh password, and the migration's own key pair.
  *  2. connect  — the source's SSH details and host keys; a listing proves they work.
  *  3. sync     — files (site stays live on the source), database, credentials, URLs, PHP
- *                settings ({@see MigrationPhpSettings}). Repeatable.
+ *                settings ({@see MigrationPhpSettings}), cron jobs and workers switched off
+ *                ({@see MigrationBackgroundJobs}). Repeatable.
  *  4. cutover  — only with a dump made while the source was in maintenance: final files, checksum
- *                verify (before any fixup), database, credentials, URLs, PHP settings, and the
- *                source's certificate when the domain stayed the same; the migration is done.
- *  cancel      — stop a running copy, then remove what this migration created.
+ *                verify (before any fixup), database, credentials, URLs, PHP settings, cron jobs
+ *                and workers, the source's certificate when the domain stayed the same, and last
+ *                the cron jobs and workers switched on; the migration is done.
+ *  cancel      — stop a running copy, then remove what this migration created (its own cron jobs
+ *                and workers included, by id).
  */
 class MigrationTarget
 {
@@ -60,6 +63,7 @@ class MigrationTarget
         private ActivityLogger $activity,
         private MigrationPhpSettings $phpSettings,
         private MigrationCertificate $certificates,
+        private MigrationBackgroundJobs $backgroundJobs,
     ) {}
 
     /**
@@ -126,7 +130,8 @@ class MigrationTarget
                 'application_id' => $application->id,
                 'system_user_id' => $systemUser->id,
                 'created_system_user' => $created,
-                'request' => collect($data)->except('source')->all(),
+                // The source's cron jobs and workers are read from its facts file when copied.
+                'request' => collect($data)->except(['source', 'cron_jobs', 'workers'])->all(),
                 'source' => ['host' => $data['source']['host'], 'domain' => strtolower((string) ($data['source']['domain'] ?? ''))],
                 'public_key' => $publicKey,
                 'private_key' => $key->toString('OpenSSH'),
@@ -319,6 +324,11 @@ class MigrationTarget
         $migration->update(['step' => 'applying_php_settings']);
         $this->phpSettings->apply($migration, $application, $facts);
 
+        // Cron jobs and workers, switched off: a copy being tested must not send the emails or
+        // work the queue a second time.
+        $migration->update(['step' => 'copying_background_jobs']);
+        $this->backgroundJobs->apply($migration, $application, $facts, $final);
+
         if ($application->status !== ApplicationStatus::Active) {
             $application->status = ApplicationStatus::Active;
             $application->save();
@@ -330,6 +340,12 @@ class MigrationTarget
             $migration->update(['step' => 'installing_certificate']);
             $this->certificates->import($migration, $application->fresh(['systemUser', 'domains', 'certificate']), $facts, $this->channel);
             $migration->save();
+
+            // The very last step: from here on the copy is the site, and its cron jobs and workers
+            // run. The source's own keep running (the panel never pauses the old site); a warning
+            // says so.
+            $migration->update(['step' => 'enabling_background_jobs']);
+            $this->backgroundJobs->enable($migration, $facts);
         }
 
         $migration->update([
@@ -417,6 +433,9 @@ class MigrationTarget
     public function discard(SiteMigration $migration): void
     {
         $this->channel->stop($migration);
+
+        // The cron jobs and workers it made, by id: never another site's, never one of the same name.
+        $this->attempt($migration, 'discard_background_jobs', fn () => $this->backgroundJobs->discard($migration));
 
         $database = $migration->database()->with('users')->first();
 

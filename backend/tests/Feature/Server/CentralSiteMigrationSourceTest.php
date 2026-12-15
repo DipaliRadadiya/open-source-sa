@@ -3,11 +3,13 @@
 use App\Models\Application;
 use App\Models\ApplicationPhpSettings;
 use App\Models\Certificate;
+use App\Models\Cronjob;
 use App\Models\Database;
 use App\Models\DatabaseUser;
 use App\Models\SiteMigration;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Models\Worker;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\CentralTokenManager;
 use App\Services\Server\Migrations\MigrationAuthorizedKeys;
@@ -614,3 +616,38 @@ it('removes the certificate and its key with the dump on revoke and at expiry', 
     $removed = collect(SourceMoveFake::ran('rm'))->flatten()->all();
     expect($removed)->toContain('/home/shopowner/shop/.panel/migration/'.SM_ID.'.key', '/home/shopowner/shop/.panel/migration/'.SM_ID.'.crt');
 })->with(['revoke', 'expiry']);
+
+// ── Cron jobs and workers ─────────────────────────────────────────────────────
+
+it('lists this site\'s cron jobs and workers in its facts and the facts file, and changes none of them', function () {
+    $site = smSite();
+    $other = smSite(['name' => 'Other', 'slug' => 'other', 'domain' => 'other.example.com']);
+    Cronjob::create(['name' => 'wp-cron', 'slug' => 'wp-cron', 'username' => 'shopowner', 'system_user_id' => $site->system_user_id, 'application_id' => $site->id, 'application_owned' => true, 'command' => '/usr/bin/php8.3 /home/shopowner/shop/public_html/wp-cron.php', 'expression' => '* * * * *', 'active' => true]);
+    Cronjob::create(['name' => 'as root', 'slug' => 'as-root', 'username' => 'root', 'application_id' => $site->id, 'command' => 'true', 'expression' => '0 * * * *', 'active' => false]);
+    Cronjob::create(['name' => 'not this site', 'slug' => 'not-this-site', 'username' => 'shopowner', 'application_id' => $other->id, 'command' => 'true', 'expression' => '0 * * * *']);
+    Worker::create(['application_id' => $site->id, 'name' => 'queue', 'command' => 'php8.3 artisan queue:work', 'kind' => 'queue', 'processes' => 2, 'enabled' => true, 'directory' => '/home/shopowner/shop/public_html']);
+    Worker::create(['application_id' => $other->id, 'name' => 'other queue', 'command' => 'php artisan queue:work']);
+
+    $facts = smCall('GET', "source/sites/{$site->id}")->assertOk()->json('data');
+
+    expect(array_column($facts['cron_jobs'], 'name'))->toBe(['as root', 'wp-cron'])
+        ->and($facts['cron_jobs'][1])->toBe([
+            'name' => 'wp-cron', 'expression' => '* * * * *', 'command' => '/usr/bin/php8.3 /home/shopowner/shop/public_html/wp-cron.php',
+            'user' => 'shopowner', 'runs_as_site_user' => true, 'active' => true, 'application_owned' => true,
+        ])
+        ->and($facts['cron_jobs'][0])->toMatchArray(['user' => 'root', 'runs_as_site_user' => false, 'active' => false])
+        ->and(array_column($facts['workers'], 'name'))->toBe(['queue'])
+        ->and($facts['workers'][0])->toMatchArray(['command' => 'php8.3 artisan queue:work', 'kind' => 'queue', 'processes' => 2, 'enabled' => true, 'user' => 'shopowner', 'runs_as_site_user' => true, 'directory' => '/home/shopowner/shop/public_html']);
+
+    smAuthorize($site)->assertCreated();
+    $before = [Cronjob::orderBy('id')->get()->toArray(), Worker::orderBy('id')->get()->toArray()];
+    smCall('POST', 'source/'.SM_ID.'/dump')->assertStatus(202);
+
+    $meta = smMetaWritten();
+    expect($meta['php_version'])->toBe('8.3')
+        ->and($meta['cron_jobs'])->toBe($facts['cron_jobs'])
+        ->and($meta['workers'])->toBe($facts['workers'])
+        // The source's own keep running: the move never touches them.
+        ->and([Cronjob::orderBy('id')->get()->toArray(), Worker::orderBy('id')->get()->toArray()])->toBe($before)
+        ->and(collect(SourceMoveFake::$commands)->flatten()->implode(' '))->not->toContain('supervisorctl')->not->toContain('/etc/cron.d');
+});

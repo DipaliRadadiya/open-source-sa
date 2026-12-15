@@ -8,6 +8,7 @@ use App\Rules\Hostname;
 use App\Rules\NotPanelHost;
 use App\Rules\SingleLine;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Migrations\MigrationBackgroundJobs;
 use App\Services\Server\Migrations\MigrationPhpSettings;
 use App\Services\Server\Migrations\MigrationPreflight;
 use Closure;
@@ -86,6 +87,19 @@ class PreflightMigrationRequest extends FormRequest
             'ssl.expires_at' => ['sometimes', 'nullable', 'date'],
             'ssl.expired' => ['sometimes', 'boolean'],
             'ssl.force_https' => ['sometimes', 'boolean'],
+
+            // The source's cron jobs and workers, for the list of what is carried over (the
+            // target reads them from the source's facts file when it copies). Only what the list
+            // needs is kept; the commands are not.
+            'cron_jobs' => ['sometimes', 'nullable', 'array', 'max:'.(MigrationBackgroundJobs::MAX_ITEMS * 5)],
+            'cron_jobs.*' => ['array'],
+            'cron_jobs.*.name' => ['required', 'string', 'max:255'],
+            'cron_jobs.*.active' => ['sometimes', 'boolean'],
+            'cron_jobs.*.runs_as_site_user' => ['sometimes', 'boolean'],
+            'workers' => ['sometimes', 'nullable', 'array', 'max:'.(MigrationBackgroundJobs::MAX_ITEMS * 5)],
+            'workers.*' => ['array'],
+            'workers.*.name' => ['required', 'string', 'max:255'],
+            'workers.*.enabled' => ['sometimes', 'boolean'],
         ];
     }
 

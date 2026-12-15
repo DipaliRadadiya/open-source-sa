@@ -61,6 +61,16 @@ return [
     'certificate_detail' => 'The :type certificate for :names (valid until :expires) is copied at the final move.',
     'certificate_letsencrypt_detail' => 'The :type certificate for :names (valid until :expires) is copied at the final move. Issue a new Let\'s Encrypt certificate here once DNS points to this server.',
 
+    // The cron jobs and workers the move carries over (preflight `checks` details).
+    'what_background_jobs' => 'the cron jobs and workers',
+    'background_none' => 'The source site has no cron jobs or workers.',
+    'background_detail' => 'Cron jobs: :cron_jobs, workers: :workers. They are copied switched off and switched on at the final move; the ones on the source server keep running.',
+    'background_other_account' => 'Not copied, because they run as another account than the site\'s own: :names.',
+    'background_renamed' => 'Cron job names already used on this server, copied with a suffix: :names.',
+    'background_supervisor_missing' => 'Supervisor, which runs workers, isn\'t installed on this server; it is installed during the first copy.',
+    'background_other_user' => 'it runs as :user, not as the site\'s system user',
+    'background_unexpected' => 'an unexpected error (reference :reference)',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => ':type sites can\'t be moved yet. Only WordPress and PHP sites can.',
@@ -127,5 +137,16 @@ return [
         'ssl_refused' => 'SSL certificate not copied: :reason',
         'ssl_import_failed' => 'SSL certificate not copied: it couldn\'t be installed on this server (reference :reference). Issue a new one on the site\'s SSL screen.',
         'ssl_force_https_failed' => 'The certificate was copied, but Force HTTPS couldn\'t be turned on. Turn it on on the site\'s SSL screen.',
+        'background_copied_off' => 'Cron jobs (:cron_jobs) and workers (:workers) copied, switched off until the final move.',
+        'cron_job_skipped' => 'Cron job “:name” wasn\'t copied: :reason',
+        'cron_job_renamed' => 'Cron job “:name” is called “:new_name” on this server (the name was already used here).',
+        'worker_skipped' => 'Worker “:name” wasn\'t copied: :reason',
+        'workers_waiting_for_supervisor' => 'Supervisor, which runs workers, is being installed on this server. The workers (:names) are copied by the next sync.',
+        'workers_not_copied' => 'The workers (:names) weren\'t copied: Supervisor isn\'t installed on this server yet. Add them on the site\'s Workers screen once it is.',
+        'cron_job_not_enabled' => 'Cron job “:name” was copied but couldn\'t be switched on (reference :reference). Switch it on on the site\'s Cron Jobs screen.',
+        'worker_not_started' => 'Worker “:name” was copied but didn\'t start (reference :reference). Check its command on the site\'s Workers screen, then start it.',
+        'source_background_running' => 'The old site\'s :cron_jobs cron jobs and :workers workers are still running on the source server. Stop them there if the old site stays online, or the work is done twice.',
+        'background_too_many' => 'The source site has :count cron jobs or workers; only the first :max were copied.',
+        'background_jobs_failed' => 'The cron jobs and workers couldn\'t be copied: :reason. Add them on the site\'s Cron Jobs and Workers screens.',
     ],
 ];

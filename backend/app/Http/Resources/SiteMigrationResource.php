@@ -50,12 +50,47 @@ class SiteMigrationResource extends JsonResource
                     (array) ($warning['params'] ?? []),
                 )),
             ])->values()->all(),
+            'background_jobs' => $this->backgroundJobs(),
             'connected_at' => $this->connected_at?->toIso8601String(),
             'synced_at' => $this->synced_at?->toIso8601String(),
             'cancel_requested_at' => $this->cancel_requested_at?->toIso8601String(),
             'finished_at' => $this->finished_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * The site's cron jobs and workers: how many the source has (and runs), how many copies this
+     * server made, and how many of those are switched on (only after the final move). The source's
+     * keep running after the move; `running_on_source` is what Central tells the user to stop there
+     * if the old site stays online. Null until the first copy.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function backgroundJobs(): ?array
+    {
+        $state = (array) $this->background_jobs;
+
+        if (! array_key_exists('source', $state)) {
+            return null;
+        }
+
+        return [
+            'cron_jobs' => [
+                'source' => (int) ($state['source']['cron_jobs'] ?? 0),
+                'copied' => count((array) ($state['cron_jobs'] ?? [])),
+                'enabled' => (int) ($state['enabled']['cron_jobs'] ?? 0),
+            ],
+            'workers' => [
+                'source' => (int) ($state['source']['workers'] ?? 0),
+                'copied' => count((array) ($state['workers'] ?? [])),
+                'enabled' => (int) ($state['enabled']['workers'] ?? 0),
+            ],
+            'running_on_source' => [
+                'cron_jobs' => (int) ($state['source']['cron_jobs_active'] ?? 0),
+                'workers' => (int) ($state['source']['workers_enabled'] ?? 0),
+            ],
         ];
     }
 }

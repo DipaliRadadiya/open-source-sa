@@ -61,6 +61,16 @@ return [
     'certificate_detail' => ':names के लिए :type सर्टिफ़िकेट (:expires तक मान्य) अंतिम मूव में कॉपी होगा।',
     'certificate_letsencrypt_detail' => ':names के लिए :type सर्टिफ़िकेट (:expires तक मान्य) अंतिम मूव में कॉपी होगा। DNS इस सर्वर पर पॉइंट होने के बाद यहाँ नया Let\'s Encrypt सर्टिफ़िकेट जारी करें।',
 
+    // The cron jobs and workers the move carries over (preflight `checks` details).
+    'what_background_jobs' => 'क्रॉन जॉब और वर्कर',
+    'background_none' => 'सोर्स साइट में कोई क्रॉन जॉब या वर्कर नहीं है।',
+    'background_detail' => 'क्रॉन जॉब: :cron_jobs, वर्कर: :workers। ये बंद हालत में कॉपी होते हैं और फ़ाइनल मूव पर चालू होते हैं; सोर्स सर्वर वाले चलते रहते हैं।',
+    'background_other_account' => 'कॉपी नहीं किए गए, क्योंकि ये साइट के अपने अकाउंट के बजाय किसी दूसरे अकाउंट से चलते हैं: :names।',
+    'background_renamed' => 'ऐसे क्रॉन जॉब नाम जो इस सर्वर पर पहले से इस्तेमाल हो रहे हैं, एक सफ़िक्स के साथ कॉपी किए गए: :names।',
+    'background_supervisor_missing' => 'वर्कर चलाने वाला Supervisor इस सर्वर पर इंस्टॉल नहीं है; पहली कॉपी के दौरान इसे इंस्टॉल किया जाता है।',
+    'background_other_user' => 'यह :user के रूप में चलता है, साइट के सिस्टम यूज़र के रूप में नहीं',
+    'background_unexpected' => 'एक अनपेक्षित एरर (रेफ़रेंस :reference)',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => ':type साइटें अभी ले जाई नहीं जा सकतीं। केवल WordPress और PHP साइटें ही ले जाई जा सकती हैं।',
@@ -127,5 +137,16 @@ return [
         'ssl_refused' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: :reason',
         'ssl_import_failed' => 'SSL सर्टिफ़िकेट कॉपी नहीं हुआ: इसे इस सर्वर पर इंस्टॉल नहीं किया जा सका (रेफ़रेंस :reference)। साइट की SSL स्क्रीन पर नया जारी करें।',
         'ssl_force_https_failed' => 'सर्टिफ़िकेट कॉपी हो गया, लेकिन Force HTTPS चालू नहीं हो सका। इसे साइट की SSL स्क्रीन पर चालू करें।',
+        'background_copied_off' => 'क्रॉन जॉब (:cron_jobs) और वर्कर (:workers) कॉपी हो गए, फ़ाइनल मूव तक बंद हैं।',
+        'cron_job_skipped' => 'क्रॉन जॉब “:name” कॉपी नहीं हुआ: :reason',
+        'cron_job_renamed' => 'क्रॉन जॉब “:name” का नाम इस सर्वर पर “:new_name” है (यह नाम यहाँ पहले से इस्तेमाल हो रहा था)।',
+        'worker_skipped' => 'वर्कर “:name” कॉपी नहीं हुआ: :reason',
+        'workers_waiting_for_supervisor' => 'वर्कर चलाने वाला Supervisor इस सर्वर पर इंस्टॉल हो रहा है। वर्कर (:names) अगले सिंक में कॉपी होंगे।',
+        'workers_not_copied' => 'वर्कर (:names) कॉपी नहीं हुए: Supervisor अभी इस सर्वर पर इंस्टॉल नहीं है। इंस्टॉल होने के बाद इन्हें साइट की Workers स्क्रीन पर जोड़ें।',
+        'cron_job_not_enabled' => 'क्रॉन जॉब “:name” कॉपी हो गया, लेकिन चालू नहीं हो सका (रेफ़रेंस :reference)। इसे साइट की Cron Jobs स्क्रीन पर चालू करें।',
+        'worker_not_started' => 'वर्कर “:name” कॉपी हो गया, लेकिन शुरू नहीं हुआ (रेफ़रेंस :reference)। साइट की Workers स्क्रीन पर इसकी कमांड जाँचें, फिर इसे शुरू करें।',
+        'source_background_running' => 'पुरानी साइट के :cron_jobs क्रॉन जॉब और :workers वर्कर अभी भी सोर्स सर्वर पर चल रहे हैं। अगर पुरानी साइट ऑनलाइन रहती है तो उन्हें वहाँ बंद करें, वरना काम दो बार होगा।',
+        'background_too_many' => 'सोर्स साइट में :count क्रॉन जॉब या वर्कर हैं; सिर्फ़ पहले :max कॉपी किए गए।',
+        'background_jobs_failed' => 'क्रॉन जॉब और वर्कर कॉपी नहीं हो सके: :reason। इन्हें साइट की Cron Jobs और Workers स्क्रीन पर जोड़ें।',
     ],
 ];

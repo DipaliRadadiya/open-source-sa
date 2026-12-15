@@ -184,8 +184,7 @@ class MigrationPhpSettings
     }
 
     /**
-     * The source's root and home in a path setting become the target's: `/home/a/shop/x` →
-     * `/home/b/shop-2/x`. Matched as whole path prefixes only (`/home/a` never touches `/home/ab`).
+     * The source's root and home in a path setting become the target's ({@see SitePaths}).
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $paths
@@ -193,22 +192,11 @@ class MigrationPhpSettings
      */
     private function movePaths(array $values, array $paths, Application $application): array
     {
-        $moves = array_filter([
-            (string) ($paths['root'] ?? '') => rescue(fn () => $application->rootPath(), '', false),
-            (string) ($paths['home'] ?? '') => (string) $application->systemUser?->home_path,
-        ], fn ($to, $from) => $from !== '' && $to !== '' && $from !== $to && str_starts_with($from, '/'), ARRAY_FILTER_USE_BOTH);
+        $moves = SitePaths::moves($paths, $application);
 
         foreach (self::PATH_KEYS as $key) {
-            if (! is_string($values[$key] ?? null)) {
-                continue;
-            }
-
-            foreach ($moves as $from => $to) {
-                $values[$key] = (string) preg_replace(
-                    '#(?<![A-Za-z0-9._/-])'.preg_quote(rtrim($from, '/'), '#').'(?=$|[/:\s,;"\'])#m',
-                    rtrim($to, '/'),
-                    $values[$key],
-                );
+            if (is_string($values[$key] ?? null)) {
+                $values[$key] = SitePaths::move($values[$key], $moves);
             }
         }
 

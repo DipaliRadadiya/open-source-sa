@@ -61,6 +61,16 @@ return [
     'certificate_detail' => 'Das :type-Zertifikat für :names (gültig bis :expires) wird beim endgültigen Umzug übernommen.',
     'certificate_letsencrypt_detail' => 'Das :type-Zertifikat für :names (gültig bis :expires) wird beim endgültigen Umzug übernommen. Stellen Sie hier ein neues Let\'s-Encrypt-Zertifikat aus, sobald das DNS auf diesen Server zeigt.',
 
+    // The cron jobs and workers the move carries over (preflight `checks` details).
+    'what_background_jobs' => 'die Cronjobs und Worker',
+    'background_none' => 'Die Quellwebsite hat keine Cronjobs oder Worker.',
+    'background_detail' => 'Cronjobs: :cron_jobs, Worker: :workers. Sie werden ausgeschaltet übernommen und beim endgültigen Umzug eingeschaltet; die auf dem Quellserver laufen weiter.',
+    'background_other_account' => 'Nicht übernommen, weil sie unter einem anderen Konto als dem der Website laufen: :names.',
+    'background_renamed' => 'Auf diesem Server bereits verwendete Cronjob-Namen, mit einem Zusatz übernommen: :names.',
+    'background_supervisor_missing' => 'Supervisor, der die Worker ausführt, ist auf diesem Server nicht installiert; er wird beim ersten Kopieren installiert.',
+    'background_other_user' => 'er läuft als :user, nicht als Systembenutzer der Website',
+    'background_unexpected' => 'ein unerwarteter Fehler (Referenz :reference)',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => 'Websites vom Typ :type können noch nicht umgezogen werden. Nur WordPress- und PHP-Websites sind möglich.',
@@ -127,5 +137,16 @@ return [
         'ssl_refused' => 'SSL-Zertifikat nicht übernommen: :reason',
         'ssl_import_failed' => 'SSL-Zertifikat nicht übernommen: Es konnte auf diesem Server nicht installiert werden (Referenz :reference). Stellen Sie in der SSL-Ansicht der Website ein neues aus.',
         'ssl_force_https_failed' => 'Das Zertifikat wurde übernommen, aber HTTPS erzwingen konnte nicht aktiviert werden. Aktivieren Sie es in der SSL-Ansicht der Website.',
+        'background_copied_off' => 'Cronjobs (:cron_jobs) und Worker (:workers) übernommen, bis zum endgültigen Umzug ausgeschaltet.',
+        'cron_job_skipped' => 'Cronjob „:name“ wurde nicht übernommen: :reason',
+        'cron_job_renamed' => 'Cronjob „:name“ heißt auf diesem Server „:new_name“ (der Name war hier schon vergeben).',
+        'worker_skipped' => 'Worker „:name“ wurde nicht übernommen: :reason',
+        'workers_waiting_for_supervisor' => 'Supervisor, der die Worker ausführt, wird auf diesem Server installiert. Die Worker (:names) werden beim nächsten Kopieren übernommen.',
+        'workers_not_copied' => 'Die Worker (:names) wurden nicht übernommen: Supervisor ist auf diesem Server noch nicht installiert. Legen Sie sie danach in der Worker-Ansicht der Website an.',
+        'cron_job_not_enabled' => 'Cronjob „:name“ wurde übernommen, konnte aber nicht eingeschaltet werden (Referenz :reference). Schalten Sie ihn in der Cronjob-Ansicht der Website ein.',
+        'worker_not_started' => 'Worker „:name“ wurde übernommen, ist aber nicht gestartet (Referenz :reference). Prüfen Sie seinen Befehl in der Worker-Ansicht der Website und starten Sie ihn.',
+        'source_background_running' => 'Die :cron_jobs Cronjobs und :workers Worker der alten Website laufen auf dem Quellserver weiter. Halten Sie sie dort an, wenn die alte Website online bleibt, sonst wird die Arbeit doppelt erledigt.',
+        'background_too_many' => 'Die Quellwebsite hat :count Cronjobs oder Worker; nur die ersten :max wurden übernommen.',
+        'background_jobs_failed' => 'Die Cronjobs und Worker konnten nicht übernommen werden: :reason. Legen Sie sie in den Cronjob- und Worker-Ansichten der Website an.',
     ],
 ];

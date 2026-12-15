@@ -61,6 +61,16 @@ return [
     'certificate_detail' => 'Сертификат :type для :names (действует до :expires) копируется при окончательном переносе.',
     'certificate_letsencrypt_detail' => 'Сертификат :type для :names (действует до :expires) копируется при окончательном переносе. Когда DNS будет указывать на этот сервер, выпустите здесь новый сертификат Let\'s Encrypt.',
 
+    // The cron jobs and workers the move carries over (preflight `checks` details).
+    'what_background_jobs' => 'задания cron и воркеры',
+    'background_none' => 'У исходного сайта нет заданий cron и воркеров.',
+    'background_detail' => 'Задания cron: :cron_jobs, воркеры: :workers. Они копируются выключенными и включаются при окончательном переносе; на исходном сервере они продолжают работать.',
+    'background_other_account' => 'Не копируются, потому что запускаются не от учётной записи сайта: :names.',
+    'background_renamed' => 'Имена заданий cron, уже занятые на этом сервере, копируются с суффиксом: :names.',
+    'background_supervisor_missing' => 'Supervisor, который запускает воркеры, не установлен на этом сервере; он устанавливается во время первого копирования.',
+    'background_other_user' => 'оно запускается от имени :user, а не системного пользователя сайта',
+    'background_unexpected' => 'непредвиденная ошибка (код :reference)',
+
     // Facts the SOURCE panel gives about a site: what stops it from moving at all.
     'source' => [
         'site_type_unsupported' => 'Сайты типа :type пока нельзя переносить. Переносить можно только сайты WordPress и PHP.',
@@ -127,5 +137,16 @@ return [
         'ssl_refused' => 'SSL-сертификат не скопирован: :reason',
         'ssl_import_failed' => 'SSL-сертификат не скопирован: его не удалось установить на этом сервере (код :reference). Выпустите новый на экране SSL сайта.',
         'ssl_force_https_failed' => 'Сертификат скопирован, но не удалось включить принудительный HTTPS. Включите его на экране SSL сайта.',
+        'background_copied_off' => 'Задания cron (:cron_jobs) и воркеры (:workers) скопированы и выключены до окончательного переноса.',
+        'cron_job_skipped' => 'Задание cron «:name» не скопировано: :reason',
+        'cron_job_renamed' => 'Задание cron «:name» на этом сервере называется «:new_name» (это имя здесь уже было занято).',
+        'worker_skipped' => 'Воркер «:name» не скопирован: :reason',
+        'workers_waiting_for_supervisor' => 'На этом сервере устанавливается Supervisor, который запускает воркеры. Воркеры (:names) будут скопированы при следующей синхронизации.',
+        'workers_not_copied' => 'Воркеры (:names) не скопированы: Supervisor на этом сервере ещё не установлен. Добавьте их на экране «Воркеры» сайта, когда он будет установлен.',
+        'cron_job_not_enabled' => 'Задание cron «:name» скопировано, но его не удалось включить (код :reference). Включите его на экране заданий cron сайта.',
+        'worker_not_started' => 'Воркер «:name» скопирован, но не запустился (код :reference). Проверьте его команду на экране «Воркеры» сайта и запустите его.',
+        'source_background_running' => 'Задания cron (:cron_jobs) и воркеры (:workers) старого сайта продолжают работать на исходном сервере. Остановите их там, если старый сайт остаётся в сети, иначе работа будет выполняться дважды.',
+        'background_too_many' => 'У исходного сайта :count заданий cron или воркеров; скопированы только первые :max.',
+        'background_jobs_failed' => 'Не удалось скопировать задания cron и воркеры: :reason. Добавьте их на экранах заданий cron и воркеров сайта.',
     ],
 ];

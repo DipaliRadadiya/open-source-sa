@@ -7,7 +7,9 @@ use App\Rules\NoShellComment;
 use App\Rules\NotReservedCronFile;
 use App\Rules\SingleLine;
 use App\Rules\ValidCronExpression;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -18,6 +20,24 @@ class StoreCronjobRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->canManage('cronjob') ?? false;
+    }
+
+    /**
+     * These rules, run on a body that is not a request's own: a site migration recreating the
+     * source's cron jobs checks each one exactly as the Cron Jobs screen would. No user, so only a
+     * System User may be the account. No `authorize()`: the caller decided who may save.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function check(array $data): ValidatorContract
+    {
+        $request = static::create('/', 'POST', $data);
+        $request->setContainer(app());
+
+        $validator = ValidatorFactory::make($data, $request->rules(), $request->messages());
+        $request->withValidator($validator);
+
+        return $validator;
     }
 
     /**
