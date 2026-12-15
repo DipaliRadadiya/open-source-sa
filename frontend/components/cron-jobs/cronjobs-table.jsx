@@ -137,15 +137,27 @@ export function shortCommand(command, max = 36) {
   if (text.length <= max) return text;
   const tokens = text.split(/\s+/);
   const program = tokens[0].split("/").pop();
-  // Whole words from the end, as many as fit; the program in front only when there's room.
+  // The program always leads (Krishna, 15 Dec: a row without "php8.4" looked broken), then
+  // whole words from the end, as many as fit.
+  const room = max - program.length - 3;
   let tail = "";
   for (let i = tokens.length - 1; i > 0; i--) {
     const next = tail ? `${tokens[i]} ${tail}` : tokens[i];
-    if (next.length > max - 2) break;
+    if (next.length > room) break;
     tail = next;
   }
-  if (!tail) return `…${text.slice(-(max - 1))}`;
-  return program.length + tail.length + 3 <= max ? `${program} … ${tail}` : `… ${tail}`;
+  // The last word alone is too long: keep its end from a ":" or "/" so no word is cut in half.
+  const last = tokens.at(-1);
+  if (!tail && tokens.length > 1) {
+    for (let k = 0; k < last.length; k++) {
+      if ((last[k] === ":" || last[k] === "/") && last.length - k - 1 <= room) {
+        tail = last.slice(k + 1);
+        break;
+      }
+    }
+  }
+  if (!tail || room < 8) return `…${text.slice(-(max - 1))}`;
+  return `${program} … ${tail}`;
 }
 
 function CommandCell({ row, table }) {

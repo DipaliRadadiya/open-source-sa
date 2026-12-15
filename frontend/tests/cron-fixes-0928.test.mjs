@@ -119,6 +119,15 @@ test("a long cron command keeps its program and its useful end (Krishna, 14 Dec)
     shortCommand("/usr/bin/php8.4 -d memory_limit=512M -f /home/u/mautic-app/public_html/bin/console mautic:webhooks:process"),
     "php8.4 … mautic:webhooks:process",
   );
+  // 15 Dec: a long last word no longer pushes the program out; it is cut at a ":" or "/".
+  assert.equal(
+    shortCommand("/usr/bin/php8.4 /home/u/mautic-app/public_html/bin/console mautic:custom-field:create-column"),
+    "php8.4 … custom-field:create-column",
+  );
+  assert.equal(shortCommand("/usr/bin/php -f /home/qa/phpsite/public_html/index.php"), "php … phpsite/public_html/index.php");
+  for (const cmd of ["/usr/bin/php8.4 /home/u/mautic-app/public_html/bin/console mautic:custom-field:create-column", "wget -q -O - https://example.com/wp-cron.php?doing_wp_cron"]) {
+    assert.ok(shortCommand(cmd).length <= 36, cmd);
+  }
 });
 
 test("several fixed minutes an hour read as words, not cron code (Krishna, 14 Dec)", async () => {
