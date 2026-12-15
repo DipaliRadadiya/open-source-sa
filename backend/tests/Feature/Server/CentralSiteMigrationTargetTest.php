@@ -1080,3 +1080,24 @@ it('deletes the fetched certificate and key right after the import, whatever hap
         ->and(file_exists("{$directory}/private_key.pem"))->toBeFalse()
         ->and(file_exists("{$directory}/certificate.pem"))->toBeFalse();
 })->with(['installed' => false, 'upload fails' => true]);
+
+it('fetches wp-cli before the import on a server that never installed WordPress, when no URL rewrite ran', function () {
+    // Found live: the upload moves WordPress's address to https with wp-cli, and a site that kept
+    // its domain had no rewrite to fetch it first.
+    $order = [];
+    $this->mock(UploadCertificate::class, function ($mock) use (&$order) {
+        $mock->shouldReceive('execute')->andReturnUsing(function (Application $application) use (&$order) {
+            $order[] = collect(TargetMoveFake::ran('curl'))->contains(fn ($cmd) => in_array('--output', $cmd, true)) ? 'wp-cli fetched, then upload' : 'upload without wp-cli';
+
+            return Certificate::create(['application_id' => $application->id, 'type' => 'custom', 'status' => 'active', 'domains' => ['shop.example.com'], 'certificate_path' => '/x.crt', 'private_key_path' => '/x.key']);
+        });
+    });
+    $this->mock(SetForceHttps::class, fn ($mock) => $mock->shouldReceive('execute')->andReturnArg(0));
+    TargetMoveFake::$wpCli = false;
+    TargetMoveFake::$pair = TestCertificates::pair('shop.example.com');
+
+    $migration = smCutoverWithCertificate(smSsl(TargetMoveFake::$pair));
+
+    expect($migration->status)->toBe('completed')
+        ->and($order)->toBe(['wp-cli fetched, then upload']);
+});

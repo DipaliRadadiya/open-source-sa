@@ -207,6 +207,13 @@ class MigrationCertificate
                 return;
             }
 
+            // The upload moves WordPress's address to https with wp-cli. A site that kept its
+            // domain had no URL rewrite, so nothing fetched wp-cli on a server that never
+            // installed WordPress itself (found live: the upload failed at `sync_url`).
+            if ($application->site_type === 'wordpress') {
+                app(ConfigFixups::class)->ensureWpCli($migration);
+            }
+
             $lock = app(CertificateLock::class)->forChange($application);
 
             try {

@@ -217,9 +217,10 @@ class ConfigFixups
 
     /**
      * wp-cli is fetched on first use, as the WordPress installer does: a server that never
-     * installed WordPress itself does not have it.
+     * installed WordPress itself does not have it. Also called before the certificate import,
+     * whose address update (`wp option update home https://…`) needs it when no URL rewrite ran.
      */
-    private function ensureWpCli(SiteMigration $migration): void
+    public function ensureWpCli(SiteMigration $migration): void
     {
         $wpCli = app(WpCli::class);
 
