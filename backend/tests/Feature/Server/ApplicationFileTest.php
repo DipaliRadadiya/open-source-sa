@@ -165,7 +165,8 @@ it('resets ownership and modes across the whole site', function () {
 describe('the folder it resets', function () {
     it('resets all of public_html for a site served from a subfolder', function (string $siteType) {
         fakeFileServer();
-        $this->application->forceFill(['site_type' => $siteType, 'web_root' => '/public'])->save();
+        // Its own pool: the whole-folder reset is for sites whose PHP runs as the site user.
+        $this->application->forceFill(['site_type' => $siteType, 'web_root' => '/public', 'isolated_at' => now()])->save();
 
         $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
 
@@ -352,20 +353,21 @@ it('re-tightens secret files after the tree, never before it', function () {
         ->and($files)->toBeLessThan($secret);
 });
 
-it('hands no folder to the web server account where PHP runs as it, only the secret files', function () {
-    // Pinned, not endorsed: the panel has no list of writable folders, so on a site without its
-    // own pool `storage/` ends 0755 and the site user's, like every other folder. Only `.env`
-    // gets the web server's group (SecretFilePrivacy). Change this test when that changes.
+it('resets only the served root where PHP runs as the web server account, so storage/ stays writable for it', function () {
+    // Dipali, 2026-12-15: the whole-folder reset hands every folder to the site user 0755, and
+    // the panel keeps no list of the folders the shared account must write. On a site without
+    // its own pool the reset therefore stays on the served root, as it was before.
     fakeFileServer();
     FixPermissionsFake::$files = ['/home/siteowner/shop/public_html/.env'];
     $this->application->forceFill(['site_type' => 'git', 'web_root' => '/public'])->save();
 
     $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
 
-    $grants = collect(FixPermissionsFake::$ran)->filter(fn (string $c) => str_contains($c, 'www-data') || str_contains($c, 'g+w') || str_contains($c, 'chgrp'));
+    $ran = collect(FixPermissionsFake::$ran)->values();
 
-    expect($grants->values()->all())->toBe(['chown -h siteowner:www-data /home/siteowner/shop/public_html/.env'])
-        ->and(FixPermissionsFake::$ran)->toContain('runuser -u siteowner -- chmod 0640 /home/siteowner/shop/public_html/.env');
+    expect($ran)->toContain(treeResetCommands('/home/siteowner/shop/public_html/public')['files'])
+        ->and($ran->contains(treeResetCommands('/home/siteowner/shop/public_html')['files']))->toBeFalse()
+        ->and($ran->filter(fn (string $c) => str_contains($c, 'g+w') || str_contains($c, 'chgrp'))->values()->all())->toBe([]);
 });
 
 it('re-tightens the config files the bulk pass loosened, not only .env', function () {

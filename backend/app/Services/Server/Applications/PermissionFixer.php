@@ -61,7 +61,14 @@ class PermissionFixer
             throw FileRefusedException::because('application', 'unsupported_runtime', 'errors/application.permissions_fix_unsupported_runtime');
         }
 
-        $root = $this->provisioner->applicationRoot($application);
+        // The whole application folder where PHP runs as the site's own user (every new site):
+        // `storage/`, `bootstrap/cache`, `artisan` live beside a `/public` web root. Where PHP
+        // runs as the web server's shared account, only the served root, as before: the reset
+        // hands every folder to the site user 0755, and the panel keeps no list of the folders
+        // that account must write (`storage/` would stop being writable for PHP).
+        $root = $this->ownership->runsAsOwnUser($application)
+            ? $this->provisioner->applicationRoot($application)
+            : $this->provisioner->documentRoot($application);
         $user = $application->systemUser->username;
 
         // The chown stays root's (the user cannot do it) and is safe: `chown -R` without -H/-L
