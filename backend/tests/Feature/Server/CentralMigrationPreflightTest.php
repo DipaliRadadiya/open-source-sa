@@ -369,6 +369,42 @@ it('refuses a domain only a vhost on disk claims', function () {
         ->assertJson(['errors' => ['aliases.0' => ['www.shop.example.com is in a web server config on this server that the panel didn\'t create (/etc/nginx/sites-available/legacy).']]]);
 });
 
+it('still sees hand-made vhosts when an optional config folder does not exist, and lists linked files too', function () {
+    MigrationFake::$files['/etc/nginx/sites-enabled/handmade.conf'] = "server {\n  server_name \"www.shop.example.com\";\n}\n";
+    $finds = [];
+
+    // nginx without a conf.d folder; every listing recorded.
+    Process::fake(function ($process) use (&$finds) {
+        $cmd = (array) $process->command;
+        $plain = ($cmd[0] ?? null) === 'sudo' ? array_slice($cmd, 2) : $cmd;
+
+        if (($plain[0] ?? null) === 'find' && in_array('-maxdepth', $plain, true) && ! in_array('-name', $plain, true)) {
+            $finds[] = $plain;
+
+            if (in_array('/etc/nginx/conf.d', $plain, true)) {
+                return Process::result(errorOutput: 'find: ‘/etc/nginx/conf.d’: No such file or directory', exitCode: 1);
+            }
+        }
+
+        return answerMigrationProbe($process);
+    });
+
+    // A quoted server_name is the same name.
+    preflight(migrationBody())->assertJson(['codes' => ['aliases.0' => 'domain_taken_on_disk']]);
+
+    // A link to a file kept elsewhere is live config too: `-xtype f`, not `-type f`.
+    $listings = collect($finds)->filter(fn ($c) => in_array('/etc/nginx/sites-enabled', $c, true) && ! in_array('-printf', $c, true));
+    expect($listings)->not->toBeEmpty()
+        ->and($listings->every(fn ($c) => in_array('-xtype', $c, true) && ! in_array('-type', $c, true)))->toBeTrue();
+});
+
+it('finds a domain the panel saved in another case', function () {
+    $site = migrationSite('Blog', 'blog', 'blog.example.com');
+    ApplicationDomain::create(['application_id' => $site->id, 'domain' => 'WWW.Shop.Example.com', 'type' => 'alias']);
+
+    preflight(migrationBody())->assertJsonPath('codes', ['aliases.0' => 'domain_taken']);
+});
+
 it('refuses a domain and a name only a file dropped straight into sites-enabled or conf.d claims', function () {
     // Found live (2026-12-14): a hand-made file in sites-enabled is live config, not a link.
     MigrationFake::$files['/etc/nginx/sites-enabled/handmade.conf'] = "server {\n  listen 80;\n  server_name www.shop.example.com;\n}\n";
@@ -429,11 +465,42 @@ it('refuses a new system user only the operating system knows', function () {
         ->assertJson(['suggestions' => ['system_user.username' => 'shop-3']]);
 });
 
+it('refuses a new system user whose home folder is already there, which a cancel would delete', function () {
+    // Left by an account deleted without -r, or made by hand: `useradd -m` would take it over and
+    // the cancel's `userdel -r` remove it with everything in it.
+    MigrationFake::$files['/home/shop'] = '';
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['system_user.username' => 'system_user_home_exists'])
+        ->assertJson(['errors' => ['system_user.username' => ['The folder /home/shop already exists on this server, but there is no system user “shop”. Choose another name: a new user must not take over a folder the move didn\'t create.']]])
+        ->assertJson(['suggestions' => ['system_user.username' => 'shop-2']]);
+
+    // Could not look: not free either.
+    MigrationFake::$refusedDirs = ['/home'];
+
+    expect(preflight(migrationBody())->json('codes')['system_user.username'] ?? null)->toBe('check_failed');
+});
+
 it('refuses a reserved system user name', function () {
     preflight(migrationBody(['system_user' => ['username' => 'www-data']]))
         ->assertJsonPath('codes', ['system_user.username' => 'system_user_reserved'])
         ->assertJson(['errors' => ['system_user.username' => ['“www-data” is reserved on this server and can\'t own a site.']]]);
 });
+
+it('reads only find\'s own "no such folder" about the owner\'s home as empty', function (string $stderr, ?string $code) {
+    migrationOwner('ghost');
+    Process::fake(fn ($process) => in_array('/home/ghost', (array) $process->command, true)
+        ? Process::result(errorOutput: $stderr, exitCode: 1)
+        : answerMigrationProbe($process));
+
+    $response = preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'ghost']]));
+
+    expect($response->json('codes.name'))->toBe($code);
+})->with([
+    'the home is not there' => ['find: ‘/home/ghost’: No such file or directory', null],
+    'find itself is missing' => ['sudo: unable to execute /usr/bin/find: No such file or directory', 'check_failed'],
+    'unreadable' => ['find: ‘/home/ghost’: Permission denied', 'check_failed'],
+]);
 
 it('uses an existing system user only when it exists in the panel', function () {
     preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'ghost']]))
@@ -532,6 +599,17 @@ it('reports a database name and user it could not look up', function () {
         ->assertJsonPath('codes', ['database.name' => 'check_failed', 'database.user' => 'check_failed']);
 });
 
+it('reads an engine answer that is neither "exists" nor "free" as unknown, never as free', function () {
+    // Exit 0 with nothing printed (or anything else): the engine did not say the name is free.
+    Process::fake(fn ($process) => array_intersect((array) $process->command, ['mysql', 'mariadb']) !== []
+        && preg_match('/schema_name = |mysql\\.user WHERE user = /', (string) $process->input) === 1
+            ? Process::result(output: '')
+            : answerMigrationProbe($process));
+
+    preflight(migrationBody())
+        ->assertJsonPath('codes', ['database.name' => 'check_failed', 'database.user' => 'check_failed']);
+});
+
 // ── Runtime ─────────────────────────────────────────────────────────────────
 
 it('refuses a PHP version this server does not have', function () {
@@ -582,6 +660,16 @@ it('measures the database disk on its own when it is separate', function () {
     preflight(migrationBody(['size_bytes' => ['files' => 1024 ** 3, 'database' => 7 * 1024 ** 3]]))
         ->assertJsonPath('codes', ['size_bytes' => 'disk_space'])
         ->assertJsonPath('errors.size_bytes.0', 'Not enough free disk space: 8.4 GB needed, 8.0 GB free.');
+});
+
+it('measures the disk of an existing owner\'s own home', function () {
+    SystemUser::create(['username' => 'alice', 'home_path' => '/srv/sites/alice']);
+    $this->folder->shouldReceive('space')->with('/srv/sites/alice')->andReturn(['free' => 3 * 1024 ** 3, 'total' => 10 * 1024 ** 3]);
+    $this->folder->shouldReceive('space')->andReturn(['free' => 500 * 1024 ** 3, 'total' => 1000 * 1024 ** 3]);
+
+    // 2 GB usable on alice's disk (3 GB free − 1 GB reserve); /home has plenty and does not count.
+    preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'alice'], 'size_bytes' => ['files' => 2 * 1024 ** 3, 'database' => 0]]))
+        ->assertJsonPath('codes', ['size_bytes' => 'disk_space']);
 });
 
 it('reports a disk it could not measure instead of letting the move through', function () {

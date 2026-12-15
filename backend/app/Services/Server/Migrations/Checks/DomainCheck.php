@@ -8,6 +8,7 @@ use App\Models\ApplicationDomain;
 use App\Services\Server\Migrations\CheckResult;
 use App\Services\Server\Migrations\ForeignVhostDomains;
 use App\Services\Server\Migrations\Problem;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Are the primary domain and every alias free on this server?
@@ -117,11 +118,13 @@ class DomainCheck implements MigrationCheck
     {
         $holders = [];
 
-        foreach (ApplicationDomain::query()->whereIn('domain', $domains)->with('application')->get() as $row) {
+        // Case-insensitive on every database (SQLite compares case-sensitively): a row saved as
+        // `SHOP.example.com` still holds `shop.example.com`.
+        foreach (ApplicationDomain::query()->whereIn(DB::raw('LOWER(domain)'), $domains)->with('application')->get() as $row) {
             $holders[strtolower($row->domain)] = (string) ($row->application?->name ?? $row->domain);
         }
 
-        foreach (Application::query()->whereIn('domain', $domains)->get(['name', 'domain']) as $application) {
+        foreach (Application::query()->whereIn(DB::raw('LOWER(domain)'), $domains)->get(['name', 'domain']) as $application) {
             $holders[strtolower((string) $application->domain)] ??= (string) $application->name;
         }
 

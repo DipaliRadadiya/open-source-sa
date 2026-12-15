@@ -115,9 +115,10 @@ class NameCheck implements MigrationCheck
             timeout: 15,
         );
 
-        if (! $result->answered) {
-            // A home that is not there holds no folder; anything else could not be read.
-            return str_contains($result->errorOutput(), 'No such file or directory')
+        if (! $result->answered || ! $result->ok) {
+            // A home that is not there holds no folder (find's own message about that very path,
+            // not e.g. sudo failing to find `find`); anything else could not be read.
+            return preg_match('#^find: \\S{0,3}'.preg_quote(rtrim($home, '/'), '#').'/?\\S{0,3}: No such file or directory$#', trim($result->errorOutput())) === 1
                 ? null
                 : Problem::checkFailed('name', 'name', 'no_answer');
         }

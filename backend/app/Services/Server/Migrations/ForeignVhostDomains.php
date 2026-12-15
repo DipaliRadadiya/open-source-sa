@@ -37,20 +37,16 @@ class ForeignVhostDomains
      */
     public function map(): ?array
     {
-        $listing = $this->serverOps->run(
-            $this->listCommand($this->webServers->driver()->name()),
-            ['feature' => 'migration', 'op' => 'preflight_list_vhosts'],
-            timeout: 30,
-        );
+        $listing = $this->listing($this->webServers->driver()->name());
 
-        if (! $listing->answered) {
+        if ($listing === null) {
             return null;
         }
 
         $tracked = Application::query()->pluck('slug')->filter()->map(fn ($slug) => strtolower((string) $slug))->all();
         $claims = [];
 
-        foreach (preg_split('/\r?\n/', trim($listing->output())) ?: [] as $path) {
+        foreach ($listing as $path) {
             $path = trim($path);
 
             if ($path === '' || in_array(strtolower($this->vhostName($path)), $tracked, true)) {
@@ -72,7 +68,8 @@ class ForeignVhostDomains
             }
 
             foreach ($this->parser->parse($contents->output())['domains'] as $domain) {
-                $claims[$domain] ??= $path;
+                // nginx allows a quoted name: `server_name "shop.example.com";`.
+                $claims[trim($domain, '"\'')] ??= $path;
             }
         }
 
@@ -81,31 +78,69 @@ class ForeignVhostDomains
 
     /**
      * Every vhost file, enabled or not: a disabled one is a single symlink away from serving the
-     * name again, and reporting it costs the user one look.
+     * name again, and reporting it costs the user one look. Null when a directory could not be
+     * read.
      *
-     * @return array<int, string>
+     * @return list<string>|null
      */
-    private function listCommand(string $driver): array
+    private function listing(string $driver): ?array
     {
         if ($driver === 'openlitespeed') {
             // <root>/<site>/<vhost file>, exactly two levels (deeper is the per-site logs).
-            return array_merge(
-                ['find', '-H', $this->olsLayout->root(), '-mindepth', '2', '-maxdepth', '2', '-type', 'f', '('],
-                $this->olsLayout->nameTests(),
-                [')'],
+            $result = $this->serverOps->run(
+                array_merge(
+                    ['find', '-H', $this->olsLayout->root(), '-mindepth', '2', '-maxdepth', '2', '-type', 'f', '('],
+                    $this->olsLayout->nameTests(),
+                    [')'],
+                ),
+                ['feature' => 'migration', 'op' => 'preflight_list_vhosts'],
+                timeout: 30,
             );
+
+            return $result->answered ? self::lines($result->output()) : null;
         }
 
         $available = rtrim((string) config("server.web_server_drivers.{$driver}.sites_available_dir"), '/');
         $base = dirname($available);
 
         // Also what was dropped straight into sites-enabled (or nginx's conf.d / Apache's
-        // conf-enabled) by hand: live config the panel never wrote. The panel's own entries there
-        // are symlinks into sites-available, which `-type f` skips. A directory that does not exist
-        // only makes find exit 1; the others are still listed (`answered` stays true).
-        $extra = $driver === 'apache' ? [$base.'/sites-enabled', $base.'/conf-enabled'] : [$base.'/sites-enabled', $base.'/conf.d'];
+        // conf-enabled) by hand: live config the panel never wrote, as a file or as a link to one
+        // kept elsewhere (`-xtype f`). The panel's own links there point into sites-available and
+        // are skipped as tracked sites. One find per directory: an optional one that does not
+        // exist is empty, not unknown, and must not hide what the others list.
+        $optional = $driver === 'apache' ? [$base.'/sites-enabled', $base.'/conf-enabled'] : [$base.'/sites-enabled', $base.'/conf.d'];
+        $paths = [];
 
-        return ['find', '-H', $available, ...$extra, '-maxdepth', '1', '-type', 'f'];
+        foreach ([$available, ...$optional] as $directory) {
+            $result = $this->serverOps->run(
+                ['find', '-H', $directory, '-maxdepth', '1', '-xtype', 'f'],
+                ['feature' => 'migration', 'op' => 'preflight_list_vhosts'],
+                timeout: 30,
+                expectedExitCodes: [1],
+            );
+
+            if ($result->answered) {
+                array_push($paths, ...self::lines($result->output()));
+
+                continue;
+            }
+
+            $missing = $directory !== $available
+                && $result->exitCode() === 1
+                && preg_match('#^find: \\S{0,3}'.preg_quote($directory, '#').'\\S{0,3}: No such file or directory$#', trim($result->errorOutput())) === 1;
+
+            if (! $missing) {
+                return null;
+            }
+        }
+
+        return array_values(array_unique($paths));
+    }
+
+    /** @return list<string> */
+    private static function lines(string $output): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\r?\n/', trim($output)) ?: []), fn (string $line) => $line !== ''));
     }
 
     /** The site a file belongs to: the file on nginx/Apache, its directory on OpenLiteSpeed. */

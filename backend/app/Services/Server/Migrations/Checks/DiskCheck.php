@@ -3,6 +3,7 @@
 namespace App\Services\Server\Migrations\Checks;
 
 use App\Contracts\MigrationCheck;
+use App\Models\SystemUser;
 use App\Services\Server\Backups\LocalSpaceGuard;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 use App\Services\Server\Disk\DiskSpaceCheck;
@@ -48,7 +49,9 @@ class DiskCheck implements MigrationCheck
 
     public function run(array $input): CheckResult
     {
-        $home = rtrim((string) config('server.home_base', '/home'), '/') ?: '/';
+        // Where the files land: an existing owner's own home (it may sit on another disk than
+        // home_base), a new owner's under home_base.
+        $home = rtrim($this->existingOwnerHome($input) ?? (string) config('server.home_base', '/home'), '/') ?: '/';
         $files = (int) ($input['size_bytes']['files'] ?? 0);
         $database = is_array($input['database'] ?? null) ? (int) ($input['size_bytes']['database'] ?? 0) : 0;
 
@@ -89,6 +92,20 @@ class DiskCheck implements MigrationCheck
         }
 
         return new CheckResult($this->key(), $problems, $problems === [] ? implode('; ', $details) : null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function existingOwnerHome(array $input): ?string
+    {
+        if (($input['system_user']['mode'] ?? null) !== 'existing') {
+            return null;
+        }
+
+        $home = SystemUser::query()->where('username', (string) ($input['system_user']['username'] ?? ''))->value('home_path');
+
+        return filled($home) ? (string) $home : null;
     }
 
     /** "15.2 GB", but "0 B" rather than "0.0 B". */

@@ -16,6 +16,7 @@ return [
 
     'system_user_taken' => 'Auf diesem Server gibt es bereits einen Systembenutzer „:user“. Wählen Sie einen anderen Namen oder wählen Sie diesen Benutzer bewusst als Eigentümer der Website.',
     'system_user_reserved' => '„:user“ ist auf diesem Server reserviert und kann keine Website besitzen.',
+    'system_user_home_exists' => 'Der Ordner :path existiert auf diesem Server bereits, aber es gibt keinen Systembenutzer „:user“. Wählen Sie einen anderen Namen: Ein neuer Benutzer darf keinen Ordner übernehmen, den der Umzug nicht angelegt hat.',
     'system_user_missing' => 'Auf diesem Server gibt es keinen Systembenutzer „:user“.',
 
     'db_taken' => 'Auf diesem Server gibt es bereits eine Datenbank „:db“.',

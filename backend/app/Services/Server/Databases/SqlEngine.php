@@ -287,11 +287,12 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
             $this->esc($name),
         ));
 
-        if ($result->failed()) {
-            throw new DatabaseOperationException($result->reference);
-        }
-
-        return trim($result->output()) === 'db_exists';
+        // Exactly one of the two answers; anything else is "could not tell", never "free".
+        return match ($result->failed() ? null : trim($result->output())) {
+            'db_exists' => true,
+            'db_free' => false,
+            default => throw new DatabaseOperationException($result->reference),
+        };
     }
 
     /**
@@ -310,11 +311,12 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
             $this->esc($username),
         ));
 
-        if ($result->failed()) {
-            throw new DatabaseOperationException($result->reference);
-        }
-
-        return trim($result->output()) === 'user_exists';
+        // Exactly one of the two answers; anything else is "could not tell", never "free".
+        return match ($result->failed() ? null : trim($result->output())) {
+            'user_exists' => true,
+            'user_free' => false,
+            default => throw new DatabaseOperationException($result->reference),
+        };
     }
 
     public function userExists(string $username, string $host, string $database): bool

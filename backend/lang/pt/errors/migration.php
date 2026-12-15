@@ -16,6 +16,7 @@ return [
 
     'system_user_taken' => 'Já existe um utilizador de sistema «:user» neste servidor. Escolha outro nome ou escolha esse utilizador, de propósito, como dono do site.',
     'system_user_reserved' => '«:user» está reservado neste servidor e não pode ser dono de um site.',
+    'system_user_home_exists' => 'A pasta :path já existe neste servidor, mas não existe nenhum utilizador do sistema «:user». Escolha outro nome: um utilizador novo não pode ficar com uma pasta que a migração não criou.',
     'system_user_missing' => 'Não existe nenhum utilizador de sistema «:user» neste servidor.',
 
     'db_taken' => 'Já existe uma base de dados «:db» neste servidor.',

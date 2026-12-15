@@ -7,6 +7,7 @@ use App\Http\Requests\Server\SystemUser\StoreSystemUserRequest;
 use App\Models\SystemUser;
 use App\Services\Server\Migrations\CheckResult;
 use App\Services\Server\Migrations\Problem;
+use App\Services\Server\ServerOps;
 use App\Services\Server\SystemUsers\ServerAccountNames;
 
 /**
@@ -26,7 +27,10 @@ class SystemUserCheck implements MigrationCheck
 
     private const FIELD = 'system_user.username';
 
-    public function __construct(private ServerAccountNames $accounts) {}
+    public function __construct(
+        private ServerAccountNames $accounts,
+        private ServerOps $serverOps,
+    ) {}
 
     public function key(): string
     {
@@ -76,10 +80,41 @@ class SystemUserCheck implements MigrationCheck
 
         return match ($this->accounts->taken($username)) {
             true => $this->taken($username),
-            false => null,
+            false => $this->homeProblem($username),
             // sudo refused, getent missing: unknown is not free.
             null => Problem::checkFailed(self::FIELD, 'system_user', 'no_answer'),
         };
+    }
+
+    /**
+     * A folder already at the new user's home (`useradd -m` takes it over without a word, and
+     * removing the user on cancel, `userdel -r`, would delete it with whatever it held): a home
+     * left behind by a deleted account, or one made by hand. A move never takes over a folder it
+     * did not create.
+     */
+    private function homeProblem(string $username): ?Problem
+    {
+        $base = rtrim((string) config('server.home_base', '/home'), '/');
+
+        // `find`, not `test -e`: allowlisted under sudo, like the site-folder check.
+        $result = $this->serverOps->probe(
+            ['find', '-H', $base, '-mindepth', '1', '-maxdepth', '1', '-name', $username, '-printf', '%f\n'],
+            ['feature' => 'migration', 'op' => 'preflight_home'],
+            timeout: 15,
+        );
+
+        if (! $result->answered) {
+            return Problem::checkFailed(self::FIELD, 'system_user', 'no_answer');
+        }
+
+        if (trim($result->output()) === '') {
+            return null;
+        }
+
+        return new Problem(self::FIELD, 'system_user_home_exists', __('errors/migration.system_user_home_exists', [
+            'user' => $username,
+            'path' => $base.'/'.$username,
+        ]));
     }
 
     private function taken(string $username): Problem

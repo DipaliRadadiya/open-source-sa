@@ -16,6 +16,7 @@ return [
 
     'system_user_taken' => 'Ya existe un usuario del sistema «:user» en este servidor. Elige otro nombre o selecciona a propósito ese usuario como propietario del sitio.',
     'system_user_reserved' => '«:user» está reservado en este servidor y no puede ser propietario de un sitio.',
+    'system_user_home_exists' => 'La carpeta :path ya existe en este servidor, pero no hay ningún usuario del sistema «:user». Elige otro nombre: un usuario nuevo no debe quedarse con una carpeta que la migración no creó.',
     'system_user_missing' => 'No existe ningún usuario del sistema «:user» en este servidor.',
 
     'db_taken' => 'Ya existe una base de datos «:db» en este servidor.',
