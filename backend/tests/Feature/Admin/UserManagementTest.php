@@ -76,6 +76,20 @@ it('allows an admin to reset another user\'s password', function () {
     expect(Hash::check('ResetPassword123', $target->fresh()->password))->toBeTrue();
 });
 
+it('refuses a reset password longer than the 72 bytes bcrypt reads', function () {
+    $admin = User::factory()->admin()->create();
+    $target = User::factory()->create();
+    $token = $admin->createToken('test')->plainTextToken;
+    $long = 'Aa1'.str_repeat('x', 70);
+
+    $this->withHeader('Authorization', "Bearer {$token}")
+        ->putJson("/api/admin/users/{$target->id}/reset-password", [
+            'password' => $long, 'password_confirmation' => $long,
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['password']);
+});
+
 it('denies a regular user from resetting another user\'s password', function () {
     $user = User::factory()->create();
     $target = User::factory()->create();

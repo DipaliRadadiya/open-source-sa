@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Rules\MaxBytes;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -16,6 +17,14 @@ use Illuminate\Validation\Rules\Password;
 class PasswordPolicy
 {
     public const MIN_LENGTH = 10;
+
+    /**
+     * Panel passwords are hashed with bcrypt, which reads only the first 72 bytes: a longer one is
+     * cut silently, so another password with the same first 72 bytes would sign in too. Applied
+     * with {@see MaxBytes} on the panel-user forms only, not in `rule()`, which also
+     * guards Linux account passwords (hashed differently, no such limit).
+     */
+    public const MAX_BYTES = 72;
 
     public static function rule(): Password
     {
@@ -33,6 +42,7 @@ class PasswordPolicy
     {
         return [
             'min_length' => self::MIN_LENGTH,
+            'max_bytes' => self::MAX_BYTES,
             'requires_mixed_case' => true,
             'requires_number' => true,
             'requires_symbol' => false,

@@ -7701,12 +7701,13 @@ Unauthenticated. The bootstrap call — safe to make before anyone is logged in,
 ```json
 {"basic_info": {
   "registration_open": false,
-  "password_policy": {"min_length": 10, "requires_mixed_case": true, "requires_number": true, "requires_symbol": false},
+  "password_policy": {"min_length": 10, "max_bytes": 72, "requires_mixed_case": true, "requires_number": true, "requires_symbol": false},
   "app_version": "1.0.0",
   "locales_available": ["en", "es", "de", "fr", "pt", "ja", "ru", "hi"],
   "cookie_auth_enabled": true
 }}
 ```
+`password_policy.max_bytes` (since 2026-12-15): panel passwords (register, change, admin create/reset, `panel:create-admin`) are at most 72 **bytes**, because bcrypt reads only the first 72; a non-English letter counts as more than one byte. Error: `validation.max_bytes`.
 
 `registration_open` is `true` only while **no user exists at all** — it is the first-admin bootstrap, not an open sign-up. Once the first account is created it is `false` forever and `POST /auth/register` stops accepting.
 

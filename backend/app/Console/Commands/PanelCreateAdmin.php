@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Actions\Auth\RegisterFirstAdmin;
 use App\Models\User;
+use App\Rules\MaxBytes;
+use App\Support\PasswordPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
@@ -44,7 +46,7 @@ class PanelCreateAdmin extends Command
             ['username' => $username, 'password' => $password],
             [
                 'username' => ['required', 'string', 'alpha_dash:ascii', 'min:3', 'max:32'],
-                'password' => ['required', 'string', 'max:128', 'regex:/^[^\x00-\x1F\x7F]+$/', Password::min(12)],
+                'password' => ['required', 'string', 'max:128', 'regex:/^[^\x00-\x1F\x7F]+$/', Password::min(12), new MaxBytes(PasswordPolicy::MAX_BYTES)],
             ],
         );
 
