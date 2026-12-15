@@ -1572,6 +1572,26 @@ describe('discovering cronjobs', function () {
             ->and($item->evidence['username'])->toBe('siteowner');
     });
 
+    it('names a previewed job the way it is named once adopted, not by its file slug', function () {
+        // The preview row showed `siteowner:bintrue-nightly-backup-248384` (the key built for the file
+        // name) while Cron Jobs listed `nightly backup` after adding it (OB-5).
+        fakeCron(crontabs: [
+            'siteowner' => "0 3 * * * /bin/true # nightly backup\n30 4 * * * /usr/bin/php /home/siteowner/shop/artisan queue:work\n",
+        ]);
+
+        $preview = runSync()->items()->where('resource_type', 'cronjob')->get()->keyBy(fn ($item) => $item->evidence['command']);
+
+        expect($preview['/bin/true']->evidence['name'])->toBe('nightly backup')
+            // No note: the command is the name, as on adoption.
+            ->and($preview['/usr/bin/php /home/siteowner/shop/artisan queue:work']->evidence['name'])
+            ->toBe('/usr/bin/php /home/siteowner/shop/artisan queue:work');
+
+        runSync(SyncMode::Apply);
+
+        expect(Cronjob::query()->pluck('name')->sort()->values()->all())
+            ->toBe(collect($preview)->map(fn ($item) => $item->evidence['name'])->sort()->values()->all());
+    });
+
     it('splits a trailing note off an adopted command, so its first edit saves', function () {
         fakeCron(crontabs: [
             'siteowner' => "0 3 * * * /usr/bin/php /home/siteowner/shop/artisan backup:run # nightly backup\n",

@@ -238,12 +238,18 @@ class CronjobDiscoverer implements Discoverable
         // before the note split keep their slug.
         $slug = Str::slug(Str::limit($original, 30, '')).'-'.substr(md5($username.$expression.$original), 0, 6);
 
+        // What the job is called once adopted. In the evidence too: the preview only has the key
+        // (`user:slug`, an identity built for the file name) and showed that as the job's name,
+        // which is not what Cron Jobs lists after adding it (OB-5).
+        $name = Str::limit($note !== null && $note !== '' ? $note : $command, 60);
+
         return [
             'key' => $username.':'.$slug,
             'label' => Str::limit($command, 60),
             // Read verbatim from a file.
             'confidence' => 100,
             'evidence' => $evidence + [
+                'name' => $name,
                 'username' => $username,
                 'expression' => $expression,
                 'command' => $command,
@@ -256,7 +262,7 @@ class CronjobDiscoverer implements Discoverable
                     ? $evidence['path']
                     : 'crontab:'.$username,
                 'source_line' => $crontabLine,
-                'name' => Str::limit($note !== null && $note !== '' ? $note : $command, 60),
+                'name' => $name,
                 'username' => $username,
                 'system_user_id' => $users->get($username),
                 'expression' => $expression,
