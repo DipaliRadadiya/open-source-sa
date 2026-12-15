@@ -50,6 +50,7 @@ return [
         'extra_config_environment' => 'The panel already sets this worker\'s environment. Remove the environment= line from Extra config.',
         'extra_config_indented' => 'Extra config lines cannot start with a space or tab: the worker would read them as part of the line above.',
         'extra_config_encoding' => 'Extra config must be plain UTF-8 text.',
+        'command_no_shell' => 'No shell runs this command, so these characters can\'t be used: ; | & ` $ < > ( ) or a line break. Put the command in a script and enter the script\'s path here.',
         'did_not_start' => 'The worker did not stay running, so it was not added. Check the command. Reference: :reference',
         'did_not_start_said' => 'The worker did not stay running, so it was not added. It printed: “:output” (reference :reference)',
         'edit_did_not_start' => 'The worker did not stay running with the new settings, so the change was not saved and it keeps its previous command. Check the command. Reference: :reference',

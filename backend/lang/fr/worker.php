@@ -42,6 +42,7 @@ return [
         'extra_config_environment' => 'Le panneau définit déjà l\'environnement de ce processus. Supprimez la ligne environment= de la configuration supplémentaire.',
         'extra_config_indented' => 'Les lignes de la configuration supplémentaire ne peuvent pas commencer par une espace ou une tabulation : le processus les lirait comme la suite de la ligne précédente.',
         'extra_config_encoding' => 'La configuration supplémentaire doit être du texte UTF-8 brut.',
+        'command_no_shell' => 'Cette commande est lancée sans shell, ces caractères ne sont donc pas autorisés : ; | & ` $ < > ( ) ni saut de ligne. Placez la commande dans un script et indiquez ici le chemin du script.',
         'did_not_start' => 'Le processus ne s’est pas maintenu, il n’a donc pas été ajouté. Vérifiez la commande. Référence : :reference',
         'did_not_start_said' => 'Le processus ne s’est pas maintenu, il n’a donc pas été ajouté. Il a affiché : « :output » (référence :reference)',
         'edit_did_not_start' => 'Le worker ne s’est pas maintenu avec les nouveaux réglages : la modification n’a pas été enregistrée et il garde sa commande précédente. Vérifiez la commande. Référence : :reference',

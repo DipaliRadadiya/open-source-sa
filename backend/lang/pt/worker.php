@@ -42,6 +42,7 @@ return [
         'extra_config_environment' => 'O painel já define o ambiente deste processo. Remova a linha environment= da configuração extra.',
         'extra_config_indented' => 'As linhas da configuração extra não podem começar com um espaço ou uma tabulação: o processo as leria como parte da linha anterior.',
         'extra_config_encoding' => 'A configuração extra deve ser texto UTF-8 simples.',
+        'command_no_shell' => 'Este comando é executado sem shell, por isso estes caracteres não podem ser usados: ; | & ` $ < > ( ) nem quebras de linha. Coloque o comando num script e indique aqui o caminho do script.',
         'did_not_start' => 'O processo não continuou em execução, por isso não foi adicionado. Verifique o comando. Referência: :reference',
         'did_not_start_said' => 'O processo não continuou em execução, por isso não foi adicionado. Mostrou: «:output» (referência :reference)',
         'edit_did_not_start' => 'O worker não continuou em execução com as novas configurações, então a alteração não foi salva e ele mantém o comando anterior. Verifique o comando. Referência: :reference',

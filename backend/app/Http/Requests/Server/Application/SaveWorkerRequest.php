@@ -69,6 +69,19 @@ class SaveWorkerRequest extends FormRequest
         ];
     }
 
+    /**
+     * A sentence that names the characters and the way out, rather than "The command field format
+     * is invalid." (OB-8): the regex refuses on purpose, and the user needs to know why.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'command.regex' => __('worker.errors.command_no_shell'),
+        ];
+    }
+
     public function withValidator(Validator $validator): void
     {
         $validator->after(fn (Validator $validator) => $this->confine($validator));

@@ -42,6 +42,7 @@ return [
         'extra_config_environment' => 'Das Panel legt die Umgebung dieses Workers bereits fest. Entfernen Sie die Zeile environment= aus der Zusatzkonfiguration.',
         'extra_config_indented' => 'Zeilen der Zusatzkonfiguration dürfen nicht mit einem Leerzeichen oder Tabulator beginnen: Der Worker würde sie als Teil der Zeile darüber lesen.',
         'extra_config_encoding' => 'Die Zusatzkonfiguration muss reiner UTF-8-Text sein.',
+        'command_no_shell' => 'Dieser Befehl wird ohne Shell ausgeführt, daher sind diese Zeichen nicht erlaubt: ; | & ` $ < > ( ) und Zeilenumbrüche. Legen Sie den Befehl in ein Skript und tragen Sie hier den Pfad des Skripts ein.',
         'did_not_start' => 'Der Worker lief nicht weiter und wurde daher nicht hinzugefügt. Prüfen Sie den Befehl. Referenz: :reference',
         'did_not_start_said' => 'Der Worker lief nicht weiter und wurde daher nicht hinzugefügt. Ausgabe: „:output“ (Referenz :reference)',
         'edit_did_not_start' => 'Der Worker lief mit den neuen Einstellungen nicht weiter, daher wurde die Änderung nicht gespeichert und er behält seinen bisherigen Befehl. Prüfen Sie den Befehl. Referenz: :reference',

@@ -355,6 +355,36 @@ it('accepts a stop wait up to an hour, and no more', function () {
         ->assertJsonValidationErrors('stop_wait_seconds');
 });
 
+it('says why a command with shell characters is refused, instead of "format is invalid" (OB-8)', function (string $command) {
+    fakeWorkerSupervisor();
+
+    $response = $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload(['command' => $command]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('command');
+
+    // The characters are named and the way out is a script; Laravel's own sentence is gone.
+    expect($response->json('errors.command.0'))->toBe(__('worker.errors.command_no_shell'))
+        ->and($response->json('errors.command.0'))->toContain('; | & ` $ < > ( )')
+        ->and($response->json('errors.command.0'))->toContain('script')
+        ->and($response->json('errors.command.0'))->not->toContain('format is invalid');
+})->with([
+    'a pipe' => 'php8.4 artisan queue:work | tee out.log',
+    'a semicolon' => 'cd /srv; php8.4 artisan queue:work',
+    'a backtick' => 'php8.4 `which artisan`',
+    'a redirect' => 'php8.4 artisan queue:work > out.log',
+]);
+
+it('words that refusal in the requested language', function () {
+    fakeWorkerSupervisor();
+
+    $this->actingAs($this->admin)->withHeaders(['Accept-Language' => 'de'])
+        ->postJson(workerUrl(), workerPayload(['command' => 'a | b']))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.command.0', trans('worker.errors.command_no_shell', [], 'de'));
+
+    expect(trans('worker.errors.command_no_shell', [], 'de'))->not->toBe(trans('worker.errors.command_no_shell', [], 'en'));
+});
+
 it('reports a pool supervisor is still starting as starting, not stopped (RC-52)', function (array $states, int $requested, string $expected) {
     fakeWorkerSupervisor();
     $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload(['processes' => $requested]));
