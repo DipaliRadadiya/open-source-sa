@@ -8050,6 +8050,7 @@ The 409 `busy` has no notes.
 | `system_user.username` | `system_user_home_exists` | `new`, and `<home_base>/<name>` is already a folder (a home left by a deleted account, or made by hand): `useradd` would take it over and a cancel's `userdel -r` would delete it | next free `<name>-N` |
 | `system_user.username` | `system_user_reserved` | `new`, and the name is reserved (`root`, `www-data`, `mysql`, …) | next free `<name>-N` |
 | `system_user.username` | `system_user_missing` | `existing`, and the panel has no such account | — |
+| `system_user.username` | `system_user_not_on_server` | `existing`, the panel has the account but the OS account is gone (`getent` finds nothing; a refused probe is `check_failed`) | — |
 | `database.engine` | `db_engine_missing` | the engine's server package is not installed | — |
 | `database.version` | `db_version_older` | this server's engine is older (major.minor) than the source's | — |
 | `database.name` | `db_taken` / `db_taken_on_engine` | the panel / the engine itself already has that database | next free `<name>_N` |
@@ -8142,11 +8143,11 @@ Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block
   "source": {"host": "198.51.100.20", "domain": "shop.example.com", "ssh_port": null, "ssh_user": null},
   "error": null, "warnings": [], "connected_at": null, "synced_at": null, "cancel_requested_at": null, "finished_at": null}}
 ```
-Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`, `applying_php_settings` (2026-12-15), `copying_background_jobs` (2026-12-15), `installing_certificate` (cutover only, 2026-12-15), `enabling_background_jobs` (cutover only, last, 2026-12-15).
+Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `queued` (sync/cutover accepted, waiting for the queue worker), `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`, `applying_php_settings` (2026-12-15), `copying_background_jobs` (2026-12-15), `installing_certificate` (cutover only, 2026-12-15), `enabling_background_jobs` (cutover only, last, 2026-12-15).
 
 **`background_jobs`** (2026-12-15, `null` until the first copy): `{"cron_jobs": {"source": 2, "copied": 2, "enabled": 0}, "workers": {"source": 1, "copied": 1, "enabled": 0}, "running_on_source": {"cron_jobs": 1, "workers": 1}}`. `source` = on the source site; `copied` = made here by this migration; `enabled` = switched on here (0 until the final move); `running_on_source` = the source's that are switched on, which **keep running after the move** (the panel never pauses the old site): Central shows the user that they must stop them there if the old site stays online.
 
-**`POST /central/migrations/{id}/connect`**: `{"host", "ssh_port", "ssh_user", "host_keys": [...], "files_path", "dump_path", "meta_path"}` (step 4's `connection` + the source IP). Writes a known_hosts file for this migration only (`StrictHostKeyChecking=yes`, global file ignored), then lists the folder over the restricted key. **200** `connected`. **422** with a code the user can act on:
+**`POST /central/migrations/{id}/connect`**: `{"host", "ssh_port", "ssh_user", "host_keys": [...], "files_path", "dump_path", "meta_path"}` (step 4's `connection` + the source IP). Writes a known_hosts file for this migration only (`StrictHostKeyChecking=yes`, global file ignored), then lists the folder over the restricted key. **200** `connected`. **409** `wrong_state` when the migration is not `created`, `connected`, `synced` or `failed`, or its database is not made yet. **422** with a code the user can act on:
 | `code` | when |
 |---|---|
 | `source_key_refused` | "Permission denied (publickey)": the key expired, was revoked, or `allow_from` does not match the address the target connects from |

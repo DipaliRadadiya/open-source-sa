@@ -18,6 +18,7 @@ return [
     'system_user_reserved' => '„:user“ ist auf diesem Server reserviert und kann keine Website besitzen.',
     'system_user_home_exists' => 'Der Ordner :path existiert auf diesem Server bereits, aber es gibt keinen Systembenutzer „:user“. Wählen Sie einen anderen Namen: Ein neuer Benutzer darf keinen Ordner übernehmen, den der Umzug nicht angelegt hat.',
     'system_user_missing' => 'Auf diesem Server gibt es keinen Systembenutzer „:user“.',
+    'system_user_not_on_server' => 'Der Systembenutzer „:user“ steht im Panel, aber sein Konto existiert auf diesem Server nicht. Beheben Sie das unter „Systembenutzer“ oder wählen Sie einen anderen Benutzer.',
 
     'db_taken' => 'Auf diesem Server gibt es bereits eine Datenbank „:db“.',
     'db_taken_on_engine' => 'In :engine auf diesem Server gibt es bereits eine Datenbank „:db“ (nicht vom Panel angelegt).',

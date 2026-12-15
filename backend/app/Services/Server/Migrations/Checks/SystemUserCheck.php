@@ -47,12 +47,21 @@ class SystemUserCheck implements MigrationCheck
         $username = (string) $input['system_user']['username'];
 
         if ($input['system_user']['mode'] === 'existing') {
-            // The panel's own record is what the move will attach the site to.
-            return SystemUser::query()->where('username', $username)->exists()
-                ? new CheckResult($this->key())
-                : new CheckResult($this->key(), [
+            // The panel's own record is what the move will attach the site to, and its account must
+            // really be on the box: a stale record would only fail later, at provisioning.
+            if (! SystemUser::query()->where('username', $username)->exists()) {
+                return new CheckResult($this->key(), [
                     new Problem(self::FIELD, 'system_user_missing', __('errors/migration.system_user_missing', ['user' => $username])),
                 ]);
+            }
+
+            return match ($this->accounts->taken($username)) {
+                true => new CheckResult($this->key()),
+                false => new CheckResult($this->key(), [
+                    new Problem(self::FIELD, 'system_user_not_on_server', __('errors/migration.system_user_not_on_server', ['user' => $username])),
+                ]),
+                null => new CheckResult($this->key(), [Problem::checkFailed(self::FIELD, 'system_user', 'no_answer')]),
+            };
         }
 
         $problem = $this->problem($username);

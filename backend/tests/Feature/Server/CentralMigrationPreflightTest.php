@@ -212,6 +212,9 @@ function preflight(array $body, ?string $token = null)
 
 function migrationOwner(string $username = 'siteowner'): SystemUser
 {
+    // A panel user has its account on the box.
+    MigrationFake::$accounts[] = $username;
+
     return SystemUser::create(['username' => $username, 'home_path' => "/home/{$username}"]);
 }
 
@@ -341,6 +344,19 @@ it('treats a directory that does not exist as empty, not as unchecked', function
     });
 
     preflight(migrationBody())->assertOk();
+});
+
+it('does not read a missing find tool as a missing directory', function () {
+    // sudo prints the same words when the program itself is not there: nothing was listed.
+    Process::fake(function ($process) {
+        $cmd = (array) $process->command;
+
+        return ($cmd[0] ?? null) === 'find' && in_array('/etc/php/8.3/fpm/pool.d', $cmd, true)
+            ? Process::result(errorOutput: 'sudo: unable to execute /usr/bin/find: No such file or directory', exitCode: 1)
+            : answerMigrationProbe($process);
+    });
+
+    preflight(migrationBody())->assertUnprocessable()->assertJsonPath('codes.name', 'check_failed');
 });
 
 // ── Domains ─────────────────────────────────────────────────────────────────
@@ -514,6 +530,20 @@ it('uses an existing system user only when it exists in the panel', function () 
     preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'ghost']]))->assertOk();
 });
 
+it('refuses an existing system user whose account is not on the server, or cannot be checked', function () {
+    // In the panel, but the account was removed by hand: provisioning would fail later.
+    SystemUser::create(['username' => 'stale', 'home_path' => '/home/stale']);
+
+    preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'stale']]))
+        ->assertJsonPath('codes', ['system_user.username' => 'system_user_not_on_server'])
+        ->assertJson(['errors' => ['system_user.username' => ['The system user “stale” is in the panel, but its account doesn\'t exist on this server. Fix it in System Users, or pick another user.']]]);
+
+    MigrationFake::$getentRefused = true;
+
+    preflight(migrationBody(['system_user' => ['mode' => 'existing', 'username' => 'stale']]))
+        ->assertJsonPath('codes', ['system_user.username' => 'check_failed']);
+});
+
 it('reports a system user it could not check instead of calling it free', function () {
     MigrationFake::$getentRefused = true;
 
@@ -666,6 +696,7 @@ it('measures the database disk on its own when it is separate', function () {
 
 it('measures the disk of an existing owner\'s own home', function () {
     SystemUser::create(['username' => 'alice', 'home_path' => '/srv/sites/alice']);
+    MigrationFake::$accounts[] = 'alice';
     $this->folder->shouldReceive('space')->with('/srv/sites/alice')->andReturn(['free' => 3 * 1024 ** 3, 'total' => 10 * 1024 ** 3]);
     $this->folder->shouldReceive('space')->andReturn(['free' => 500 * 1024 ** 3, 'total' => 1000 * 1024 ** 3]);
 

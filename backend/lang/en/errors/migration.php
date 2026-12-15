@@ -18,6 +18,7 @@ return [
     'system_user_reserved' => '“:user” is reserved on this server and can\'t own a site.',
     'system_user_home_exists' => 'The folder :path already exists on this server, but there is no system user “:user”. Choose another name: a new user must not take over a folder the move didn\'t create.',
     'system_user_missing' => 'There is no system user “:user” on this server.',
+    'system_user_not_on_server' => 'The system user “:user” is in the panel, but its account doesn\'t exist on this server. Fix it in System Users, or pick another user.',
 
     'db_taken' => 'A database “:db” already exists on this server.',
     'db_taken_on_engine' => 'A database “:db” already exists in :engine on this server (not created by the panel).',

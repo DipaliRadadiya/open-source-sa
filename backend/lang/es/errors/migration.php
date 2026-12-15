@@ -18,6 +18,7 @@ return [
     'system_user_reserved' => '«:user» está reservado en este servidor y no puede ser propietario de un sitio.',
     'system_user_home_exists' => 'La carpeta :path ya existe en este servidor, pero no hay ningún usuario del sistema «:user». Elige otro nombre: un usuario nuevo no debe quedarse con una carpeta que la migración no creó.',
     'system_user_missing' => 'No existe ningún usuario del sistema «:user» en este servidor.',
+    'system_user_not_on_server' => 'El usuario del sistema «:user» está en el panel, pero su cuenta no existe en este servidor. Corrígelo en Usuarios del sistema o elige otro usuario.',
 
     'db_taken' => 'Ya existe una base de datos «:db» en este servidor.',
     'db_taken_on_engine' => 'Ya existe una base de datos «:db» en :engine en este servidor (no la creó el panel).',

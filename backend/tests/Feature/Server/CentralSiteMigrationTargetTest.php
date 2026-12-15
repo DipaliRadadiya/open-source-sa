@@ -397,6 +397,7 @@ it('creates the site, a new system user and the database in the other MySQL flav
 
 it('uses an existing system user only when asked to, and never deletes it', function () {
     $owner = SystemUser::create(['username' => 'deploy', 'home_path' => '/home/deploy']);
+    TargetMoveFake::$users = ['deploy'];
 
     $id = smTarget('POST', '', smBody(['system_user' => ['mode' => 'existing', 'username' => 'deploy']]))
         ->assertStatus(202)->assertJsonPath('data.created_system_user', false)->json('data.id');

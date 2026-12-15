@@ -209,8 +209,10 @@ class SlugConflict
 
             // `find` on a directory that does not exist exits 1 with stderr, which ServerOps does not
             // count as answered. A missing directory holds nothing (a PHP version without FPM has
-            // no pool.d), so only a directory that exists and could not be read is unknown.
-            if (! $read && ! str_contains($result->errorOutput(), 'No such file or directory')) {
+            // no pool.d), so only a directory that exists and could not be read is unknown. Only
+            // find's own message about this directory counts: `sudo: unable to execute
+            // /usr/bin/find: No such file or directory` is a missing tool, not a missing folder.
+            if (! $read && preg_match('#^find: \\S{0,3}'.preg_quote(rtrim($dir, '/'), '#').'/?\\S{0,3}: No such file or directory$#', trim($result->errorOutput())) !== 1) {
                 $unanswered = true;
             }
         }

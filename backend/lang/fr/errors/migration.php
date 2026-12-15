@@ -18,6 +18,7 @@ return [
     'system_user_reserved' => '« :user » est réservé sur ce serveur et ne peut pas être propriétaire d’un site.',
     'system_user_home_exists' => 'Le dossier :path existe déjà sur ce serveur, mais il n’y a pas d’utilisateur système « :user ». Choisissez un autre nom : un nouvel utilisateur ne doit pas reprendre un dossier que la migration n’a pas créé.',
     'system_user_missing' => 'Il n’y a pas d’utilisateur système « :user » sur ce serveur.',
+    'system_user_not_on_server' => 'L’utilisateur système « :user » figure dans le panneau, mais son compte n’existe pas sur ce serveur. Corrigez-le dans Utilisateurs système ou choisissez un autre utilisateur.',
 
     'db_taken' => 'Une base de données « :db » existe déjà sur ce serveur.',
     'db_taken_on_engine' => 'Une base de données « :db » existe déjà dans :engine sur ce serveur (non créée par le panneau).',
