@@ -337,10 +337,77 @@ it('keeps the output bounded and redacted', function () {
 
 it('reports no package count when the run did not say', function () {
     $output = new SecurityUpdateOutput;
-    $output->push("Starting unattended upgrades script\nNo packages found that can be upgraded unattended\n");
+    $output->push("Starting unattended upgrades script\nAllowed origins are: o=Ubuntu,a=noble-security\n");
 
     // Null, not zero: "did not report" differs from "upgraded nothing", and only the second is a claim.
     expect($output->packagesUpgraded())->toBeNull();
+});
+
+describe('when there was nothing to upgrade (OB-9)', function () {
+    // The tail of a real `unattended-upgrade -d` run on Ubuntu 24.04 with nothing pending.
+    $nothing = <<<'LOG'
+2026-11-02 10:54:12,319 WARNING Could not figure out development release: Distribution data outdated. Please check for an update for distro-info-data. See /usr/share/doc/distro-info-data/README.Debian
+2026-11-02 10:54:12,319 INFO Starting unattended upgrades script
+2026-11-02 10:54:12,320 INFO Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security
+2026-11-02 10:54:12,361 INFO No packages found that can be upgraded unattended and no pending auto-removals
+LOG;
+
+    it('counts the "No packages found" line as zero, not as unknown', function () use ($nothing) {
+        $output = new SecurityUpdateOutput;
+        $output->push($nothing."\n");
+
+        expect($output->packagesUpgraded())->toBe(0);
+    });
+
+    it('counts it as zero without the auto-removals tail and without a final newline', function () {
+        $output = new SecurityUpdateOutput;
+        $output->push("Starting unattended upgrades script\nNo packages found that can be upgraded unattended");
+
+        expect($output->packagesUpgraded())->toBe(0);
+    });
+
+    it('still counts it after the line has scrolled out of the buffer', function () use ($nothing) {
+        $output = new SecurityUpdateOutput;
+        $output->push($nothing."\n");
+
+        for ($i = 0; $i < 400; $i++) {
+            $output->push("Removing stale-package-{$i} (1.0-{$i}) ...\n");
+        }
+
+        expect($output->text())->not->toContain('No packages found')
+            ->and($output->packagesUpgraded())->toBe(0);
+    });
+
+    it('lets a package list win over that sentence', function () {
+        $output = new SecurityUpdateOutput;
+        $output->push("Packages that will be upgraded: curl libc6\nNo packages found that can be upgraded unattended\n");
+
+        expect($output->packagesUpgraded())->toBe(2);
+    });
+
+    it('is recorded as zero on the run, so the card can say nothing was waiting', function () use ($nothing) {
+        $binary = $this->binary;
+
+        Process::fake(function ($process) use ($binary, $nothing) {
+            if (in_array($binary, $process->command, true)) {
+                return Process::result(output: $nothing);
+            }
+
+            return Process::result(exitCode: 0);
+        });
+
+        $run = app(SecurityUpdateTracker::class)->start($this->admin->id);
+        (new InstallSecurityUpdates($run->getKey(), $this->admin->id))->handle(
+            app(SecurityUpdateRunner::class),
+            app(SecurityUpdateTracker::class),
+            app(ActivityLogger::class),
+        );
+
+        $run->refresh();
+
+        expect($run->status)->toBe(SecurityUpdateStatus::Succeeded)
+            ->and($run->packages_upgraded)->toBe(0);
+    });
 });
 
 describe('counting the packages of a real-sized run', function () {

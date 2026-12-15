@@ -25,11 +25,18 @@ class SecurityUpdateOutput
      */
     private const FLUSH_BYTES = 1024;
 
+    /**
+     * unattended-upgrade's own "nothing to do", with or without the ` and no pending
+     * auto-removals` that Ubuntu appends. Printed instead of the package list, so it is the
+     * run saying it upgraded nothing (OB-9), not the run saying nothing.
+     */
+    private const NOTHING_TO_UPGRADE = '/No packages found that can be upgraded unattended/i';
+
     private string $buffer = '';
 
     private int $sinceFlush = 0;
 
-    /** Counted as the line goes past, before the tail can drop it. */
+    /** Counted as the line goes past, before the tail can drop it. Zero is a count: nothing to upgrade. */
     private ?int $packages = null;
 
     /** True when enough has accumulated to be worth persisting. */
@@ -68,7 +75,8 @@ class SecurityUpdateOutput
     /**
      * How many packages the run said it upgraded, or null if it did not say.
      *
-     * Null rather than zero when the line is absent: "did not report" is not "upgraded nothing".
+     * Zero when the run said there was nothing to upgrade. Null when it said neither: "did not
+     * report" is not "upgraded nothing", and only the second is a claim.
      */
     public function packagesUpgraded(): ?int
     {
@@ -87,7 +95,7 @@ class SecurityUpdateOutput
             : '/Packages that will be upgraded:[ \t]*([^\n]*)/i';
 
         if (preg_match($pattern, $text, $matches) !== 1) {
-            return null;
+            return preg_match(self::NOTHING_TO_UPGRADE, $text) === 1 ? 0 : null;
         }
 
         $packages = preg_split('/\s+/', trim($matches[1])) ?: [];
