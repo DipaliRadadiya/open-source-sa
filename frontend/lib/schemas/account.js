@@ -9,11 +9,11 @@ const passwordField = z
   .regex(/[0-9]/, "number");
 
 export const updateProfileSchema = z.object({
-  name: z.string().min(1, "required_name").max(255, "tooLong"),
+  name: z.string().min(1, "required_name").max(255, "max255"),
   username: z
     .string()
     .min(1, "required_username")
-    .max(255, "tooLong")
+    .max(255, "max255")
     .regex(/^[a-zA-Z0-9_-]+$/, "usernameChars"),
 });
 

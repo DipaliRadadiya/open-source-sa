@@ -58,7 +58,7 @@ export const labelSchema = z
   .string()
   .trim()
   .min(1, "requiredField")
-  .max(60, "tooLong");
+  .max(60, "max60");
 
 export function connectFormSchema(provider) {
   const shape = { label: labelSchema };

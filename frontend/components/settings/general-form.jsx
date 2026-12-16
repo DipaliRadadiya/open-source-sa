@@ -22,6 +22,7 @@ import {
   SectionActions,
 } from "@/components/settings/setting-row";
 import { TimezoneField } from "@/components/settings/timezone-field";
+import { forgetServerIdentity } from "@/hooks/use-server-identity";
 
 export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
   const t = useTranslations("settings.server");
@@ -45,6 +46,7 @@ export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
       await updateGeneralSettings(values);
       form.reset(values);
       await refreshAndWait();
+      forgetServerIdentity();
       toast.success(t("saved"));
     } catch (error) {
       handleValidationError(error, form, { fallback: t("saveFailed") });

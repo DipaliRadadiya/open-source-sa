@@ -12,9 +12,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { SyncItemName, syncItemLines } from "@/components/sync/sync-results";
 
 export function IgnoredSheet({ ignores, canManage, pendingKeys = [], onUnignore }) {
   const t = useTranslations("sync");
+  const tNames = useTranslations("sync.results.names");
 
   return (
     <Sheet>
@@ -38,7 +40,7 @@ export function IgnoredSheet({ ignores, canManage, pendingKeys = [], onUnignore 
               {ignores.map((ignore) => (
                 <li key={ignore.id} className="flex items-start gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-sm break-all">{ignore.resource_key}</p>
+                    <SyncItemName item={ignore} />
                     <p className="text-xs text-muted-foreground">
                       {t(`types.${ignore.resource_type}`)}
                     </p>
@@ -56,7 +58,7 @@ export function IgnoredSheet({ ignores, canManage, pendingKeys = [], onUnignore 
                             size="icon"
                             className="size-8 shrink-0"
                             disabled={pendingKeys.includes(ignoreKey(ignore))}
-                            aria-label={t("ignored.restore", { name: ignore.resource_key })}
+                            aria-label={t("ignored.restore", { name: syncItemLines(ignore, tNames)?.[0] ?? ignore.resource_key })}
                             onClick={() => onUnignore(ignore)}
                           >
                             {pendingKeys.includes(ignoreKey(ignore)) ? (

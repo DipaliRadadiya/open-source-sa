@@ -61,10 +61,10 @@ export const rolesResponseSchema = z.object({
 });
 
 export const roleFormSchema = z.object({
-  name: z.string().min(1, "required_name").max(255, "tooLong"),
+  name: z.string().min(1, "required_name").max(255, "max255"),
   description: z
     .string()
-    .max(1000, "tooLong")
+    .max(1000, "max1000")
     .optional()
     .or(z.literal("")),
 });

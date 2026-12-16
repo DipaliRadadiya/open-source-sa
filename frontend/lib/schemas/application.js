@@ -454,7 +454,7 @@ export const createApplicationSchema = z.object({
     .string()
     .trim()
     .min(1, "applicationDomainRequired")
-    .max(255, "tooLong")
+    .max(255, "max255")
     .refine(isValidApplicationDomain, "hostnameInvalid"),
   generate_system_user: z.boolean().default(true),
   system_user_id: z.union([z.coerce.number().int().positive(), z.literal("")]).optional(),

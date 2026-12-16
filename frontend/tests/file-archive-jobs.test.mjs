@@ -111,5 +111,5 @@ test("idle polling is slower than active polling", () => {
   // And the rate has to actually drive the interval — declaring two constants
   // and then using one is exactly how this reads as fixed while being fixed.
   assert.match(banner, /setInterval\(load, rate\)/);
-  assert.match(banner, /\[appId, router, t, rate\]/);
+  assert.match(banner, /\[appId, router, t, (tFiles, )?rate\]/);
 });

@@ -186,6 +186,7 @@ export default async function DatabasePage({ params, searchParams }) {
 
         <DatabaseTabs
           initial={sp?.tab}
+          mongo={data.engine === "mongodb"}
           overview={
             <div className="space-y-4">
               <ConnectionDetails database={data} canManage={canManage} />

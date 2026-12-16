@@ -13,6 +13,8 @@ const POLL_IDLE_MS = 15000;
 
 export function ArchiveJobsBanner({ appId }) {
   const t = useTranslations("applications.files.archiveJobs");
+  const tFiles = useTranslations("applications.files");
+  // "" is the application folder itself: name it, never show empty quotes.
   const router = useRouter();
   const format = useFormatter();
   const [jobs, setJobs] = useState([]);
@@ -52,7 +54,7 @@ export function ArchiveJobsBanner({ appId }) {
 
           if (job.status === "completed") {
             landed = true;
-            toast.success(t(`done.${job.operation}`, { target: job.target }));
+            toast.success(t(`done.${job.operation}`, { target: job.target || tFiles("root") }));
           } else {
             toast.error(job.message ?? t("failed"));
           }
@@ -72,7 +74,7 @@ export function ArchiveJobsBanner({ appId }) {
       controller.abort();
       clearInterval(id);
     };
-  }, [appId, router, t, rate]);
+  }, [appId, router, t, tFiles, rate]);
 
   const running = jobs.filter((job) => ARCHIVE_IN_FLIGHT.includes(job.status));
 
@@ -84,7 +86,7 @@ export function ArchiveJobsBanner({ appId }) {
         <Alert key={job.id}>
           <Loader2 className="size-4 animate-spin" />
           <AlertDescription>
-            {t(`running.${job.operation}`, { target: job.target })}
+            {t(`running.${job.operation}`, { target: job.target || tFiles("root") })}
             {job.size_bytes > 0 ? ` — ${formatFileSize(job.size_bytes, format)}` : null}
           </AlertDescription>
         </Alert>

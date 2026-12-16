@@ -254,8 +254,9 @@ export function EnvironmentEditor({ appId, initialEnv, canManage = false, isCont
               <span className="truncate font-mono text-xs text-console-muted">
                 {env.path ?? t("pathUnknown")}
               </span>
-              {/* A container's file is read by Docker, not a framework: the backend has none to name ("Unknown"). */}
-              {isContainer || env.framework_title ? (
+              {/* A container's file is read by Docker, not a framework: the backend has none to name ("Unknown").
+                  Nor does a plain app (Git, static): an "Unknown" chip there tells the user nothing. */}
+              {isContainer || (env.framework_title && env.framework !== "unknown") ? (
                 <Badge
                   variant="outline"
                   className="border-console-border/60 font-normal text-console-muted"

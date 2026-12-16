@@ -321,17 +321,25 @@ export function SyncResults({
   );
 }
 
-function SyncItemName({ item, ignored }) {
-  const t = useTranslations("sync.results.names");
+// The readable main line and quiet detail line, or null when the key has no known shape.
+export function syncItemLines(item, t) {
   const name = syncItemName(item);
-  const cls = cn("text-sm break-all", ignored && "line-through");
-  if (!name) return <span className={cn("font-mono", cls)}>{item.resource_key}</span>;
-  const [main, detail] = {
+  if (!name) return null;
+  return {
     dbUser: [t("dbUser", { user: name.user, database: name.database }), name.detail],
     sshKey: [t("sshKey", { user: name.user }), name.detail],
     cronjob: [name.name, t("cronjob", { owner: name.owner })],
     worker: [name.name, t("worker", { owner: name.owner })],
   }[name.kind];
+}
+
+// Also used by the Dismissed sheet, so an item reads the same in both places.
+export function SyncItemName({ item, ignored }) {
+  const t = useTranslations("sync.results.names");
+  const lines = syncItemLines(item, t);
+  const cls = cn("text-sm break-all", ignored && "line-through");
+  if (!lines) return <span className={cn("font-mono", cls)}>{item.resource_key}</span>;
+  const [main, detail] = lines;
   return (
     <span className="flex flex-col">
       <span className={cls}>{main}</span>

@@ -139,7 +139,7 @@ export const createDatabaseSchema = (reserved = reservedNames()) =>
       .string()
       .trim()
       .min(1, "required_name")
-      .max(63, "tooLong")
+      .max(63, "max63")
       .regex(DATABASE_NAME, "databaseName")
       .refine((value) => !reserved.has(value.toLowerCase()), "databaseNameReserved"),
     engine: z.string().min(1, "required_engine"),

@@ -9,8 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const VALUES = ["overview", "users", "tables", "exports", "backups"];
 const LEGACY = {};
 
-export function DatabaseTabs({ overview, users, tables, exports: exportsNode, backups: backupsNode, counts, initial }) {
+export function DatabaseTabs({ overview, users, tables, exports: exportsNode, backups: backupsNode, counts, initial, mongo = false }) {
   const t = useTranslations("databases.tabs");
+  // MongoDB holds collections, and the card under this tab already says so.
+  const tTables = useTranslations("databases.tables");
   const [tab, setTab] = useState(() => {
     const wanted = LEGACY[initial] ?? initial;
     return VALUES.includes(wanted) ? wanted : "overview";
@@ -25,7 +27,7 @@ export function DatabaseTabs({ overview, users, tables, exports: exportsNode, ba
   const sections = [
     { value: "overview", label: t("overview"), count: null, node: overview },
     { value: "users", label: t("users"), count: counts.users, node: users },
-    { value: "tables", label: t("tables"), count: counts.tables, node: tables },
+    { value: "tables", label: mongo ? tTables("titleMongo") : t("tables"), count: counts.tables, node: tables },
     { value: "exports", label: t("exports"), count: counts.exports, node: exportsNode },
     { value: "backups", label: t("backups"), count: null, node: backupsNode },
   ];

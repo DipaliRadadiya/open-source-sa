@@ -199,7 +199,7 @@ export function IssueCertDialog({
               onClick={() => submit(false)}
             >
               {submitting && <Loader2 className="size-4 animate-spin" />}
-              {t("ssl.issue")}
+              {replacing ? t("ssl.reissue") : t("ssl.issue")}
             </Button>
           </ReasonTooltip>
         </>

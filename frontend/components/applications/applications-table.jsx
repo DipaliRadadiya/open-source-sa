@@ -191,14 +191,14 @@ function Filters({ statusOptions, typeOptions, t }) {
         allLabel={t("filters.allStatuses")}
         label={t("filters.statusLabel")}
         options={statusOptions.map(([value, label]) => ({ value, label }))}
-        className="w-full sm:w-40"
+        className="w-full sm:w-auto sm:min-w-40 sm:shrink-0"
       />
       <FacetSelect
         paramKey="site_type"
         allLabel={t("filters.allTypes")}
         label={t("filters.typeLabel")}
         options={typeOptions.map(([value, label]) => ({ value, label }))}
-        className="w-full sm:w-44"
+        className="w-full sm:w-auto sm:min-w-44 sm:shrink-0"
       />
     </div>
   );
