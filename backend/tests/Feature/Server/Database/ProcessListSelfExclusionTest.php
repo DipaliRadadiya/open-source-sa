@@ -52,6 +52,23 @@ it('asks the SQL server to exclude our own connection', function () {
         && str_contains((string) $process->input, 'information_schema.PROCESSLIST'));
 });
 
+it('also leaves out the panel\'s own monitoring statements, only for its own account', function () {
+    // The Health page polls status and this list at once: the panel's parallel `SHOW GLOBAL
+    // STATUS` showed as a running query with a Stop button (round 8, 2026-12-16).
+    $sql = null;
+    Process::fake(function ($process) use (&$sql) {
+        $sql ??= (string) $process->input;
+
+        return Process::result(output: '');
+    });
+
+    sqlEngineFor()->processes();
+
+    expect($sql)->toContain("AND NOT (USER = SUBSTRING_INDEX(CURRENT_USER(), '@', 1) ")
+        ->toContain("IFNULL(INFO, '') LIKE 'SHOW GLOBAL %'")
+        ->toContain("IFNULL(INFO, '') LIKE 'SELECT ID, USER, HOST, IFNULL(DB%'");
+});
+
 it('no longer asks for the statement that listed itself', function () {
     Process::fake(fn () => Process::result(output: ''));
 

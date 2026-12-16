@@ -470,7 +470,7 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
     }
 
     /**
-     * Everything running except the connection doing the asking.
+     * Everything running except the connection doing the asking, and the panel's own monitoring.
      *
      * `SHOW FULL PROCESSLIST` includes the thread running it, so the panel listed itself as an
      * active query (and offered a Stop Query that cannot work: the KILL runs on a new
@@ -486,7 +486,16 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
             'SELECT ID, USER, HOST, IFNULL(DB, \'NULL\'), COMMAND, TIME, '
             .'IFNULL(STATE, \'\'), IFNULL(INFO, \'NULL\') '
             .'FROM information_schema.PROCESSLIST '
-            .'WHERE ID <> CONNECTION_ID() ORDER BY TIME DESC;'
+            .'WHERE ID <> CONNECTION_ID() '
+            // The panel's other monitoring connections too: the Health page asks for status and
+            // this list at the same moment, so a `SHOW GLOBAL STATUS` from the panel's own account
+            // showed as a running query with a Stop button (round 8, 2026-12-16). Only the panel's
+            // own account and only its own monitoring statements, so an operator's identical
+            // statement under another account stays visible.
+            .'AND NOT (USER = SUBSTRING_INDEX(CURRENT_USER(), \'@\', 1) '
+            // IFNULL: an idle connection has no INFO, and NULL would hide it too.
+            .'AND (IFNULL(INFO, \'\') LIKE \'SHOW GLOBAL %\' OR IFNULL(INFO, \'\') LIKE \'SELECT ID, USER, HOST, IFNULL(DB%\')) '
+            .'ORDER BY TIME DESC;'
         );
         if ($result->failed()) {
             return [];
