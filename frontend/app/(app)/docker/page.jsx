@@ -2,10 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { Container } from "lucide-react";
 import { getPermissions } from "@/lib/permissions/get-permissions";
 import { can } from "@/lib/permissions/can";
-import { getDockerResources } from "@/lib/docker/get-docker";
+import { getDockerDatabases, getDockerLimits, getDockerResources } from "@/lib/docker/get-docker";
 import { getAllApplications } from "@/lib/applications/get-applications";
 import { getApplicationCompose } from "@/lib/applications/get-application-compose";
 import { DockerResourcesPanel } from "@/components/docker/docker-resources-panel";
+import { DockerDatabasesPanel } from "@/components/docker/docker-databases-panel";
+import { DockerTabs } from "@/components/docker/docker-tabs";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { EmptyState } from "@/components/data-table/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -28,8 +30,11 @@ export default async function DockerPage() {
     return <PermissionDenied title={t("title")} feature="docker" />;
   const canManage = can(permissions, "docker", "manage");
 
-  const { networks, volumes, failed, status, failure, message } =
-    await getDockerResources();
+  const [{ networks, volumes, failed, status, failure, message }, databases, limits] = await Promise.all([
+    getDockerResources(),
+    getDockerDatabases(),
+    getDockerLimits(),
+  ]);
 
   const canManageSites = can(permissions, "application", "manage");
   const allApplications = can(permissions, "application", "view")
@@ -67,13 +72,45 @@ export default async function DockerPage() {
           />
         )
       ) : (
-        <DockerResourcesPanel
-          initialNetworks={networks}
-          initialVolumes={volumes}
-          sites={sites}
-          applicationNames={applicationNames}
-          canManage={canManage}
-          canManageSites={canManageSites}
+        <DockerTabs
+          counts={{
+            databases: databases.failed ? null : databases.databases.length,
+            networks: networks.filter((network) => !network.built_in).length,
+            volumes: volumes.length,
+          }}
+          panels={{
+            databases: databases.failed ? (
+              <LoadFailed
+                description={t("databases.loadFailed")}
+                status={databases.status}
+                failure={databases.failure}
+                message={databases.message}
+              />
+            ) : (
+              <DockerDatabasesPanel
+                databases={databases.databases}
+                engines={databases.engines}
+                networks={networks}
+                limits={{ cpus: limits.cpus, defaultDbMemory: limits.defaultDbMemoryLimit }}
+                canManage={canManage}
+              />
+            ),
+            ...Object.fromEntries(
+              ["networks", "volumes"].map((only) => [
+                only,
+                <DockerResourcesPanel
+                  key={only}
+                  only={only}
+                  initialNetworks={networks}
+                  initialVolumes={volumes}
+                  sites={sites}
+                  applicationNames={applicationNames}
+                  canManage={canManage}
+                  canManageSites={canManageSites}
+                />,
+              ]),
+            ),
+          }}
         />
       )}
     </div>

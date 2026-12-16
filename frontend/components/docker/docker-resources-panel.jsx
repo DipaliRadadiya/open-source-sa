@@ -57,6 +57,7 @@ export function DockerResourcesPanel({
   applicationNames = {},
   canManage,
   canManageSites = false,
+  only = null,
 }) {
   const t = useTranslations("docker");
   const format = useFormatter();
@@ -180,6 +181,7 @@ export function DockerResourcesPanel({
 
   return (
     <div className="space-y-6">
+      {only === "volumes" ? null : (
       <ListSection
         icon={Network}
         title={t("networks.title")}
@@ -220,7 +222,9 @@ export function DockerResourcesPanel({
           </div>
         )}
       </ListSection>
+      )}
 
+      {only === "networks" ? null : (
       <ListSection
         icon={HardDrive}
         title={t("volumes.title")}
@@ -254,6 +258,7 @@ export function DockerResourcesPanel({
           </div>
         )}
       </ListSection>
+      )}
 
       <ConfirmDialog
         open={confirm !== null}
@@ -301,7 +306,7 @@ export function DockerResourcesPanel({
   );
 }
 
-function ListSection({ title, icon = null, count, description, action, footer, children }) {
+export function ListSection({ title, icon = null, count, description, action, footer, children }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">

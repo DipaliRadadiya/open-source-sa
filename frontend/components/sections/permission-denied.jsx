@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { unavailableOnServer } from "@/lib/permissions/stack-feature";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/data-table/empty-state";
+import { DockerDatabasesLink } from "@/components/docker/docker-databases-link";
 
 export async function PermissionDenied({ title, description, feature, typeFeature, notForType = false }) {
   const t = await getTranslations("common.permissionDenied");
@@ -18,10 +19,8 @@ export async function PermissionDenied({ title, description, feature, typeFeatur
   }
   const profiles = feature ? (await getServerCapabilities().catch(() => null))?.servingProfiles : null;
   const unavailable = feature ? unavailableOnServer(feature, profiles) : false;
-  const reason =
-    feature === "database" && Array.isArray(profiles) && profiles.includes("docker")
-      ? t("unavailableDatabaseDocker")
-      : t("unavailableDescription");
+  const dockerDatabases = feature === "database" && Array.isArray(profiles) && profiles.includes("docker");
+  const reason = dockerDatabases ? t("unavailableDatabaseDocker") : t("unavailableDescription");
 
   if (unavailable) {
     return (
@@ -31,6 +30,7 @@ export async function PermissionDenied({ title, description, feature, typeFeatur
           icon={Ban}
           title={t("unavailableTitle")}
           description={reason}
+          action={dockerDatabases ? <DockerDatabasesLink label={t("openDockerDatabases")} /> : null}
         />
       </div>
     );

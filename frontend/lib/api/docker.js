@@ -20,6 +20,21 @@ export function deleteDockerVolume(name) {
   return api.delete(`/docker/volumes/${encodeURIComponent(name)}`);
 }
 
+export function createDockerDatabase(payload) {
+  return api.post("/docker/databases", payload);
+}
+
+// Read from the server each time; the server logs every read.
+export function getDockerDatabaseCredentials(id) {
+  return api.get(`/docker/databases/${id}/credentials`);
+}
+
+export function deleteDockerDatabase(id, { removeData = false, removeImage = false } = {}) {
+  return api.delete(`/docker/databases/${id}`, {
+    data: { remove_data: removeData, ...(removeImage ? { remove_image: true } : {}) },
+  });
+}
+
 export function createRegistry(payload) {
   return api.post("/integrations/registries", payload);
 }

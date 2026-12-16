@@ -33,6 +33,7 @@ import { Database } from "lucide-react";
 import { redirectOutOfRange } from "@/lib/tables/redirect-out-of-range";
 import { PageHeader } from "@/components/ui/page-header";
 import { PermissionDenied } from "@/components/sections/permission-denied";
+import { DockerDatabasesLink } from "@/components/docker/docker-databases-link";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,7 @@ export default async function DatabasesPage({ searchParams }) {
           icon={Database}
           title={t("unavailable.title")}
           description={t("unavailable.body")}
+          action={<DockerDatabasesLink label={t("unavailable.action")} />}
         />
       </div>
     );

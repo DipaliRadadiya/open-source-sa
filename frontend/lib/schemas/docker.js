@@ -104,6 +104,59 @@ export const dockerLimitsResponseSchema = z.object({
   }),
 });
 
+// A database container (GET /docker/databases). `running` is null when Docker didn't answer.
+export const dockerDatabaseSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  engine: z.string(),
+  engine_label: z.string().nullish(),
+  version: z.string().nullish(),
+  image: z.string().nullish(),
+  internal_host: z.string().nullish(),
+  internal_port: z.number().nullish(),
+  host_port: z.number().nullish(),
+  network: z.string().nullish(),
+  username: z.string().nullish(),
+  database: z.string().nullish(),
+  has_root_password: z.boolean().nullish(),
+  running: z.boolean().nullish(),
+  created_at_human: z.string().nullish(),
+});
+
+export const dockerEngineSchema = z.object({
+  name: z.string(),
+  label: z.string().nullish(),
+  port: z.number().nullish(),
+  versions: z.array(z.string()).catch([]),
+});
+
+export const dockerDatabasesResponseSchema = z.object({
+  databases: z.array(dockerDatabaseSchema),
+  engines: z.array(dockerEngineSchema).catch([]),
+});
+
+export const dockerDatabaseCredentialsSchema = z.object({
+  credentials: z.object({
+    password: z.string().nullish(),
+    root_password: z.string().nullish(),
+  }),
+});
+
+// The name is also its host name on the network, so Docker's own naming rule, 63 at most.
+export const dockerDatabaseFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "requiredField")
+    .max(63, "max63")
+    .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/, "dockerName"),
+  engine: z.string().min(1, "requiredField"),
+  version: z.string().min(1, "requiredField"),
+  docker_network: z.string(),
+  cpu_limit: z.string().trim().regex(DOCKER_CPU_PATTERN, "dockerCpu").or(z.literal("")),
+  memory_limit: z.string().trim().regex(DOCKER_MEMORY_PATTERN, "dockerMemory").or(z.literal("")),
+});
+
 export const dockerNameSchema = z
   .string()
   .min(1, "requiredField")
