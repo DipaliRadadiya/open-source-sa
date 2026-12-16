@@ -1,13 +1,13 @@
 # ServerAvatar v8 test report – Central + OSS panel
 
-Last checked: **15 December 2026**, against the code and the test site. Only **open** items are listed; fixed ones are removed.
+Last checked: **16 December 2026**, against the code and the test site. Only **open** items are listed; fixed ones are removed.
 
 🟠 medium · 🟡 small · ⚪ cosmetic. IDs: **CB** Central backend · **CF** Central frontend · **OB** OSS panel backend (oss-api) · **OF** OSS panel frontend (oss-app). "(was #N)" is the number in the earlier version of this file.
 
 | Group | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | CB-1 … CB-8 |
-| Central frontend | Krishna / Mukesh / Bhavik | CF-1 … CF-29 |
+| Central backend | Jayshree / Vishal | CB-5 … CB-13 |
+| Central frontend | Krishna / Mukesh / Bhavik | CF-6 … CF-43 |
 | OSS backend | Dipali (oss-api) | OB-2 … OB-11 |
 | OSS frontend | Krishna (oss-app) | — |
 
@@ -39,6 +39,15 @@ _Fixed and removed 16 Dec: CB-1, 2, 3, 4, 6, 7, 9 (checked in Central `main`)._
   - Actual: the IP can't be used straight away (the other record is still there); the user can't see or remove that record, and the box is left with the panel installed. A box with another IP worked. With real clouds, recycled IPs hit the same way.
   - Cause: `app/Actions/Server/CompleteServerInstall.php:168–177` (`assertNotConnected`): any other `Ready` server with the same `public_ip` or `api_url` blocks.
   - Fix: say what is in the way ("another server already uses this IP"), and/or don't count a Ready record that has been offline for a long time.
+
+**Found 16 Dec — billing, managed servers, panel update** _(seen on the `cards` test copy; the same code is on `main`)_
+
+- [ ] **CB-11. 🟡 After a panel update, Central shows the old panel version for 2–3 minutes.** The update card asks the panel live and shows the new version at once, but Central's stored server info (`system_info.oss_version`, `app/Support/Server/SystemInfo.php`) keeps the old one until the background `RefreshServerInfo` runs, so the server list, admin server list and server info are wrong meanwhile.
+  - Fix: when the update reports success, run the same refresh for that server right away.
+- [ ] **CB-12. 🟠 Managed servers out of credit: the customer is told only by e-mail.** When paid credits reach 0, Central sets due / expire / delete dates (Admin → Unpaid Server Rules), but the `server.managed_credits` notice is an e-mail only (`app/Notifications/Server/ManagedServersEmail.php`) and no page shows the dates. A missed e-mail means the customer first sees a powered-off server, later a deleted one (no restore). The e-mail says "add credits by the due date to keep them running", but servers keep running until the expire date.
+  - Fix: return the dates to the frontend and show an in-app notice/banner with the power-off and delete dates (frontend side: CF-41); make the e-mail wording match the real dates.
+- [ ] **CB-13. ⚪ Discount code errors don't say what is wrong.** At plan checkout, a free-credit code (meant for Wallet → Redeem) and a code the user already used both get only "not available for this account or request" / "This code cannot be used for this purchase".
+  - Fix: a clear message for each case (free-credit code → redeem it in Wallet; code already used).
 
 ## Central frontend · Krishna / Mukesh / Bhavik
 
@@ -104,6 +113,18 @@ _Fixed and removed 16 Dec: CF-1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 18, 25, 26
 **Found 16 Dec — panel update (round 9)**
 
 - [ ] **CF-37. ⚪ A failed panel update shows no reason.** Server → Settings → Updates & restart, after an update that failed and was rolled back: the card says only "The last update didn't finish. The previous version was restored…" and the support reference. The OSS panel already sends why: `reason`, `reason_title`, the failed step `current_step` and `output` (`GET /panel-update`, OSS `PanelUpdateResource.php`). Show `reason_title` and the failed step in the card (`components/servers/settings/panel-update-card.jsx:262–273`).
+
+**Found 16 Dec — billing and wallet** _(seen on the `cards` test copy; CF-40 is on the `cards` branch only, the others are on `main` too)_
+
+- [ ] **CF-40. ⚪ Admin discount codes: expired or used-up codes still show "Active".** Admin → Plans → Discount codes: a code that has ended and a code "1 used · total 1" both show "Active" (`plan-discount-codes.jsx:43`, status only). The button is "Pause code" but its dialog says "It cannot be turned on again".
+  - Fix: show "Expired" / "Used up"; call the button "Stop code".
+- [ ] **CF-41. 🟠 Managed servers out of credit: show the power-off and delete dates on screen** (wallet / server page), with the dates from CB-12. Today the customer only gets an e-mail.
+- [ ] **CF-42. 🟡 "Add a server" form shows even when the plan's server limit is reached.** On a plan with 1 server allowed and 1 added, every method and the full form are shown; the limit toast comes only after submit.
+  - Fix: show the limit and a "View plans" button before the form.
+- [ ] **CF-43. ⚪ Wallet and payment display.**
+  - The auto-recharge switch's aria-label is always "Turn auto-recharge on", also when it is on.
+  - Invalid top-up amounts ("-5", "1e3") get "at most 2 decimal places" (wrong reason); the auto-recharge charge amount error is the generic "The charge amount field must be between 10 and 2000." Give a clear error.
+  - Add-card dialog shows a Stripe error twice (inline and red box). Show it once.
 
 (Time zones seen again on Environment restore dialog vs diff dialog, Settings → Updates & restart and Disk cleaner history — covered by CF-13.)
 
