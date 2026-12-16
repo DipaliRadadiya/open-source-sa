@@ -200,6 +200,34 @@ it('creates a database and a dedicated user, and writes them into wp-config', fu
     Process::assertNotRan(fn ($p) => str_contains(implode(' ', $p->command), $password));
 });
 
+it('measures the database again once the installer has filled it, so the list does not show 0 B', function () {
+    fakeSaltService();
+    $sizeQueries = 0;
+    Process::fake(function ($process) use (&$sizeQueries) {
+        if ($process->command[0] === 'test' && in_array('-x', $process->command, true)) {
+            return Process::result(exitCode: 0);
+        }
+
+        if (in_array($process->command[0] ?? '', ['mysql', 'mariadb'], true)) {
+            if (str_contains((string) $process->input, 'information_schema.tables')) {
+                // Empty when it is created, filled by the time the install has run.
+                return Process::result(output: ++$sizeQueries === 1 ? '0' : '5242880');
+            }
+
+            return Process::result(output: '1');
+        }
+
+        return Process::result(exitCode: 0);
+    });
+    $app = wpApp();
+
+    runProvision($app);
+
+    expect($app->refresh()->status->value)->toBe('active')
+        ->and($sizeQueries)->toBe(2)
+        ->and(Database::where('application_id', $app->id)->value('size_bytes'))->toBe(5242880);
+});
+
 it('copies the extracted files into the site as the site user, never as root', function () {
     // The document root is not always new ("Retry setup" reuses one), and root's `cp` would
     // write through a link planted at a destination path.

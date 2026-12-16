@@ -9,6 +9,7 @@ use App\Models\Database;
 use App\Services\Server\Databases\DatabaseIdentifier;
 use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\Databases\DatabasePassword;
+use App\Services\Server\Databases\DatabaseSizes;
 use App\Services\Server\ServerOps;
 use Illuminate\Support\Str;
 use Throwable;
@@ -28,6 +29,7 @@ class DatabaseCopy
         private DatabaseIdentifier $identifiers,
         private ServerOps $serverOps,
         private CreateDatabase $createDatabase,
+        private DatabaseSizes $sizes,
     ) {}
 
     /**
@@ -49,6 +51,9 @@ class DatabaseCopy
             // whether or not the copy worked.
             $this->serverOps->run(['rm', '-f', $dumpPath], ['feature' => 'application', 'op' => 'clone_dump_cleanup', 'application' => $clone->id]);
         }
+
+        // Created (and measured) empty, then filled from the source.
+        $this->sizes->refreshMany([$copy]);
 
         return $copy->load('users');
     }

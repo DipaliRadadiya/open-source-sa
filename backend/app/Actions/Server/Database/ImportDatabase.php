@@ -11,6 +11,7 @@ use App\Models\DatabaseImport;
 use App\Models\DatabaseUser;
 use App\Services\ActivityLogger;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Databases\DatabaseSizes;
 use App\Services\Server\Databases\Imports\ImportFiles;
 use App\Services\Server\Databases\Imports\ImportRefusedException;
 use App\Services\Server\Databases\Imports\ImportSanitizer;
@@ -43,6 +44,7 @@ class ImportDatabase
         private ImportSanitizer $sanitizer,
         private ExportDatabase $export,
         private ActivityLogger $activityLogger,
+        private DatabaseSizes $sizes,
     ) {}
 
     /**
@@ -118,6 +120,8 @@ class ImportDatabase
             $restored = $safety !== null && $this->putBack($database, $users, $safety);
 
             $this->fail($import, 'load_failed', $reference, $restored);
+            // Half a load or the safety copy is in it now, not what was there before.
+            $this->sizes->refreshMany([$database]);
 
             return;
         } finally {
@@ -129,6 +133,8 @@ class ImportDatabase
             'step' => null,
             'finished_at' => now(),
         ]);
+
+        $this->sizes->refreshMany([$database]);
 
         $this->activityLogger->log(
             'database.import_completed',

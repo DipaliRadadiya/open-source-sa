@@ -68,6 +68,10 @@ beforeEach(function () {
             }
         }
 
+        if (($this->sizeOutput ?? null) !== null && str_contains($run['input'], 'information_schema.tables')) {
+            return Process::result(output: $this->sizeOutput);
+        }
+
         if ($this->failOn !== null && str_contains($command.' '.$run['input'], $this->failOn)) {
             return Process::result(errorOutput: 'simulated failure', exitCode: 1);
         }
@@ -288,6 +292,31 @@ describe('a run', function () {
         expect($safety->purpose)->toBe(DatabaseExport::PURPOSE_IMPORT_SAFETY)
             ->and($safety->status)->toBe(ExportStatus::Completed)
             ->and(glob(config('server.databases.import_dir').'/*'))->toBe([]);
+    });
+
+    it('measures the database again after the load, so the list shows the new size at once', function () {
+        $this->database->forceFill(['size_bytes' => 0])->save();
+        $this->sizeOutput = '4096';
+
+        $import = runImport(uploadedImport($this->database, "CREATE TABLE t (id int);\n"));
+
+        $load = collect($this->runs)->search(fn ($r) => str_contains($r['command'], '--binary-mode'));
+        $measured = collect($this->runs)->search(fn ($r, $i) => $i > $load && str_contains($r['input'], 'information_schema.tables'));
+
+        expect($import->status)->toBe(ImportStatus::Completed)
+            ->and($measured)->not->toBeFalse()
+            ->and($this->database->refresh()->size_bytes)->toBe(4096);
+    });
+
+    it('measures the database again after a failed load was put back', function () {
+        $this->database->forceFill(['size_bytes' => 0])->save();
+        $this->failOn = '--binary-mode';
+        $this->sizeOutput = '2048';
+
+        $import = runImport(uploadedImport($this->database, "CREATE TABLE t (id int);\n"));
+
+        expect($import->status)->toBe(ImportStatus::Failed)
+            ->and($this->database->refresh()->size_bytes)->toBe(2048);
     });
 
     it('puts the backup back when the load fails, and says so', function () {

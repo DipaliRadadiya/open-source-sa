@@ -15,6 +15,7 @@ use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\Applications\ApplicationRuns;
 use App\Services\Server\Applications\DeployQueue;
 use App\Services\Server\Applications\ProvisioningBudget;
+use App\Services\Server\Databases\DatabaseSizes;
 use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -202,6 +203,9 @@ class ProvisionApplication implements ShouldBeUnique, ShouldQueue
             ]);
 
             $runs->succeed($run);
+
+            // The installer filled the database after it was created (and measured) empty.
+            app(DatabaseSizes::class)->refreshMany($application->databases()->get());
 
             $activityLogger->log('application.provisioned', $application, [
                 'name' => $application->name,

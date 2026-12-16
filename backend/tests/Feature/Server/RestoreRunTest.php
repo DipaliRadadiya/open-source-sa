@@ -17,6 +17,7 @@ use App\Services\Server\Backups\Storage\DestinationDisk;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 use App\Services\Server\Backups\Storage\StorageDriverFactory;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Databases\DatabaseSizes;
 use App\Services\Server\Restores\RestoreContext;
 use App\Services\Server\Restores\RestoreRunner;
 use App\Services\Server\Restores\Steps\RestoreDatabase;
@@ -581,11 +582,18 @@ describe('restoring a database', function () {
             $calls[] = 'reattach:'.$name.':'.implode(',', $users);
         });
 
+        // Measured after the load; null (unreadable) unless a test sets a size.
+        $engine->shouldReceive('databaseSize')->andReturnUsing(function (string $name) use (&$calls) {
+            $calls[] = 'measure:'.$name;
+
+            return test()->restoredSize ?? null;
+        });
+
         $manager = Mockery::mock(DatabaseManager::class);
         $manager->shouldReceive('engine')->andReturn($engine);
         $manager->shouldReceive('driver')->andReturn('sql');
 
-        return new RestoreDatabase($manager);
+        return new RestoreDatabase($manager, new DatabaseSizes($manager));
     }
 
     function databaseRestoreContext(string $staging): RestoreContext
@@ -682,7 +690,25 @@ describe('restoring a database', function () {
         $calls = [];
         restoreDatabaseStep($calls)->run(databaseRestoreContext($staging));
 
-        expect($calls)->toBe(['drop:shop', 'create:shop', 'reattach:shop:', 'restore:shop']);
+        expect($calls)->toBe(['drop:shop', 'create:shop', 'reattach:shop:', 'restore:shop', 'measure:shop']);
+    });
+
+    it('stores the restored database\'s size, so the list does not keep the old one', function () {
+        $database = Database::create([
+            'application_id' => $this->application->id,
+            'name' => 'shop', 'engine' => 'mysql', 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci',
+            'size_bytes' => 0,
+        ]);
+
+        $staging = $this->home.'/staging-size';
+        File::ensureDirectoryExists($staging);
+        File::put($staging.'/db-shop.sql', "INSERT INTO t VALUES (1);\n-- Dump completed on 2026-08-15  3:00:00\n");
+
+        $this->restoredSize = 65536;
+        $calls = [];
+        restoreDatabaseStep($calls)->run(databaseRestoreContext($staging));
+
+        expect($database->refresh()->size_bytes)->toBe(65536);
     });
 
     it('gives the recreated database back to its users before loading it', function () {
@@ -704,7 +730,7 @@ describe('restoring a database', function () {
         $calls = [];
         restoreDatabaseStep($calls)->run(databaseRestoreContext($staging));
 
-        expect($calls)->toBe(['drop:shop', 'create:shop', 'reattach:shop:shop_one,shop_two', 'restore:shop']);
+        expect($calls)->toBe(['drop:shop', 'create:shop', 'reattach:shop:shop_one,shop_two', 'restore:shop', 'measure:shop']);
     });
 });
 

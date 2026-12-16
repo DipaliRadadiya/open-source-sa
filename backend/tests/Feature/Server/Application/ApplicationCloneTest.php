@@ -145,6 +145,40 @@ it('clones a WordPress site including its database', function () {
     Process::assertRan(fn ($p) => in_array('runuser', $p->command, true) && in_array('search-replace', $p->command, true));
 });
 
+it('stores the copied database\'s size, not the size it had while still empty', function () {
+    $sizeQueries = 0;
+    Process::fake(function ($process) use (&$sizeQueries) {
+        $args = $process->command[0] === 'sudo' ? array_slice($process->command, 2) : $process->command;
+
+        if (in_array(($args[0] ?? ''), ['mysql', 'mariadb'], true)) {
+            $input = (string) $process->input;
+
+            if (str_contains($input, 'information_schema.schemata')) {
+                return Process::result(output: '1');
+            }
+
+            if (str_contains($input, 'information_schema.tables')) {
+                return Process::result(output: ++$sizeQueries === 1 ? '0' : '123456');
+            }
+        }
+
+        return Process::result(exitCode: 0);
+    });
+
+    $source = Application::forceCreate([
+        'system_user_id' => $this->systemUser->id,
+        'name' => 'Shop', 'slug' => 'shop', 'domain' => 'shop.test', 'site_type' => 'wordpress',
+        'serving_profile' => 'php', 'status' => 'active', 'web_root' => '/', 'php_version' => '8.4',
+    ]);
+    $database = Database::create(['name' => 'shop_db', 'engine' => 'mysql', 'application_id' => $source->id]);
+    DatabaseUser::create(['database_id' => $database->id, 'username' => 'shop_user', 'password' => 'secret', 'connection_preference' => 'localhost', 'host' => 'localhost']);
+
+    $record = runClone($source, 'shop-clone.test');
+
+    expect($record->status->value)->toBe('completed')
+        ->and(Database::where('application_id', $record->target_application_id)->value('size_bytes'))->toBe(123456);
+});
+
 it('rewrites every spelling of the source address, not just its URL', function () {
     fakeCloneServer();
 

@@ -4667,7 +4667,7 @@ Paged. `?search=` case-insensitively matches the database name; `?filter[engine]
 }]}
 ```
 
-`size_bytes` is stored and refreshed every 10 minutes by a scheduled command.
+`size_bytes` is stored and refreshed every 10 minutes by a scheduled command. It is also measured again right after anything fills the database (2026-12-16): an app install (WordPress etc.), an import (also a failed one that was put back), a backup restore and a site clone — before, the list showed the size measured while the database was still empty ("0 B") until the next refresh.
 
 
 `sort` also accepts **`size_bytes`** (`-size_bytes` for largest first; added 2026-10-08, OLD-13).

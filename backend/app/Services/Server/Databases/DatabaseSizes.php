@@ -30,6 +30,25 @@ class DatabaseSizes
     }
 
     /**
+     * Re-measure databases whose contents were just replaced (an install, import, restore or
+     * clone). Without it the list shows the size measured when the database was still empty
+     * ("0 B") until the 10-minute `databases:refresh-sizes` run. Never throws: a size that cannot
+     * be read must not fail the work that filled the database.
+     *
+     * @param  iterable<Database>  $databases
+     */
+    public function refreshMany(iterable $databases): void
+    {
+        foreach ($databases as $database) {
+            try {
+                $this->refresh($database);
+            } catch (Throwable) {
+                // The stored size stays; the scheduled refresh tries again.
+            }
+        }
+    }
+
+    /**
      * Re-measure one database and say why when it could not be: `engine_unreachable` when the
      * engine does not answer, otherwise `unmeasured`; null when the stored size is now current.
      *

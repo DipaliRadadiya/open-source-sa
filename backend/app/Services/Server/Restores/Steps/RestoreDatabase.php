@@ -5,6 +5,7 @@ namespace App\Services\Server\Restores\Steps;
 use App\Contracts\RestoreStep;
 use App\Models\Database;
 use App\Services\Server\Databases\DatabaseManager;
+use App\Services\Server\Databases\DatabaseSizes;
 use App\Services\Server\Restores\RestoreContext;
 use RuntimeException;
 
@@ -16,7 +17,7 @@ use RuntimeException;
  */
 class RestoreDatabase implements RestoreStep
 {
-    public function __construct(private DatabaseManager $databases) {}
+    public function __construct(private DatabaseManager $databases, private DatabaseSizes $sizes) {}
 
     public function key(): string
     {
@@ -87,6 +88,8 @@ class RestoreDatabase implements RestoreStep
             $engine->reattachUsers($database->name, $database->users()->pluck('username')->all());
             $engine->restore($database->name, $dump);
         }
+
+        $this->sizes->refreshMany(array_column($plan, 0));
     }
 
     /**
