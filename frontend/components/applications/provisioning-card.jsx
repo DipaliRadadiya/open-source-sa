@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CircleAlert, Clock, Loader2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { retryProvisioning } from "@/lib/api/applications";
 import { apiMessage } from "@/lib/api/error-message";
 import { provisionStepLabel } from "@/lib/applications/provision-steps";
 import { useRefresh } from "@/hooks/use-refresh";
+import { usePoll, useQuietRefresh } from "@/hooks/use-poll";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,10 +25,9 @@ const POLL_LIMIT_MS = 20 * 60 * 1000;
 export function ProvisioningCard({ application, canManage = false }) {
   const t = useTranslations("applications.details");
   const { refresh, refreshThen, pending: refreshing } = useRefresh();
-  const router = useRouter();
+  const quietRefresh = useQuietRefresh();
   const [retrying, setRetrying] = useState(false);
   const [stalled, setStalled] = useState(false);
-  const timer = useRef(null);
 
   const working = application.status === "pending" || application.status === "provisioning";
   const failed = application.status === "failed";
@@ -40,43 +39,30 @@ export function ProvisioningCard({ application, canManage = false }) {
   const tOps = useTranslations("operations");
   const queued = application.status === "pending";
   const [queueRow, setQueueRow] = useState(null);
+  const loadQueue = () =>
+    listOperations({ active: true }).then(({ data }) => {
+      const parsed = operationsResponseSchema.safeParse(data);
+      if (!parsed.success) return;
+      setQueueRow(
+        parsed.data.operations.find(
+          (row) => row.kind === "application_install" && row.state === "waiting" && String(row.subject?.id) === String(application.id),
+        ) ?? null,
+      );
+    });
   useEffect(() => {
-    if (!queued) return undefined;
-    let live = true;
-    const load = () =>
-      listOperations({ active: true })
-        .then(({ data }) => {
-          const parsed = operationsResponseSchema.safeParse(data);
-          if (!live || !parsed.success) return;
-          setQueueRow(
-            parsed.data.operations.find(
-              (row) => row.kind === "application_install" && row.state === "waiting" && String(row.subject?.id) === String(application.id),
-            ) ?? null,
-          );
-        })
-        .catch(() => {});
-    load();
-    const id = window.setInterval(load, POLL_MS);
-    return () => {
-      live = false;
-      window.clearInterval(id);
-    };
+    if (queued) loadQueue().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- first read on entering the queue; usePoll does the rest
   }, [queued, application.id]);
+  usePoll(loadQueue, { enabled: queued, every: POLL_MS, resetKey: application.id });
   const queue = queued && queueRow ? queueText(tOps, queueRow) : null;
 
-  useEffect(() => {
-    if (!working) return undefined;
-    timer.current = window.setInterval(() => router.refresh(), POLL_MS);
-    const stop = window.setTimeout(() => {
-      window.clearInterval(timer.current);
-      setStalled(true);
-    }, POLL_LIMIT_MS);
-
-    return () => {
-      window.clearInterval(timer.current);
-      window.clearTimeout(stop);
-    };
-  }, [router, working]);
+  // The next refresh starts once the last one has rendered, so a slow server is never asked twice at once.
+  usePoll(quietRefresh, {
+    enabled: working,
+    every: POLL_MS,
+    limitMs: POLL_LIMIT_MS,
+    onLimit: () => setStalled(true),
+  });
 
   async function retry() {
     setRetrying(true);

@@ -48,7 +48,7 @@ test("Background jobs link an install to the app and a redeploy to its Container
 test("the watcher reports how a run it saw in flight ended, and only that run", () => {
   const watcher = src("components/applications/application-status-watcher.jsx");
   assert.match(watcher, /const redeployId = redeploy\?\.in_flight \? redeploy\.id : null;/);
-  assert.match(watcher, /if \(next\?\.id !== redeployId\) return;/);
+  assert.match(watcher, /if \(next\?\.id !== redeployId\) return false;/);
   assert.match(watcher, /toast\.error\(containerRedeployFailure\(next, tc\("pullFailed"\)\) \?\? t\("failed"\)/);
   assert.match(src("app/(app)/applications/[application]/layout.jsx"), /redeploy=\{result\.application\.container_redeploy \?\? null\}/);
 });

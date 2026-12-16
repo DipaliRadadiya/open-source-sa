@@ -99,6 +99,7 @@ test("an open application page re-renders when its deploy or setup ends", () => 
   const watcher = read("components/applications/application-status-watcher.jsx");
   assert.match(watcher, /const inFlight = status === "pending" \|\| status === "provisioning";/);
   // Polls the status alone and refreshes once, on a change — not every tick.
-  assert.match(watcher, /if \(live && next && next !== status\) \{\s*window\.clearInterval\(timer\);\s*router\.refresh\(\);/);
+  // 16 Dec: through usePoll, which waits for each answer; returning false stops the loop.
+  assert.match(watcher, /if \(next && next !== status\) \{\s*router\.refresh\(\);\s*return false;/);
   assert.match(watcher, /const LIMIT_MS = 30 \* 60 \* 1000;/);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "@/components/ui/app-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -27,6 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { measureApplicationSize } from "@/lib/api/applications";
 import { apiMessage } from "@/lib/api/error-message";
 import { RefreshButton } from "@/components/data-table/refresh-button";
+import { usePoll, useQuietRefresh } from "@/hooks/use-poll";
 import { ApplicationEmptyState } from "@/components/applications/application-empty-state";
 import { CreateApplicationButton } from "@/components/applications/create-application-button";
 import { ApplicationRowActions } from "@/components/applications/application-row-actions";
@@ -251,7 +252,6 @@ function ApplicationsList({
   const withBackups = backupStanding !== null;
   const widths = COLUMN_WIDTHS[withBackups ? "withBackups" : "withoutBackups"];
   const tCommon = useTranslations("common");
-  const router = useRouter();
   const searchParams = useSearchParams();
   const setQuery = useSetQuery();
 
@@ -269,7 +269,8 @@ function ApplicationsList({
   );
 
   const hasWorkingApplication = applications.some((application) => application.status === "pending" || application.status === "provisioning");
-  useEffect(() => { if (!hasWorkingApplication) return undefined; const timer = window.setInterval(() => router.refresh(), 4000); return () => window.clearInterval(timer); }, [hasWorkingApplication, router]);
+  const quietRefresh = useQuietRefresh();
+  usePoll(quietRefresh, { enabled: hasWorkingApplication, every: 4000 });
 
   const columns = useMemo(
     () => [

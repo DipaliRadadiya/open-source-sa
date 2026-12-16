@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { getApplicationStatus, getContainerRedeploy } from "@/lib/api/applications";
 import { containerRedeployFailure } from "@/lib/applications/settled";
+import { usePoll } from "@/hooks/use-poll";
 
 const POLL_MS = 5000;
 const LIMIT_MS = 30 * 60 * 1000;
@@ -17,64 +17,35 @@ export function ApplicationStatusWatcher({ id, status, redeploy = null }) {
   const inFlight = status === "pending" || status === "provisioning";
   const redeployId = redeploy?.in_flight ? redeploy.id : null;
 
-  useEffect(() => {
-    if (!inFlight) return;
-    const started = Date.now();
-    let live = true;
-    const timer = window.setInterval(async () => {
-      if (Date.now() - started > LIMIT_MS) {
-        window.clearInterval(timer);
-        return;
-      }
-      if (document.hidden) return;
-      try {
-        const next = await getApplicationStatus(id);
-        if (live && next && next !== status) {
-          window.clearInterval(timer);
-          router.refresh();
-        }
-      } catch {
-        // retry on the next poll
-      }
-    }, POLL_MS);
-    return () => {
-      live = false;
-      window.clearInterval(timer);
-    };
-  }, [inFlight, id, status, router]);
-
-  useEffect(() => {
-    if (redeployId == null) return;
-    const started = Date.now();
-    let live = true;
-    const timer = window.setInterval(async () => {
-      if (Date.now() - started > LIMIT_MS) {
-        window.clearInterval(timer);
-        return;
-      }
-      if (document.hidden) return;
-      try {
-        const next = await getContainerRedeploy(id);
-        if (!live || next?.in_flight) return;
-        window.clearInterval(timer);
+  // Polls the status alone and refreshes once, on a change — not every tick.
+  usePoll(
+    async () => {
+      const next = await getApplicationStatus(id);
+      if (next && next !== status) {
         router.refresh();
-        if (next?.id !== redeployId) return;
-        if (next.status === "failed") {
-          toast.error(containerRedeployFailure(next, tc("pullFailed")) ?? t("failed"), {
-            description: next.reference ? t("reference", { reference: next.reference }) : undefined,
-          });
-        } else {
-          toast.success(t("succeeded"));
-        }
-      } catch {
-        // retry on the next poll
+        return false;
       }
-    }, POLL_MS);
-    return () => {
-      live = false;
-      window.clearInterval(timer);
-    };
-  }, [redeployId, id, router, t, tc]);
+    },
+    { enabled: inFlight, every: POLL_MS, limitMs: LIMIT_MS, resetKey: status },
+  );
+
+  usePoll(
+    async () => {
+      const next = await getContainerRedeploy(id);
+      if (next?.in_flight) return;
+      router.refresh();
+      if (next?.id !== redeployId) return false;
+      if (next.status === "failed") {
+        toast.error(containerRedeployFailure(next, tc("pullFailed")) ?? t("failed"), {
+          description: next.reference ? t("reference", { reference: next.reference }) : undefined,
+        });
+      } else {
+        toast.success(t("succeeded"));
+      }
+      return false;
+    },
+    { enabled: redeployId != null, every: POLL_MS, limitMs: LIMIT_MS, resetKey: redeployId },
+  );
 
   return null;
 }
