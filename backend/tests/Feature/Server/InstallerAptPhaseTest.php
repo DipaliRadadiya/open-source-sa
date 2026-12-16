@@ -479,3 +479,43 @@ describe('npm ci', function () {
             ->and($run['out'])->toContain('MARKER='.hash('sha256', '{"lockfileVersion": 3}'));
     });
 });
+
+it('lets apt accept a repository that renames its Label, and nothing more', function () {
+    // ondrej's PPA went from "PPA for PHP" to "PPA for PHP (deprecated)" (Dec 2026): apt refuses
+    // every update until that is accepted, so a server that had the PPA before stopped the install
+    // at "Refreshing package lists". Proven with real apt against the live PPA before this test.
+    $dir = sys_get_temp_dir().'/sv-oss-aptconf-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+
+    try {
+        $run = aptPhaseRun('PANEL_SLUG=panel; APT_LOCK_WAIT=900; APT_CONF_DIR='.escapeshellarg($dir).'
+            configure_apt_lock_wait
+            cat '.escapeshellarg($dir).'/99panel-lock-wait', 'configure_apt_lock_wait');
+
+        expect($run['code'])->toBe(0)
+            ->and($run['out'])->toContain('DPkg::Lock::Timeout "900";')
+            ->toContain('Acquire::AllowReleaseInfoChange::Label "true";')
+            // Origin / Suite / Codename changes stay refused: only the display name may change.
+            ->not->toContain('AllowReleaseInfoChange "true"')
+            ->not->toContain('AllowReleaseInfoChange::Origin')
+            ->not->toContain('AllowReleaseInfoChange::Suite');
+    } finally {
+        @unlink($dir.'/99panel-lock-wait');
+        @rmdir($dir);
+    }
+});
+
+it('writes no apt setting on a dry run', function () {
+    $dir = sys_get_temp_dir().'/sv-oss-aptconf-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+
+    try {
+        $run = aptPhaseRun('DRY_RUN=1; PANEL_SLUG=panel; APT_LOCK_WAIT=900; APT_CONF_DIR='.escapeshellarg($dir).'
+            configure_apt_lock_wait', 'configure_apt_lock_wait');
+
+        expect($run['code'])->toBe(0)->and(glob($dir.'/*'))->toBe([]);
+    } finally {
+        array_map('unlink', glob($dir.'/*') ?: []);
+        @rmdir($dir);
+    }
+});

@@ -2111,14 +2111,23 @@ ensure_php_available() {
 # Never kill the holder, delete a lock file, or run `dpkg --configure -a` blindly: each can
 # leave the package database permanently broken.
 configure_apt_lock_wait() {
-    local conf="/etc/apt/apt.conf.d/99${PANEL_SLUG}-lock-wait"
+    local conf="${APT_CONF_DIR:-/etc/apt/apt.conf.d}/99${PANEL_SLUG}-lock-wait"
 
     if (( DRY_RUN )); then
         printf '     %s$ write %s%s\n' "$DIM" "$conf" "$RESET"
         return 0
     fi
 
-    printf 'DPkg::Lock::Timeout "%s";\n' "$APT_LOCK_WAIT" >"$conf"
+    {
+        printf 'DPkg::Lock::Timeout "%s";\n' "$APT_LOCK_WAIT"
+        # A repository may rename its Label: ondrej's PPA went from "PPA for PHP" to "PPA for
+        # PHP (deprecated)" (Dec 2026). apt then refuses EVERY update until the change is accepted,
+        # so a server that had the PPA before (a v7 server getting v8, a re-run, any server later)
+        # stopped at "Refreshing package lists". A label is a display name; Origin and Suite
+        # changes, the ones that matter, are still refused. Here, not per call: the panel's own apt
+        # calls and Ubuntu's daily updates read this file too.
+        printf 'Acquire::AllowReleaseInfoChange::Label "true";\n'
+    } >"$conf"
     chmod 0644 "$conf"
 }
 
