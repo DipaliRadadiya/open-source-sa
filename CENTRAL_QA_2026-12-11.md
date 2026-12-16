@@ -53,6 +53,11 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
   - Actual: `Hostname localhost` (also `"hostname":"localhost"` from the servers API). A DigitalOcean server shows its name.
   - Cause: Central sets no hostname anywhere (`CreateCloudServer`, `LinodeApi`); DigitalOcean does it by itself from the droplet name, Linode does not.
   - Fix: set the hostname to the server name in the Linode create/user-data step. Seen once.
+- [ ] **CB-10. ⚪ A new server whose IP matches another account's old offline server fails at the very last install step with only "This server is already connected to ServerAvatar."**
+  - Steps: a fresh box got an IP that another organization's old server record (Ready, offline for hours) still holds. Add server → run the install command → the install finishes on the box, then Central shows "Failed at step 8 of 8: Securing and checking — This server is already connected to ServerAvatar. ServerAvatar removed it. … its IP can be used straight away."
+  - Actual: the IP can't be used straight away (the other record is still there); the user can't see or remove that record, and the box is left with the panel installed. A box with another IP worked. With real clouds, recycled IPs hit the same way.
+  - Cause: `app/Actions/Server/CompleteServerInstall.php:168–177` (`assertNotConnected`): any other `Ready` server with the same `public_ip` or `api_url` blocks.
+  - Fix: say what is in the way ("another server already uses this IP"), and/or don't count a Ready record that has been offline for a long time.
 
 ## Central frontend · Krishna / Mukesh / Bhavik
 
@@ -139,6 +144,15 @@ Last checked: **15 December 2026**, against the code and the test site. Only **o
   - Steps: create a Git site whose build command fails (e.g. a Laravel repo whose `composer install --no-dev` fails in `package:discover`).
   - Actual: the app page says "Setup failed · Support reference …" with the steps and "Retry setup", no reason. The real error is only in the deployment's output (`GET …/applications/{id}/deployments/{id}` → `output`); `failed_reason` is null for a script failure.
   - Fix: on the failed card, show the last lines of the deploy output or link to that deployment.
+
+**Found 16 Dec — LAMP / OpenLiteSpeed / MERN / Node apps (round 8)**
+
+- [ ] **CF-31. ⚪ Create a Node app with `npm start` as start command: clicking Create seems to do nothing.** The button shows "Creating…" for a moment and goes back; no toast, no scroll, nothing created. The only sign is "Fix: Start command" in the side summary and a red hint far up the form. Scroll to the field or show a toast ("Use the entry file, e.g. `node index.js`, not `npm start`").
+- [ ] **CF-32. ⚪ The application header says "Running" while the Node process is stopped.** App → Process card → Stop: the card says "State: Stopped" and the site answers 503, but the header badge stays "Running" (it shows the application's install status `active`, not the process state). Show the process state, or "Stopped".
+- [ ] **CF-33. ⚪ "Fix permissions" is greyed out on a Node site with no reason.** Settings: disabled button, no text. The API gives the reason ("only available for PHP and static sites… programs that must stay executable"); show it under the button.
+- [ ] **CF-34. ⚪ Fix permissions dialog says "Files rw-r--r-- · 644", but executable files become 755** (on purpose in OSS: owner-executable files keep 0755). Add "executable files stay 755" to the dialog.
+- [ ] **CF-35. ⚪ "A storage destination has never been tested" stays after a successful backup and restore.** The storage was tested at organization level and used for a backup and a restore, but the server's Storage tab says "Not tested yet" and the app's Backups page keeps the warning. Count a successful run as a test, or test per server.
+- [ ] **CF-36. ⚪ Server Sync result says "These items are now in ServerAvatar" next to "0 added · 1 skipped".** Fix the header when nothing was added. (The skip itself was an OSS bug, fixed in `4fdd28067`: a hand-made cron job of an existing site user is now added even when only cron jobs are sent.) The preview row also shows the raw slug (`bintrue-b15afd`): `components/servers/sync/sync-results.jsx` should show `evidence.name`, same as OF-2.
 
 (Time zones seen again on Environment restore dialog vs diff dialog, Settings → Updates & restart and Disk cleaner history — covered by CF-13.)
 
