@@ -611,7 +611,8 @@
       "submitEdit": "Enregistrer les modifications",
       "saving": "Enregistrement…",
       "cancel": "Annuler",
-      "groupCount": "{view} sur {total} voir · {manage} gérer"
+      "groupCount": "{view} sur {total} voir · {manage} gérer",
+      "atLeastOne": "Sélectionnez au moins une autorisation."
     },
     "delete": {
       "title": "Supprimer le rôle ?",
@@ -4482,7 +4483,7 @@
       },
       "toast": {
         "added": "Domaine ajouté.",
-        "addedNeedsReissue": "{domain} n'est pas encore sur le certificat SSL — réémettez-le depuis l'onglet SSL pour couvrir le nouveau nom.",
+        "addedNeedsReissue": "{domain} n'est pas encore sur le certificat SSL. Dès que son DNS pointe vers ce serveur, réémettez le certificat depuis l'onglet SSL.",
         "addedNeedsUpload": "{domain} n'est pas encore sur le certificat SSL — importez-en un qui le couvre depuis l'onglet SSL.",
         "verified": "{domain} est vérifié.",
         "notPointing": "{domain} ne pointe pas encore ici — la propagation des changements DNS peut prendre du temps.",
@@ -4974,7 +4975,7 @@
         "confirmForever": "Supprimer définitivement",
         "doneForever": "« {name} » supprimé définitivement.",
         "permanent": {
-          "label": "Supprimer définitivement",
+          "label": "Supprimer définitivement (sans passer par la corbeille)",
           "hint": "Saute la corbeille et libère l'espace disque maintenant. Rien ne pourra le récupérer."
         }
       },
@@ -7311,7 +7312,10 @@
       "addedNeedsConnect": "Destination ajoutée. Autorisez l’accès à votre compte Google pour terminer : utilisez Connecter dans la ligne ci-dessous.",
       "failed": "Impossible d’ajouter la destination.",
       "testNotRun": "Enregistré, mais le test de connexion n’a pas été lancé. Cliquez sur Tester sur la destination pour réessayer.",
-      "alreadyAdded": "Ce stockage est déjà ajouté sous le nom « {name} »."
+      "alreadyAdded": "Ce stockage est déjà ajouté sous le nom « {name} ».",
+      "testing": "Test de la connexion…",
+      "notSavedTitle": "Non enregistré : le test de connexion a échoué.",
+      "testFailedHere": "Vérifiez les identifiants et la destination, puis réessayez."
     },
     "edit": {
       "title": "Modifier la destination",

@@ -611,7 +611,8 @@
       "submitEdit": "Salvar alterações",
       "saving": "Salvando…",
       "cancel": "Cancelar",
-      "groupCount": "{view} de {total} visualizar · {manage} gerenciar"
+      "groupCount": "{view} de {total} visualizar · {manage} gerenciar",
+      "atLeastOne": "Selecione pelo menos uma permissão."
     },
     "delete": {
       "title": "Excluir papel?",
@@ -4482,7 +4483,7 @@
       },
       "toast": {
         "added": "Domínio adicionado.",
-        "addedNeedsReissue": "{domain} ainda não está no certificado SSL — reemita-o no separador SSL para cobrir o novo nome.",
+        "addedNeedsReissue": "{domain} ainda não está no certificado SSL. Quando o DNS dele apontar para este servidor, reemita o certificado na aba SSL.",
         "addedNeedsUpload": "{domain} ainda não está no certificado SSL — carregue um que o cubra no separador SSL.",
         "verified": "{domain} foi verificado.",
         "notPointing": "{domain} ainda não está apontando para cá — mudanças de DNS podem levar um tempo para propagar.",
@@ -4974,7 +4975,7 @@
         "confirmForever": "Excluir permanentemente",
         "doneForever": "\"{name}\" excluído permanentemente.",
         "permanent": {
-          "label": "Excluir permanentemente",
+          "label": "Excluir permanentemente (sem passar pela lixeira)",
           "hint": "Pula a lixeira e libera o espaço em disco agora. Nada pode trazê-lo de volta."
         }
       },
@@ -7311,7 +7312,10 @@
       "addedNeedsConnect": "Destino adicionado. Aprove o acesso à sua conta Google para concluir — use Conectar na linha abaixo.",
       "failed": "Não foi possível adicionar o destino.",
       "testNotRun": "Salvo, mas o teste de conexão não foi executado. Clique em Testar no destino para tentar de novo.",
-      "alreadyAdded": "Este armazenamento já está adicionado como «{name}»."
+      "alreadyAdded": "Este armazenamento já está adicionado como «{name}».",
+      "testing": "Testando a conexão…",
+      "notSavedTitle": "Não salvo — o teste de conexão falhou.",
+      "testFailedHere": "Verifique os dados de acesso e o destino e tente novamente."
     },
     "edit": {
       "title": "Editar destino",

@@ -611,7 +611,8 @@
       "submitEdit": "Guardar cambios",
       "saving": "Guardando…",
       "cancel": "Cancelar",
-      "groupCount": "{view} de {total} ver · {manage} gestionar"
+      "groupCount": "{view} de {total} ver · {manage} gestionar",
+      "atLeastOne": "Selecciona al menos un permiso."
     },
     "delete": {
       "title": "¿Eliminar rol?",
@@ -4482,7 +4483,7 @@
       },
       "toast": {
         "added": "Dominio añadido.",
-        "addedNeedsReissue": "{domain} aún no está en el certificado SSL: reemítalo desde la pestaña SSL para cubrir el nuevo nombre.",
+        "addedNeedsReissue": "{domain} aún no está en el certificado SSL. Cuando su DNS apunte a este servidor, reemite el certificado desde la pestaña SSL.",
         "addedNeedsUpload": "{domain} aún no está en el certificado SSL: suba uno que lo cubra desde la pestaña SSL.",
         "verified": "{domain} está verificado.",
         "notPointing": "{domain} aún no apunta aquí — los cambios de DNS pueden tardar en propagarse.",
@@ -4974,7 +4975,7 @@
         "confirmForever": "Borrar definitivamente",
         "doneForever": "\"{name}\" borrado definitivamente.",
         "permanent": {
-          "label": "Borrar definitivamente en su lugar",
+          "label": "Borrar definitivamente (sin pasar por la papelera)",
           "hint": "Se salta la papelera y libera el espacio en disco ahora. Nada podrá recuperarlo."
         }
       },
@@ -7311,7 +7312,10 @@
       "addedNeedsConnect": "Destino añadido. Aprueba el acceso a tu cuenta de Google para terminar: usa Conectar en la fila de abajo.",
       "failed": "No se pudo añadir el destino.",
       "testNotRun": "Guardado, pero la prueba de conexión no se ejecutó. Pulsa Probar en el destino para intentarlo de nuevo.",
-      "alreadyAdded": "Este almacenamiento ya está añadido como «{name}»."
+      "alreadyAdded": "Este almacenamiento ya está añadido como «{name}».",
+      "testing": "Probando la conexión…",
+      "notSavedTitle": "No se guardó: la prueba de conexión falló.",
+      "testFailedHere": "Revisa los datos de acceso y el destino, y vuelve a intentarlo."
     },
     "edit": {
       "title": "Editar destino",

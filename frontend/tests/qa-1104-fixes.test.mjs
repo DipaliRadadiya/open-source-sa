@@ -19,6 +19,7 @@ test("a destination's card shows the automatic test's verdict without a reload",
   for (const file of ["components/integrations/storage/connect-dialog.jsx", "components/integrations/storage/replace-credentials-dialog.jsx"]) {
     const src = read(file);
     const after = src.slice(src.indexOf("await probeDestination("));
-    assert.match(after, /if \(!verdict\.notRun\) await refreshAndWait\(\);/, file);
+    // 16 Dec: the add popup now tests before it closes and refreshes after the verdict either way.
+    assert.match(after, file.includes("connect-dialog") ? /await refreshAndWait\(\);/ : /if \(!verdict\.notRun\) await refreshAndWait\(\);/, file);
   }
 });

@@ -7,12 +7,13 @@ import { useTranslations } from "next-intl";
 import { ExternalLink, HardDrive, Loader2 } from "lucide-react";
 import { createStorageDestinationSchema } from "@/lib/schemas/storage";
 import { defaultConfig, keyDocsUrl, providerForPreset } from "@/lib/storage/providers";
-import { createDestination } from "@/lib/api/storage";
+import { createDestination, deleteDestination } from "@/lib/api/storage";
 import { probeDestination } from "@/lib/storage/probe";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { markTakenName } from "@/lib/storage/name-taken";
 import { scrollToFirstError } from "@/lib/forms/scroll-to-first-error";
 import { Button } from "@/components/ui/button";
+import { Caution } from "@/components/ui/caution";
 import { FormModal } from "@/components/ui/form-modal";
 import { Form } from "@/components/ui/form";
 import { DestinationFormFields } from "@/components/integrations/storage/destination-form-fields";
@@ -28,6 +29,10 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
   const startPreset = initialPreset ?? DEFAULT_PRESET;
   const [preset, setPreset] = useState(startPreset);
   const provider = providerForPreset(preset);
+  // Krishna, 16 Dec: wrong details used to save with a green "added" and fail afterwards.
+  // Now the connection is tested before the popup closes; a failure is shown here, nothing kept.
+  const [phase, setPhase] = useState("idle");
+  const [testError, setTestError] = useState(null);
 
   const resolver = useMemo(() => zodResolver(createStorageDestinationSchema(preset, localSettings)), [preset, localSettings]);
 
@@ -43,7 +48,9 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
   });
 
   async function onSubmit(values) {
+    setTestError(null);
     try {
+      setPhase("saving");
       const { data } = await createDestination({
         name: values.name.trim(),
         provider,
@@ -52,33 +59,50 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
       });
 
       const created = data?.storage_destination;
-      await refreshAndWait();
 
       if (data?.existing) {
+        await refreshAndWait();
         toast.info(data.message ?? t("alreadyAdded", { name: created?.name ?? "" }));
         onOpenChange?.(false);
         reset(startPreset);
         return;
       }
 
-      toast.success(t("added"), data?.folder?.message ? { description: data.folder.message } : undefined);
-      onOpenChange?.(false);
-      reset(startPreset);
-
       if (created && provider === "google_drive_oauth") {
+        await refreshAndWait();
+        toast.success(t("added"));
+        onOpenChange?.(false);
+        reset(startPreset);
         toast.info(t("addedNeedsConnect"), { duration: 8000 });
         return;
       }
 
+      let verdict = { ok: true, notRun: true };
       if (created?.id) {
-        const verdict = await probeDestination(created.id, t("testFailed"), t("testNotRun"));
-        if (verdict.ok) toast.success(t("testPassed"));
-        else toast.error(verdict.message, { duration: 10000 });
-        if (!verdict.notRun) await refreshAndWait();
+        setPhase("testing");
+        verdict = await probeDestination(created.id, t("testFailedHere"), t("testNotRun"));
       }
+
+      // The details were refused: take the half-made destination away again and say why, here.
+      if (!verdict.ok && !verdict.notRun) {
+        const removed = await deleteDestination(created.id).then(() => true, () => false);
+        if (removed) {
+          setTestError(verdict.message);
+          return;
+        }
+      }
+
+      await refreshAndWait();
+      toast.success(t("added"), data?.folder?.message ? { description: data.folder.message } : undefined);
+      onOpenChange?.(false);
+      reset(startPreset);
+      if (verdict.ok && !verdict.notRun) toast.success(t("testPassed"));
+      else if (!verdict.ok) toast.error(verdict.message, { duration: 10000 });
     } catch (error) {
       handleValidationError(error, form, { fallback: t("failed") });
       markTakenName(error, form, values.name, existingNames);
+    } finally {
+      setPhase("idle");
     }
   }
 
@@ -86,6 +110,7 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
   const keyDocs = provider === "google_drive_oauth" ? null : keyDocsUrl(preset);
 
   function reset(nextPreset) {
+    setTestError(null);
     setPreset(nextPreset);
     form.reset({
       name: "",
@@ -137,11 +162,18 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
-              {submitting ? t("saving") : t("submit")}
+              {submitting ? (phase === "testing" ? t("testing") : t("saving")) : t("submit")}
             </Button>
           </>
         }
       >
+        {testError ? (
+          <Caution tone="destructive" size="md">
+            <p className="font-medium">{t("notSavedTitle")}</p>
+            <p>{testError}</p>
+          </Caution>
+        ) : null}
+
         <DestinationFormFields
           form={form}
           preset={preset}

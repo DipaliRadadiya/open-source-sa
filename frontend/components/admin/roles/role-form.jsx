@@ -64,6 +64,8 @@ export function RoleForm({ mode = "create", role, catalog }) {
   });
 
   const permissions = catalog.permissions ?? [];
+  // Krishna, 16 Dec: like Central, a role must grant at least one permission.
+  const [noAccessError, setNoAccessError] = useState(false);
   const counts = countAccess(permissions.map((item) => matrix[permKey(item.level, item.name)]));
 
   const canonMatrix = (m) =>
@@ -86,6 +88,11 @@ export function RoleForm({ mode = "create", role, catalog }) {
   }
 
   async function onSubmit(values) {
+    if (counts.view + counts.manage === 0) {
+      setNoAccessError(true);
+      document.getElementById("role-permissions")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const payload = {
       name: values.name,
       description: values.description || null,
@@ -149,7 +156,7 @@ export function RoleForm({ mode = "create", role, catalog }) {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="role-permissions" className="scroll-mt-24">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-x-4 gap-y-2 space-y-0">
             <div className="min-w-48 flex-1 space-y-1">
               <CardTitle icon={KeyRound}>{t("form.permissions")}</CardTitle>
@@ -160,6 +167,9 @@ export function RoleForm({ mode = "create", role, catalog }) {
             </Badge>
           </CardHeader>
           <CardContent>
+            {noAccessError && counts.view + counts.manage === 0 ? (
+              <p role="alert" className="mb-3 text-sm text-destructive">{t("form.atLeastOne")}</p>
+            ) : null}
             <PermissionMatrix
               groups={catalog.groups ?? []}
               value={matrix}

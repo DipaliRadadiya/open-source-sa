@@ -611,7 +611,8 @@
       "submitEdit": "Save changes",
       "saving": "Saving…",
       "cancel": "Cancel",
-      "groupCount": "{view} of {total} view · {manage} manage"
+      "groupCount": "{view} of {total} view · {manage} manage",
+      "atLeastOne": "Select at least one permission."
     },
     "delete": {
       "title": "Delete role?",
@@ -4482,7 +4483,7 @@
       },
       "toast": {
         "added": "Domain added.",
-        "addedNeedsReissue": "{domain} isn't on the SSL certificate yet — reissue it from the SSL tab to cover the new name.",
+        "addedNeedsReissue": "{domain} isn't on the SSL certificate yet. Once its DNS points to this server, reissue the certificate from the SSL tab.",
         "addedNeedsUpload": "{domain} isn't on the SSL certificate yet — upload one that covers it from the SSL tab.",
         "verified": "{domain} is verified.",
         "notPointing": "{domain} isn't pointing here yet — DNS changes can take a while to propagate.",
@@ -4974,7 +4975,7 @@
         "confirmForever": "Delete forever",
         "doneForever": "\"{name}\" deleted for good.",
         "permanent": {
-          "label": "Delete permanently instead",
+          "label": "Delete permanently (skip the Trash)",
           "hint": "Skips the trash and frees the disk space now. Nothing can bring it back."
         }
       },
@@ -7311,7 +7312,10 @@
       "addedNeedsConnect": "Destination added. Approve access to your Google account to finish — use Connect on the row below.",
       "failed": "The destination could not be added.",
       "testNotRun": "Saved, but the connection test did not run. Press Test on the destination to try again.",
-      "alreadyAdded": "This storage is already added as “{name}”."
+      "alreadyAdded": "This storage is already added as “{name}”.",
+      "testing": "Testing the connection…",
+      "notSavedTitle": "Not saved — the connection test failed.",
+      "testFailedHere": "Check the login details and where it points, then try again."
     },
     "edit": {
       "title": "Edit destination",

@@ -34,7 +34,7 @@ test("a storage test that never ran is not reported as a failed connection", () 
   // No "Replace credentials" offer: the keys are not what failed.
   assert.match(row, /!result\.ok && !result\.notRun && canManage/);
   assert.match(read("components/integrations/storage/destinations-card.jsx"), /t\("row\.testNotRun"\)/);
-  assert.match(read("components/integrations/storage/connect-dialog.jsx"), /probeDestination\(created\.id, t\("testFailed"\), t\("testNotRun"\)\)/);
+  assert.match(read("components/integrations/storage/connect-dialog.jsx"), /probeDestination\(created\.id, t\("testFailedHere"\), t\("testNotRun"\)\)/);
   assert.match(read("components/integrations/storage/replace-credentials-dialog.jsx"), /t\("replacedNotTested"\)/);
 });
 

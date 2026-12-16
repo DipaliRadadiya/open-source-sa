@@ -50,7 +50,8 @@ test("each destination in the empty state opens the form already on it", () => {
   // A fresh form per starting destination, and a close comes back to it rather than to S3.
   assert.match(card, /key=\{connectPreset \?\? "default"\}\s+initialPreset=\{connectPreset\}/);
   assert.doesNotMatch(dialog, /reset\(DEFAULT_PRESET\)/);
-  assert.equal((dialog.match(/\breset\(startPreset\)/g) ?? []).length, 3);
+  // 16 Dec: one more exit (Google Drive closes before the test); still always the start preset.
+  assert.equal((dialog.match(/\breset\(startPreset\)/g) ?? []).length, 4);
 });
 
 test("the Git empty state matches: two columns, each provider opening its own token form", () => {

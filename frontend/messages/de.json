@@ -611,7 +611,8 @@
       "submitEdit": "Änderungen speichern",
       "saving": "Wird gespeichert…",
       "cancel": "Abbrechen",
-      "groupCount": "{view} von {total} Ansehen · {manage} Verwalten"
+      "groupCount": "{view} von {total} Ansehen · {manage} Verwalten",
+      "atLeastOne": "Wählen Sie mindestens eine Berechtigung aus."
     },
     "delete": {
       "title": "Rolle löschen?",
@@ -4482,7 +4483,7 @@
       },
       "toast": {
         "added": "Domain hinzugefügt.",
-        "addedNeedsReissue": "{domain} steht noch nicht auf dem SSL-Zertifikat – stellen Sie es im SSL-Tab neu aus, um den neuen Namen abzudecken.",
+        "addedNeedsReissue": "{domain} steht noch nicht auf dem SSL-Zertifikat. Sobald sein DNS auf diesen Server zeigt, stellen Sie das Zertifikat im SSL-Tab neu aus.",
         "addedNeedsUpload": "{domain} steht noch nicht auf dem SSL-Zertifikat – laden Sie im SSL-Tab eines hoch, das ihn abdeckt.",
         "verified": "{domain} ist bestätigt.",
         "notPointing": "{domain} zeigt noch nicht hierher — DNS-Änderungen brauchen manchmal eine Weile.",
@@ -4974,7 +4975,7 @@
         "confirmForever": "Endgültig löschen",
         "doneForever": "„{name}“ endgültig gelöscht.",
         "permanent": {
-          "label": "Stattdessen endgültig löschen",
+          "label": "Endgültig löschen (ohne Papierkorb)",
           "hint": "Überspringt den Papierkorb und gibt den Speicherplatz sofort frei. Nichts kann es zurückbringen."
         }
       },
@@ -7311,7 +7312,10 @@
       "addedNeedsConnect": "Ziel hinzugefügt. Geben Sie zum Abschluss den Zugriff auf Ihr Google-Konto frei — über Verbinden in der Zeile unten.",
       "failed": "Das Ziel konnte nicht hinzugefügt werden.",
       "testNotRun": "Gespeichert, aber der Verbindungstest wurde nicht ausgeführt. Klicken Sie beim Ziel auf Testen, um es erneut zu versuchen.",
-      "alreadyAdded": "Dieser Speicher ist bereits als „{name}“ hinzugefügt."
+      "alreadyAdded": "Dieser Speicher ist bereits als „{name}“ hinzugefügt.",
+      "testing": "Verbindung wird getestet…",
+      "notSavedTitle": "Nicht gespeichert – der Verbindungstest ist fehlgeschlagen.",
+      "testFailedHere": "Prüfen Sie die Zugangsdaten und das Ziel und versuchen Sie es erneut."
     },
     "edit": {
       "title": "Ziel bearbeiten",
