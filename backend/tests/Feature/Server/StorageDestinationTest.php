@@ -1566,3 +1566,117 @@ describe('FTPS certificate pinning', function () {
         expect(true)->toBeTrue();
     });
 });
+
+describe('testing details before adding them', function () {
+    it('probes the details and saves nothing', function () {
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', s3Payload())
+            ->assertOk()
+            ->assertJsonPath('test.success', true)
+            ->assertJsonPath('test.error_class', null);
+
+        expect(StorageDestination::count())->toBe(0)
+            ->and(ActivityLog::count())->toBe(0);
+    });
+
+    it('reports wrong keys as a failed test, not as an error, and still saves nothing', function () {
+        $this->app->bind(StorageConnectionProber::class, fn () => makeProber(
+            fn (array $config) => new class
+            {
+                public function put(string $key, mixed $contents, array $options = []): bool
+                {
+                    throw new RuntimeException('InvalidAccessKeyId: AKIA_secret_value is not valid');
+                }
+            },
+        ));
+
+        $response = $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', s3Payload())
+            ->assertOk()
+            ->assertJsonPath('test.success', false)
+            ->assertJsonPath('test.error_class', 'invalid_credentials');
+
+        expect($response->getContent())->not->toContain('AKIA_secret_value')
+            ->and(StorageDestination::count())->toBe(0)
+            ->and(ActivityLog::count())->toBe(0);
+    });
+
+    it('needs no name, and does not refuse a name already in use', function () {
+        makeDestination(['name' => 'Taken']);
+
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', array_diff_key(s3Payload(), ['name' => null]))
+            ->assertOk();
+
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', s3Payload(['name' => 'Taken']))
+            ->assertOk();
+
+        expect(StorageDestination::count())->toBe(1);
+    });
+
+    it('checks the details with the same rules as adding them', function () {
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', s3Payload(['config' => ['bucket' => 'Not A Bucket!']]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('config.bucket');
+
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', [
+                'provider' => 'sftp',
+                'config' => ['host' => 'backup.example.com', 'username' => 'u'],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('config.password');
+    });
+
+    it('refuses "This server" and Google sign-in, which can only be tested once added', function (string $provider) {
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', ['provider' => $provider, 'config' => []])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['provider' => __('storage.test_unsaved_not_available')]);
+
+        expect(StorageDestination::count())->toBe(0);
+    })->with(['local', 'google_drive_oauth']);
+
+    it('does not pin an SFTP host key it has not been asked to keep', function () {
+        $this->app->bind(StorageConnectionProber::class, fn () => makeProber(
+            fn (array $config) => test()->fakeDisk,
+            fingerprint: 'the-host-key-bytes',
+        ));
+
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson('/api/integrations/storage/destinations/test', [
+                'provider' => 'sftp',
+                'config' => ['host' => 'backup.example.com', 'username' => 'u', 'password' => 'p'],
+            ])
+            ->assertOk()
+            ->assertJsonPath('test.success', true);
+
+        expect(StorageDestination::count())->toBe(0);
+    });
+
+    it('denies a user with view-only access', function () {
+        $user = User::factory()->create();
+        grantPermission($user, 'storage', view: true, manage: false);
+        $token = $user->createToken('t')->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/integrations/storage/destinations/test', s3Payload())
+            ->assertForbidden();
+    });
+
+    it('does not read "test" as the id of an added destination', function () {
+        $dest = makeDestination();
+
+        $this->withHeaders(storageAdminAuthHeader())
+            ->getJson("/api/integrations/storage/destinations/{$dest->id}")
+            ->assertOk();
+
+        $this->withHeaders(storageAdminAuthHeader())
+            ->postJson("/api/integrations/storage/destinations/{$dest->id}/test")
+            ->assertOk();
+
+        expect($dest->refresh()->last_test_success)->toBeTrue();
+    });
+});

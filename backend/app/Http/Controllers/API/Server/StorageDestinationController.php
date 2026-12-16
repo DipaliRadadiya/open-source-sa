@@ -11,6 +11,7 @@ use App\Exceptions\Server\Storage\LocalBackupFolderException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\StorageDestination\OauthCallbackRequest;
 use App\Http\Requests\Server\StorageDestination\StoreStorageDestinationRequest;
+use App\Http\Requests\Server\StorageDestination\TestStorageDestinationRequest;
 use App\Http\Requests\Server\StorageDestination\UpdateStorageDestinationRequest;
 use App\Http\Resources\StorageDestinationResource;
 use App\Models\StorageDestination;
@@ -166,6 +167,26 @@ class StorageDestinationController extends Controller
         $action->execute($storageDestination);
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Test details before they are added (`POST /integrations/storage/destinations/test`): the same
+     * probe as an added destination's test, on an in-memory destination. Nothing is saved and
+     * nothing is logged, so a refused login leaves no "added" / "deleted" pair in the activity log.
+     */
+    public function testUnsaved(TestStorageDestinationRequest $request, StorageConnectionProber $prober): JsonResponse
+    {
+        $result = $prober->probe($request->destination());
+
+        return response()->json([
+            'test' => [
+                'success' => $result['success'],
+                'latency_ms' => $result['latency_ms'],
+                'message' => $result['message'],
+                'error_class' => $result['error_class'],
+                'tested_at' => now()->format('d-m-Y H:i:s'),
+            ],
+        ]);
     }
 
     /**

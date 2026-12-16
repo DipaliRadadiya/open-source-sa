@@ -175,7 +175,12 @@ class StorageConnectionProber
         }
 
         $destination->mergeConfig(['host_fingerprint' => $fingerprint]);
-        $destination->save();
+
+        // An unsaved destination (`POST …/destinations/test`) keeps the pin for this probe only:
+        // saving it here would quietly create the destination the user has not added yet.
+        if ($destination->exists) {
+            $destination->save();
+        }
 
         Log::info('Recorded SFTP host fingerprint on first use.', [
             'feature' => 'storage',

@@ -177,4 +177,5 @@ return [
     ],
     // Answered instead of a second destination for the same credential (2026-10-28).
     'already_added' => 'This storage is already added as \':name\'.',
+    'test_unsaved_not_available' => 'Add this storage first, then test it. Google Drive and This server can only be tested once added.',
 ];

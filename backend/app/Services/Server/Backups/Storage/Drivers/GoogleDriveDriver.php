@@ -61,7 +61,11 @@ class GoogleDriveDriver implements StorageDriver
             'drive_name' => $result['drive_name'],
             'client_email' => $this->folders->clientEmail($json),
         ], fn ($v) => $v !== null));
-        $destination->save();
+
+        // Not for an unsaved destination being tested before it is added (it would create it).
+        if ($destination->exists) {
+            $destination->save();
+        }
 
         return null;
     }

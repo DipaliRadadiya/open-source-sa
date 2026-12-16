@@ -7397,6 +7397,19 @@ For a **This server** (`local`) destination the success message gives the free s
 
 ---
 
+### POST `/integrations/storage/destinations/test` (2026-12-16)
+**Permission:** `storage` (manage) | **Throttle:** 20/min
+
+Test details **before adding them**: the same probe as above, on a destination built in memory. **Nothing is saved and nothing goes in the activity log**, so a wrong key no longer means "add → test → delete".
+
+**Request:** the same body as `POST /integrations/storage/destinations`, checked with the same `provider` / `prefix` / `config.*` rules (SFTP: password or private key; S3: blank region = `us-east-1`). `name` is optional and not checked for uniqueness.
+
+**Response `200`:** the same `{"test": {...}}` shape as above, always `200`; `test.success` carries the verdict. An SFTP host key seen here is **not** remembered — it is pinned on the first test after adding.
+
+**`422`:** a validation error on a field, or `provider` = `local` (**This server**) / `google_drive_oauth` (Google sign-in), which can only be tested once added — `errors.provider` is `storage.test_unsaved_not_available`.
+
+---
+
 ## Docker — removing a database
 
 ### DELETE `/docker/databases/{dockerDatabase}`

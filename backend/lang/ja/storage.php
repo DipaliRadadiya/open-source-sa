@@ -170,4 +170,5 @@ return [
     ],
     // Answered instead of a second destination for the same credential (2026-10-28).
     'already_added' => 'このストレージは「:name」としてすでに追加されています。',
+    'test_unsaved_not_available' => '先にこのストレージを追加してからテストしてください。Google Drive と このサーバー は追加後にのみテストできます。',
 ];

@@ -170,4 +170,5 @@ return [
     ],
     // Answered instead of a second destination for the same credential (2026-10-28).
     'already_added' => 'Это хранилище уже добавлено как «:name».',
+    'test_unsaved_not_available' => 'Сначала добавьте это хранилище, затем проверьте его. Google Drive и Этот сервер можно проверить только после добавления.',
 ];

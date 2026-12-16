@@ -170,4 +170,5 @@ return [
     ],
     // Answered instead of a second destination for the same credential (2026-10-28).
     'already_added' => 'यह स्टोरेज पहले से \':name\' नाम से जोड़ा गया है।',
+    'test_unsaved_not_available' => 'पहले यह स्टोरेज जोड़ें, फिर इसे टेस्ट करें। Google Drive और यह सर्वर जोड़ने के बाद ही टेस्ट किए जा सकते हैं।',
 ];

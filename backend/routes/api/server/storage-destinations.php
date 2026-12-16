@@ -18,6 +18,11 @@ Route::get('/integrations/storage/destinations', [StorageDestinationController::
 Route::post('/integrations/storage/destinations', [StorageDestinationController::class, 'store'])
     ->middleware(['permission:storage,manage', 'throttle:20,1']);
 
+// Test details before adding them: nothing saved, nothing logged. Before the {storageDestination}
+// routes so "test" is never read as an id.
+Route::post('/integrations/storage/destinations/test', [StorageDestinationController::class, 'testUnsaved'])
+    ->middleware(['permission:storage,manage', 'throttle:20,1']);
+
 Route::get('/integrations/storage/destinations/{storageDestination}', [StorageDestinationController::class, 'show'])
     ->middleware('permission:storage');
 

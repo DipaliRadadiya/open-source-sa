@@ -170,4 +170,5 @@ return [
     ],
     // Answered instead of a second destination for the same credential (2026-10-28).
     'already_added' => 'Este almacenamiento ya está añadido como «:name».',
+    'test_unsaved_not_available' => 'Añada primero este almacenamiento y luego pruébelo. Google Drive y Este servidor solo se pueden probar una vez añadidos.',
 ];

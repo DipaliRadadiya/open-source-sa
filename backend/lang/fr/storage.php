@@ -170,4 +170,5 @@ return [
     ],
     // Answered instead of a second destination for the same credential (2026-10-28).
     'already_added' => 'Ce stockage est déjà ajouté sous le nom « :name ».',
+    'test_unsaved_not_available' => 'Ajoutez d\'abord ce stockage, puis testez-le. Google Drive et Ce serveur ne peuvent être testés qu\'une fois ajoutés.',
 ];
