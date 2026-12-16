@@ -1560,6 +1560,26 @@ describe('discovering cronjobs', function () {
         });
     }
 
+    it('adds a hand-made crontab job of a managed account when only cron jobs are in the run', function () {
+        // Round 8, 2026-12-16: Central sends only the types with something new. The account was
+        // already managed, so "system users" was not sent, and the whole type was skipped.
+        fakeCron(crontabs: ['siteowner' => "17 3 * * * /bin/true\n"]);
+
+        $run = runSync(SyncMode::Apply, ['only' => ['cronjob']]);
+
+        expect($run->items()->where('resource_type', 'cronjob')->where('action', SyncAction::Skipped)->exists())->toBeFalse()
+            ->and(Cronjob::query()->where('username', 'siteowner')->where('command', '/bin/true')->exists())->toBeTrue();
+    });
+
+    it('still skips cron jobs left without their owners when the panel manages no account yet', function () {
+        SystemUser::query()->delete();
+        fakeCron(crontabs: ['siteowner' => "17 3 * * * /bin/true\n"]);
+
+        $item = runSync(SyncMode::Preview, ['only' => ['cronjob']])->items()->where('resource_type', 'cronjob')->first();
+
+        expect($item->action)->toBe(SyncAction::Skipped)->and($item->reason)->toBe('requires_system_user');
+    });
+
     it('finds a cron.d job belonging to a managed account', function () {
         fakeCron(cronD: [
             '/etc/cron.d/shop-backup' => "SHELL=/bin/sh\n0 3 * * * siteowner /usr/bin/php /home/siteowner/shop/artisan backup:run\n",

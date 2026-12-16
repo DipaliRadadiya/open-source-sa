@@ -5,9 +5,11 @@ namespace App\Services\Server\Sync;
 use App\Contracts\Discoverable;
 use App\Enums\SyncAction;
 use App\Enums\SyncStatus;
+use App\Models\Application;
 use App\Models\SyncIgnore;
 use App\Models\SyncItem;
 use App\Models\SyncRun;
+use App\Models\SystemUser;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -61,8 +63,17 @@ class ServerSync
                 }
 
                 // Without its parent a discoverer sees half a picture (every ssh key would look
-                // ownerless), so it is recorded as skipped.
-                $missing = array_diff($discoverer->dependsOn(), $completed);
+                // ownerless), so it is recorded as skipped. A parent left out of the run on purpose
+                // is not missing when the panel already manages some: the discoverer reads only
+                // those owners (a cron job a site user added by hand under an existing account),
+                // never an unmanaged one. Central sends only the types with something new, so
+                // without this a cron job of an existing user could never be added.
+                $missing = array_values(array_filter(
+                    array_diff($discoverer->dependsOn(), $completed),
+                    fn (string $parent): bool => ! ($run->selectedTypes() !== []
+                        && ! in_array($parent, $run->selectedTypes(), true)
+                        && $this->alreadyManaged($parent)),
+                ));
 
                 if ($missing !== []) {
                     $this->record($run, $type, $type, SyncAction::Skipped, [
@@ -187,6 +198,16 @@ class ServerSync
             'evidence' => $item['evidence'] ?? null,
             'reason' => $item['reason'] ?? null,
         ]);
+    }
+
+    /** Whether the panel already manages any resource of this type (a parent a run may rely on). */
+    private function alreadyManaged(string $type): bool
+    {
+        return match ($type) {
+            'system_user' => SystemUser::query()->exists(),
+            'application' => Application::query()->exists(),
+            default => false,
+        };
     }
 
     /**
