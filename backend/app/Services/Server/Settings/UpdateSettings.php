@@ -7,6 +7,7 @@ use App\Exceptions\Server\Setting\SettingOperationException;
 use App\Services\Server\ManagedFile;
 use App\Services\Server\ServerOps;
 use App\Support\CommandRedactor;
+use App\Support\ServerTimezone;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -192,7 +193,11 @@ class UpdateSettings implements SettingGroup
         }
 
         try {
-            $ran = CarbonImmutable::createFromFormat('Y-m-d H:i:s', $at);
+            // The log is written on the server's own clock, with no zone in the line: read it in the
+            // server's zone, then show it in the panel's like every other time. Read as the panel's
+            // (UTC), a run on an India server came out 5½ hours late: "2 hours from now".
+            $ran = CarbonImmutable::createFromFormat('Y-m-d H:i:s', $at, ServerTimezone::get())
+                ->setTimezone((string) config('app.timezone'));
         } catch (Throwable) {
             return $none;
         }

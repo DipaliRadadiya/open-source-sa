@@ -4,6 +4,8 @@ use App\Models\ActivityLog;
 use App\Models\SshKey;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Support\ServerTimezone;
+use Carbon\CarbonImmutable;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -194,6 +196,33 @@ it('reports a successful unattended-upgrades run', function () {
     readSettings()
         ->assertJsonPath('settings.updates.unattended_last_result', 'success')
         ->assertJsonPath('settings.updates.unattended_last_run_at', '01-08-2026 06:00:09');
+});
+
+it('reads the unattended-upgrades log time on the server\'s own clock', function () {
+    // The log line carries no zone. On an India server 11:30 local is 06:00 UTC; read as UTC it
+    // came out 5½ hours late, so a run 3 hours old showed as "2 hours from now".
+    $dir = sys_get_temp_dir().'/sv-oss-unattended-tz-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+    file_put_contents($dir.'/timezone', "Asia/Kolkata\n");
+    config(['server.timezone_file' => $dir.'/timezone', 'server.localtime_link' => $dir.'/no-localtime']);
+    ServerTimezone::forget();
+
+    try {
+        $this->travelTo(CarbonImmutable::parse('2026-08-01 09:00:09', 'UTC'));
+        File::put($this->aptCheck, '');
+        fakeFacts(['unattended' => Process::result(output: implode("\n", [
+            '2026-08-01 11:30:01,001 INFO Starting unattended upgrades script',
+            '2026-08-01 11:30:09,123 INFO All upgrades installed',
+        ]))]);
+
+        readSettings()
+            ->assertJsonPath('settings.updates.unattended_last_run_at', '01-08-2026 06:00:09')
+            ->assertJsonPath('settings.updates.unattended_last_run_at_human', '3 hours ago');
+    } finally {
+        @unlink($dir.'/timezone');
+        @rmdir($dir);
+        ServerTimezone::forget();
+    }
 });
 
 it('reports a failed unattended-upgrades run', function () {
