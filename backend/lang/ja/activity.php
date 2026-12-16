@@ -224,6 +224,7 @@ return [
     'application.file_edited' => ':name の :path を編集しました',
     'application.file_uploaded' => ':name に :path をアップロードしました',
     'application.files_extracted' => ':name の :target に :path を展開しました',
+    'application.files_extracted_root' => ':name のアプリケーションフォルダーに :path を展開しました',
     'application.directory_created' => ':name に :path を作成しました',
     'application.file_renamed' => ':name の :path を :target に名前変更しました',
     'application.file_copied' => ':name の :path を :target にコピーしました',

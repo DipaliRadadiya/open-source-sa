@@ -224,6 +224,7 @@ return [
     'application.file_edited' => ':path auf :name bearbeitet',
     'application.file_uploaded' => ':path auf :name hochgeladen',
     'application.files_extracted' => ':path auf :name nach :target entpackt',
+    'application.files_extracted_root' => ':path auf :name in den Anwendungsordner entpackt',
     'application.directory_created' => ':path auf :name erstellt',
     'application.file_renamed' => ':path auf :name in :target umbenannt',
     'application.file_copied' => ':path auf :name nach :target kopiert',

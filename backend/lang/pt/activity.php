@@ -224,6 +224,7 @@ return [
     'application.file_edited' => 'Editou :path em :name',
     'application.file_uploaded' => 'Carregou :path para :name',
     'application.files_extracted' => 'Extraiu :path para :target em :name',
+    'application.files_extracted_root' => 'Extraiu :path para a pasta da aplicação em :name',
     'application.directory_created' => 'Criou :path em :name',
     'application.file_renamed' => 'Renomeou :path para :target em :name',
     'application.file_copied' => 'Copiou :path para :target em :name',

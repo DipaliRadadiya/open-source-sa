@@ -224,6 +224,7 @@ return [
     'application.file_edited' => ':name पर :path संपादित की',
     'application.file_uploaded' => ':name पर :path अपलोड की',
     'application.files_extracted' => ':name पर :path को :target में निकाला',
+    'application.files_extracted_root' => ':name पर :path को एप्लिकेशन फ़ोल्डर में निकाला',
     'application.directory_created' => ':name पर :path बनाई',
     'application.file_renamed' => ':name पर :path का नाम बदलकर :target किया',
     'application.file_copied' => ':name पर :path को :target में कॉपी किया',

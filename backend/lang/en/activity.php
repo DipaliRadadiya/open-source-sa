@@ -230,6 +230,7 @@ return [
     'application.file_edited' => 'Edited :path on :name',
     'application.file_uploaded' => 'Uploaded :path to :name',
     'application.files_extracted' => 'Extracted :path into :target on :name',
+    'application.files_extracted_root' => 'Extracted :path into the application folder on :name',
     'application.directory_created' => 'Created :path on :name',
     'application.file_renamed' => 'Renamed :path to :target on :name',
     'application.file_copied' => 'Copied :path to :target on :name',

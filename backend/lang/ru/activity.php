@@ -224,6 +224,7 @@ return [
     'application.file_edited' => 'Изменил :path на :name',
     'application.file_uploaded' => 'Загрузил :path в :name',
     'application.files_extracted' => 'Распаковал :path в :target на :name',
+    'application.files_extracted_root' => 'Распаковал :path в папку приложения на :name',
     'application.directory_created' => 'Создал :path на :name',
     'application.file_renamed' => 'Переименовал :path в :target на :name',
     'application.file_copied' => 'Скопировал :path в :target на :name',

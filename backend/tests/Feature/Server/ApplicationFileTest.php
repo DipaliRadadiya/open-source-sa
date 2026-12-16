@@ -1951,6 +1951,34 @@ describe('extracting', function () {
             ->and(ActivityLog::where('type', 'application')->where('action', 'files_extracted')->exists())->toBeTrue();
     });
 
+    it('names the application folder in the activity log when extracting into the top folder', function () {
+        // The top folder is the empty path: the log read "Extracted thing.zip into  on shop".
+        fakeFileBrowserServer();
+        FileBrowserFake::$fs['thing.zip'] = ['type' => 'f', 'size' => 100];
+        FileBrowserFake::$archives['thing.zip'] = [['type' => '-', 'size' => 12, 'name' => 'readme.txt']];
+
+        $this->actingAs($this->admin)->postJson(filesUrl('/extract'), extractPayload('thing.zip', ''))->assertAccepted();
+
+        $log = ActivityLog::where('type', 'application')->latest('id')->first();
+        $text = (new ActivityLogResource($log))->resolve()['description'];
+
+        expect($log->action)->toBe('files_extracted_root')
+            ->and($text)->toContain('into the application folder')
+            ->not->toContain('into  on');
+    });
+
+    it('keeps naming the folder when extracting into a subfolder', function () {
+        fakeFileBrowserServer();
+        FileBrowserFake::$archives['wp-content/plugins/thing.zip'] = [['type' => '-', 'size' => 12, 'name' => 'readme.txt']];
+
+        $this->actingAs($this->admin)->postJson(filesUrl('/extract'), extractPayload())->assertAccepted();
+
+        $log = ActivityLog::where('type', 'application')->latest('id')->first();
+
+        expect($log->action)->toBe('files_extracted')
+            ->and((new ActivityLogResource($log))->resolve()['description'])->toContain('into wp-content/plugins');
+    });
+
     it('overwrites an existing file at the extracted path', function () {
         fakeFileBrowserServer();
         FileBrowserFake::$fs['wp-content/plugins/my-plugin/plugin.php'] = ['type' => 'f', 'content' => 'old'];

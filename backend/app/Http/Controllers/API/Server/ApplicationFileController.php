@@ -179,10 +179,13 @@ class ApplicationFileController extends Controller
     ): JsonResponse {
         $job = $files->extract($application, $request->archivePath(), $request->targetPath());
 
-        $activity->log('application.files_extracted', $application, [
+        // The top folder is the empty path: "Extracted x.zip into  on shop" read as a missing word.
+        $target = $request->targetPath();
+
+        $activity->log($target === '' ? 'application.files_extracted_root' : 'application.files_extracted', $application, [
             'name' => $application->name,
             'path' => $request->archivePath(),
-            'target' => $request->targetPath(),
+            'target' => $target,
         ]);
 
         return response()->json(

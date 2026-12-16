@@ -224,6 +224,7 @@ return [
     'application.file_edited' => 'A modifié :path sur :name',
     'application.file_uploaded' => 'A téléversé :path sur :name',
     'application.files_extracted' => 'A extrait :path dans :target sur :name',
+    'application.files_extracted_root' => 'A extrait :path dans le dossier de l’application sur :name',
     'application.directory_created' => 'A créé :path sur :name',
     'application.file_renamed' => 'A renommé :path en :target sur :name',
     'application.file_copied' => 'A copié :path vers :target sur :name',
