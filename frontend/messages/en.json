@@ -7315,7 +7315,8 @@
       "alreadyAdded": "This storage is already added as “{name}”.",
       "testing": "Testing the connection…",
       "notSavedTitle": "Not saved — the connection test failed.",
-      "testFailedHere": "Check the login details and where it points, then try again."
+      "testFailedHere": "Check the login details and where it points, then try again.",
+      "testNotRunUnsaved": "The connection test did not run, so nothing was saved. Try again."
     },
     "edit": {
       "title": "Edit destination",

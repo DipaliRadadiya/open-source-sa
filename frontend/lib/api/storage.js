@@ -10,6 +10,11 @@ export function createDestination(payload) {
   return api.post(BASE, payload);
 }
 
+// Tests details before anything is saved (nothing is stored or logged). 200 either way: read test.success.
+export function testDestinationDetails(payload) {
+  return api.post(`${BASE}/test`, payload);
+}
+
 export function updateDestination(id, payload) {
   return api.patch(`${BASE}/${id}`, payload);
 }

@@ -7,16 +7,22 @@ const LOCALES = ["en", "es", "de", "fr", "hi", "pt", "ja", "ru"];
 const msgs = (l) => JSON.parse(read(`messages/${l}.json`));
 
 // Krishna, 16 Dec — decisions after the final QA.
-test("adding storage tests it before the popup closes; a refused login is shown there and nothing is kept", () => {
+test("adding storage tests the details first and saves only when they pass (Dipali, 16 Dec)", () => {
   const s = read("components/integrations/storage/connect-dialog.jsx");
-  assert.match(s, /setPhase\("testing"\);\n\s+verdict = await probeDestination\(created\.id/);
-  assert.match(s, /if \(!verdict\.ok && !verdict\.notRun\) \{\n\s+const removed = await deleteDestination\(created\.id\)/);
-  assert.match(s, /setTestError\(verdict\.message\);\n\s+return;/);
-  // the popup only closes after the test
-  assert.ok(s.indexOf("setPhase(\"testing\")") < s.indexOf("toast.success(t(\"added\"), data?.folder"));
+  // POST /destinations/test before POST /destinations; a failed or unrun test returns before anything is saved.
+  assert.match(s, /const verdict = await probeDetails\(payload, t\("testFailedHere"\), t\("testNotRunUnsaved"\)\);\n\s+if \(!verdict\.ok\) \{\n\s+setTestError\(verdict\.message\);\n\s+return;/);
+  assert.ok(s.indexOf("probeDetails(payload") < s.indexOf("await createDestination(payload)"));
+  // "This server" and Google sign-in can't be pre-tested; only "This server" is still taken away on a failure.
+  assert.match(s, /const testFirst = provider !== "local" && provider !== "google_drive_oauth";/);
+  assert.match(s, /if \(provider === "local" && !verdict\.ok && !verdict\.notRun\) \{\n\s+const removed = await deleteDestination\(created\.id\)/);
+  // The popup scrolls up to the message; it was above the fold while the user sat at the button.
+  assert.match(s, /if \(testError\) testErrorRef\.current\?\.scrollIntoView\(/);
+  assert.match(s, /<div ref=\{testErrorRef\} role="alert"/);
+  assert.match(read("lib/api/storage.js"), /api\.post\(`\$\{BASE\}\/test`, payload\)/);
+  assert.match(read("lib/storage/probe.js"), /if \(error\?\.response\?\.status === 422\) throw error;/);
   for (const l of LOCALES) {
     const c = msgs(l).storage.connect;
-    for (const k of ["testing", "notSavedTitle", "testFailedHere"]) assert.ok(c[k], `${l} ${k}`);
+    for (const k of ["testing", "notSavedTitle", "testFailedHere", "testNotRunUnsaved"]) assert.ok(c[k], `${l} ${k}`);
   }
 });
 

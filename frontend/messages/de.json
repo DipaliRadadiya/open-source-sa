@@ -7315,7 +7315,8 @@
       "alreadyAdded": "Dieser Speicher ist bereits als „{name}“ hinzugefügt.",
       "testing": "Verbindung wird getestet…",
       "notSavedTitle": "Nicht gespeichert – der Verbindungstest ist fehlgeschlagen.",
-      "testFailedHere": "Prüfen Sie die Zugangsdaten und das Ziel und versuchen Sie es erneut."
+      "testFailedHere": "Prüfen Sie die Zugangsdaten und das Ziel und versuchen Sie es erneut.",
+      "testNotRunUnsaved": "Der Verbindungstest ist nicht gelaufen, daher wurde nichts gespeichert. Versuchen Sie es erneut."
     },
     "edit": {
       "title": "Ziel bearbeiten",

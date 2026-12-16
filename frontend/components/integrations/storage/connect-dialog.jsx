@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRefresh } from "@/hooks/use-refresh";
@@ -8,7 +8,7 @@ import { ExternalLink, HardDrive, Loader2 } from "lucide-react";
 import { createStorageDestinationSchema } from "@/lib/schemas/storage";
 import { defaultConfig, keyDocsUrl, providerForPreset } from "@/lib/storage/providers";
 import { createDestination, deleteDestination } from "@/lib/api/storage";
-import { probeDestination } from "@/lib/storage/probe";
+import { probeDestination, probeDetails } from "@/lib/storage/probe";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { markTakenName } from "@/lib/storage/name-taken";
 import { scrollToFirstError } from "@/lib/forms/scroll-to-first-error";
@@ -33,6 +33,11 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
   // Now the connection is tested before the popup closes; a failure is shown here, nothing kept.
   const [phase, setPhase] = useState("idle");
   const [testError, setTestError] = useState(null);
+  // The message sits above the form while the button is at the bottom: bring it into view.
+  const testErrorRef = useRef(null);
+  useEffect(() => {
+    if (testError) testErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [testError]);
 
   const resolver = useMemo(() => zodResolver(createStorageDestinationSchema(preset, localSettings)), [preset, localSettings]);
 
@@ -49,15 +54,27 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
 
   async function onSubmit(values) {
     setTestError(null);
+    const payload = {
+      name: values.name.trim(),
+      provider,
+      prefix: values.prefix?.trim() || undefined,
+      config: cleanConfig(values.config),
+    };
+    // "This server" and Google sign-in can only be tested once added.
+    const testFirst = provider !== "local" && provider !== "google_drive_oauth";
     try {
-      setPhase("saving");
-      const { data } = await createDestination({
-        name: values.name.trim(),
-        provider,
-        prefix: values.prefix?.trim() || undefined,
-        config: cleanConfig(values.config),
-      });
+      // Dipali, 16 Dec: details that fail the test are never saved, not even for a moment.
+      if (testFirst) {
+        setPhase("testing");
+        const verdict = await probeDetails(payload, t("testFailedHere"), t("testNotRunUnsaved"));
+        if (!verdict.ok) {
+          setTestError(verdict.message);
+          return;
+        }
+      }
 
+      setPhase("saving");
+      const { data } = await createDestination(payload);
       const created = data?.storage_destination;
 
       if (data?.existing) {
@@ -77,14 +94,16 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
         return;
       }
 
-      let verdict = { ok: true, notRun: true };
-      if (created?.id) {
+      // Tested above, except "This server": test it now, and take it away again if it fails.
+      // SFTP is tested once more after adding, which pins its host key (the pre-test doesn't).
+      let verdict = { ok: true, notRun: !testFirst };
+      if (created?.id && (provider === "local" || provider === "sftp")) {
         setPhase("testing");
         verdict = await probeDestination(created.id, t("testFailedHere"), t("testNotRun"));
+        if (testFirst && verdict.notRun) verdict = { ok: true, notRun: false };
       }
 
-      // The details were refused: take the half-made destination away again and say why, here.
-      if (!verdict.ok && !verdict.notRun) {
+      if (provider === "local" && !verdict.ok && !verdict.notRun) {
         const removed = await deleteDestination(created.id).then(() => true, () => false);
         if (removed) {
           setTestError(verdict.message);
@@ -168,10 +187,12 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
         }
       >
         {testError ? (
-          <Caution tone="destructive" size="md">
-            <p className="font-medium">{t("notSavedTitle")}</p>
-            <p>{testError}</p>
-          </Caution>
+          <div ref={testErrorRef} role="alert" className="scroll-mt-4">
+            <Caution tone="destructive" size="md">
+              <p className="font-medium">{t("notSavedTitle")}</p>
+              <p>{testError}</p>
+            </Caution>
+          </div>
         ) : null}
 
         <DestinationFormFields

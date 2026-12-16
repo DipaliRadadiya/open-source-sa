@@ -7315,7 +7315,8 @@
       "alreadyAdded": "Este armazenamento já está adicionado como «{name}».",
       "testing": "Testando a conexão…",
       "notSavedTitle": "Não salvo — o teste de conexão falhou.",
-      "testFailedHere": "Verifique os dados de acesso e o destino e tente novamente."
+      "testFailedHere": "Verifique os dados de acesso e o destino e tente novamente.",
+      "testNotRunUnsaved": "O teste de conexão não foi executado, então nada foi salvo. Tente novamente."
     },
     "edit": {
       "title": "Editar destino",
