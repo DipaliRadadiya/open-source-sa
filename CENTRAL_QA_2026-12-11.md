@@ -42,11 +42,12 @@ _Fixed and removed 16 Dec: CB-1, 2, 3, 4, 6, 7, 9 (checked in Central `main`)._
 
 ## Central frontend · Krishna / Mukesh / Bhavik
 
-_Fixed and removed 16 Dec: CF-1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 18, 25, 26 (checked in Central `main`). CF-6, CF-17 and CF-22 may be fixed but need a live check._
+_Fixed and removed 16 Dec: CF-1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 18, 25, 26 (checked in Central `main`). CF-22 fixed (checked live 16 Dec) and removed._
 
 **Server screens**
 
 - [ ] **CF-6. ⚪ Database size "0 B". _(was #16)_** A WordPress site's page showed its database as "0 B" while the API said 768 KB (seen once, 4 minutes after install); probably shown before the size arrived.
+  - 16 Dec (round 9): seen on **every** new WordPress site, not once: when the header turns "Running", the overview shows Disk usage "—" and Database Size "0 B" for 75+ s (API already 656–768 KB); right after a reload both are correct. The sizes are read once with the page (`components/applications/overview-cards.jsx:422`, `application-masthead.jsx:550`) and not refreshed.
 
 **Applications, sharing, time**
 
@@ -71,10 +72,10 @@ _Fixed and removed 16 Dec: CF-1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 18, 25, 26
   - Actual: "Back up the live application first" is shown ticked; push fails "The server panel did not accept the request. The server said: Backups are not set up for this application yet." (422 `{"errors":{"backup":[…]}}`). With `backup:false` it works (202).
   - Cause: `…/applications/[application]/staging/page.jsx:66` `canBackUp={Boolean(backupPlan?.ok && backupPlan.data)}` — with no plan the API returns `data: {backup_target: null}`, which is truthy, so the box shows and starts ticked (`staging-move-dialog.jsx:66`). Check `backupPlan.data.backup_target`.
 - [ ] **CF-17. 🟡 Lists show the old state for 3–13 s after an action.** Add worker: toast "Worker saved." but "No workers yet" for ~13 s; Start/Stop state late; Fail2ban banned list after Unban; Node versions after install/remove; file manager list 4–5 s after rename/move/delete. The server is done in 1–2 s. Refetch on success or update the row at once.
+  - 16 Dec (round 9): much smaller now. Toast → list: create folder 2.0 s, rename 3.6 s, delete 2.1 s, Add worker 3.0 s (was ~13 s), Stop worker 2.5 s; Auto-recharge "Card added." still showed "No saved cards" 9 s later.
 - [ ] **CF-19. ⚪ SFTP card offers a password that can't be used on this server.** The Dashboard SFTP card shows Password / Copy / Email me while password SSH login is off; the System Users page already shows "Password sign-in over SSH is off on this server…" (`system-users.jsx:229`). Show the same note.
 - [ ] **CF-20. ⚪ The same site type has two names:** "Blank PHP application" (create page, header, Settings) vs "Plain PHP" (Change site type dialog).
 - [ ] **CF-21. ⚪ WP-CLI card always offers "Install WP-CLI"** even when installed (the answer is "WP-CLI is already installed."). Show "Installed".
-- [ ] **CF-22. ⚪ Clearing a log leaves the tab showing the old size** ("Error log 812 B", "Last written 6:42 AM") while the pane says "The log is empty."
 
 **Found 15 Dec — server screens**
 
