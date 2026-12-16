@@ -38,6 +38,15 @@ class DeleteSystemUser
                 $this->endProcesses($systemUser->username);
             }
 
+            // `userdel -r` leaves the account's crontab in /var/spool/cron/crontabs, owned by a uid
+            // that no longer exists (round 8, 2026-12-16). Removed while the account still exists,
+            // because `crontab -u` needs it. Exit 1 = "no crontab for <user>": nothing to remove.
+            $this->serverOps->run(
+                ['crontab', '-r', '-u', $systemUser->username],
+                ['feature' => 'system_user', 'op' => 'remove_crontab', 'system_user' => $systemUser->username],
+                expectedExitCodes: [1],
+            );
+
             $result = $this->serverOps->run(
                 ['userdel', '-r', $systemUser->username],
                 ['feature' => 'system_user', 'op' => 'delete', 'system_user' => $systemUser->username],

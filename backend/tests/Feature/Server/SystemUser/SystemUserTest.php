@@ -253,6 +253,28 @@ it('deletes a system user, running userdel', function () {
     Process::assertRan(fn ($process) => $process->command === ['userdel', '-r', 'gone']);
 });
 
+it('removes the account\'s crontab before userdel, and carries on when there is none', function () {
+    // userdel -r leaves /var/spool/cron/crontabs/<user> behind (round 8, 2026-12-16).
+    $ran = [];
+    Process::fake(function ($process) use (&$ran) {
+        $ran[] = $process->command;
+
+        return in_array('crontab', $process->command, true)
+            ? Process::result(exitCode: 1, errorOutput: 'no crontab for gone')
+            : Process::result();
+    });
+    $admin = User::factory()->admin()->create();
+    $su = SystemUser::create(['username' => 'gone', 'home_path' => '/home/gone', 'shell' => '/bin/bash']);
+
+    $this->actingAs($admin)->deleteJson("/api/system-users/{$su->id}")->assertNoContent();
+
+    $crontab = array_search(['crontab', '-r', '-u', 'gone'], $ran, true);
+    $userdel = array_search(['userdel', '-r', 'gone'], $ran, true);
+
+    expect($crontab)->toBeInt()->and($userdel)->toBeInt()->and($crontab)->toBeLessThan($userdel)
+        ->and(SystemUser::find($su->id))->toBeNull();
+});
+
 /*
  * userdel removes a user's own group only when nobody else is in it, and provisioning a site
  * puts the web server's account in it to write the logs. Without removing it first, every
