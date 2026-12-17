@@ -92,5 +92,6 @@ test("the Docker page does not offer attaching to an application's own network o
   const panel = read("components/docker/docker-resources-panel.jsx");
   // One rule for both rows, shown as the reason on the disabled menu item (21 Oct);
   // without the site permission the item is hidden (23 Nov).
-  assert.match(panel, /resource\.application_id \? t\("attach\.ownedReason"\) : !canManageSites \? DENIED : null/);
+  // 16 Dec: no permission comes first, so a view-only role gets no menu (both reasons DENIED).
+  assert.match(panel, /!canManageSites \? DENIED : resource\.application_id \? t\("attach\.ownedReason"\) : null/);
 });

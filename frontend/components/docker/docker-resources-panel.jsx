@@ -89,8 +89,9 @@ export function DockerResourcesPanel({
         : volume.sites.length > 0
           ? t("volumes.removeUsedBySites", { sites: volume.sites.map((site) => site.name).join(", ") })
           : null;
+  // No permission first: a view-only role gets no menu at all, not one greyed item (23 Nov rule).
   const attachReason = (resource) =>
-    resource.application_id ? t("attach.ownedReason") : !canManageSites ? DENIED : null;
+    !canManageSites ? DENIED : resource.application_id ? t("attach.ownedReason") : null;
 
   async function remove() {
     if (!confirm) return;
