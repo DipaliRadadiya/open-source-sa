@@ -133,7 +133,7 @@ it('localizes recipe descriptions with English fallback and carries optional pub
 })->with([['es', 'Descripción en español'], ['ja', 'English description']]);
 
 it('keeps the documented Ghost recipe payload identical to the API metadata', function () {
-    preg_match('/<!-- rc08-ghost-response -->\s*```json\s*(.*?)\s*```/s', file_get_contents(base_path('API_REFERENCE.md')), $match);
+    preg_match('/<!-- ghost-response -->\s*```json\s*(.*?)\s*```/s', file_get_contents(base_path('API_REFERENCE.md')), $match);
     expect($match)->toHaveKey(1);
     $documented = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
     $entry = $this->actingAs(rc08RecipeViewer())->getJson('/api/recipes/ghost')->assertOk()->json('recipe');

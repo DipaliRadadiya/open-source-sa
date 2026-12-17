@@ -1,6 +1,6 @@
 # ServerAvatar OSS — API Reference
 
-**Base URL:** `https://sv-oss.23-172-120-38.nip.io/api`
+**Base URL:** `https://panel.example.com/api`
 
 **Auth:** Bearer token (Sanctum). Cookie-based session also supported for browser clients. Send `Accept-Language` for localised error messages.
 
@@ -26,7 +26,7 @@
 
 **Text matching and ordering:** database-backed `search` parameters are case-insensitive on SQLite, MySQL/MariaDB and PostgreSQL. Human-facing names and labels are also ordered case-insensitively, whether ordering is selected through `?sort=` or fixed by the endpoint. Structured filters remain exact because their values are canonical IDs, enums, booleans or dates. Git-provider repository search is provider-controlled.
 
-**Rate limits:** a per-endpoint limit ("Throttle: 20/min" below) counts **that endpoint only**, per user — `/backups/7` and `/backups/8` are the same endpoint. (Until 2026-09-23 every such limit shared one counter per user, so unrelated actions used up e.g. "Run backup now".) Over the limit: `429`.
+**Rate limits:** a per-endpoint limit ("Throttle: 20/min" below) counts **that endpoint only**, per user — `/backups/7` and `/backups/8` are the same endpoint. Over the limit: `429`.
 
 **Permissions:** read operations need `view` ability; mutations need `manage`. Middleware notation: `permission:<name>` or `permission:<name>,manage`.
 
@@ -189,7 +189,7 @@ Paginated. `?search=` case-insensitively matches name and username; `?filter[is_
 ---
 
 
-**`last_login_at`, `last_login_at_human`, `last_login_ip`** (added 2026-10-08, OLD-17) on every user: when and from where they last signed in. Null until their next sign-in — there is nothing to fill it from for older ones.
+**`last_login_at`, `last_login_at_human`, `last_login_ip`** on every user: when and from where they last signed in. Null until their next sign-in — there is nothing to fill it from for older ones.
 ### POST `/admin/users`
 **Permission:** `access-admin` (manage)
 
@@ -300,7 +300,7 @@ Runs the same checks as the `panel:doctor` CLI command against the live server: 
 
 Throttled because each call shells out and makes an outbound HTTP request. It is a diagnostic, not something to poll.
 
-`title`, `detail` and `fix` are all in the viewer's language (`detail` since 2026-10-08, FS-C37 — it was English in every language). Names, paths, versions and command output inside `detail` are left as they are.
+`title`, `detail` and `fix` are all in the viewer's language. Names, paths, versions and command output inside `detail` are left as they are.
 
 ```json
 {"doctor": {
@@ -338,7 +338,7 @@ Returns every `type` and `action` value the system can record, for building filt
 ---
 
 ### GET / PUT `/admin/activity-log/retention`
-**Permission:** `access-admin` (the choice deletes every user's history) · PUT `throttle:10,1` · added 2026-10-29
+**Permission:** `access-admin` (the choice deletes every user's history) · PUT `throttle:10,1`
 
 How long the activity log is kept. **GET `200`:** `{"retention": {"months": null, "choices": [3, 6, 12, 24], "entries": 12840, "oldest_at": "14-03-2026 09:12:00"}}` — `months: null` is **keep everything, the default**: nothing is deleted on any server until an admin picks a value.
 
@@ -359,7 +359,7 @@ Paginated (**`per_page` defaults to 10**, not 20). Filters: `filter[user_id]`, `
 
 `description` is built at read time from `__('activity.'.$type.'.'.$action, $properties)` in the viewer's locale — not stored. **The `properties` bag itself is not returned** on any activity endpoint: it is the input to that sentence, not a field to read values out of.
 
-**`changes`** (added 2026-10-28, **all three logs**) — what a save actually changed, old → new, on: server settings (`setting.updated` for general / security / updates / swap / redis, `setting.reboot_schedule_updated`), site PHP settings (`application.php_settings_updated`), `cronjob.updated`, `backup.updated`, `firewall.rule_updated`. Every other row has `changes: null` (and so does any row written before this date).
+**`changes`** (**all three logs**) — what a save actually changed, old → new, on: server settings (`setting.updated` for general / security / updates / swap / redis, `setting.reboot_schedule_updated`), site PHP settings (`application.php_settings_updated`), `cronjob.updated`, `backup.updated`, `firewall.rule_updated`. Every other row has `changes: null` (and so does any row written before this date).
 
 ```json
 "description": "Updated security settings: SSH port changed from 22 to 2222, Root login changed from prohibit-password to no",
@@ -374,17 +374,17 @@ Paginated (**`per_page` defaults to 10**, not 20). Filters: `filter[user_id]`, `
 - **A secret is never logged**, in either direction: `{"field": "password", "secret": true, "from": null, "to": null, "text": "Redis password changed"}` (or "… removed").
 - The description already contains the change list, so a screen that shows only `description` needs nothing else.
 
-**No raw keys** (2026-10-28): an event with no sentence reads as words built from it ("Mystery box: did a thing") and logs a warning, instead of `activity.mystery_box.did_a_thing`; a placeholder the row has no value for reads "—" instead of `:name`.
+**No raw keys**: an event with no sentence reads as words built from it ("Mystery box: did a thing") and logs a warning, instead of `activity.mystery_box.did_a_thing`; a placeholder the row has no value for reads "—" instead of `:name`.
 
-**`filter[kind]`** (added 2026-10-08, FS-C15, **all three logs**) ∈ `created | changed | removed | failed`; anything else is `422`. Each row carries `kind` too, and every `…/filters` answer carries `kinds: [{value, label}]` (labels translated). The kind is read from the action name (`…_failed` → failed, `deleted`/`removed`/`uninstalled`/`detached`/`disconnected` → removed, `created`/`added`/`installed`/`connected`/… → created, the rest → changed).
+**`filter[kind]`** (**all three logs**) ∈ `created | changed | removed | failed`; anything else is `422`. Each row carries `kind` too, and every `…/filters` answer carries `kinds: [{value, label}]` (labels translated). The kind is read from the action name (`…_failed` → failed, `deleted`/`removed`/`uninstalled`/`detached`/`disconnected` → removed, `created`/`added`/`installed`/`connected`/… → created, the rest → changed).
 
-**`filter[security]=1`** (added 2026-10-08, OLD-18, all three logs) — security events only: sign-ins and failed sign-ins, password and role changes, impersonation, firewall and fail2ban settings, SSH keys / sudo / SSH access of system users, phpMyAdmin and WordPress magic sign-ins, viewed credentials. The list is `config/activity.php` `security`. Each row carries `is_security`.
+**`filter[security]=1`** (all three logs) — security events only: sign-ins and failed sign-ins, password and role changes, impersonation, firewall and fail2ban settings, SSH keys / sudo / SSH access of system users, phpMyAdmin and WordPress magic sign-ins, viewed credentials. The list is `config/activity.php` `security`. Each row carries `is_security`.
 
-**Failed sign-ins are recorded** (added 2026-10-08, OLD-16): `user.login_failed` on the account the password was tried against (it shows in that user's own history, with the IP), and `user.login_failed_unknown` for a name that matches no account — the typed name is **not** stored, people type passwords into it. That row has no user and `is_system: false`.
+**Failed sign-ins are recorded**: `user.login_failed` on the account the password was tried against (it shows in that user's own history, with the IP), and `user.login_failed_unknown` for a name that matches no account — the typed name is **not** stored, people type passwords into it. That row has no user and `is_system: false`.
 
 `scope` is which half of the panel the row is about — `account` (users, roles, permissions, central consent) or `server` (everything operational) — so the frontend can badge or group without keeping its own copy of the type→scope map. It is null for a type not yet in the map.
 
-**A deleted user's rows keep their name** (since 2026-10-08, FS-C22): `user` is `{"id": null, "username": "leaver", "deleted": true}` and `is_system` is `false`. Show it as "leaver (deleted)". Users deleted before this date have no name left, so their rows still read as system.
+**A deleted user's rows keep their name**: `user` is `{"id": null, "username": "leaver", "deleted": true}` and `is_system` is `false`. Show it as "leaver (deleted)". Users deleted before this date have no name left, so their rows still read as system.
 
 **`is_system: true` means no person did this** — a scheduled reboot, an automatic disk clean, a deploy from a git webhook. It is stated outright rather than left to be inferred from a null `user`, and the backend deliberately does not paper over it by writing some admin's id onto a system action.
 
@@ -506,7 +506,7 @@ Paginated, `per_page` defaults to **10**. Filters: `filter[scope]`, `filter[type
 ## Branding
 
 ### GET `/branding`
-Unauthenticated. (The example here was out of date; corrected 2026-10-20.)
+Unauthenticated.
 
 ```json
 {"branding": {
@@ -520,13 +520,13 @@ Unauthenticated. (The example here was out of date; corrected 2026-10-20.)
   "source": "central"}}
 ```
 
-**From Central** (2026-10-20): when the panel knows Central's address (`CENTRAL_URL`; default `https://sa-central-api.23-172-120-38.nip.io`, the new Central; `install.sh` writes it from the `CENTRAL_URL` environment variable; set it empty to turn Central off), it reads Central's public `GET {central}/api/v1/site-settings` and uses Central's `name`, `logo`, `icon`, `favicon` and `primary_color` **value by value** — anything Central leaves empty, or sends in an unusable form (a non-http(s) link, a colour that is not a hex code), stays the panel's own. Dark mode (2026-12-17): `logo_dark`/`icon_dark` are Central's `logo_dark_url`/`icon_dark_url` when it sends them (same http(s)-only check); without one, Central's light logo/icon stands in for both; with neither, the panel's own pair. `source` is `central` or `panel`. Kept for an hour; when Central does not answer, the panel's own branding is sent and Central is asked again after five minutes.
+**From Central**: when the panel knows Central's address (`CENTRAL_URL`; default `https://central.example.com`; `install.sh` writes it from the `CENTRAL_URL` environment variable; set it empty to turn Central off), it reads Central's public `GET {central}/api/v1/site-settings` and uses Central's `name`, `logo`, `icon`, `favicon` and `primary_color` **value by value** — anything Central leaves empty, or sends in an unusable form (a non-http(s) link, a colour that is not a hex code), stays the panel's own. Dark mode: `logo_dark`/`icon_dark` are Central's `logo_dark_url`/`icon_dark_url` when it sends them (same http(s)-only check); without one, Central's light logo/icon stands in for both; with neither, the panel's own pair. `source` is `central` or `panel`. Kept for an hour; when Central does not answer, the panel's own branding is sent and Central is asked again after five minutes.
 
 `tag_line`, `links` (only the ones set) and `display_message` (Central's banner) are new and `null` without Central. Logos are root-relative paths for the panel's own files and absolute URLs for Central's.
 
 ---
 
-**Branding changes reach the panel with Central's next call** (2026-12-11). Central sends the version of the branding that applies to this server with the requests it already makes to the panel:
+**Branding changes reach the panel with Central's next call**. Central sends the version of the branding that applies to this server with the requests it already makes to the panel:
 
 ```
 X-Central-Branding-Version: 2026-12-11T12:15:00Z
@@ -536,16 +536,16 @@ Any value of 1–64 visible characters works; the branding's `updated_at` is the
 
 **For Central — which branding and which version:** the panel fetches the public `GET {central}/api/v1/site-settings` (no token). Central answers it with the branding of the server calling it, found by the caller's IP: its owner's white label, or Central's own settings. So the version Central sends must be the `updated_at` of that same branding (the owner's white label when the IP lookup finds one, otherwise the site settings), or the panel stores a version that does not match what it fetched.
 
-**Frontend (option B, 2026-12-12):** right after storing new branding, the backend calls the interface on the same machine: `POST http://127.0.0.1:<PORT>/api/internal/branding-revalidate` with `X-Branding-Revalidate-Secret: <secret>` (2 s timeout; anything but `204` is only logged). The interface then drops its 1-hour copy of `GET /api/branding`, so the next page load shows the new branding. `<PORT>` is the `Environment=PORT=` of the interface's unit (3100 by default). The secret is `BRANDING_REVALIDATE_SECRET` in `/etc/<slug>-frontend.env` (root:<panel account> 0640, at least 32 letters/digits), loaded by the unit with `EnvironmentFile=-…` and read by the backend; install.sh creates it, `panel:frontend-unit` (updater step `configure_frontend_unit`) creates it on older servers and keeps an existing one. No secret → no call; the interface's copy then expires within the hour.
+**Frontend:** right after storing new branding, the backend calls the interface on the same machine: `POST http://127.0.0.1:<PORT>/api/internal/branding-revalidate` with `X-Branding-Revalidate-Secret: <secret>` (2 s timeout; anything but `204` is only logged). The interface then drops its 1-hour copy of `GET /api/branding`, so the next page load shows the new branding. `<PORT>` is the `Environment=PORT=` of the interface's unit (3100 by default). The secret is `BRANDING_REVALIDATE_SECRET` in `/etc/<slug>-frontend.env` (root:<panel account> 0640, at least 32 letters/digits), loaded by the unit with `EnvironmentFile=-…` and read by the backend; install.sh creates it, `panel:frontend-unit` (updater step `configure_frontend_unit`) creates it on older servers and keeps an existing one. No secret → no call; the interface's copy then expires within the hour.
 
 ## Operations — every long job in one list
 
 ### GET `/operations`
-**Auth:** any signed-in user — the list is cut down to the kinds their role can see. **Throttle:** `progress` (polled). Added 2026-10-20 (RC-20).
+**Auth:** any signed-in user — the list is cut down to the kinds their role can see. **Throttle:** `progress` (polled).
 
 Backups, restores, clones, staging runs, deployments, application installs, container Pull and redeploys, PHP/Node installs, database imports and exports, syncs, security updates and panel updates — running now, and finished within the last `hours` (default 24, max 168). Newest first, at most 100 rows (50 per kind).
 
-**Query:** `?active=1` — only queued and running work (what a header indicator polls) · `?hours=48` · `?finished_after=22-10-2026 17:55:00` — with `active=1`, also the work that finished after that moment (pass the time of your previous poll), so a job that started and ended between two polls still reaches you as `done`/`failed` (RC-36, 2026-10-22). Same `d-m-Y H:i:s` format as every date here; at most a day back, else `422`. `meta.running` still counts only waiting/running rows.
+**Query:** `?active=1` — only queued and running work (what a header indicator polls) · `?hours=48` · `?finished_after=22-10-2026 17:55:00` — with `active=1`, also the work that finished after that moment (pass the time of your previous poll), so a job that started and ended between two polls still reaches you as `done`/`failed`. Same `d-m-Y H:i:s` format as every date here; at most a day back, else `422`. `meta.running` still counts only waiting/running rows.
 
 ```json
 {"operations": [
@@ -565,14 +565,14 @@ Backups, restores, clones, staging runs, deployments, application installs, cont
 
 - **`state`** is one word for every kind: `waiting` | `running` | `done` | `failed`. **`status`** is the kind's own word (`verified`, `completed`, `succeeded`, `ready`, …) for display. A staging run or a container redeploy whose worker died reads `failed`.
 - **`kind`**: `backup` · `restore` · `clone` · `staging` · `deployment` · `application_install` · `container_redeploy` · `database_export` · `database_import` · `runtime_install` · `sync` · `security_update` · `panel_update`.
-- **`runtime_install`** covers PHP, Node and (since 2026-12-15) **database engine** installs (`subject.name` = the engine's label, e.g. `MariaDB`; needs the `database` permission). With `?active=1` this is how a client sees a package install waiting or running. The panel runs one job at a time, so a second install started meanwhile waits its turn; no client-side retry is needed.
-- **`application_install`** (2026-11-04, D3): one row per install of a site of **any** type — creating it and every Retry setup (`POST …/provision`). `waiting` from the moment it is queued, `running` while the install job runs, then `done`/`failed`; a failed one carries `step` (the failed step) and `reference`. It stays `done` when a later deploy fails the site. Statuses `queued` · `running` · `succeeded` · `failed`. Subject: the application.
-- **`container_redeploy`** (2026-11-04, D5): one row per Pull and redeploy (`POST …/container/pull`), same statuses and `step`/`reference` on failure (`image_pull`, `container_start`, `container_exited`, `container_not_answering`, …, `container_not_running` when the site was paused or stopped before the worker got to it, `worker` when the job died). Subject: the application.
+- **`runtime_install`** covers PHP, Node and **database engine** installs (`subject.name` = the engine's label, e.g. `MariaDB`; needs the `database` permission). With `?active=1` this is how a client sees a package install waiting or running. The panel runs one job at a time, so a second install started meanwhile waits its turn; no client-side retry is needed.
+- **`application_install`**: one row per install of a site of **any** type — creating it and every Retry setup (`POST …/provision`). `waiting` from the moment it is queued, `running` while the install job runs, then `done`/`failed`; a failed one carries `step` (the failed step) and `reference`. It stays `done` when a later deploy fails the site. Statuses `queued` · `running` · `succeeded` · `failed`. Subject: the application.
+- **`container_redeploy`**: one row per Pull and redeploy (`POST …/container/pull`), same statuses and `step`/`reference` on failure (`image_pull`, `container_start`, `container_exited`, `container_not_answering`, …, `container_not_running` when the site was paused or stopped before the worker got to it, `worker` when the job died). Subject: the application.
 - **`subject`**: `{"type": "application"|"database"|"server", "id", "name"}` — link a row to the screen that owns it. Server-wide jobs have `id: null`; a runtime install names the version (`"PHP 8.3"`).
 - **`step`**: the current step where the kind records one (restore, clone, import, install, panel update), the failed step for a deployment, `push`/`pull` for a staging run; else `null`.
 - **Who sees what:** each kind needs the permission its own screen needs — `backup` (backups, restores), `app_clone`, `app_staging`, `app_deployment`, `application` (application installs), `app_container` (container redeploys), `database` (imports, exports), `php` / `node` (installs), `sync`, `setting` (security updates); panel updates are administrators only.
 - `meta.running` counts the `waiting` + `running` rows in the answer.
-- **`queue_position`** and **`waiting_for`** (2026-12-03): the panel has one queue worker on purpose, so a job waits for everything asked for before it. On a row waiting for the worker, `queue_position` is its place in line (1 = next), counted over every kind, including ones this user cannot see, and `waiting_for` is what the worker is busy with: `{"kind", "subject", "started_at"}`, with `subject: null` when the user's role cannot see that kind, or `null` when nothing the list knows of is running. Both are `null` on every other row, and the panel update never stands in line (it runs in its own unit). The place follows the order jobs were asked for and is approximate: a certificate goes to the priority queue and can pass, and work this list does not show (a database engine install) can hold the worker without being named. A PHP/Node install now reads `waiting` until the worker picks it up (it read `running` from the moment it was asked for).
+- **`queue_position`** and **`waiting_for`**: the panel has one queue worker on purpose, so a job waits for everything asked for before it. On a row waiting for the worker, `queue_position` is its place in line (1 = next), counted over every kind, including ones this user cannot see, and `waiting_for` is what the worker is busy with: `{"kind", "subject", "started_at"}`, with `subject: null` when the user's role cannot see that kind, or `null` when nothing the list knows of is running. Both are `null` on every other row, and the panel update never stands in line (it runs in its own unit). The place follows the order jobs were asked for and is approximate: a certificate goes to the priority queue and can pass, and work this list does not show (a database engine install) can hold the worker without being named. A PHP/Node install now reads `waiting` until the worker picks it up (it read `running` from the moment it was asked for).
 
 ---
 
@@ -610,7 +610,7 @@ What this server is and what it can run — drives which site types are offered.
   "capabilities": {"php": true, "node": false},
   "source": "installer",
   "verified_at": "29-07-2026 10:00:00",
-  "server_ip": "23.172.120.38",
+  "server_ip": "203.0.113.10",
   "temporary_domain_suffixes": ["nip.io"]
 }}
 ```
@@ -650,7 +650,7 @@ One entry per installable site type. Each carries its own field schema — the f
 
 One-click Docker apps are data-driven recipes in `backend/resources/recipes/<slug>/`: `recipe.json` holds their metadata and `compose.yml.tpl` their compose template. Their `site_type` values remain the recipe slugs, so existing applications keep the same identity and rendered compose. Native one-click types and the generic `docker` type are unchanged.
 
-**Which types a server offers (fixed 2026-10-05).** `site_types` is always a JSON **array**. What a server hosts follows how it was installed: LEMP, LAMP and OLS serve PHP, Node.js and static sites (the four one-click Node apps included); MERN serves Node.js and static; Docker serves containers only. Types the server will never host are left out of the list. A git site is offered wherever any of its rendering types can be served, and the chosen `rendering_type` must be one the server serves: `php` on a MERN server is a `422` on `rendering_type`, on create and on `PUT /applications/{application}`. The refusal for a type the server does not host says "containers only" on a Docker server and "not set up to host this kind of application" elsewhere.
+**Which types a server offers.** `site_types` is always a JSON **array**. What a server hosts follows how it was installed: LEMP, LAMP and OLS serve PHP, Node.js and static sites (the four one-click Node apps included); MERN serves Node.js and static; Docker serves containers only. Types the server will never host are left out of the list. A git site is offered wherever any of its rendering types can be served, and the chosen `rendering_type` must be one the server serves: `php` on a MERN server is a `422` on `rendering_type`, on create and on `PUT /applications/{application}`. The refusal for a type the server does not host says "containers only" on a Docker server and "not set up to host this kind of application" elsewhere.
 
 ```json
 {"site_types": [{
@@ -678,27 +678,27 @@ One-click Docker apps are data-driven recipes in `backend/resources/recipes/<slu
 }]}
 ```
 
-**`database_engine`** (added 2026-09-10) appears in `fields` **only when the server has two or more of the engines this type accepts** — a `select` with `options`, a `default`, and `required: false`. Absent means there is nothing to choose and the panel decides; send `database_engine` on `POST /applications` to choose.
+**`database_engine`** appears in `fields` **only when the server has two or more of the engines this type accepts** — a `select` with `options`, a `default`, and `required: false`. Absent means there is nothing to choose and the panel decides; send `database_engine` on `POST /applications` to choose.
 
 Today that is NodeBB alone, on a server with both MongoDB and PostgreSQL. The eight types listing `mysql, mariadb` never get the field: those two cannot coexist on one server, so exactly one is ever usable.
 
-`POST /applications` answers `422` on `database_engine` for three distinct cases — an engine the application does not accept, one the server does not have, and (since 2026-09-11) one that is **installed and too old**. They are separate messages on purpose: pick again, install it first, upgrade what you have.
+`POST /applications` answers `422` on `database_engine` for three distinct cases — an engine the application does not accept, one the server does not have, and one that is **installed and too old**. They are separate messages on purpose: pick again, install it first, upgrade what you have.
 
 The version floor is per site type, not global: `moodle` and `nextcloud` need PostgreSQL **14+**, `craftcms` **13+**, `joomla` **12+**, and every other type names no minimum at all — so the same PostgreSQL 13 refuses Moodle and accepts Joomla on one server. A type whose floor is not met is also dropped from the `database_engine` picker in `fields`, and reports `available: false` with `unavailable_code: "database"` when it is the only engine — the card and the create endpoint cannot disagree. An engine whose version cannot be read is never refused.
 
-`accepted_engines` is which engines this type can be installed against — `[]` when it needs no database, so "no constraint" and "no database" are the same value rather than a null to special-case. Do not infer this list from the type's name. There are now four distinct lists, and **NodeBB accepts `["mongodb", "postgresql"]`** (2026-09-10) — the first type in the catalog naming two unrelated engines, which is exactly the case any inference gets wrong. Order is meaningful: the first engine the server actually has is the one used, so a box with both MongoDB and PostgreSQL keeps making Mongo-backed forums.
+`accepted_engines` is which engines this type can be installed against — `[]` when it needs no database, so "no constraint" and "no database" are the same value rather than a null to special-case. Do not infer this list from the type's name. There are now four distinct lists, and **NodeBB accepts `["mongodb", "postgresql"]`** — the first type in the catalog naming two unrelated engines, which is exactly the case any inference gets wrong. Order is meaningful: the first engine the server actually has is the one used, so a box with both MongoDB and PostgreSQL keeps making Mongo-backed forums.
 
-**Four types accept PostgreSQL as of 2026-09-11** — `craftcms`, `joomla`, `moodle` and `nextcloud`, each `["mysql", "mariadb", "postgresql"]`. PostgreSQL is **last** for the reason above: an existing server keeps getting MySQL for a new site, and nothing moves database. On a server that has both, `database_engine` appears in `fields` as a picker for these four the same way it already did for NodeBB — no client change is needed to offer it.
+**Four types accept PostgreSQL** — `craftcms`, `joomla`, `moodle` and `nextcloud`, each `["mysql", "mariadb", "postgresql"]`. PostgreSQL is **last** for the reason above: an existing server keeps getting MySQL for a new site, and nothing moves database. On a server that has both, `database_engine` appears in `fields` as a picker for these four the same way it already did for NodeBB — no client change is needed to offer it.
 
 `wordpress`, `prestashop`, `mautic` and `akaunting` stay `["mysql", "mariadb"]`: upstream has no supported PostgreSQL path for any of them, and offering one would be an install that fails at the application's own setup screen.
 
-**`available: false` with `unavailable_code: "database"` now covers every database-backed type, not just NodeBB.** Until 2026-09-09 the check returned early for anything accepting MySQL or MariaDB — nearly the whole catalog — so on a MongoDB-only server WordPress and the rest reported themselves available, took a filled-in form and failed at provisioning. `unavailable_reason` names the engines, so the card can say what to install.
+**`available: false` with `unavailable_code: "database"` now covers every database-backed type, not just NodeBB.** Before this, the check returned early for anything accepting MySQL or MariaDB — nearly the whole catalog — so on a MongoDB-only server WordPress and the rest reported themselves available, took a filled-in form and failed at provisioning. `unavailable_reason` names the engines, so the card can say what to install.
 
 Field `type` values: `text`, `password`, `select`, `domain`, `email`, `textarea`, `toggle`, `repository`.
 
 **`default` and `placeholder` are not interchangeable, and a field never carries both** (a test enforces it). A `default` is a real value: pre-fill the input with it, and the request carries it. A `placeholder` is ghost text: show it in an empty box, and it is *never* submitted. Rendering a default as a placeholder produces a form that looks filled in and posts `null`.
 
-As of 2026-09-03 every free-text field carries at least one of `default`, `placeholder` or `help`, all localized in the caller's locale, so no create form has an empty box with nothing to go on. `help` is a sentence to show under the input.
+Every free-text field carries at least one of `default`, `placeholder` or `help`, all localized in the caller's locale, so no create form has an empty box with nothing to go on. `help` is a sentence to show under the input.
 
 The rule the values follow is **never show a value that differs from what an empty box actually produces**, which is why the table prefixes are not uniform:
 
@@ -736,7 +736,7 @@ way round — the sentence is translated and gets reworded.
 | `runtime` | The server has no PHP / no Node | Install it — `installable_runtime` names which |
 | `database` | The type takes an engine this server hasn't got (only NodeBB, which is MongoDB-only) | The Databases screen |
 | `web_server` | This web server does not offer the type | None — do not offer an action |
-| `php_version` | PHP is installed, but no version in the type's `php_version_range` (added 2026-09-26) | The PHP screen, when the reason names a version to install; none when it says no version in range can be installed from the server's repository (e.g. a type whose range stops at 8.1 on OpenLiteSpeed / Ubuntu 26.04, where LiteSpeed publishes 8.2 – 8.5 only) |
+| `php_version` | PHP is installed, but no version in the type's `php_version_range` | The PHP screen, when the reason names a version to install; none when it says no version in range can be installed from the server's repository (e.g. a type whose range stops at 8.1 on OpenLiteSpeed / Ubuntu 26.04, where LiteSpeed publishes 8.2 – 8.5 only) |
 
 `installable_runtime` is set only for `runtime`, and is null for the others:
 nothing installable fixes them, so a card must not offer a button that cannot work.
@@ -762,7 +762,7 @@ Returns `{"recipe": <catalog entry>}`. The outer `recipe` is the complete site-t
 
 Example Ghost response on a Docker server (the existing field labels/help are localized; the CPU count in help reflects that server):
 
-<!-- rc08-ghost-response -->
+<!-- ghost-response -->
 ```json
 {
   "recipe": {
@@ -885,7 +885,7 @@ Add `backend/resources/recipes/<slug>/recipe.json` and `compose.yml.tpl`, option
 | `page` | 1-based, standard Laravel paging |
 | `per_page` | default **10**, max 100 — `422` above that |
 | `search` | case-insensitive free text over **name and domain**, max 255 chars |
-| `filter[status]` | `pending` · `provisioning` · `active` · `failed` · `paused` — `active` (Running) leaves paused sites out; `paused` is the sites with `is_disabled: true` (2026-10-05, junior re-test #5) |
+| `filter[status]` | `pending` · `provisioning` · `active` · `failed` · `paused` — `active` (Running) leaves paused sites out; `paused` is the sites with `is_disabled: true` |
 | `filter[site_type]` | any name from `GET /site-types` |
 | `sort` | `created_at` · `name` · `domain` · `status` · `site_type` · `directory_size_bytes` — prefix `-` for descending, default `-created_at` |
 
@@ -981,28 +981,28 @@ A site type that needs a database gets one during provisioning, named `{slug}_{6
 
 **`domain_type` is `custom` or `temp`, and it is optional — but send it.** It records whether the user brought their own name or took the panel's offered `<name>.<ip>.nip.io` hostname. Omitted, the domain is treated as the user's own. It no longer decides whether the site can have a Let's Encrypt certificate — that is now one rule for every hostname, "does the name resolve to this server" — but it is still worth sending: it is how the panel knows a wildcard-DNS name resolves by construction and needs no lookup, and it is surfaced as `is_test` on the domain. A wildcard-DNS suffix is detected server-side regardless of the label, so an omitted or wrong value is corrected rather than trusted.
 
-**`php_version` and `node_version` are checked against what is installed on the server, not only against their shape.** A version that is not on the box is a `422` on that field naming the version, so the user can go and install it. This is new as of 2026-09-03 and it closes a hole that was invisible on nginx and Apache: there the FPM pool step failed loudly, but **OpenLiteSpeed has no pool step**, so a site on an absent `lsphp` was created, reported `active`, and answered 503 on every request forever. The same was true of a Node version, whose path goes straight into a systemd unit that is never validated.
+**`php_version` and `node_version` are checked against what is installed on the server, not only against their shape.** A version that is not on the box is a `422` on that field naming the version, so the user can go and install it. This closes a hole that was invisible on nginx and Apache: there the FPM pool step failed loudly, but **OpenLiteSpeed has no pool step**, so a site on an absent `lsphp` was created, reported `active`, and answered 503 on every request forever. The same was true of a Node version, whose path goes straight into a systemd unit that is never validated.
 
 Take the version list from `GET /site-types` (the `php_version` / `node_version` field's `options`) rather than hardcoding one. The `php_version` field's `default` is now an installed version too — it used to be the literal `8.4` on every server, which on a box without 8.4 pre-selected a value the API now rejects.
 
-**A site served by Node that is created without a `node_version` is pinned to one (2026-09-23).** The server default when it fits the type's `node_version_range`, otherwise the newest installed version that does; it is recorded on the application and returned as `node_version`. Left blank, the installer found no Node on its PATH — a Node-RED on a fresh server failed with `npm: No such file or directory`. Pinned, the site also stays on its Node when the server default changes later. Sending a `node_version` is unchanged. Git sites that only *build* with Node are not pinned.
+**A site served by Node that is created without a `node_version` is pinned to one.** The server default when it fits the type's `node_version_range`, otherwise the newest installed version that does; it is recorded on the application and returned as `node_version`. Left blank, the installer found no Node on its PATH — a Node-RED on a fresh server failed with `npm: No such file or directory`. Pinned, the site also stays on its Node when the server default changes later. Sending a `node_version` is unchanged. Git sites that only *build* with Node are not pinned.
 
-**And, as of 2026-09-08, against the version the application itself runs on.** A site type may publish a `php_version_range` (`{"min": "7.2", "max": "8.1"}`, either end nullable), alongside the `node_version_range` that has always been there. Sending a version outside it is a `422` naming the range, and the `php_version` field's `default` is the newest installed version *within* the range rather than the newest on the box.
+**And against the version the application itself runs on.** A site type may publish a `php_version_range` (`{"min": "7.2", "max": "8.1"}`, either end nullable), alongside the `node_version_range` that has always been there. Sending a version outside it is a `422` naming the range, and the `php_version` field's `default` is the newest installed version *within* the range rather than the newest on the box.
 
-**Omitting `php_version` is checked too, as of 2026-09-11.** An empty field is not "no version" — provisioning resolves it to the server default, which is the newest PHP on the box and therefore the version a ceiling exists to exclude. If that default falls outside the type's range the request is a `422` on `php_version` naming both the range and the default, so send a version in range or leave the field only where the default fits.
+**Omitting `php_version` is checked too.** An empty field is not "no version" — provisioning resolves it to the server default, which is the newest PHP on the box and therefore the version a ceiling exists to exclude. If that default falls outside the type's range the request is a `422` on `php_version` naming both the range and the default, so send a version in range or leave the field only where the default fits.
 
 This closes the counterpart of the hole above: installed is not the same question as supported. A server whose newest PHP was 8.5 pre-selected 8.5 for PrestaShop, whose current release vendors the old monolithic `symfony/symfony` — the install died inside a Symfony cache warmer during kernel boot, after the archive had been downloaded, unpacked, chowned and handed a database. Ranges are published only where upstream states one: PrestaShop (`7.2`–`8.5`) and Statamic (`8.3`+) today.
 
-**PrestaShop's release follows the site's PHP** (2026-09-26). The installer reads PrestaShop's distribution API (`api.prestashop-project.org/prestashop`, override `SERVER_PRESTASHOP_RELEASES_API`) and takes the newest **stable** release whose own PHP range holds the site's version: PHP 8.1 – 8.5 → PrestaShop **9.1** (Classic edition, which bundles PrestaShop's own modules — Checkout, Account, Marketplace), PHP 7.2 – 8.0 → **8.2**. It used to follow `channel.xml`, which still names 8.2.1 as current and caps PHP at 8.1. `SERVER_PRESTASHOP_URL` still pins one package. Every other type sends `null` and accepts any installed version, which is the honest answer for a blank PHP site or a git deployment running the user's own code.
+**PrestaShop's release follows the site's PHP**. The installer reads PrestaShop's distribution API (`api.prestashop-project.org/prestashop`, override `SERVER_PRESTASHOP_RELEASES_API`) and takes the newest **stable** release whose own PHP range holds the site's version: PHP 8.1 – 8.5 → PrestaShop **9.1** (Classic edition, which bundles PrestaShop's own modules — Checkout, Account, Marketplace), PHP 7.2 – 8.0 → **8.2**. It used to follow `channel.xml`, which still names 8.2.1 as current and caps PHP at 8.1. `SERVER_PRESTASHOP_URL` still pins one package. Every other type sends `null` and accepts any installed version, which is the honest answer for a blank PHP site or a git deployment running the user's own code.
 
-**The PrestaShop shop name is used (2026-10-06, PR-01).** `settings.shop_name` was passed as `--shop_name`, an option PrestaShop's installer does not have, so every shop was called "PrestaShop". It is passed as `--name` now. A name containing any of `< > = { } |` or a backtick is a `422` on `shop_name` (`errors/application.shop_name_characters`): PrestaShop rejects the first five, and its installer silently drops a value containing the last three.
+**The PrestaShop shop name is used.** `settings.shop_name` was passed as `--shop_name`, an option PrestaShop's installer does not have, so every shop was called "PrestaShop". It is passed as `--name` now. A name containing any of `< > = { } |` or a backtick is a `422` on `shop_name` (`errors/application.shop_name_characters`): PrestaShop rejects the first five, and its installer silently drops a value containing the last three.
 
 Never send the raw field list — `GET /site-types` publishes the fields for each type, including this one, with localized labels and help text.
 
 **No other site type deploys after creation.** The ten marketplace PHP types and four marketplace Node types install during provisioning; `php` and `static` sites start from a placeholder. Only `git` has `app_deployment` in its feature list at all.
 
 
-**`system_user: {"username": "blogowner", "password": "…"}`** (added 2026-10-08, FS-B9), beside `generate_system_user: true`: the new account's name (same rules as `POST /system-users`, and free on the server too) and an optional password, in the same request as the application — no separate `POST /system-users` to undo if the application is refused. The account is created with that password when provisioning makes it. Without `generate_system_user` it is `422` on `system_user`.
+**`system_user: {"username": "blogowner", "password": "…"}`**, beside `generate_system_user: true`: the new account's name (same rules as `POST /system-users`, and free on the server too) and an optional password, in the same request as the application — no separate `POST /system-users` to undo if the application is refused. The account is created with that password when provisioning makes it. Without `generate_system_user` it is `422` on `system_user`.
 ---
 
 ### GET `/applications/{application}`
@@ -1012,11 +1012,11 @@ Never send the raw field list — `GET /site-types` publishes the fields for eac
 
 Full application record. Poll this while `status` is `provisioning` or `deploying`.
 
-**`certificate_pending` is `true` while a certificate has been requested and is not serving yet** (status `pending` or `issuing`, DS-14). A new site turns `active` before its Let's Encrypt job runs, and for those 10–60 s `https://<domain>` fails the TLS handshake ("unrecognized name"). `url` is still `http://…` then; show "HTTPS is being set up" rather than letting the user try https and see a broken site. Poll the application until it turns `false`.
+**`certificate_pending` is `true` while a certificate has been requested and is not serving yet** (status `pending` or `issuing`). A new site turns `active` before its Let's Encrypt job runs, and for those 10–60 s `https://<domain>` fails the TLS handshake ("unrecognized name"). `url` is still `http://…` then; show "HTTPS is being set up" rather than letting the user try https and see a broken site. Poll the application until it turns `false`.
 
 **Link to `url`, never build one from `domain`.** `url` is `http://…` until the site has a servable certificate and `https://…` afterwards. Assembling `https://${domain}` in the client — which three screens used to do — produces a dead link for every site that has not been issued a certificate yet, which is every site for the first few minutes of its life.
 
-**`fail2ban_enabled` means "this site has a jail configured"** — it is derived from the same jail this resource's sibling endpoint reports, so a dashboard card and the site's fail2ban screen can no longer disagree. It went the other way until 2026-08-22: the field came from a stored boolean whose only writer was unreachable, so it read `false` for every site on the server, including ones with a jail actively running. **Do not read the `fail2ban_enabled` column directly** — it is orphaned and stays only because dropping it needs a schema change.
+**`fail2ban_enabled` means "this site has a jail configured"** — it is derived from the same jail this resource's sibling endpoint reports, so a dashboard card and the site's fail2ban screen can no longer disagree. It used to go the other way: the field came from a stored boolean whose only writer was unreachable, so it read `false` for every site on the server, including ones with a jail actively running. **Do not read the `fail2ban_enabled` column directly** — it is orphaned and stays only because dropping it needs a schema change.
 
 It does **not** mean fail2ban is running. That is a server-wide fact; `GET /services` answers it. Live jail state — banned addresses, counters — is on `GET /applications/{id}/fail2ban`, which costs a `fail2ban-client` call and so is deliberately not in this response.
 
@@ -1080,7 +1080,7 @@ They are equal for fifteen of the seventeen site types, because most application
 }}
 ```
 
-**`internal_port`** (FS-C22 #8, 2026-10-23): a second loopback port the site's
+**`internal_port`**: a second loopback port the site's
 own process listens on, allocated at create time from the same range as
 `app_port` and never equal to any site's `app_port` or `internal_port`. Today
 only n8n has one: its task-runner broker, written to the site's `.env` as
@@ -1112,22 +1112,22 @@ and fall back to `failed_step` + `reference` when it is `null`.
 | `not_answering` | The application started but never answered a request at all. |
 | `composer_platform` | Composer refused to install the dependencies under the PHP version the site is set to — the version, or an extension, does not meet what the project requires. |
 | `script_php_missing` | The deploy script uses a `{PHPxx}` variable for a PHP version not installed on this server; nothing ran. Install it on the PHP screen or use `{php}`. |
-| `script_git_auth` | The deploy script ran a git command (usually `git pull`) that needed a login; the script has none, so it fails on a private repository. The panel already fetches the branch before the script runs — remove the line. Only on the `script` step (since 2026-10-01). |
-| `git_repository_unreachable` | The panel's own fetch could not read the repository: it does not exist, or it is private and the site's git account cannot read it (or the site is on a public URL). Only on the `fetch` step (FS-C22, 2026-10-23; was `null`). |
-| `git_branch_missing` | The panel's own fetch found no such branch in the repository. Only on the `fetch` step (FS-C22, 2026-10-23; was `null`). An unreachable git host on `fetch` is `download_unreachable`. |
-| `download_unreachable` | A download the panel's installer ran could not reach its host: no DNS, no route, or the connection was refused (curl exit 5/6/7). On `download` and `install_cli` (wp-cli) for every application that unpacks a release archive (WordPress, Joomla, Nextcloud, phpMyAdmin, Adminer, Mautic, Akaunting, PrestaShop, Moodle, the Node apps), and on `fetch` for an unreachable git host. Since FS-B3 (2026-11-05) it is also set from curl's exit status, not only from its wording. |
-| `download_timeout` | The download ran out of time and was stopped. Also the usual way a stalled download ends, when the process is killed at its ceiling before curl says anything (no exit status, no output). Same steps as above (FS-B3, 2026-11-05; was `null`). |
-| `download_http_error` | The host answered the download with an HTTP error instead of the file (404, 503, …), so nothing was saved. Same steps as above (FS-B3, 2026-11-05; was `null`). |
-| `download_tls` | A secure connection to the host could not be set up or trusted — an expired or unknown certificate, a wrong server clock, missing CA certificates. Same steps as above (FS-B3, 2026-11-05; was `null`). |
-| `download_interrupted` | The connection dropped part-way through the download, so the file is incomplete. Same steps as above (FS-B3, 2026-11-05; was `null`). |
-| `archive_invalid` | The downloaded file could not be unpacked: it is truncated, corrupt, or not the archive that was expected (a proxy or firewall serving an error page). Only on the `extract` step (FS-B3, 2026-11-05; was `null`). A full disk or a permission refusal while unpacking stays `null`. |
+| `script_git_auth` | The deploy script ran a git command (usually `git pull`) that needed a login; the script has none, so it fails on a private repository. The panel already fetches the branch before the script runs — remove the line. Only on the `script` step. |
+| `git_repository_unreachable` | The panel's own fetch could not read the repository: it does not exist, or it is private and the site's git account cannot read it (or the site is on a public URL). Only on the `fetch` step (was `null`). |
+| `git_branch_missing` | The panel's own fetch found no such branch in the repository. Only on the `fetch` step (was `null`). An unreachable git host on `fetch` is `download_unreachable`. |
+| `download_unreachable` | A download the panel's installer ran could not reach its host: no DNS, no route, or the connection was refused (curl exit 5/6/7). On `download` and `install_cli` (wp-cli) for every application that unpacks a release archive (WordPress, Joomla, Nextcloud, phpMyAdmin, Adminer, Mautic, Akaunting, PrestaShop, Moodle, the Node apps), and on `fetch` for an unreachable git host. It is also set from curl's exit status, not only from its wording. |
+| `download_timeout` | The download ran out of time and was stopped. Also the usual way a stalled download ends, when the process is killed at its ceiling before curl says anything (no exit status, no output). Same steps as above (was `null`). |
+| `download_http_error` | The host answered the download with an HTTP error instead of the file (404, 503, …), so nothing was saved. Same steps as above (was `null`). |
+| `download_tls` | A secure connection to the host could not be set up or trusted — an expired or unknown certificate, a wrong server clock, missing CA certificates. Same steps as above (was `null`). |
+| `download_interrupted` | The connection dropped part-way through the download, so the file is incomplete. Same steps as above (was `null`). |
+| `archive_invalid` | The downloaded file could not be unpacked: it is truncated, corrupt, or not the archive that was expected (a proxy or firewall serving an error page). Only on the `extract` step (was `null`). A full disk or a permission refusal while unpacking stays `null`. |
 | `composer_dependencies_missing` | The project requires Composer packages and none were installed, so there is no `vendor/autoload.php` and every request to the site would fail. Raised at the new `dependencies` step, **before** the site is curled. |
-| `process_exited` | The application's process was started and stopped straight away (`start_app`). Its log shows why — most often a missing package or a start command that does not exist. (2026-10-20) |
+| `process_exited` | The application's process was started and stopped straight away (`start_app`). Its log shows why — most often a missing package or a start command that does not exist. |
 | `container_restarting` | A Docker site's container keeps restarting. See `last_failure` for its last log lines. |
 | `container_exited` | A Docker site's container stopped right after starting. |
-| `container_port_mismatch` | Nothing answered on the container port, and the image declares a different one (DS-03). `last_failure.message` names both. |
+| `container_port_mismatch` | Nothing answered on the container port, and the image declares a different one. `last_failure.message` names both. |
 | `container_not_answering` | The container is running but nothing answered on its port within the readiness timeout (90 s). |
-| `container_unhealthy` | The image's own `HEALTHCHECK` reports the container unhealthy (DS-14). `last_failure.message` carries the check's last output for users with `app_log` view. |
+| `container_unhealthy` | The image's own `HEALTHCHECK` reports the container unhealthy. `last_failure.message` carries the check's last output for users with `app_log` view. |
 
 The last two come from the `verify_serving` step, which is the final step of
 provisioning for any application that runs a process of its own. **Being
@@ -1178,15 +1178,15 @@ It is set by a deploy, by a file change (about a minute later — see
 
 `has_process` is null-safe to read everywhere and tells you whether to render process controls at all: PHP and static sites have nothing to run, so the answer is "render nothing", not "render a disabled button".
 
-**`process`** (when present): `{state, sub_state, since, memory, cpu_percent, pid, restarts, instances, online, supervisor}`. `cpu_percent` and `pid` were added 2026-10-16 (v7's process detail):
+**`process`** (when present): `{state, sub_state, since, memory, cpu_percent, pid, restarts, instances, online, supervisor}`. `cpu_percent` and `pid` carry v7's process detail:
 - `pid`: the main process ID (systemd) or the first running worker's (PM2). Null when stopped.
 - `cpu_percent`: percent of **one core**, like PM2 and `top`, so a busy cluster can pass 100. On systemd it is measured between two reads of the application, so the **first read after a while is null** and the next poll fills it in; show `—` for null. Null again after a restart.
 
-**`webhook.secret` is returned in full, deliberately** — the user has to paste it into their repository settings and will come back for it. **It is `null` unless the caller has `app_deployment` (manage)** (2026-09-29): with the URL and the secret anyone can sign a push and start a deploy, so it follows `POST /deploy`, not the right to view the application. Hide the secret field (not the webhook card) when it is `null` and `webhook.enabled` is true. Same for `target_webhook.secret` on `GET /clones/{clone}`. `webhook.url` is assembled server-side so the frontend never builds the path or gets the host wrong. `webhook.verification` is `signature` or `token`; `token` means a plaintext shared value, which only GitLab has — offer the user the stronger signing token when you see it.
+**`webhook.secret` is returned in full, deliberately** — the user has to paste it into their repository settings and will come back for it. **It is `null` unless the caller has `app_deployment` (manage)**: with the URL and the secret anyone can sign a push and start a deploy, so it follows `POST /deploy`, not the right to view the application. Hide the secret field (not the webhook card) when it is `null` and `webhook.enabled` is true. Same for `target_webhook.secret` on `GET /clones/{clone}`. `webhook.url` is assembled server-side so the frontend never builds the path or gets the host wrong. `webhook.verification` is `signature` or `token`; `token` means a plaintext shared value, which only GitLab has — offer the user the stronger signing token when you see it.
 
 `settings` is always an object (`{}` when empty), never `[]`. `steps` is a genuine list and stays `[]`.
 
-🔴 **`settings` never contains a password (2026-09-24).** The installer's passwords (`admin_password`, `mailer_password`) used to be saved here and returned to anyone who could view the site, for as long as the site existed. They are now held encrypted, only until the install succeeds, and are never returned. Sending them on `PUT /applications/{id}` (for example to fix a failed install before Retry setup) still works; they go where the installer reads them, not into `settings`.
+🔴 **`settings` never contains a password.** The installer's passwords (`admin_password`, `mailer_password`) used to be saved here and returned to anyone who could view the site, for as long as the site existed. They are now held encrypted, only until the install succeeds, and are never returned. Sending them on `PUT /applications/{id}` (for example to fix a failed install before Retry setup) still works; they go where the installer reads them, not into `settings`.
 
 ---
 
@@ -1230,7 +1230,7 @@ Update web root / PHP version / git branch.
 
 **Request:** `{"php_version": "8.4", "web_root": "/public", "branch": "main"}`
 
-🔴 **`name` is refused here (422), deliberately (2026-09-29).** This endpoint used to
+🔴 **`name` is refused here (422), deliberately.** This endpoint used to
 accept it, and this page used to advertise it. The name becomes the site's slug, and the
 slug is the filename of six things: the vhost, the PHP-FPM pool *and its socket*, the
 site's directory, its logs, its fail2ban jail and its worker units. A rename moved one of
@@ -1269,7 +1269,7 @@ Start / stop / restart the site's own process (Node apps only). `{action}` = `st
 
 `422` if the app has no process (PHP sites).
 
-**Docker apps** (`serving_profile: "docker"` — one-click recipes and plain images): `restart` runs `docker compose restart` on all of the app's containers, in place (no pull, no recreate; volumes and data are kept) and answers `200` only once at least one container is running again. `start` and `stop` stay `422` — for a container app those are Pause and Resume. `restart` is refused with `422` and a localized `message` while the app is not `active` yet (pending, provisioning, failed), while it is paused, and when Docker does not answer on the server, and with **`409`** (`errors/application.container_restart_redeploying`) while a Pull and redeploy of the app is queued or running (2026-11-04); nothing is touched in those cases. A restart that ran but left nothing running is a `500` with a `reference`. Recorded in the activity log as `application.process_restart`.
+**Docker apps** (`serving_profile: "docker"` — one-click recipes and plain images): `restart` runs `docker compose restart` on all of the app's containers, in place (no pull, no recreate; volumes and data are kept) and answers `200` only once at least one container is running again. `start` and `stop` stay `422` — for a container app those are Pause and Resume. `restart` is refused with `422` and a localized `message` while the app is not `active` yet (pending, provisioning, failed), while it is paused, and when Docker does not answer on the server, and with **`409`** (`errors/application.container_restart_redeploying`) while a Pull and redeploy of the app is queued or running; nothing is touched in those cases. A restart that ran but left nothing running is a `500` with a `reference`. Recorded in the activity log as `application.process_restart`.
 
 **Response `200`:** `{"application": {...}}`
 
@@ -1381,7 +1381,7 @@ back online as a side effect of a relabel.
 ### PUT `/applications/{application}/node-version`
 **Permission:** `application` (manage) | **Throttle:** 10/min
 
-Move a Node site to another **installed** Node version (2026-10-05, junior re-test #12). Before this there was no way to: `node_version` on `PUT /applications/{application}` was silently ignored, so a version any site used could never be removed. That field is now a `422` there, pointing here.
+Move a Node site to another **installed** Node version. Before this there was no way to: `node_version` on `PUT /applications/{application}` was silently ignored, so a version any site used could never be removed. That field is now a `422` there, pointing here.
 
 **Request:** `{"node_version": "22.22.0"}` — the full version, as listed by `GET /node`.
 
@@ -1398,7 +1398,7 @@ Move a Node site to another **installed** Node version (2026-10-05, junior re-te
 ### PUT `/applications/{application}/web-root`
 **Permission:** `application` (manage) | **Throttle:** 10/min
 
-**A failed reload is reported (2026-11-07).** When the config passed its test but `reload` failed, this answers `500` with `code: web_server_reload_failed` and a `reference`: the change is saved and on disk, and the web server is still serving the previous settings until it reloads. The same applies to `PUT …/waf`, `PUT …/bot-blocker` and `PUT …/security`; a Git deploy fails at step `reload`.
+**A failed reload is reported.** When the config passed its test but `reload` failed, this answers `500` with `code: web_server_reload_failed` and a `reference`: the change is saved and on disk, and the web server is still serving the previous settings until it reloads. The same applies to `PUT …/waf`, `PUT …/bot-blocker` and `PUT …/security`; a Git deploy fails at step `reload`.
 
 Change the served directory (rewrites vhost, tests + reloads).
 
@@ -1406,9 +1406,9 @@ Change the served directory (rewrites vhost, tests + reloads).
 
 **Response `200`:** `{"application": {"id": 1, "web_root": "/public"}}`
 
-**The folder must already exist on a live site (2026-10-05, junior re-test #8).** A missing one is a `422` on `web_root` whose message names the full path (`/home/owner/shop/public_html/etc`), and nothing changes. It used to be created empty, and the site answered 403 at once. Sites not provisioned yet (and disabled ones) still just store the value. The same rule applies when `web_root` arrives on `PUT /applications/{application}`. A `500` with a `reference` means the check itself could not run, not that the folder is missing.
+**The folder must already exist on a live site.** A missing one is a `422` on `web_root` whose message names the full path (`/home/owner/shop/public_html/etc`), and nothing changes. It used to be created empty, and the site answered 403 at once. Sites not provisioned yet (and disabled ones) still just store the value. The same rule applies when `web_root` arrives on `PUT /applications/{application}`. A `500` with a `reference` means the check itself could not run, not that the folder is missing.
 
-**A folder reached through a symlink is refused (2026-10-06, WR-01).** If `public_html` or any folder between it and the new web root is a symlink, the answer is a `422` on `web_root` naming that path, and nothing changes. A link the site user planted (`public_html/pub -> /etc`) used to be served, and root `chown`ed its target to the user. The panel no longer runs `mkdir`/`chown` on this path at all.
+**A folder reached through a symlink is refused.** If `public_html` or any folder between it and the new web root is a symlink, the answer is a `422` on `web_root` naming that path, and nothing changes. A link the site user planted (`public_html/pub -> /etc`) used to be served, and root `chown`ed its target to the user. The panel no longer runs `mkdir`/`chown` on this path at all.
 
 **`web_root` selects what the web server serves; it does not move the code.**
 A git checkout always lands at `{app_root}/public_html`, and the web root
@@ -1445,9 +1445,9 @@ Delete the application record. Optionally delete its data.
 
 **Request body (all optional):** `{"remove_files": false, "remove_databases": false}`
 
-`503` `errors/server.busy` while the site is provisioning, and (2026-11-04) while a container Pull and redeploy of it is queued or running — the job would otherwise bring its containers back after the delete.
+`503` `errors/server.busy` while the site is provisioning, and while a container Pull and redeploy of it is queued or running — the job would otherwise bring its containers back after the delete.
 
-**`remove_docker_images`** (2026-10-29, Docker sites only): also remove the images the site's containers ran, once its containers are gone — but only images **no other container on the server uses** (running or stopped), and never with `--force`, so Docker itself refuses one still in use. **On by default for a user with `docker` manage**, off (and not removed) for one without; sending `true` without that permission is a `403`, like `remove_docker_resources`. Send `false` to keep them. What was removed and what was kept, with the reason (`image:mysql:8.0:used-by-…`), is in the `application.docker_resources_removed` activity row.
+**`remove_docker_images`** (Docker sites only): also remove the images the site's containers ran, once its containers are gone — but only images **no other container on the server uses** (running or stopped), and never with `--force`, so Docker itself refuses one still in use. **On by default for a user with `docker` manage**, off (and not removed) for one without; sending `true` without that permission is a `403`, like `remove_docker_resources`. Send `false` to keep them. What was removed and what was kept, with the reason (`image:mysql:8.0:used-by-…`), is in the `application.docker_resources_removed` activity row.
 
 Both flags are accepted as query parameters too (`?remove_files=true`), and both
 accept `true`/`false`/`1`/`0`. Anything else is a `422` — until now `remove_files`
@@ -1460,7 +1460,7 @@ was not validated at all, so a typo silently meant "keep".
 - worker units *(otherwise left enabled and restarting on boot)*
 - the fail2ban jail
 - the Let's Encrypt renewal *(otherwise it renews forever, spends rate limit, and mails the user about a site they removed)*
-- every cron job linked to the site *(2026-12-01: the panel's own background job and every job made from the site's Cron Jobs screen; until then only the panel's own went, and a user's job went on running the deleted site's command every tick)*. Server-level jobs not linked to the site are left alone.
+- every cron job linked to the site *(the panel's own background job and every job made from the site's Cron Jobs screen; until then only the panel's own went, and a user's job went on running the deleted site's command every tick)*. Server-level jobs not linked to the site are left alone.
 
 **Removed only with `remove_files: true`:**
 
@@ -1507,7 +1507,7 @@ panel nothing happened when most of it did. `reference` correlates to the raw
 failure in the server-ops log.
 
 
-**`?remove_system_user=1`** (added 2026-10-08, OLD-20) also removes the site's Linux account when it owns no other application; needs `system_user` (manage) as well, or the whole request is `403` before anything is deleted. The application is deleted first, and the answer says what became of the account: `"system_user": {"username": "deploy", "outcome": "removed" | "still_used" | "has_processes" | "failed", "message": "…"}`. Only `removed` deleted it; for the others the account is still there and the message says why.
+**`?remove_system_user=1`** also removes the site's Linux account when it owns no other application; needs `system_user` (manage) as well, or the whole request is `403` before anything is deleted. The application is deleted first, and the answer says what became of the account: `"system_user": {"username": "deploy", "outcome": "removed" | "still_used" | "has_processes" | "failed", "message": "…"}`. Only `removed` deleted it; for the others the account is still there and the message says why.
 ---
 
 ### GET `/applications/port-check`
@@ -1531,7 +1531,7 @@ Check if a port is available before creating an app.
 
 ## Application — Domains & SSL
 
-**Change a domain here, not on `PUT /applications/{application}` (2026-11-07).** `domain` on that general update is a `422` (`validation.application_domain_use_endpoint`). It used to write the column only: the domain rows, the vhost and the certificate kept the old name, nobody checked the name was free, and it needed `application` manage rather than `app_domain` manage. Use `POST …/domains/{domain}/primary` to change the primary name.
+**Change a domain here, not on `PUT /applications/{application}`.** `domain` on that general update is a `422` (`validation.application_domain_use_endpoint`). It used to write the column only: the domain rows, the vhost and the certificate kept the old name, nobody checked the name was free, and it needed `application` manage rather than `app_domain` manage. Use `POST …/domains/{domain}/primary` to change the primary name.
 
 ### GET `/applications/{application}/domains`
 **Permission:** `app_domain` (view)
@@ -1585,7 +1585,7 @@ Change what an attached name **does**. Accepts `type` (`alias` | `redirect`), `r
 
 Switching `type` to `alias` clears `redirect_to`, because an alias serves the site itself. Switching to `redirect` without a target — in the request or already stored — is a `422` on `redirect_to`.
 
-`redirect_to` (here and on `POST .../domains`) must be `http(s)://` + host + optional path. A query string, fragment, whitespace or any of `; # $ & ? " ' \ { } < > `` ` `` is a `422` on `redirect_to` (`errors/application.redirect_target_invalid`): the target is written into the vhost as is, and those characters mean something there. Every web server appends the request path to the target, so a query string never worked anyway. A trailing `/` is removed when the target is saved (2026-10-06, DOM-01): the request path brings its own, and `https://example.com/` used to send visitors to `https://example.com//page`. Targets saved before that are written without it the next time their vhost is.
+`redirect_to` (here and on `POST .../domains`) must be `http(s)://` + host + optional path. A query string, fragment, whitespace or any of `; # $ & ? " ' \ { } < > `` ` `` is a `422` on `redirect_to` (`errors/application.redirect_target_invalid`): the target is written into the vhost as is, and those characters mean something there. Every web server appends the request path to the target, so a query string never worked anyway. A trailing `/` is removed when the target is saved: the request path brings its own, and `https://example.com/` used to send visitors to `https://example.com//page`. Targets saved before that are written without it the next time their vhost is.
 
 **The name itself cannot be changed here, deliberately.** A rename would leave the old name in the certificate's lineage, and `certbot renew` re-validates every name in a lineage and fails the whole renewal when one of them cannot be validated — so it would silently stop the certificate covering the site's remaining, perfectly good names from ever renewing, and the first anyone hears of it is a browser warning up to ninety days later. Renaming stays a `DELETE` plus a `POST`, which is visibly two decisions. See `stale_domains` on the certificate object.
 
@@ -1611,7 +1611,7 @@ The transition is atomic from the caller's point of view. If URL synchronization
 
 `wordpress`, `moodle`, `mautic`, `prestashop`, `akaunting`, `craftcms`, `statamic`, `nextcloud`, `nodebb`, `n8n`.
 
-`joomla`, `nodered`, `uptimekuma` and `phpmyadmin` are **not** on it and are not missing it: none of them is given a URL at install and each detects its address per request. PrestaShop and Akaunting joined the list on 2026-09-03 — before that a shop issued a certificate served pages over HTTPS while its images and generated links still pointed at HTTP, which reads as a broken padlock and is often reported as a certificate fault.
+`joomla`, `nodered`, `uptimekuma` and `phpmyadmin` are **not** on it and are not missing it: none of them is given a URL at install and each detects its address per request. PrestaShop and Akaunting are on it too — otherwise a shop issued a certificate served pages over HTTPS while its images and generated links still pointed at HTTP, which reads as a broken padlock and is often reported as a certificate fault.
 
 
 **Response `200`:** `{"domains": [...updated list with type reordered...]}`
@@ -1670,7 +1670,7 @@ Read over loopback with SNI, once a day, so it costs nothing and works on a serv
 
 The application resource carries the same value as `certificate_trusted` (null when the site is not served over HTTPS), for lists that only load the site.
 
-`trusted` says whether visitors' browsers accept the certificate: `true` for Let's Encrypt, `false` for a self-signed one (generated or uploaded) and for an upload no public authority signed, `null` when not known (uploads made before 2026-12-02, certificates adopted from the server). A `false` certificate is still served; show it as a warning, not as "secured".
+`trusted` says whether visitors' browsers accept the certificate: `true` for Let's Encrypt, `false` for a self-signed one (generated or uploaded) and for an upload no public authority signed, `null` when not known (older uploads, certificates adopted from the server). A `false` certificate is still served; show it as a warning, not as "secured".
 
 `renewable` is a property of the type — nothing can renew an uploaded or self-signed certificate — while `auto_renew` is the user's setting. Show a renewal date only when `renewable` is true.
 
@@ -1718,9 +1718,9 @@ OR
 
 The upload fields are `certificate` and `private_key` — not `cert`/`key`. Both are required when `type` is `custom`, must start with `-----BEGIN`, and are checked as a **pair before anything is written**: a mismatched certificate and key are accepted by the filesystem, fail the web server's config test, and take the site down over a copy-paste. `chain` is optional.
 
-**Where the files go (v7's layout, since 2026-10-08):** an uploaded or self-signed pair is written to `/etc/ssl/certs/{application slug}.crt` and `/etc/ssl/private/{application slug}.key` (key `0600 root`), named after the application rather than its domain. Those are the server's own directories, so a file already there that is not this application's certificate — the trust store's `ca-certificates.crt`, the distro's `ssl-cert-snakeoil.key` — is never overwritten: `custom` answers **422** on `certificate`, `self_signed` answers **422** on `type`, with `certificate.file_taken` naming the path. Certificates made before that date stay in `/etc/ssl/sv-oss/` and are still removed from there.
+**Where the files go (v7's layout):** an uploaded or self-signed pair is written to `/etc/ssl/certs/{application slug}.crt` and `/etc/ssl/private/{application slug}.key` (key `0600 root`), named after the application rather than its domain. Those are the server's own directories, so a file already there that is not this application's certificate — the trust store's `ca-certificates.crt`, the distro's `ssl-cert-snakeoil.key` — is never overwritten: `custom` answers **422** on `certificate`, `self_signed` answers **422** on `type`, with `certificate.file_taken` naming the path. Certificates made before that date stay in `/etc/ssl/sv-oss/` and are still removed from there.
 
-**A certificate v7 left (since 2026-10-13).** v7 wrote uploaded certificates to the same two paths, and on Apache/OpenLiteSpeed kept the chain beside them in `/etc/ssl/certs/{slug}_ca_bundle.crt`. A pair at those paths counts as this application's own — so uploading or self-signing over it works instead of answering `file_taken` — only when both are plain files (no links), the key belongs to the certificate (compared by public key on the server; the private key is never read), and the certificate covers one of the site's domains. Anything else there is still refused. **Server Sync** adopts such a pair as a `custom` certificate (`auto_renew: false`, `chain_path` = v7's chain file when present), and also adopts a Let's Encrypt lineage named after the site (`--cert-name {slug}`, v7's and the panel's naming) when it covers one of the site's names. A `custom` certificate whose `chain_path` is v7's `_ca_bundle.crt` is served with `SSLCertificateChainFile` (Apache) / `CACertFile` (OpenLiteSpeed); nginx never had one (v7 appended the chain to the `.crt`). Removing the certificate, or replacing it with an upload or a self-signed one, also removes that chain file.
+**A certificate v7 left.** v7 wrote uploaded certificates to the same two paths, and on Apache/OpenLiteSpeed kept the chain beside them in `/etc/ssl/certs/{slug}_ca_bundle.crt`. A pair at those paths counts as this application's own — so uploading or self-signing over it works instead of answering `file_taken` — only when both are plain files (no links), the key belongs to the certificate (compared by public key on the server; the private key is never read), and the certificate covers one of the site's domains. Anything else there is still refused. **Server Sync** adopts such a pair as a `custom` certificate (`auto_renew: false`, `chain_path` = v7's chain file when present), and also adopts a Let's Encrypt lineage named after the site (`--cert-name {slug}`, v7's and the panel's naming) when it covers one of the site's names. A `custom` certificate whose `chain_path` is v7's `_ca_bundle.crt` is served with `SSLCertificateChainFile` (Apache) / `CACertFile` (OpenLiteSpeed); nginx never had one (v7 appended the chain to the `.crt`). Removing the certificate, or replacing it with an upload or a self-signed one, also removes that chain file.
 
 There is **no `domains` field**. A Let's Encrypt request covers the application's own domains — add or remove domains first, then issue. See `certifiable` and `missing_domains` on the certificate object for which of them made it in.
 
@@ -1756,7 +1756,7 @@ If URL/vhost transition fails, the previous certificate status, canonical URL, a
 ---
 
 ## Application — Web Configuration (vhost editor)
-**Permission:** `app_web_config` (view to read, manage to change). Added 2026-12-03. **No role but Administrator has it by default**: web server configuration is read as root, so editing it is server-administrator power. Not offered on Docker (container) sites in this first version.
+**Permission:** `app_web_config` (view to read, manage to change). **No role but Administrator has it by default**: web server configuration is read as root, so editing it is server-administrator power. Not offered on Docker (container) sites in this first version.
 
 The application's own vhost files only, never a shared server file: nginx/Apache `{site}.conf` plus the HTTPS file that exists (`{site}-le-ssl.conf` or `{site}-ssl.conf`); OpenLiteSpeed the site's `vhconf.conf`. The rule files in the site's `conf` folder (bot blocker, 8G, Force HTTPS) are not part of it. A `path` in a request is only compared with that set; anything else is a `422` on `files`.
 
@@ -1826,9 +1826,9 @@ Newest first.
 }}
 ```
 
-**`placeholder_values`** (since 2026-10-01) is what each placeholder becomes for this site, computed by the same code the deploy substitutes with — show it beside each name rather than working values out in the client. `{path}` is the code root the script runs in (not the web root), and `{php}` the site's real interpreter path.
+**`placeholder_values`** is what each placeholder becomes for this site, computed by the same code the deploy substitutes with — show it beside each name rather than working values out in the client. `{path}` is the code root the script runs in (not the web root), and `{php}` the site's real interpreter path.
 
-**`{PHPxx}` — v7's variables, since 2026-10-01.** One per **installed** PHP version, named like v7: `{PHP84}` is PHP 8.4's interpreter (`/usr/bin/php8.4` on nginx/Apache, `/usr/local/lsws/lsphp84/bin/php` on OpenLiteSpeed), so a script copied from v7 runs unchanged. `placeholders` lists the ones this server has. A script using a `{PHPxx}` whose version is not installed is refused on save (`PUT …/deployment-settings` and site creation, `422` on `deploy_script`, `deployment.script_php_missing` naming the variable and version) and, if the version was removed afterwards, the deploy stops before anything runs with `failed_reason: script_php_missing`. Prefer `{php}` (the site's own version) for new scripts.
+**`{PHPxx}` — v7's variables.** One per **installed** PHP version, named like v7: `{PHP84}` is PHP 8.4's interpreter (`/usr/bin/php8.4` on nginx/Apache, `/usr/local/lsws/lsphp84/bin/php` on OpenLiteSpeed), so a script copied from v7 runs unchanged. `placeholders` lists the ones this server has. A script using a `{PHPxx}` whose version is not installed is refused on save (`PUT …/deployment-settings` and site creation, `422` on `deploy_script`, `deployment.script_php_missing` naming the variable and version) and, if the version was removed afterwards, the deploy stops before anything runs with `failed_reason: script_php_missing`. Prefer `{php}` (the site's own version) for new scripts.
 
 **`status` is `queued` · `running` · `succeeded` · `failed`.** There is no `completed` and no `pending`. Rather than hardcoding which of those are terminal, poll on **`in_flight`** — it is the backend's own answer to "is this still going", so a new status added later cannot silently break the list's polling.
 
@@ -1836,20 +1836,18 @@ Newest first.
 
 `commit_hash` is the full 40 characters, `commit_short` the one people recognise — the old `commit` key does not exist. `commit_author` is the commit's own author, which is not the `user` who pressed deploy.
 
-**A failed deploy carries its commit too**, as of 2026-09-09. The revision is recorded as soon as it is checked out, several steps before the ones that actually fail — ownership, the deploy script, the restarts, the verify — so a failure names the code it was running rather than showing "No commit message" for code that had definitely been pulled. A deploy that failed *before* checkout (bad credentials, unreachable remote, a branch that does not exist) has no revision to name and correctly reports `commit_hash: null`; that is the one case where the field is empty on a failure.
+**A failed deploy carries its commit too.** The revision is recorded as soon as it is checked out, several steps before the ones that actually fail — ownership, the deploy script, the restarts, the verify — so a failure names the code it was running rather than showing "No commit message" for code that had definitely been pulled. A deploy that failed *before* checkout (bad credentials, unreachable remote, a branch that does not exist) has no revision to name and correctly reports `commit_hash: null`; that is the one case where the field is empty on a failure.
 
 `user` is **null for a webhook deploy** — nobody pressed anything, and inventing an actor would be a lie. Render it as "System". On `POST …/deployments` and `…/redeploy` the key is **absent entirely** (the relation is not loaded there); it is present on this list and on the single-deployment view.
 
 `steps` accumulates step names in the order they completed — `init`, `fetch`, `checkout`, `set_ownership`, `seed_env`, `script` — so the UI can show which stage a running deploy reached instead of a bare spinner. Don't hardcode the list; `seed_env` was added after the others and more may follow. It copies the repository's `.env.example` into place and generates a Laravel key, and it does nothing at all when the file already has contents or the repository ships no example. On a failure, `failed_step` names the one that broke and `reference` is the id to quote to support; the technical detail lives in the server-ops log under that id, never in the response.
 
-**A deployment carries `failed_reason` / `failed_reason_title` too**, as of
-2026-09-17 — the same codes and the same rule as the application's own fields
+**A deployment carries `failed_reason` / `failed_reason_title` too** — the same codes and the same rule as the application's own fields
 above, rendered in the viewer's locale. Until now the deploy job threw its
 classification away, so every reason the panel could name was lost on the one
 path users hit most: redeploying an existing site.
 
-**The deploy script runs under the site's own PHP**, also as of 2026-09-17. It
-did not before: `composer install` resolved against whatever `/usr/bin/php`
+**The deploy script runs under the site's own PHP.** It did not before: `composer install` resolved against whatever `/usr/bin/php`
 pointed at, so a site set to 8.2 on a box defaulting to 8.4 got dependencies
 built for 8.4 — and composer's generated `vendor/composer/platform_check.php`,
 required by `vendor/autoload.php`, then threw a `500` on every request while
@@ -1865,13 +1863,12 @@ only platform entries (`php`, `ext-*`), is left alone.
 **With no deploy script and no build command written**, the deploy now runs
 `composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader`
 as the site user (logged as the `script` step) when — and only when — that same
-check would have failed: `composer.json` requires real packages. Since
-2026-10-01; before, nothing ran, so every new Composer project failed its first
+check would have failed: `composer.json` requires real packages. Before this, nothing ran, so every new Composer project failed its first
 deploy. A site with its own script or build command runs only that. The PHP
 `default_deploy_script` now ends with the same install, guarded by
 `if [ -f composer.json ]`.
 
-**A Laravel application** (2026-12-02): with no deploy script and no build
+**A Laravel application**: with no deploy script and no build
 command, a PHP site whose checkout has an `artisan` (and no Statamic `please` or
 Craft `craft`) runs the composer install, then `{php} artisan storage:link` when
 `public/storage` is missing, then `{php} artisan migrate --force`. **Not the
@@ -1881,9 +1878,9 @@ says so (`deployment.laravel_migrate_skipped`) and the next deploy runs them; a
 failed `migrate` fails the deploy at `script`. For a deployed Laravel checkout
 `default_deploy_script` shows these steps (with the migrations); a saved copy of
 the plain PHP default still counts as not customised. The web root already moves
-to `public` after a deploy of a Laravel or Symfony repository (since 2026-10-02).
+to `public` after a deploy of a Laravel or Symfony repository.
 
-**The same for a Node application** (2026-10-20, RC-2): with no deploy script
+**The same for a Node application**: with no deploy script
 and no build command, an application served by Node whose `package.json` lists
 `dependencies` and has no `node_modules` runs the install + build of its
 `package_manager` (`package_manager_scripts`), or — with none on record — of the
@@ -1901,7 +1898,7 @@ its code arrives, so "back to what it was" showed a site that had never run as
 active while it answered 502. A failed *later* deploy of a live site still
 leaves it `active`.
 
-**No default script runs `git pull`** (since 2026-10-01). The panel has fetched
+**No default script runs `git pull`**. The panel has fetched
 and checked out the branch with the connected account before the script runs;
 the script itself has no credential, so a pull there failed on every private
 repository (`script_git_auth`) and did nothing on a public one. Scripts users
@@ -2004,7 +2001,7 @@ and `branch` all default to what the application already holds.
 
 **Verified before it is stored.** On the account path the candidate account is
 asked to list the repository's branches. On the public-URL path the server runs
-the same `git ls-remote` probe as creating a site (FS-C22 #24 — any URL used to
+the same `git ls-remote` probe as creating a site (any URL used to
 be saved). Only a successful answer is persisted:
 
 | Status | When |
@@ -2133,7 +2130,7 @@ All health signals for this application in one call.
 ], "healthy": false}
 ```
 
-Each issue is `{type, severity, message, meta}` (corrected 2026-09-29 — this showed `id`/`title`/`detail`/`data`, which the API has not returned). `type` is one of `certificate`, `dns`, `worker` (the Node application's own process — queue workers are on the Workers screen), `php_eol`, `disk`, `deploy_failed`; `message` is already localised; `meta` varies by type.
+Each issue is `{type, severity, message, meta}` (it does not return `id`/`title`/`detail`/`data`). `type` is one of `certificate`, `dns`, `worker` (the Node application's own process — queue workers are on the Workers screen), `php_eol`, `disk`, `deploy_failed`; `message` is already localised; `meta` varies by type.
 
 `healthy: false` when there is at least one warning or critical. Info-level issues do not affect the flag.
 
@@ -2142,9 +2139,9 @@ Each issue is `{type, severity, message, meta}` (corrected 2026-09-29 — this s
 ## Application — Environment (`.env` editor)
 
 ### GET `/applications/{application}/environment`
-**Permission:** `app_environment` (**manage**) — was view until 2026-09-29. The `.env` screen is shown only to who may edit it: a view-only grant no longer opens it, and neither the sidebar nor `GET /permissions` reports `view: true` for `app_environment` (or `app_magic_login`, whose routes were always manage-only) unless `manage` is granted too. `GET …/environment/history` is manage as well.
+**Permission:** `app_environment` (**manage**) — not view. The `.env` screen is shown only to who may edit it: a view-only grant no longer opens it, and neither the sidebar nor `GET /permissions` reports `view: true` for `app_environment` (or `app_magic_login`, whose routes were always manage-only) unless `manage` is granted too. `GET …/environment/history` is manage as well.
 
-Each `GET …/environment/history` row carries **`safety_copy`** (since 2026-10-29): `false` when that save or restore was made without a copy, so a `null` `backup` there means "no copy was taken", not "first save". Rows from before the switch read `true`.
+Each `GET …/environment/history` row carries **`safety_copy`**: `false` when that save or restore was made without a copy, so a `null` `backup` there means "no copy was taken", not "first save". Rows from before the switch read `true`.
 
 `GET …/environment/history/{log}/diff` (manage) returns `{"diff": {"available": true, "changes": [{"key": "DB_PASSWORD", "before": null, "after": null, "status": "changed", "secret": true}, {"key": "APP_DEBUG", "before": "true", "after": "false", "status": "changed", "secret": false}]}}`. `status` is `added | changed | removed`. **A secret key (`PASSWORD`, `SECRET`, `TOKEN`, `_KEY`, … — the same rule that hides values in the variables view) never carries its values**: show it as "changed (hidden)".
 
@@ -2172,7 +2169,7 @@ Each `GET …/environment/history` row carries **`safety_copy`** (since 2026-10-
   "backups_keep": 20
 }}
 ```
-**`backups_keep`** (since 2026-12-15): how many saves are kept on disk (`ApplicationEnvironment::KEEP_BACKUPS`). Show "Only the N latest saves are kept" from it, never a hardcoded number. `GET …/environment/history` sends the same value as `meta.backups_keep`: a history row older than that can no longer be restored.
+**`backups_keep`**: how many saves are kept on disk (`ApplicationEnvironment::KEEP_BACKUPS`). Show "Only the N latest saves are kept" from it, never a hardcoded number. `GET …/environment/history` sends the same value as `meta.backups_keep`: a history row older than that can no longer be restored.
 
 All of this comes from **one read** of the file. A raw endpoint plus a parsed endpoint plus a checks endpoint would read it three times and can return three different answers if someone saves in between.
 
@@ -2188,7 +2185,7 @@ All of this comes from **one read** of the file. A raw endpoint plus a parsed en
 
 **A secret's `value` is `null`, not a masked string.** Don't render dots from the API; render them from `secret: true`.
 
-**`raw` is `null` unless the caller has `app_environment` (manage)** (2026-09-29): it is the whole file, secrets included, and it went to view-only roles while `variables` nulled the same values. Since the same day the whole endpoint is manage-only, so this is a second line rather than the first.
+**`raw` is `null` unless the caller has `app_environment` (manage)**: it is the whole file, secrets included, and it went to view-only roles while `variables` nulled the same values. Since the same day the whole endpoint is manage-only, so this is a second line rather than the first.
 
 **`requires_restart` and `requires_apply` are the two ways a save can appear to do nothing**, answered up front so the button can say what it will actually do:
 - `requires_restart` — the application runs a process of its own, which is holding the old values in memory.
@@ -2198,12 +2195,12 @@ All of this comes from **one read** of the file. A raw endpoint plus a parsed en
 
 `checks` are lint results on the file's contents, each with a `code`, a `severity`, the offending `key`/`value`, and a localised `title`/`detail`.
 
-`backups` — timestamped automatic snapshots before each save, newest first, **20 kept** (`ApplicationEnvironment::KEEP_BACKUPS`; this said five until 2026-10-08, ENV-2). Each is `{name, created_at}`: `name` is the on-disk filename (`.env.bak-YYYYMMDD-HHMMSS`) and is what the restore endpoint takes; `created_at` is the same instant formatted for display. Sorting by name sorts by time, so the list costs no `stat` per file.
+`backups` — timestamped automatic snapshots before each save, newest first, **20 kept** (`ApplicationEnvironment::KEEP_BACKUPS`; this used to say five). Each is `{name, created_at}`: `name` is the on-disk filename (`.env.bak-YYYYMMDD-HHMMSS`) and is what the restore endpoint takes; `created_at` is the same instant formatted for display. Sorting by name sorts by time, so the list costs no `stat` per file.
 
 ---
 
 ### POST `/applications/{application}/environment/check`
-**Permission:** `app_environment` (**manage**) | **Throttle:** 60/min — added 2026-10-08 (ENV-1)
+**Permission:** `app_environment` (**manage**) | **Throttle:** 60/min
 
 The save's own checks, with nothing written. Send the editor's text before saving so warnings (an `export` line a Node service will not read, debug on, a duplicate key) show while the user can still change it — they used to appear only after the file was saved and the service restarted on it.
 
@@ -2232,11 +2229,11 @@ Replace the entire `.env` file. Optionally restart the app's process after save.
 
 Syntax errors return `422` with `errors.raw` listing the problem.
 
-**`safety_copy`** (optional, `true` by default, since 2026-10-29 — the user's choice): keep the file this save replaces as a `.env.bak-…` backup, so it can be put back. `false` skips it: nothing to go back to, and the activity row's `backup` is `null`; its line ends *"(without a safety copy)"*. Same on `POST …/environment/restore`, for the copy of the file being replaced. Anything but a boolean is a `422`.
+**`safety_copy`** (optional, `true` by default — the user's choice): keep the file this save replaces as a `.env.bak-…` backup, so it can be put back. `false` skips it: nothing to go back to, and the activity row's `backup` is `null`; its line ends *"(without a safety copy)"*. Same on `POST …/environment/restore`, for the copy of the file being replaced. Anything but a boolean is a `422`.
 
-**Locked keys (2026-10-04, bug #17).** The key an application encrypts its stored data with cannot be changed or removed once it has a value: `N8N_ENCRYPTION_KEY` on n8n, `APP_KEY` on Akaunting and Statamic. Such a save is a `422` on `raw` naming the key; every other line can still be edited. A file with no value for the key yet may be given one. Git sites have no locked keys — the code, and rotating its key, are the owner's.
+**Locked keys.** The key an application encrypts its stored data with cannot be changed or removed once it has a value: `N8N_ENCRYPTION_KEY` on n8n, `APP_KEY` on Akaunting and Statamic. Such a save is a `422` on `raw` naming the key; every other line can still be edited. A file with no value for the key yet may be given one. Git sites have no locked keys — the code, and rotating its key, are the owner's.
 
-**Panel-managed keys (2026-10-05, junior re-test #7).** n8n's `N8N_PORT`, `N8N_USER_FOLDER` and `N8N_LISTEN_ADDRESS` are refused the same way: the vhost proxies to the port the panel recorded, the data lives in the site folder, and n8n listens on loopback behind its vhost. Changing one answered `200` and broke the site at the next restart. The `422` message differs from the encryption-key one (`environment_key_managed` / `_backup`), so show `errors.raw[0]` (or `errors.backup[0]`) as it is.
+**Panel-managed keys.** n8n's `N8N_PORT`, `N8N_USER_FOLDER` and `N8N_LISTEN_ADDRESS` are refused the same way: the vhost proxies to the port the panel recorded, the data lives in the site folder, and n8n listens on loopback behind its vhost. Changing one answered `200` and broke the site at the next restart. The `422` message differs from the encryption-key one (`environment_key_managed` / `_backup`), so show `errors.raw[0]` (or `errors.backup[0]`) as it is.
 
 ---
 
@@ -2247,7 +2244,7 @@ Restore a previous snapshot.
 
 **Request:** `{"backup": ".env.bak-20260728-141530", "restart": true, "safety_copy": true}` — `safety_copy` as on `PUT …/environment`.
 
-`backup` is the `name` from the list, verbatim. It reaches a path, so anything not matching `.env.bak-YYYYMMDD-HHMMSS` exactly is refused rather than sanitised — a `422` on `backup`, as is a well-formed name that is no longer on disk (both were `500`s until 2026-09-29). The current file is backed up first, so restoring the wrong snapshot is itself undoable.
+`backup` is the `name` from the list, verbatim. It reaches a path, so anything not matching `.env.bak-YYYYMMDD-HHMMSS` exactly is refused rather than sanitised — a `422` on `backup`, as is a well-formed name that is no longer on disk. The current file is backed up first, so restoring the wrong snapshot is itself undoable.
 
 A backup whose locked key (see PUT above) differs from the current file's is a `422` on `backup`: restoring it would undo a key change the same way typing one would.
 
@@ -2259,7 +2256,7 @@ A backup whose locked key (see PUT above) differs from the current file's is a `
 
 Every operation runs as the site's own Linux user (not root). All paths are relative to the site's root.
 
-**Refusals you can act on carry a field and a reason** (updated 2026-10-08, APP-3/4/6). They are shaped like a validation error, plus a `reason` code, so the screen can put the message under the right field:
+**Refusals you can act on carry a field and a reason**. They are shaped like a validation error, plus a `reason` code, so the screen can put the message under the right field:
 
 ```json
 {"message": "The folder /missing does not exist. Create it first, or choose another folder.",
@@ -2269,10 +2266,10 @@ Every operation runs as the site's own Linux user (not root). All paths are rela
 
 | `reason` | Status | When |
 |---|---|---|
-| `destination_missing` | 422 | The folder something is going into does not exist (copy, move, extract, upload, new folder). Before 2026-10-08 this was a `404` "item could not be found" (FI-B). |
+| `destination_missing` | 422 | The folder something is going into does not exist (copy, move, extract, upload, new folder). |
 | `destination_not_directory` | 422 | That "folder" is a file. |
-| `path_exists` | 422 | Something is already at the target (also creating a folder that exists — this was a silent `200` until 2026-10-08, FI-9). |
-| `into_itself` | 422 | Move/copy: the target is inside the folder being moved or copied (`a` → `a/b`). Was a `500` until 2026-11-05. A sibling that only starts the same (`a` → `ab/x`) is allowed; the same path is `path_exists`. |
+| `path_exists` | 422 | Something is already at the target (also creating a folder that exists — this used to be a silent `200`). |
+| `into_itself` | 422 | Move/copy: the target is inside the folder being moved or copied (`a` → `a/b`). A sibling that only starts the same (`a` → `ab/x`) is allowed; the same path is `path_exists`. |
 | `not_archive` | 422 | Extract: the file is not `.zip`/`.tar.gz`/`.tgz`. Compress: the target's name does not end in one. |
 | `too_large` | 422 | Too large to open in the editor (download it instead). |
 | `not_text` | 422 | Not a text file. |
@@ -2296,7 +2293,7 @@ Fix file/directory ownership and permissions for this site.
 
 Browse a directory.
 
-**Query:** `?path=wp-content/plugins` (relative to the site root; omitted or empty — `?path=` — is the root itself; empty was a 422 until 2026-09-29. A leading `/` is refused with 422)
+**Query:** `?path=wp-content/plugins` (relative to the site root; omitted or empty — `?path=` — is the root itself; empty is a 422. A leading `/` is refused with 422)
 
 **The root (`""`) is the site's code root — `{home}/{slug}/public_html` — not its document root.** They are the same directory for a site with no web root. For Statamic (`/public`), Craft (`/web`) or any git site serving from a subdirectory they are not, and rooting here is what lets the file manager show the application itself: its `.env`, `composer.json`, `vendor/` and config, rather than only the served folder. Every path in this section is relative to that root, and nothing above it is reachable — `.panel/` (Basic Auth hash, PHP sessions, pre-push database dumps) is a sibling of `public_html`, which is precisely why the panel writes there.
 
@@ -2320,9 +2317,9 @@ Browse a directory.
 
 `type` is `file`, `dir` or `symlink` — note `dir`, not `directory`.
 
-A **folder's `size` is `null`** (since 2026-10-08, APP-5): what the server reports there is the folder entry's own block, 4096 bytes whatever it holds. Use `GET …/files/sizes` for real folder sizes.
+A **folder's `size` is `null`**: what the server reports there is the folder entry's own block, 4096 bytes whatever it holds. Use `GET …/files/sizes` for real folder sizes.
 
-`mode` is the **octal** permission bits as a string (`"644"`, `"755"`) — the same three digits `PUT …/files/permissions` takes (corrected 2026-09-29: this said an `ls -l` string, which the API has not returned). `owner` and `group` are separate fields.
+`mode` is the **octal** permission bits as a string (`"644"`, `"755"`) — the same three digits `PUT …/files/permissions` takes (not an `ls -l` string). `owner` and `group` are separate fields.
 
 On a **symlink**, `mode`/`owner`/`group` are `null` — a link's own mode is always `lrwxrwxrwx` and its ownership says nothing about the target, so a constant is not shown. `link_target` is where it points, left exactly as written (a relative target stays relative), and `link_broken` is `true` when the target does not exist, is a loop, or could not be read. Both are `null` on non-symlinks.
 
@@ -2366,7 +2363,7 @@ Folder size on disk.
 ---
 
 ### GET `/applications/{application}/files/breakdown`
-**Permission:** `app_file` (view) | **Throttle:** 30/min — documented 2026-10-20 (APP-6; the endpoint is older)
+**Permission:** `app_file` (view) | **Throttle:** 30/min
 
 How this folder's bytes divide by file type, counted recursively. Scoped to the folder asked for, so looking deep in a tree costs less than the site root.
 
@@ -2390,7 +2387,7 @@ How this folder's bytes divide by file type, counted recursively. Scoped to the 
 ### GET `/applications/{application}/files/sizes`
 **Permission:** `app_file` (view) | **Throttle:** 60/min
 
-The size of **every folder directly inside** `path`, from one `du` — for the size column, so folders show a size without a click each (since 2026-10-01). Fetch it after the listing; the listing itself never waits for it.
+The size of **every folder directly inside** `path`, from one `du` — for the size column, so folders show a size without a click each. Fetch it after the listing; the listing itself never waits for it.
 
 **Query:** `?path=wp-content` (empty = site root), optional `refresh=1` to measure now.
 
@@ -2410,7 +2407,7 @@ The size of **every folder directly inside** `path`, from one `du` — for the s
 ---
 
 ### GET `/applications/{application}/files/content`
-**Permission:** `app_file` (**manage**) — **manage**, not view, since 2026-09-29: a file's contents (`wp-config.php`, `.env`) are exactly the secrets the rest of the API withholds from view-only roles. `view` is browse, search, sizes and the trash list; hide open/download/preview for it. | **Throttle:** 60/min
+**Permission:** `app_file` (**manage**) — **manage**, not view: a file's contents (`wp-config.php`, `.env`) are exactly the secrets the rest of the API withholds from view-only roles. `view` is browse, search, sizes and the trash list; hide open/download/preview for it. | **Throttle:** 60/min
 
 Read a file.
 
@@ -2420,11 +2417,11 @@ Read a file.
 ```json
 {"path": "wp-config.php", "content": "<?php\ndefine('DB_NAME', 'shop');\n…", "size": 4096, "version": "3f786850e387550fdab836ed7e6dc881de23001b", "backups": [{"name": "wp-config.php.bak-20260728-141530", "created_at": "28-07-2026 14:15:30"}], "backups_keep": 5}
 ```
-**`backups_keep`** (since 2026-12-15): how many copies of a file are kept (`FileBrowser::KEEP_BACKUPS`); use it instead of a hardcoded number.
+**`backups_keep`**: how many copies of a file are kept (`FileBrowser::KEEP_BACKUPS`); use it instead of a hardcoded number.
 
 Binary files return `422` (`reason: not_text`); files over the editor limit `422` (`reason: too_large`).
 
-`version` (added 2026-10-08, OLD-27) is a hash of the content. Send it back on save.
+`version` is a hash of the content. Send it back on save.
 
 ---
 
@@ -2435,9 +2432,9 @@ Edit an **existing** file (`404` if there is none — create files with `POST �
 
 **Request:** `{"path": "wp-config.php", "content": "<?php\n…", "version": "3f78…"}`
 
-- `content` may be **empty** (`""`) to empty the file (refused until 2026-10-08, OLD-25).
+- `content` may be **empty** (`""`) to empty the file (it used to be refused).
 - `version` is optional: the `version` from `GET …/files/content`. When it is sent and the file has changed since (someone else saved), the save is refused with **`409`**, `reason: changed_on_disk`, and nothing is written. Reload and edit again.
-- `safety_copy` is optional, `true` by default (2026-10-29 — the user's choice): keep the previous version as a backup first. `false` skips it — no new entry in `backups`, nothing to go back to — and the activity line ends *"(without a safety copy)"*. Same on `POST …/files/content/restore`.
+- `safety_copy` is optional, `true` by default — the user's choice: keep the previous version as a backup first. `false` skips it — no new entry in `backups`, nothing to go back to — and the activity line ends *"(without a safety copy)"*. Same on `POST …/files/content/restore`.
 
 **Response `200`:** `{"saved": true, "version": "…"}` — the new version, for the next save.
 
@@ -2450,7 +2447,7 @@ Restore a file from an automatic backup.
 
 **Request:** `{"path": "wp-config.php", "backup": "wp-config.php.bak-20260728-141530"}` — `backup` is a `name` from the `backups` list, verbatim. The current content is backed up before restoring, so a restore is itself undoable — unless `safety_copy: false` is sent (optional, default `true`, as on `PUT …/files/content`).
 
-**Response `200`:** `{"restored": true, "content": "…", "version": "…"}` — what the file now holds (added 2026-10-08, APP-5), so the editor can show it without asking again.
+**Response `200`:** `{"restored": true, "content": "…", "version": "…"}` — what the file now holds, so the editor can show it without asking again.
 
 ---
 
@@ -2461,7 +2458,7 @@ Upload one file in a single request. **Capped at 50 MB** — the whole body is
 buffered through PHP memory. For anything larger use the resumable endpoints
 below; there is no size limit there.
 
-**Body:** `file` (binary), `path` — the **full destination file path**, e.g. `wp-content/plugin.zip`, not the folder (corrected 2026-09-29). An existing file is never overwritten: `422`, delete it first.
+**Body:** `file` (binary), `path` — the **full destination file path**, e.g. `wp-content/plugin.zip`, not the folder. An existing file is never overwritten: `422`, delete it first.
 
 **Response `200`:** `{"uploaded": true}`
 
@@ -2529,7 +2526,7 @@ Abandons an upload and removes its part file. **Response:** `{"aborted": true}`.
 ---
 
 ### GET `/applications/{application}/files/download`
-**Permission:** `app_file` (**manage**) — **manage**, not view, since 2026-09-29: a file's contents (`wp-config.php`, `.env`) are exactly the secrets the rest of the API withholds from view-only roles. `view` is browse, search, sizes and the trash list; hide open/download/preview for it. | **Throttle:** 20/min
+**Permission:** `app_file` (**manage**) — **manage**, not view: a file's contents (`wp-config.php`, `.env`) are exactly the secrets the rest of the API withholds from view-only roles. `view` is browse, search, sizes and the trash list; hide open/download/preview for it. | **Throttle:** 20/min
 
 Download a file. **Streamed, with no size limit** (changed 11-08-2026 — it was
 previously capped at 5 MB).
@@ -2544,7 +2541,7 @@ The response is a stream, not a buffered body: read it as a blob, not as text.
 ---
 
 ### GET `/applications/{application}/files/preview`
-**Permission:** `app_file` (**manage**) — **manage**, not view, since 2026-09-29: a file's contents (`wp-config.php`, `.env`) are exactly the secrets the rest of the API withholds from view-only roles. `view` is browse, search, sizes and the trash list; hide open/download/preview for it. | **Throttle:** 60/min
+**Permission:** `app_file` (**manage**) — **manage**, not view: a file's contents (`wp-config.php`, `.env`) are exactly the secrets the rest of the API withholds from view-only roles. `view` is browse, search, sizes and the trash list; hide open/download/preview for it. | **Throttle:** 60/min
 
 Stream an **image** with its real content type, so it can be rendered rather
 than saved. The only response in this API a browser is meant to interpret;
@@ -2576,9 +2573,9 @@ Extract a **`.zip`, `.tar.gz` or `.tgz`** archive already in the site. Guarded
 against zip bombs: refused above 250 MB uncompressed or 10,000 entries, and
 any entry that is a symlink or escapes the destination.
 
-**`target` `""` is the application's own folder** (2026-10-29) — what "Application folder" sends. It was refused as *"The target field is required."* until then. Leaving `target` out altogether is still a `422`. The same holds for `target_directory: ""` on a bulk `PUT …/files/rename` (move) and `POST …/files/copy`.
+**`target` `""` is the application's own folder** — what "Application folder" sends. It was refused as *"The target field is required."* until then. Leaving `target` out altogether is still a `422`. The same holds for `target_directory: ""` on a bulk `PUT …/files/rename` (move) and `POST …/files/copy`.
 
-**Zips made on Windows** (FS-C22 #7) may use `\` as the folder separator. An
+**Zips made on Windows** may use `\` as the folder separator. An
 entry made on FAT (`unzip -Z` lists `fat`) whose name has no `/` is extracted
 into folders, exactly as `unzip` does it, and the traversal checks run on the
 converted path, so `..\..\etc\passwd` is still refused. Any other backslash is
@@ -2592,9 +2589,9 @@ one `422` with its own `message`:
 
 **Request:** `{"path": "plugin.zip", "target": "wp-content/plugins"}` — `target` must already exist (`422`, `reason: destination_missing`, otherwise).
 
-**Response `202`:** `{"job": {"id": 5, "operation": "extract", "target": "wp-content/plugins", "status": "queued", …}}` — runs in the background; follow it on `GET …/files/archive-jobs` (`status`: `queued` → `running` → `completed` / `failed`, with `message` and `reference` on failure). Corrected 2026-09-29: this said `200 {"extracted": true}`.
+**Response `202`:** `{"job": {"id": 5, "operation": "extract", "target": "wp-content/plugins", "status": "queued", …}}` — runs in the background; follow it on `GET …/files/archive-jobs` (`status`: `queued` → `running` → `completed` / `failed`, with `message` and `reference` on failure).
 
-**Entry types** (2026-12-15, OB-7). Every entry of a `.tar.gz` is read, whatever its type, and an
+**Entry types**. Every entry of a `.tar.gz` is read, whatever its type, and an
 unreadable listing line refuses the archive (`archive_unreadable`) instead of being skipped. A
 **hard link** is accepted only when it points at a file the same archive unpacks earlier; one
 pointing outside, at an absolute path, or at a file already on disk is `422`
@@ -2602,7 +2599,7 @@ pointing outside, at an absolute path, or at a file already on disk is `422`
 leading `/` or `../` from. **Devices, fifos and sockets** are always refused (`archive_unsafe_entry`).
 Hard links count toward the 10,000-entry limit.
 
-**Nothing half-unpacked is left behind** (2026-12-15). The archive is unpacked into
+**Nothing half-unpacked is left behind**. The archive is unpacked into
 `.panel/extract/<job id>` (above the document root) and moved into `target` only once it is
 complete, with hard links (`cp -l`), so no second copy of the data. A failed unpack removes the
 staging folder: `reason` `command_failed`, and its `message` ("Nothing was left half-written") is
@@ -2644,7 +2641,7 @@ The two are not the same operation:
 ```
 
 `reason` is `not_found`, `exists` (something is already at the destination),
-`into_itself` (move/copy: the destination is inside that selected folder; nothing runs for it, 2026-11-05),
+`into_itself` (move/copy: the destination is inside that selected folder; nothing runs for it),
 `setgid_file` (permissions only) or `failed`. A `target_directory` that does not
 exist refuses the whole request (`422`, `reason: destination_missing`). A batch can partly succeed — show the failures rather than treating
 the call as failed.
@@ -2704,7 +2701,7 @@ runs from that folder so the archive holds bare names rather than the server's
 directory layout, and there is no folder to run from once the sources are
 spread across the tree. Disable the button when a selection spans folders.
 
-**Response `202`:** `{"job": {"id": 1, "operation": "compress", "target": "wp-content-backup.tar.gz", "status": "queued", …}}` — runs in the background, like `extract`; the finished job carries `size_bytes`. Corrected 2026-09-29: this said `200 {"compressed": true}`.
+**Response `202`:** `{"job": {"id": 1, "operation": "compress", "target": "wp-content-backup.tar.gz", "status": "queued", …}}` — runs in the background, like `extract`; the finished job carries `size_bytes`.
 
 ---
 
@@ -2712,7 +2709,7 @@ spread across the tree. Disable the button when a selection spans folders.
 **Permission:** `app_file` (manage) | **Throttle:** 20/min
 
 Change the mode. **Three octal digits** (`644`), or **four with a leading `0`,
-`1` (sticky) or `2`/`3` (setgid)** — `1777`, `2775` (since 2026-10-08, OLD-26).
+`1` (sticky) or `2`/`3` (setgid)** — `1777`, `2775`.
 Setuid (`4`–`7`) is refused with `422`; setgid is accepted on folders only
 (`422` `reason: setgid_file` on a file, a `setgid_file` failure in a bulk call).
 
@@ -2761,7 +2758,7 @@ What is recoverable, newest first. An empty list is a normal answer.
 
 `path` is where it came from, which is also where it goes back to — `plugin.php`
 alone would not say which one it was. Only the top of a deleted tree is listed:
-a deleted directory is one thing the user deleted, not four hundred. Items deleted from inside a folder are listed by their own path (`qa/note.txt`), not the folder's — until 2026-09-29 they showed as the parent folder and "restore all" failed with `exists`; batches deleted before that fix still list the old way until they expire.
+a deleted directory is one thing the user deleted, not four hundred. Items deleted from inside a folder are listed by their own path (`qa/note.txt`), not the folder's (they used to show as the parent folder, and "restore all" failed with `exists`); batches deleted before that fix still list the old way until they expire.
 
 `size` is the reclaimable on-disk footprint of that entry (directories included),
 not its inode size. `size` and `size_human` are `null` if that entry cannot be
@@ -2899,7 +2896,7 @@ is how the disk space comes back.** Trash is swept automatically after
 
 **`settings` is always the *effective* value** — the user's override where one exists, the panel default otherwise. `overridden` is the parallel map saying which is which, so you can render a per-field "Reset to default" control instead of guessing. Same keys, same order, one boolean each.
 
-**`overridden.disable_functions` is `true` only when the owner changed the list (RC-3).** A new PHP site is provisioned with a list of its own (the strict preset, less `posix_getuid` and `posix_getpwuid` for Nextcloud), and the panel keeps that list on the settings row as the one the site was provisioned with. The flag compares the stored list with that record, as a set (order, spacing and repeats are not a change), so an untouched site reads `false` — including a site provisioned by an earlier release whose preset differed from today's. It turns `true` when the list differs from the provisioned one, and back to `false` when the owner restores that list or resets the field (`PUT … {"disable_functions": null}`, which stores no list and so writes none into the pool). A site provisioned before the record existed has none and is compared with the current preset for its type, as before. A clone inherits its source's list and record. The record is not part of the API and cannot be set through `PUT`. What is written to the pool is unchanged. The flag is the only thing that moved.
+**`overridden.disable_functions` is `true` only when the owner changed the list.** A new PHP site is provisioned with a list of its own (the strict preset, less `posix_getuid` and `posix_getpwuid` for Nextcloud), and the panel keeps that list on the settings row as the one the site was provisioned with. The flag compares the stored list with that record, as a set (order, spacing and repeats are not a change), so an untouched site reads `false` — including a site provisioned by an earlier release whose preset differed from today's. It turns `true` when the list differs from the provisioned one, and back to `false` when the owner restores that list or resets the field (`PUT … {"disable_functions": null}`, which stores no list and so writes none into the pool). A site provisioned before the record existed has none and is compared with the current preset for its type, as before. A clone inherits its source's list and record. The record is not part of the API and cannot be set through `PUT`. What is written to the pool is unchanged. The flag is the only thing that moved.
 
 **`isolated` gates the entire screen.** Every value here is only enforceable once the site has a pool of its own; on a shared pool `memory_limit` is shared too. `isolated_at` is when that happened; `isolation_supported` is false where the web server has no FPM at all (OpenLiteSpeed runs LSAPI), so hide the isolate action rather than offering one that cannot work. `runs_as` is the Linux user the site's PHP executes as — its own system user once isolated, otherwise the server-wide web user (`www-data`).
 
@@ -2909,14 +2906,14 @@ The shared `www-data` pool is **no longer a choice**: asking for it answers `405
 
 **`managed: null` means the panel could not check** (the pool file could not be probed or read). Say "could not verify the pool file" — do not treat it as `true` (a save may overwrite hand edits) or as `false` (there may be none).
 
-**`open_basedir` has three answers on purpose, and they are all different questions.** `additional_directives` accepts **PHP settings only**, one per line — `name = value` or the FPM form `php_[admin_]value|flag[name] = value`; `;`/`#` comments and blank lines are allowed. Any other line is a 422 naming it (`php_settings.errors.directive_invalid`). Also a 422 (since 2026-10-01): a setting the panel writes itself (`directive_managed` — `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time`, `max_input_vars`, `allow_url_fopen`, `session.save_path`, `session.gc_maxlifetime`, `error_log`, `log_errors`, `date.timezone`, `auto_prepend_file`, `open_basedir`, `disable_functions`; any case; use its own field), and `extension`/`zend_extension` (`directive_extension`; use the PHP Extensions screen). In a PHP-FPM pool each line is written as `php_admin_value[...]`/`php_admin_flag[...]` (an FPM-form line keeps its own directive); on OpenLiteSpeed it goes into the site's php.ini as `name = value`.
+**`open_basedir` has three answers on purpose, and they are all different questions.** `additional_directives` accepts **PHP settings only**, one per line — `name = value` or the FPM form `php_[admin_]value|flag[name] = value`; `;`/`#` comments and blank lines are allowed. Any other line is a 422 naming it (`php_settings.errors.directive_invalid`). Also a 422: a setting the panel writes itself (`directive_managed` — `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time`, `max_input_vars`, `allow_url_fopen`, `session.save_path`, `session.gc_maxlifetime`, `error_log`, `log_errors`, `date.timezone`, `auto_prepend_file`, `open_basedir`, `disable_functions`; any case; use its own field), and `extension`/`zend_extension` (`directive_extension`; use the PHP Extensions screen). In a PHP-FPM pool each line is written as `php_admin_value[...]`/`php_admin_flag[...]` (an FPM-form line keeps its own directive); on OpenLiteSpeed it goes into the site's php.ini as `name = value`.
 
-**Pool settings (since 2026-10-13, v7 parity).** On PHP-FPM (nginx/Apache) these pool lines are also accepted and written as typed: `env[NAME] = value` (NAME `[A-Za-z_][A-Za-z0-9_]*`), `request_terminate_timeout` / `request_slowlog_timeout` (seconds or `s|m|h|d`, at most a day), `slowlog = <path>` (**must be inside the site's own `logs/`** — `directive_slowlog_path`; never written otherwise), `catch_workers_output` / `decorate_workers_output` (`yes|no`), `rlimit_files` (number), `rlimit_core` (number or `unlimited`). On OpenLiteSpeed they are a 422 `directive_fpm_only` (no pools). Refused by name and never written, in any form: `user`, `group`, `listen*`, `chroot`, `chdir`, `prefix`, `include`, `clear_env`, `access.*`, `security.*` (e.g. `security.limit_extensions`, which would run other file types as PHP), `process.*`, `ping.*`, `apparmor` → `directive_pool_forbidden`; `pm` / `pm.*` → `directive_pm` (use the PM fields). ⚠️ Lines saved **before** 2026-10-01 are still written as they were, and for those **which value wins differs by stack** (measured 2026-09-30): PHP-FPM applies the **first** of a repeated key, so on nginx/Apache a panel-managed key there has **no effect**; on OpenLiteSpeed the php.ini is read top to bottom and it **does** override. Re-saving the screen with such a line in it is a 422 — remove it or move the value to its field.
+**Pool settings (v7 parity).** On PHP-FPM (nginx/Apache) these pool lines are also accepted and written as typed: `env[NAME] = value` (NAME `[A-Za-z_][A-Za-z0-9_]*`), `request_terminate_timeout` / `request_slowlog_timeout` (seconds or `s|m|h|d`, at most a day), `slowlog = <path>` (**must be inside the site's own `logs/`** — `directive_slowlog_path`; never written otherwise), `catch_workers_output` / `decorate_workers_output` (`yes|no`), `rlimit_files` (number), `rlimit_core` (number or `unlimited`). On OpenLiteSpeed they are a 422 `directive_fpm_only` (no pools). Refused by name and never written, in any form: `user`, `group`, `listen*`, `chroot`, `chdir`, `prefix`, `include`, `clear_env`, `access.*`, `security.*` (e.g. `security.limit_extensions`, which would run other file types as PHP), `process.*`, `ping.*`, `apparmor` → `directive_pool_forbidden`; `pm` / `pm.*` → `directive_pm` (use the PM fields). ⚠️ Lines saved by an earlier version are still written as they were, and for those **which value wins differs by stack**: PHP-FPM applies the **first** of a repeated key, so on nginx/Apache a panel-managed key there has **no effect**; on OpenLiteSpeed the php.ini is read top to bottom and it **does** override. Re-saving the screen with such a line in it is a 422 — remove it or move the value to its field.
 
 | field | question it answers |
 |---|---|
 | `open_basedir_effective` | what the panel would write from the stored settings |
-| `open_basedir_live` | what the pool file on disk actually says right now — null when the site has no pool, or its pool sets nothing. Resolved as FPM does: the first `php_admin_value` line, else the first `php_value` (since 2026-10-01; it read the last line before). Differs from `effective` after a hand edit, or an `open_basedir` saved in `additional_directives` before 2026-10-01 on OpenLiteSpeed |
+| `open_basedir_live` | what the pool file on disk actually says right now — null when the site has no pool, or its pool sets nothing. Resolved as FPM does: the first `php_admin_value` line, else the first `php_value` (it used to read the last line). Differs from `effective` after a hand edit, or an `open_basedir` saved in `additional_directives` by an earlier version on OpenLiteSpeed |
 | `open_basedir_recommended` | what switching it on with no additions would give — the value to offer when it is off, so the screen proposes a path list instead of asking the user to invent one |
 
 Paths the user adds are **appended** to a base of the application root plus that site's own session directory plus `/tmp`. A server-wide session directory (`/var/lib/php/sessions`, which a migrated commercial panel leaves behind) is deliberately never included: it would let every site read every other site's sessions.
@@ -2945,7 +2942,7 @@ Update PHP version and/or pool settings.
 
 **Response `200`:** `{"php": {...updated...}}`
 
-**`cronjobs_to_review`** (added 2026-10-27, #5) lists the site's cron jobs that do **not** run on its PHP after this save — **nothing in it has been changed**. Each entry:
+**`cronjobs_to_review`** lists the site's cron jobs that do **not** run on its PHP after this save — **nothing in it has been changed**. Each entry:
 
 ```json
 {"id": 12, "name": "Shop background jobs #4", "command": "/usr/bin/php8.3 -f /home/shop/public_html/wp-cron.php",
@@ -2954,10 +2951,9 @@ Update PHP version and/or pool settings.
 
 `suggested` is the default tick for the "switch these?" dialog: `true` for a job that names another version (it was written for the old PHP and stays there), `false` for plain `php` (it follows the server default, maybe on purpose). `new_command` is exactly what [`POST /applications/{application}/cronjobs/switch-php`](#post-applicationsapplicationcronjobsswitch-php) would write. Jobs whose PHP the panel cannot recognise, and jobs already on this version (plain `php` on a server whose default is this version included), are not listed. Always present; `[]` when there is nothing to review.
 
-**`php_version` is checked against the application's supported range (added 2026-09-11), not only against what is installed.** Until then the range was enforced when a site was *created* and never again, so a site correctly created on a version its application supports could be moved here to one it does not and simply break. A version outside the range is `422` on `php_version` naming the range. The range comes from the site type; types that declare none are unaffected.
+**`php_version` is checked against the application's supported range, not only against what is installed.** Until then the range was enforced when a site was *created* and never again, so a site correctly created on a version its application supports could be moved here to one it does not and simply break. A version outside the range is `422` on `php_version` naming the range. The range comes from the site type; types that declare none are unaffected.
 
-**`post_max_size` also sets the web server's request-body limit**, as of
-2026-09-08 — `client_max_body_size` on nginx, `LimitRequestBody` on Apache,
+**`post_max_size` also sets the web server's request-body limit** — `client_max_body_size` on nginx, `LimitRequestBody` on Apache,
 `maxReqBodySize` on OpenLiteSpeed — and changing it rewrites the vhost as well
 as the pool.
 
@@ -2970,8 +2966,7 @@ date carry the limit from their next vhost write.
 
 **Send `null` to clear an override and fall back to the server default.** Every
 field that can be overridden accepts it — including `pm_type`,
-`pm_max_children`, `pm_max_requests` and `allow_url_fopen`, which until
-2026-08-13 could be set but never cleared, so "reset to default" was only ever
+`pm_max_children`, `pm_max_requests` and `allow_url_fopen`, which used to be settable but never clearable, so "reset to default" was only ever
 half a feature.
 
 One exception, and it is not an oversight: **`open_basedir_enabled` is a plain
@@ -2991,7 +2986,7 @@ are different requests.
 
 On a **migrated server**, the first time the panel takes ownership of a site's pool (`POST .../php/isolate` or `php artisan php:isolate-all`) it adopts whatever `open_basedir` was already there: the old panel's paths are kept as `open_basedir_paths` and the setting is switched on. A server-wide session directory (`/var/lib/php/sessions` and friends) is deliberately **not** carried over — importing it would let that site read every other site's sessions, and the site's own session directory is in the base paths already. The command prints what it kept and what it dropped, per site.
 
-`live` differs from `effective` when someone hand-edited the pool file, or (OpenLiteSpeed only) set their own `open_basedir` through `additional_directives` before that was refused (2026-10-01) — on PHP-FPM the panel's own line comes first and FPM keeps the first. When they differ, show `live` — that is what PHP is enforcing — and `managed` will also be `false`.
+`live` differs from `effective` when someone hand-edited the pool file, or (OpenLiteSpeed only) set their own `open_basedir` through `additional_directives` before that was refused — on PHP-FPM the panel's own line comes first and FPM keeps the first. When they differ, show `live` — that is what PHP is enforcing — and `managed` will also be `false`.
 
 `open_basedir_paths` holds **additional** directories, one per line (`:` and `,` also accepted). The app root, the site's own session directory and `/tmp` are always included and cannot be removed — without them the site cannot read its own code or keep anyone logged in. Read `open_basedir_effective` from `GET .../php` to show the exact value the pool file will contain.
 
@@ -3001,7 +2996,7 @@ On a **migrated server**, the first time the panel takes ownership of a site's p
 
 `php_version` is exempt — it is carried by the vhost and can be changed either way.
 
-**On OpenLiteSpeed (`isolation_supported: false`) a save is accepted and applied**, and this is new as of 2026-09-03. There are no pools on that stack, so the settings are written as the site's own `.ini` file and LSPHP is pointed at it by the vhost — the `422` above must not be expected there. Until this changed, every value on this form saved with a `200` on an OpenLiteSpeed server and reached nothing: the guard asked "does this stack have pools", which is false, so it never fired on the one stack where nothing else applied the settings either.
+**On OpenLiteSpeed (`isolation_supported: false`) a save is accepted and applied**. There are no pools on that stack, so the settings are written as the site's own `.ini` file and LSPHP is pointed at it by the vhost — the `422` above must not be expected there. Until this changed, every value on this form saved with a `200` on an OpenLiteSpeed server and reached nothing: the guard asked "does this stack have pools", which is false, so it never fired on the one stack where nothing else applied the settings either.
 
 Two other fields changed meaning on that stack at the same time, both because they were inferred from `isolated_at` — a column only the pool feature ever writes:
 
@@ -3032,7 +3027,7 @@ Returns **`405`**. There is no supported way back onto the shared pool: it means
 ---
 
 
-**PHP-FPM tuning fields (since 2026-10-13).** `pm_start_servers`, `pm_min_spare_servers`, `pm_max_spare_servers` (dynamic), `pm_process_idle_timeout` (seconds, ondemand), `pm_max_spawn_rate` (dynamic, PHP ≥ 8.1) — all nullable. **Null = derived as before** (start = children/2, min = children/4, max = 3·children/4, idle 30s, no spawn rate), so existing sites do not change. The three spare-server numbers are all-or-none and must satisfy `min ≤ start ≤ max ≤ pm_max_children` (php-fpm's own rule), else 422 on `pm_start_servers` (`pm_spare_inconsistent`). If `pm_max_children` is later lowered below them, the pool falls back to deriving rather than write a pool that will not start. Returned in `settings` by GET.
+**PHP-FPM tuning fields.** `pm_start_servers`, `pm_min_spare_servers`, `pm_max_spare_servers` (dynamic), `pm_process_idle_timeout` (seconds, ondemand), `pm_max_spawn_rate` (dynamic, PHP ≥ 8.1) — all nullable. **Null = derived as before** (start = children/2, min = children/4, max = 3·children/4, idle 30s, no spawn rate), so existing sites do not change. The three spare-server numbers are all-or-none and must satisfy `min ≤ start ≤ max ≤ pm_max_children` (php-fpm's own rule), else 422 on `pm_start_servers` (`pm_spare_inconsistent`). If `pm_max_children` is later lowered below them, the pool falls back to deriving rather than write a pool that will not start. Returned in `settings` by GET.
 
 ### POST `/applications/{application}/php/v7-extra-conf`
 v7 importer helper. Permission `app_php` **manage**, `throttle:30,1`. Body `{"extra_conf": "<v7 text>"}`. **Saves nothing.**
@@ -3078,7 +3073,7 @@ Enable/disable HTTP Basic Auth for this site.
 {"enabled": true, "username": "shopuser", "password": "secretpass"}
 ```
 To disable: `{"enabled": false}`
-`password`: 8 characters to **72 bytes** (since 2026-12-15; was 255 characters). The hash is bcrypt, which reads only the first 72 bytes, so a longer password would let any password with the same first 72 bytes in. A non-English letter counts as more than one byte. Error: `validation.max_bytes`.
+`password`: 8 characters to **72 bytes** (it used to allow 255 characters). The hash is bcrypt, which reads only the first 72 bytes, so a longer password would let any password with the same first 72 bytes in. A non-English letter counts as more than one byte. Error: `validation.max_bytes`.
 
 **Response `200`:** `{"application": {"id": 1, "basic_auth_enabled": true}}`
 
@@ -3086,7 +3081,7 @@ To disable: `{"enabled": false}`
 
 Enabling it on such a site is a **`422`** on `enabled`, not a silent success. Disable the control when `basic_auth_supported` is false; those types mandate their own credentials at install time, so nothing is left unprotected.
 
-**Password protection forces HTTPS when the site has a certificate (2026-10-05, junior re-test #9).** Plain http is redirected to https *before* the password prompt, on nginx, Apache and OpenLiteSpeed, whatever `certificate.force_https` says, so the password never travels in clear. `force_https` keeps showing the user's own setting; turning it off while password protection is on changes nothing until protection is off too. **`https_forced`** (2026-12-11) says whether plain http really is sent to https, and **`https_forced_by`** why: `"force_https"` (the user's switch), `"password_protection"` (only the password forces it), or `null`. Show the switch as `force_https` and, when `https_forced_by` is `"password_protection"`, a note such as "HTTPS is forced anyway while Password Protection is on, so the password stays safe." The switch stays usable: turning it on saves the user's choice, which keeps HTTPS forced after protection is turned off. A site **without** a certificate keeps working over http, and `basic_auth_unencrypted: true` says the password is sent unencrypted: show a warning such as "This site has no SSL certificate, so the password is sent unencrypted. Add a certificate to protect it."
+**Password protection forces HTTPS when the site has a certificate.** Plain http is redirected to https *before* the password prompt, on nginx, Apache and OpenLiteSpeed, whatever `certificate.force_https` says, so the password never travels in clear. `force_https` keeps showing the user's own setting; turning it off while password protection is on changes nothing until protection is off too. **`https_forced`** says whether plain http really is sent to https, and **`https_forced_by`** why: `"force_https"` (the user's switch), `"password_protection"` (only the password forces it), or `null`. Show the switch as `force_https` and, when `https_forced_by` is `"password_protection"`, a note such as "HTTPS is forced anyway while Password Protection is on, so the password stays safe." The switch stays usable: turning it on saves the user's choice, which keeps HTTPS forced after protection is turned off. A site **without** a certificate keeps working over http, and `basic_auth_unencrypted: true` says the password is sent unencrypted: show a warning such as "This site has no SSL certificate, so the password is sent unencrypted. Add a certificate to protect it."
 
 ---
 
@@ -3124,7 +3119,7 @@ Create a staging clone.
 
 **Response `201`:** `{"staging": {"id": 5, "status": "provisioning", …}}`
 
-**Response `422`** (added 2026-10-03, bugs #88/#89; was a generic `500`) under `errors.application`:
+**Response `422`** (was a generic `500`) under `errors.application`:
 - the site already has a staging copy: *"This site already has a staging copy. Push it or delete it first."*
 - the site **is** a staging copy: *"This is a staging copy. Make staging copies from the live site."* Hide the button on staging sites.
 
@@ -3135,9 +3130,9 @@ Create a staging clone.
 
 Push staging changes back to production.
 
-**`safety_copy`** (optional, `true` by default, since 2026-10-29 — the user's choice): when the push replaces the database (`database`/`full`), dump the live database first; that dump is a "safety copy" on the Staging screen and is what a push that fails part-way puts back. `false` skips it: no safety copy, and a database that fails part-way is **not** put back (files still are). The run carries `safety_copy`; the activity line ends *"(without a safety copy)"*. Same on `pull`, for the staging database.
+**`safety_copy`** (optional, `true` by default — the user's choice): when the push replaces the database (`database`/`full`), dump the live database first; that dump is a "safety copy" on the Staging screen and is what a push that fails part-way puts back. `false` skips it: no safety copy, and a database that fails part-way is **not** put back (files still are). The run carries `safety_copy`; the activity line ends *"(without a safety copy)"*. Same on `pull`, for the staging database.
 
-> **Runs on the queue since 2026-10-20 (RC-16).** Both `push` and `pull` answer **`202`** with a run, not the result:
+> **Runs on the queue.** Both `push` and `pull` answer **`202`** with a run, not the result:
 > ```json
 > {"run": {"id": 7, "kind": "push", "mode": "files", "backup": false, "status": "queued",
 >          "error": null, "error_status": null, "backup_id": null,
@@ -3156,15 +3151,15 @@ Push staging changes back to production.
 
 Before either mode changes production, the panel creates a temporary private file snapshot. If the push fails, it restores the files (and the database for `full`) before bringing production back online. A successful push or successful recovery removes the temporary file snapshot; the pre-push SQL dump is retained.
 
-**Result** (in the run, see above): `backup_id` — the backup taken first, or `null`. Was `200 {"application", "backup"}` before RC-16.
+**Result** (in the run, see above): `backup_id` — the backup taken first, or `null`. Was `200 {"application", "backup"}` in earlier builds.
 
-**`"backup": true`** (added 2026-10-08, FS-B10) — take a backup of the live site through its own backup setup (Backups → target) **before** the push, and push only if it verified. Needs `app_backup` (manage) too, and a backup target on the application; otherwise `422` on `errors.backup` (not permitted / *"Backups are not set up for this application yet."* / a backup already running). The run takes the backup first — on a large site that is the long part. On success `run.backup_id` is that backup. If it did not verify, **nothing is pushed** and the run fails with `run.error`:
+**`"backup": true`** — take a backup of the live site through its own backup setup (Backups → target) **before** the push, and push only if it verified. Needs `app_backup` (manage) too, and a backup target on the application; otherwise `422` on `errors.backup` (not permitted / *"Backups are not set up for this application yet."* / a backup already running). The run takes the backup first — on a large site that is the long part. On success `run.backup_id` is that backup. If it did not verify, **nothing is pushed** and the run fails with `run.error`:
 ```json
 {"message":"The backup before the push did not finish, so nothing was pushed. Open the backup to see why.","reason":"backup_failed","backup_id":42,"backup_reason":"upload_failed"}
 ```
 and `run.error_status` `409`.
 
-**Response `422`** (added 2026-10-03, bug #88; was a generic `500`) — no staging copy exists: `errors.application` = *"This site has no staging copy to push."*
+**Response `422`** (was a generic `500`) — no staging copy exists: `errors.application` = *"This site has no staging copy to push."*
 
 **Recovery failure** (`run.error`, `run.error_status` `500`):
 ```json
@@ -3176,7 +3171,7 @@ When recovery itself fails, production deliberately remains disabled and the pri
 ---
 
 ### POST `/applications/{application}/staging/pull`
-**Permission:** `app_staging` (manage) | **Throttle:** 5/min — added 2026-10-15 (v7's sync-to-staging)
+**Permission:** `app_staging` (manage) | **Throttle:** 5/min
 
 **Update staging from live** — the reverse of a push. Call it on the **live** application. Staging's files and/or database are replaced with live's; **live is only read**, never disabled.
 
@@ -3195,7 +3190,7 @@ Refused (`422`, `errors.mode`) while a push or pull of the pair, or a safety-cop
 ---
 
 ### GET `/applications/{application}/staging/safety-copies`
-**Permission:** `app_staging` (view) — added 2026-10-08 (ST-B3)
+**Permission:** `app_staging` (view)
 
 The copies of the live database a `database`/`full` push saves before replacing it (kept on the server, above the web root, newest **3** kept). Newest first:
 ```json
@@ -3204,7 +3199,7 @@ The copies of the live database a `database`/`full` push saves before replacing 
 Empty list when the site never pushed its database.
 
 ### POST `/applications/{application}/staging/safety-copies/{name}/restore`
-**Permission:** `app_staging` (manage) | **Throttle:** 5/min — added 2026-10-08 (ST-B3)
+**Permission:** `app_staging` (manage) | **Throttle:** 5/min
 
 Puts that copy back into the live database. The database **as it is now** is saved first as a new copy, so this can be undone from the same list (the oldest beyond 3 is removed). Refused with `422` on `errors.name` when the name is not one of the listed copies, the application has no database, a push or a backup restore is running.
 
@@ -3256,7 +3251,7 @@ Evidence for the policy decision: which bots hit this site recently, and whether
 
 **Query:** `?days=7` (default 7, max 30)
 
-**Response `200`** — wrapped in `bot_traffic` (corrected 2026-10-20, RC-11: this showed the object without it):
+**Response `200`** — wrapped in `bot_traffic` (this page used to show the object without it):
 ```json
 {"bot_traffic": {"status": "ok", "days": 7, "scanned_lines": 4821, "since": "30-09-2026 10:00:00",
  "bots": [
@@ -3266,9 +3261,9 @@ Evidence for the policy decision: which bots hit this site recently, and whether
  ],
  "totals": {"bots": 1, "hits": 142, "blocked_hits": 120}}}
 ```
-`category`: `training` | `search` | `agent` (v8's own lists) · `custom` (the site's own block/allow rule) · `legacy` (since 2026-10-13: a name from v7's list on a `legacy_v7` site that the owner did not add themselves).
+`category`: `training` | `search` | `agent` (v8's own lists) · `custom` (the site's own block/allow rule) · `legacy` (a name from v7's list on a `legacy_v7` site that the owner did not add themselves).
 
-`blocked` is what the **current settings** would do to that bot. `blocked_hits` (per bot and in `totals`) is what the server **really refused** — the 403 lines in the access log — and `last_status` is the status its latest hit got (2026-10-07, AB-B: the count used to come from the current settings, so 200s and hits from before a block existed read as blocked).
+`blocked` is what the **current settings** would do to that bot. `blocked_hits` (per bot and in `totals`) is what the server **really refused** — the 403 lines in the access log — and `last_status` is the status its latest hit got (the count used to come from the current settings, so 200s and hits from before a block existed read as blocked).
 
 Gated on `app_log` (not `app_bot_blocker`) because it reads the site's access log — prevents widening the bot-blocker permission into log access.
 
@@ -3419,11 +3414,11 @@ ignoreregex =
 **New jail names remain prefixed `panel-site-`. Existing owned v7 jails retain their actual bare name.** `{name}` and `{filter}` resolve to the stored, validated identity for saves, tests and removal; resync does not rename or rewrite v7 jails. Bare-name operations require root-owned regular files matching the recorded configuration, safe parent directories, negative package ownership and no competing jail section. Unknown, foreign, package or system collisions fail closed with `422`; do not retry by adopting an SSH jail. No second prefixed jail is created.
 
 
-**`filter_scope` / `filter_note`** (added 2026-10-08, FB-wp): the default filter catches failed WordPress logins and XML-RPC only. On WordPress `filter_scope` is `wordpress` and `filter_note` is `null`; on every other site type `filter_scope` is `wordpress_only` and `filter_note` is a translated sentence saying the jail bans nobody until a rule for that application's own login page is added — show it above the form. There is no per-type default yet on purpose: a rule has to tell a failed login from a successful one by what the access log records, and that has not been measured for each type — a guessed rule bans the site's own users, as the old WordPress one did.
+**`filter_scope` / `filter_note`** the default filter catches failed WordPress logins and XML-RPC only. On WordPress `filter_scope` is `wordpress` and `filter_note` is `null`; on every other site type `filter_scope` is `wordpress_only` and `filter_note` is a translated sentence saying the jail bans nobody until a rule for that application's own login page is added — show it above the form. There is no per-type default yet on purpose: a rule has to tell a failed login from a successful one by what the access log records, and that has not been measured for each type — a guessed rule bans the site's own users, as the old WordPress one did.
 ---
 
 ### GET `/applications/{application}/fail2ban/bans`
-**Permission:** `app_fail2ban` (view) — added 2026-10-08 (FS-C45)
+**Permission:** `app_fail2ban` (view)
 
 What this application's own jail has banned. `{"jail": "panel-site-shop", "banned": ["203.0.113.9"]}`; `jail` is `null` and `banned` empty when fail2ban is not running a jail for it (protection off, or fail2ban stopped). Other jails — SSH, other sites — never appear here.
 
@@ -3451,7 +3446,7 @@ Validate, dry-run against `fail2ban-client -t`, save, write to disk, reload. The
 
 Both fields are required, must be strings, and are capped at 65,535 characters.
 
-**`safety_copy`** (optional, `true` by default, since 2026-10-29 — the user's choice): the jail and filter this replaces are copied aside (`….panel-bak`) until the reload has held, then deleted. `false` writes no copy: the old files are held in memory and written back from there if the reload fails. Either way nothing stays on disk after a good save. The activity line ends *"(without a safety copy)"* when it is `false`. Same on `DELETE`.
+**`safety_copy`** (optional, `true` by default — the user's choice): the jail and filter this replaces are copied aside (`….panel-bak`) until the reload has held, then deleted. `false` writes no copy: the old files are held in memory and written back from there if the reload fails. Either way nothing stays on disk after a good save. The activity line ends *"(without a safety copy)"* when it is `false`. Same on `DELETE`.
 
 **The jail may only be the site's own.** Every `[section]` in `jail_config_content` must be `[{name}]` or the site's jail name (`[panel-site-shop]`), and every `filter =` must be `{filter}` or that same name. `[sshd]`, `[DEFAULT]` (which changes every jail on the server) or `filter = sshd` are valid fail2ban config, so `-t` accepts them, and are refused here with **`422`** and a validation error on `jail_config_content` naming the replacement.
 
@@ -3460,7 +3455,7 @@ Both fields are required, must be strings, and are capped at 65,535 characters.
 {"testOk": true, "message": "Fail2ban configured successfully!"}
 ```
 
-**Response `422`** — test failed, nothing was saved or written to disk (was `500` until 2026-09-23; read `testOk`, as before):
+**Response `422`** — test failed, nothing was saved or written to disk (read `testOk`, as before):
 ```json
 {"testOk": false, "message": "Fail2ban configuration test failed.", "output": "ERROR: ..."}
 ```
@@ -3479,7 +3474,7 @@ Remove only this application's actual, ownership-checked jail and filter, reload
 {"message": "Fail2ban disabled successfully!"}
 ```
 
-**Response `422`** — already disabled (no saved content; was `500` until 2026-09-23):
+**Response `422`** — already disabled (no saved content):
 ```json
 {"message": "Fail2ban is already disabled for this application."}
 ```
@@ -3500,7 +3495,7 @@ Which log sources this application has, whether each exists yet, and how big it 
 ]}
 ```
 
-Each source is `{key, label, kind, exists, size, modified}` (size and modified added 2026-10-16, same shape as the server Logs screen). `size` is bytes; `modified` is the last write, `d-m-Y H:i:s` in the app timezone (UTC). Both are **null** when there is no single file to measure (`kind` `journal` or `container`), when the file does not exist yet, or when it could not be read — never a made-up 0. Always `access` and `error`; a **Node** application adds its own process output (stdout and stderr, separately); a site with the WAF on adds `waf_detect`. On **OpenLiteSpeed** a **PHP** site adds `php_error` (added 2026-12-01): `logs/php-error.log`, where LSPHP writes PHP's own errors — the reason behind a 500, which OpenLiteSpeed's `error` log never shows. Not on nginx/Apache: there PHP-FPM hands its errors to the web server, so they are already in `error`. **Queue workers' logs are not here** — they are on the server Logs screen under each worker's `log_identifier` (see Workers).
+Each source is `{key, label, kind, exists, size, modified}` (same shape as the server Logs screen). `size` is bytes; `modified` is the last write, `d-m-Y H:i:s` in the app timezone (UTC). Both are **null** when there is no single file to measure (`kind` `journal` or `container`), when the file does not exist yet, or when it could not be read — never a made-up 0. Always `access` and `error`; a **Node** application adds its own process output (stdout and stderr, separately); a site with the WAF on adds `waf_detect`. On **OpenLiteSpeed** a **PHP** site adds `php_error`: `logs/php-error.log`, where LSPHP writes PHP's own errors — the reason behind a 500, which OpenLiteSpeed's `error` log never shows. Not on nginx/Apache: there PHP-FPM hands its errors to the web server, so they are already in `error`. **Queue workers' logs are not here** — they are on the server Logs screen under each worker's `log_identifier` (see Workers).
 
 ---
 
@@ -3511,7 +3506,7 @@ Read a log source — the **last** N lines of it, or N lines **from a given line
 
 **Query:** `?lines=200&grep=error` (lines: default 200, max 5000; grep: case-insensitive literal filter)
 
-v7's advanced logs (2026-10-17), all optional and combinable with `grep`:
+v7's advanced logs, all optional and combinable with `grep`:
 - `from` — start at this line (1 = the first line of the file) and read forwards: `?from=1000&lines=500` is lines 1000–1499. Log files only; `422 errors.from` for a container's output. Next page: `from + lines`.
 - `ip` (exact client address), `status` (`404`, or a class: `4xx`/`5xx`), `method` (`GET`, `POST`, …, any case), `url` (case-insensitive contains). **Access log only** (and OpenLiteSpeed's firewall log, which is its access log) — `422 errors.log` on any other source. Matched on the parsed fields, unlike v7's substring search: `status=404` does not match a 404-byte response or `/404` in a URL, and `ip=1.2.3.4` does not match `1.2.3.45`. A line not in the combined log format never matches.
 - With any filter, the search covers 5,000 lines: the last 5,000, or 5,000 from `from` — `search_window_capped` says there is more beyond them, and `from` is how to look there.
@@ -3537,7 +3532,7 @@ There is **no cursor and no `?after=`**. This reference described cursor-based t
 ---
 
 ### GET `/applications/{application}/logs/{key}/download`
-**Permission:** `app_log` (view) | **Throttle:** 6/min — added 2026-10-08 (LOG-dl)
+**Permission:** `app_log` (view) | **Throttle:** 6/min
 
 The whole log as a file (`Content-Disposition: attachment; filename="{slug}-{key}.log"`), streamed — the screen shows only the last lines. `404` when the log does not exist yet or the site has no such source; `422` `reason: not_downloadable` for a container's output, which Docker keeps rather than a file. Recorded in the activity log.
 
@@ -3565,7 +3560,7 @@ Every clear is written to the activity feed as `application.log_cleared` with th
 ### GET `/applications/{application}/workers`
 **Permission:** `app_worker` (view)
 
-Workers are **supervisord programs** — one `[program:{program}]` block per worker in `/etc/supervisor/conf.d` (legacy workers retain `[program:sv-worker-{slug}]`), with supervisor owning the copies via `numprocs`. (They were systemd units until 2026-09-07; this section described that and was wrong for a day.) The panel's field names are its own, not supervisor's — `processes` is `numprocs`, `auto_start` is `autostart`, `auto_restart` is `autorestart`, `stop_wait_seconds` is `stopwaitsecs`. Send the panel's names:
+Workers are **supervisord programs** — one `[program:{program}]` block per worker in `/etc/supervisor/conf.d` (legacy workers retain `[program:sv-worker-{slug}]`), with supervisor owning the copies via `numprocs`. The panel's field names are its own, not supervisor's — `processes` is `numprocs`, `auto_start` is `autostart`, `auto_restart` is `autorestart`, `stop_wait_seconds` is `stopwaitsecs`. Send the panel's names:
 
 ```json
 {"workers": [{
@@ -3686,7 +3681,7 @@ Add a worker.
 
 Update worker settings. Changes rewrite the program block, then `supervisorctl reread` followed by `update`, and restart the worker.
 
-**Request:** the same fields as create, with **`name` and `command` required** (it is the create form sent again — the panel's edit dialog always sends the whole form). Corrected 2026-09-29: this said all fields were optional, and a partial body like `{"processes": 4}` is a 422.
+**Request:** the same fields as create, with **`name` and `command` required** (it is the create form sent again — the panel's edit dialog always sends the whole form). A partial body like `{"processes": 4}` is a 422.
 
 **Response `200`:** `{"worker": {...updated...}}`
 
@@ -3738,14 +3733,14 @@ from `GET /permissions?application_id=…`, so the sidebar item does not render.
 Types that need no database (static, plain PHP, git, Statamic, n8n, Node-RED,
 Uptime Kuma) clone generically and are unaffected.
 
-**A git site's databases are copied too (2026-10-06, CLN-01).** Every database linked to the source (`databases.application_id`) is dumped into a new database and user of its own, linked to the clone. The clone's `.env` is then written from the source's, with values that are exactly the source's database name, user or password swapped for the copy's (`DB_DATABASE`, `PGDATABASE`, and so on). A connection URL (`DATABASE_URL=mysql://user:pass@host/db`) gets the same swap, and a URL whose host is the source's domain (`APP_URL`) gets the clone's domain. Every other line is left as it is. Before this, the clone ran on the source's live database. If the clone fails, a database made for it is dropped again.
+**A git site's databases are copied too.** Every database linked to the source (`databases.application_id`) is dumped into a new database and user of its own, linked to the clone. The clone's `.env` is then written from the source's, with values that are exactly the source's database name, user or password swapped for the copy's (`DB_DATABASE`, `PGDATABASE`, and so on). A connection URL (`DATABASE_URL=mysql://user:pass@host/db`) gets the same swap, and a URL whose host is the source's domain (`APP_URL`) gets the clone's domain. Every other line is left as it is. Before this, the clone ran on the source's live database. If the clone fails, a database made for it is dropped again.
 
 **Request:**
 ```json
 {"name": "shop-backup", "domain": "backup.example.com"}
 ```
 
-**One clone of a site at a time (2026-10-07, CL-B1).** While a clone of the same source is `pending` or `running` the request answers **`409`** (`clone.errors.already_running`) — it used to be accepted and its job silently dropped, leaving the row `pending` forever. A `pending` clone that never started within an hour is marked `failed` with reason `abandoned` first. The domain of a clone still being made counts as taken (`422` on `domain`).
+**One clone of a site at a time.** While a clone of the same source is `pending` or `running` the request answers **`409`** (`clone.errors.already_running`) — it used to be accepted and its job silently dropped, leaving the row `pending` forever. A `pending` clone that never started within an hour is marked `failed` with reason `abandoned` first. The domain of a clone still being made counts as taken (`422` on `domain`).
 
 **A failed clone carries a reason code and a reference, never the exception text** (CL-B2): `reason` is one of `setup_failed`, `copy_failed`, `failed`, `crashed`, `abandoned`, with `reason_title` translated and `reference` to quote. A copy left half-made by a job killed at its time limit is removed (CL-B4). WordPress copies (and staging) keep the source's own `$table_prefix` (CL-B5).
 
@@ -3784,7 +3779,7 @@ On failure: `status: "failed", "status_title: "Clone failed", "reason": "…"`.
 
 ## Application — One-click update
 
-Updates a site's own software in place, as v7 did, for **Moodle, Mautic, Statamic, Craft CMS, Uptime Kuma, phpMyAdmin, n8n and Node-RED** (the last two since 2026-10-15).
+Updates a site's own software in place, as v7 did, for **Moodle, Mautic, Statamic, Craft CMS, Uptime Kuma, phpMyAdmin, n8n and Node-RED**.
 Updates stay **inside the installed line** — the major version (Moodle: the branch, e.g. 5.0). A newer line is reported in
 `newer_major` and never applied. The panel does **not** take a backup: the screen offers one first (backups screen) and shows
 `last_backup_at`. Every command runs as the site's user on the site's own PHP/Node.
@@ -3824,7 +3819,7 @@ Permission `application` (view). Also the poll while an update runs (`throttle:p
                  "started_at": "…", "finished_at": "…", "created_at": "…" } ]
 }
 ```
-**`step` / `step_title` (RC-12, 2026-11-05).** While `status` is `running`, `step` is the phase the update is in **now**, written as each
+**`step` / `step_title`.** While `status` is `running`, `step` is the phase the update is in **now**, written as each
 phase starts, so the screen can say what is happening during the minutes Moodle's package and upgrade take (poll this GET). It was
 previously set only on failure. Branch on `step` (machine key), show `step_title` (localised; an unknown key falls back to "Updating the
 application", never a raw key). Values, in the order they occur: `check` · `prepare` · `maintenance_on` · `download` · `extract` ·
@@ -3845,20 +3840,20 @@ Permission `application` **manage**, `throttle:10,1`. No body: the target is `la
 A pending update whose job never started is released (`abandoned`) after 60 minutes.
 Failure `reason`: `step_failed` (with `step` + `reference` into the server-ops log), `version_unchanged`, `release_not_found`,
 `download_unreachable`, `download_timeout`, `download_http_error`, `download_tls`, `download_interrupted`, `archive_invalid`, `out_of_memory`, `composer_platform`, `no_build_tools`, `node_unsupported`, `app_not_ready`, `worker` (job died/timed out), `abandoned`, `failed`.
-Activity: `application.update_started`, `application.update_completed`, `application.update_failed`. (`application.update_completed` was logged as `application.updated` until FS-C22 #21. That key is the settings save, and the two shared one sentence. Rows written before then still read "Updated application :name".)
+Activity: `application.update_started`, `application.update_completed`, `application.update_failed`. (`application.update_completed` was once logged as `application.updated`. That key is the settings save, and the two shared one sentence. Rows written before then still read "Updated application :name".)
 
 ## Backups
 
 ### GET `/backup-targets`
 **Permission:** `backup` (view)
 
-Every application that can be backed up, and its backup configuration — the overview screen. **Types without backups (phpMyAdmin, Adminer) are not listed and not counted in `meta`** (2026-12-03); their per-application backup routes answer `404`, as every `app_` route does for a feature the site type lacks. Old settings for them are never run by the scheduler and can still be deleted.
+Every application that can be backed up, and its backup configuration — the overview screen. **Types without backups (phpMyAdmin, Adminer) are not listed and not counted in `meta`**; their per-application backup routes answer `404`, as every `app_` route does for a feature the site type lacks. Old settings for them are never run by the scheduler and can still be deleted.
 
 **Driven from applications, not from backup targets** — a list built from targets could only ever return the sites that are already protected, and the question this screen exists to answer is which ones are not.
 
 Paged. `?search=` case-insensitively matches application name and domain; `?per_page=10|20|30|50|100`, default 10.
 
-**Every row has a `state`** (2026-11-19), decided by the server so the list can be filtered, counted and paged without loading every site:
+**Every row has a `state`**, decided by the server so the list can be filtered, counted and paged without loading every site:
 
 | `state` | Rule |
 |---|---|
@@ -3867,16 +3862,16 @@ Paged. `?search=` case-insensitively matches application name and domain; `?per_
 | `failing` | on a schedule, and the latest backup failed |
 | `protected` | on a schedule, and the latest backup did not fail (none yet, running, verified) |
 
-"Latest backup" is the newest run of the site's own target — scheduled or "Back up now" — never a safety copy taken before a restore. A later successful run makes a failing site protected again. **Each row's `last_backup` is that same run** (since 2026-11-19), so it always agrees with `state`: a failed safety copy after a restore no longer shows as the row's last backup. A row with no backup settings has `last_backup: null`. The same holds for `kind=database`.
+"Latest backup" is the newest run of the site's own target — scheduled or "Back up now" — never a safety copy taken before a restore. A later successful run makes a failing site protected again. **Each row's `last_backup` is that same run**, so it always agrees with `state`: a failed safety copy after a restore no longer shows as the row's last backup. A row with no backup settings has `last_backup: null`. The same holds for `kind=database`.
 
 Filters (combine freely, with each other and with `search` and paging; an unknown value is `422`):
 - **`?filter[state]=failing,paused`**: one or more states, comma separated.
-- **`?filter[protected]=1`**: `protected` only. **`?filter[protected]=0`**: everything else, i.e. `unprotected`, `paused` **and `failing`** (before 2026-11-19 a failing site counted as protected).
+- **`?filter[protected]=1`**: `protected` only. **`?filter[protected]=0`**: everything else, i.e. `unprotected`, `paused` **and `failing`**.
 - **`?filter[type]=full,database`**: the target's backup type, one or more of `full` · `filesystem` · `database` · `volumes` · `config` · `volumes_config`. Sites with no settings never match.
 
 **`?sort=state`** (the default): `failing`, `protected`, `paused`, `unprotected`, then case-insensitive name; `-state` reverses it. `?sort=name|domain|created_at` as before (name ascending, case-insensitive).
 
-**`?kind=database`** (2026-10-20, RC-23) lists **databases** instead: every database that is not part of a site — only those can have a schedule of their own; a site's database is backed up with the site. Same paging, `search` (name), `state`, the same filters (`filter[state]`, `filter[protected]`, `filter[type]`) and `meta` counts (over those databases), plus `meta.kind: "database"`; `sort=state|name|engine|created_at`, default `state`. Each row: `{"database_id", "database_name", "database_engine", "state", "backup_target": {…}|null, "last_backup": {…}|null}`. Without `kind` (or `kind=application`) the answer is exactly as below.
+**`?kind=database`** lists **databases** instead: every database that is not part of a site — only those can have a schedule of their own; a site's database is backed up with the site. Same paging, `search` (name), `state`, the same filters (`filter[state]`, `filter[protected]`, `filter[type]`) and `meta` counts (over those databases), plus `meta.kind: "database"`; `sort=state|name|engine|created_at`, default `state`. Each row: `{"database_id", "database_name", "database_engine", "state", "backup_target": {…}|null, "last_backup": {…}|null}`. Without `kind` (or `kind=application`) the answer is exactly as below.
 
 **`meta.total` and the four state counts `meta.protected` / `meta.unprotected` / `meta.paused` / `meta.failing` count every application on the server**, not the current page and not the current filter — the header reads "N of M sites protected", and that sentence must not change when you turn the page. **The four add up to `total`.** **`meta.matched` is the separate number**: how many rows the current search and filter found. Two different questions, two fields.
 
@@ -3897,7 +3892,7 @@ Filters (combine freely, with each other and with `search` and paging; an unknow
 ], "meta": {"total": 7, "protected": 3, "unprotected": 2, "paused": 1, "failing": 1, "configured": 5, "matched": 7, "current_page": 1, "per_page": 10, "last_page": 1}}
 ```
 
-**Since 2026-11-19 `unprotected` means no settings at all**: paused and failing sites are counted under `paused` and `failing`, not inside `unprotected` (they used to be). `configured` is how many sites have backup settings at all (`total - unprotected`).
+**`unprotected` means no settings at all**: paused and failing sites are counted under `paused` and `failing`, not inside `unprotected` (they used to be). `configured` is how many sites have backup settings at all (`total - unprotected`).
 
 There is no `configured` flag — `backup_target === null` is the unprotected state. `backup_target` and `last_backup` are the full objects documented below.
 
@@ -3933,13 +3928,13 @@ Backup settings for one application.
 }}
 ```
 
-**Show `last_backup_at` as "Last backup"** (added 2026-10-08, BK-A): when the newest verified backup that still exists finished, `null` once every backup is deleted. `last_run_at` is when the scheduler last ran the target; it stays after the backups are deleted, because the schedule needs it.
+**Show `last_backup_at` as "Last backup"**: when the newest verified backup that still exists finished, `null` once every backup is deleted. `last_run_at` is when the scheduler last ran the target; it stays after the backups are deleted, because the schedule needs it.
 
 There is no `schedule` or `retention` field — they are **`frequency`** and **`retention_count`**. There is no nested `storage_destination` object either: only `storage_destination_id` plus a flat `storage_destination_name` (and that name is present only when the endpoint loads the relation — it does here and on save).
 
 `frequency` is `manual` · `hourly` · `every_3_hours` · `every_6_hours` · `every_12_hours` · `daily` · `weekly` · `monthly`; `schedule_time` is `HH:MM`. `type` is `filesystem` · `database` · `full`. **Take the lists from `GET /backup-targets/options` rather than hardcoding them.**
 
-What `schedule_time` means depends on the frequency (added 2026-09-24):
+What `schedule_time` means depends on the frequency:
 - `hourly`: **only the minute** is used. `14:30` runs at :30 past every hour.
 - `every_3_hours` / `every_6_hours` / `every_12_hours`: the chosen time is **one of the runs**, and the rest fall every N hours around the clock. `14:30` every 12 hours runs at 02:30 and 14:30; every 6 hours, at 02:30, 08:30, 14:30 and 20:30.
 - `daily` / `weekly` (Sunday) / `monthly` (the 1st): at that time.
@@ -4047,7 +4042,7 @@ Every backup across every application — paginated, filterable.
 
 **Query:** `?filter[application_id]=1&filter[status]=verified&filter[type]=full&filter[from]=2026-07-01&filter[to]=2026-07-31&page=1&per_page=20`
 
-`storage_destination_name` (added 2026-09-09) is where **this archive** went, which is not always where the target points now — the destination is editable, so an older backup can sit somewhere the current setting no longer names. Present on this list and on `GET /backups/{backup}`; **absent, not null**, on any endpoint that does not load the relation, so an absent key means "not asked for" rather than "no destination".
+`storage_destination_name` is where **this archive** went, which is not always where the target points now — the destination is editable, so an older backup can sit somewhere the current setting no longer names. Present on this list and on `GET /backups/{backup}`; **absent, not null**, on any endpoint that does not load the relation, so an absent key means "not asked for" rather than "no destination".
 
 **Corrected the same day:** it first resolved through the backup's *target*, so it reported the destination configured **now** against every historical row — the opposite of what the field is for. Each backup now records its own destination when it is created, and download, restore, delete and retention all resolve through that. Backups written before this are backfilled from their target, which is right unless that target had already been repointed; for those the recorded destination is the best available answer and the archive may genuinely be unreachable.
 
@@ -4077,20 +4072,20 @@ Every backup across every application — paginated, filterable.
 
 `verified_at` is when the archive was checked after upload, which is the only timestamp that means the backup is actually restorable. `finished_at` only means the process stopped.
 
-**`uid` (added 2026-09-11)** is the name this archive has in the destination — show it wherever someone may go looking in the bucket. `id` cannot serve: it is an autoincrement meaningful only inside one panel's database, so it identifies nothing to anyone reading the storage directly. Read-only.
+**`uid`** is the name this archive has in the destination — show it wherever someone may go looking in the bucket. `id` cannot serve: it is an autoincrement meaningful only inside one panel's database, so it identifies nothing to anyone reading the storage directly. Read-only.
 
 The application is flattened as `application_name` / `application_domain` — there is no nested `application` object, and **no `size_human`**: format `size_bytes` yourself.
 
 Note the label: `status: "verified"` renders as **"Complete"**, not "Verified" — `status_title` is written for the person reading the screen. Render it; do not build your own map from the raw value.
 
-`reason` is a classified failure code with `reason_title` its localised sentence; both null unless `status` is `failed`. `reference` is a **UUID assigned when the run starts** — never null, on any status — and the id to quote to support; a failure is in Admin → Error log under it. There is **no `log_key`** since 2026-10-08 (OLD-10): it pointed at a server log no screen can open. `error_class` / `error_class_title` (FS-C33) say why the storage refused, for a failure in `upload_artifact`, `verify_artifact` or `prune_old_backups` — the destination test's categories (`invalid_credentials`, `bucket_not_found`, `unreachable`…); null otherwise. `is_stale` / `clearable` (BK-B) say whether `POST /backups/{id}/clear` would accept the row. **A run that died without reporting** (`reason` `abandoned` after Clear or the automatic close-out, or `crashed` when the job itself died) also carries `stopped_step`, the step it was on (`check_local_space`, `dump_database`, `archive_files`, `archive_volumes`, `upload_artifact`, `verify_artifact`, `prune_old_backups`, or null if it never started one), and `stopped_cause`: `timed_out` (the job's time limit), `server_restarted` (the server booted after the run started), `worker_restarted` (the panel's queue worker started after the run started), or null when neither is the case. `reason_title` then spells out all three: where it stopped, the likely cause, and that Retry takes a new backup. Rows closed before 2026-10-29 have both null and keep their old sentence.
+`reason` is a classified failure code with `reason_title` its localised sentence; both null unless `status` is `failed`. `reference` is a **UUID assigned when the run starts** — never null, on any status — and the id to quote to support; a failure is in Admin → Error log under it. There is **no `log_key`**: it pointed at a server log no screen can open. `error_class` / `error_class_title` say why the storage refused, for a failure in `upload_artifact`, `verify_artifact` or `prune_old_backups` — the destination test's categories (`invalid_credentials`, `bucket_not_found`, `unreachable`…); null otherwise. `is_stale` / `clearable` (BK-B) say whether `POST /backups/{id}/clear` would accept the row. **A run that died without reporting** (`reason` `abandoned` after Clear or the automatic close-out, or `crashed` when the job itself died) also carries `stopped_step`, the step it was on (`check_local_space`, `dump_database`, `archive_files`, `archive_volumes`, `upload_artifact`, `verify_artifact`, `prune_old_backups`, or null if it never started one), and `stopped_cause`: `timed_out` (the job's time limit), `server_restarted` (the server booted after the run started), `worker_restarted` (the panel's queue worker started after the run started), or null when neither is the case. `reason_title` then spells out all three: where it stopped, the likely cause, and that Retry takes a new backup. Older rows have both null and keep their old sentence.
 
-`is_safety: true` marks the automatic pre-restore snapshot rather than a backup anyone scheduled — worth distinguishing in the list so it does not read as a stray extra run. The newest **two** per site are kept; each restore removes older ones, **archive included** (until 2026-09-24 only the row was removed, so every restore from the third on left a full-site archive in the bucket that the panel could no longer see). An archive that cannot be removed keeps its row and is retried by the next restore.
+`is_safety: true` marks the automatic pre-restore snapshot rather than a backup anyone scheduled — worth distinguishing in the list so it does not read as a stray extra run. The newest **two** per site are kept; each restore removes older ones, **archive included**. An archive that cannot be removed keeps its row and is retried by the next restore.
 
 ---
 
 ### GET `/applications/{application}/backups`
-**Permission:** `app_backup` (view) — added 2026-10-08 (BK-K)
+**Permission:** `app_backup` (view)
 
 One application's backups, for the application's own Backups tab. Same response, filters (`filter[status|type|from|to]`, `per_page`) and `meta.counts` as `GET /backups`, always limited to this application. `GET /backups` needs the server-wide `backup` permission, which shows every site; a role with only `app_backup` gets `403` there and should use this.
 
@@ -4121,7 +4116,7 @@ Get a time-limited presigned download URL for the archive.
 
 `url` expires 5 minutes after issuance. `filename` is human-readable (`domain-YYYY-MM-DD-HHMMSS-type.tar.gz`).
 
-**S3 and Google Drive** answer as above (Drive's `expires_at` is `null`). **This server (`local`)** answers the same way, with a relative, signed panel link (`/api/storage-destinations/{id}/local-file?key=…&signature=…`, 5 minutes, `backup` manage) that streams the archive from the folder — no copy is made first. **SFTP and FTP** have no link to hand over, and answer **`409`** instead — call the prepare endpoint below (2026-10-22):
+**S3 and Google Drive** answer as above (Drive's `expires_at` is `null`). **This server (`local`)** answers the same way, with a relative, signed panel link (`/api/storage-destinations/{id}/local-file?key=…&signature=…`, 5 minutes, `backup` manage) that streams the archive from the folder — no copy is made first. **SFTP and FTP** have no link to hand over, and answer **`409`** instead — call the prepare endpoint below:
 
 ```json
 {"message": "This backup is stored on an SFTP or FTP server, so the panel first copies it here. Prepare the download, then download it when it is ready.",
@@ -4132,7 +4127,7 @@ Branch on `reason`, never on `message` (translated). `422` (`errors.backup`) is 
 
 ---
 
-### SFTP / FTP backups: prepare, then download (2026-10-22)
+### SFTP / FTP backups: prepare, then download
 
 The panel copies the archive from the SFTP/FTP server to its own disk on the queue, then serves that copy to the browser through a signed link. The copy is kept **1 hour** after it is ready, then removed (`backups:prune-downloads`, every 5 minutes); it is also removed when the backup is deleted. Flow for the Download button:
 
@@ -4282,7 +4277,7 @@ Same permission tier as restore and download rather than the per-site `app_backu
 ---
 
 ## Backups of a database on its own
-*Added 2026-10-16* (v7's backup type "database" with only a database). A database **with no site** gets its own schedule; a site's database is backed up with the site's target (type `database`/`full`) and its schedule here is refused. **Permission: `database`** — view for reading, manage for everything else (decision 2026-10-16), not the server-wide Backups permission.
+(v7's backup type "database" with only a database). A database **with no site** gets its own schedule; a site's database is backed up with the site's target (type `database`/`full`) and its schedule here is refused. **Permission: `database`** — view for reading, manage for everything else, not the server-wide Backups permission.
 
 The run is the site pipeline: dump that one database (all engines), pack it, upload under **`databases/{name}-{id}/`** on the destination, verify, prune to `retention_count`. Nothing of any site is read.
 
@@ -4306,7 +4301,7 @@ Run now. **Throttle:** 6/min. **`202`** `{"backup_target": {…}}`. `422` when n
 
 A restore first takes a **safety backup** of the database as it is now (through this database's own schedule — so the database needs one), then drops, recreates, gives its users back and loads the dump. No site file and no process is touched.
 
-**`safety_copy`** (optional, `true` by default, since 2026-10-29): `false` skips that safety backup — the user's choice. Then there is no Undo, and an import that fails part-way leaves the database as far as it got. The restore carries `safety_copy`, and the activity log reads *"…without a safety copy"*.
+**`safety_copy`** (optional, `true` by default): `false` skips that safety backup — the user's choice. Then there is no Undo, and an import that fails part-way leaves the database as far as it got. The restore carries `safety_copy`, and the activity log reads *"…without a safety copy"*.
 
 **`422`** — the backup is not verified; it belongs to another database and is not archived; engine differs (*"This backup is from a mysql database and cannot be restored into a postgresql database."*); the database has no backup schedule (*"Set up backups for this database first…"*); wrong `confirm`; a restore, import or export of this database is running. Imports and exports refuse while a restore runs, too.
 
@@ -4314,9 +4309,9 @@ A restore first takes a **safety backup** of the database as it is now (through 
 As `GET /backups/{backup}/download` and `DELETE /backups/{backup}`, for this database's own backups only (`404` otherwise). An SFTP/FTP database backup answers the same `409 prepare_required`; prepare and fetch it through `/backups/{backup}/download/prepare` (which needs `backup` manage).
 
 ### Archived backups
-**Deleting a database archives its backups** instead of deleting them (decision 2026-10-16): the schedule goes, the backups stay — `database_id` becomes null, `archived: true`, and `database_name`/`database_engine` still say what they were. They stay listed in `GET /backups` (`?filter[archived]=1`, `?filter[engine]=mysql`), downloadable and deletable there, and restorable **into another database of the same engine** with the route above called on that database. Nothing deletes them automatically. Deleting a database is refused (`422`) while a backup or restore of it is running.
+**Deleting a database archives its backups** instead of deleting them: the schedule goes, the backups stay — `database_id` becomes null, `archived: true`, and `database_name`/`database_engine` still say what they were. They stay listed in `GET /backups` (`?filter[archived]=1`, `?filter[engine]=mysql`), downloadable and deletable there, and restorable **into another database of the same engine** with the route above called on that database. Nothing deletes them automatically. Deleting a database is refused (`422`) while a backup or restore of it is running.
 
-**Deleting a site archives its backups too** (follow-up, 2026-10-16): until then the rows went with the site and the archives stayed in the bucket with nothing pointing at them. Now they stay listed (`archived: true`, **`site_name`** = the site's domain), downloadable and deletable; they cannot be restored (`422`, *"This site was deleted… Download the backup…"*). `DELETE /applications/{application}` is refused (`422` on `application`) while a backup or restore of the site is running. It is refused with `503` while the site is `provisioning` — **except** when its install job died without finishing (2026-10-18): once `provisioning_started_at` is older than the site type's install budget plus 5 minutes, nothing can still be installing it, so the site is marked `failed` (`failed_step: "worker"`, with a `reference`) and the delete goes ahead. `applications:close-stranded` does the same every 5 minutes, so such a site shows *failed* with Retry setup instead of *provisioning* forever. A site still waiting in the queue (`provisioning_started_at: null`) is never touched. The activity entry `application.deleted` carries `backups_archived`.
+**Deleting a site archives its backups too**: before this the rows went with the site and the archives stayed in the bucket with nothing pointing at them. Now they stay listed (`archived: true`, **`site_name`** = the site's domain), downloadable and deletable; they cannot be restored (`422`, *"This site was deleted… Download the backup…"*). `DELETE /applications/{application}` is refused (`422` on `application`) while a backup or restore of the site is running. It is refused with `503` while the site is `provisioning` — **except** when its install job died without finishing: once `provisioning_started_at` is older than the site type's install budget plus 5 minutes, nothing can still be installing it, so the site is marked `failed` (`failed_step: "worker"`, with a `reference`) and the delete goes ahead. `applications:close-stranded` does the same every 5 minutes, so such a site shows *failed* with Retry setup instead of *provisioning* forever. A site still waiting in the queue (`provisioning_started_at: null`) is never touched. The activity entry `application.deleted` carries `backups_archived`.
 
 `GET /backups` rows gained `database_id`, `database_name`, `database_engine`, `archived`, `site_name` (null/false where they do not apply), and the filters `filter[database_id]`, `filter[archived]`, `filter[engine]`. **`POST /backups/{backup}/restore` refuses a database backup** (`422`, *"Restore a database backup from the database's own page."*).
 
@@ -4329,7 +4324,7 @@ As `GET /backups/{backup}/download` and `DELETE /backups/{backup}`, for this dat
 
 Restore history — what was restored, when, and by whom. Paginated.
 
-**Query:** `?filter[application_id]=1&filter[status]=succeeded&page=1`. `filter[database_id]` (2026-10-20, RC-19) lists one database's own restores (an unknown id is a `422`).
+**Query:** `?filter[application_id]=1&filter[status]=succeeded&page=1`. `filter[database_id]` lists one database's own restores (an unknown id is a `422`).
 
 `database_id`, `database_name`, `database_engine` name the database of a database's own restore, and are `null` for a site's. After the database is deleted `database_id` is `null` and the name and engine still come from its backup, so the row never reads like a deleted site's.
 
@@ -4354,7 +4349,7 @@ Restore history — what was restored, when, and by whom. Paginated.
 
 The application is flattened as `application_name` / `application_domain` — no nested object.
 
-`safety_backup_id` — the pre-restore snapshot created automatically. `rollback_path` — the previous site directory, moved aside while the restore runs. **A successful restore removes it (2026-10-29, Dipali: no copy the user never asked for stays on the server), so it is `null` after success**; the way back is the safety backup (Undo). If that removal fails, the path stays and the next restore of the site removes it. (2026-09-24 to 2026-10-29 the newest one was kept.) Every restore made a full copy of the site and none was ever removed, so five restores of a 117 MB site left 585 MB. A *failed* restore's copy is kept for 7 days, then removed by the daily `restores:prune-rollbacks` (2026-10-18) — but only when the site's own directory is back in place and the restore's safety backup still exists and is verified; otherwise the copy may be the only one of the site and stays. Its `rollback_path` then becomes `null`.
+`safety_backup_id` — the pre-restore snapshot created automatically. `rollback_path` — the previous site directory, moved aside while the restore runs. **A successful restore removes it (no copy the user never asked for stays on the server), so it is `null` after success**; the way back is the safety backup (Undo). If that removal fails, the path stays and the next restore of the site removes it. Every restore made a full copy of the site and none was ever removed, so five restores of a 117 MB site left 585 MB. A *failed* restore's copy is kept for 7 days, then removed by the daily `restores:prune-rollbacks` — but only when the site's own directory is back in place and the restore's safety backup still exists and is verified; otherwise the copy may be the only one of the site and stays. Its `rollback_path` then becomes `null`.
 
 `current_step` is the machine key, `current_step_title` its localised sentence, and `step_number` / `total_steps` turn it into a progress bar. `step_number` is null when nothing has started yet; `total_steps` is always populated, so a bar can be rendered before the first step reports.
 
@@ -4398,9 +4393,9 @@ Restore an application from this backup. **Destructive** — overwrites live dat
 
 `type` is **optional** and is one of **`filesystem` · `database` · `full`** — the same vocabulary as everywhere else in this feature. There is no `files`; sending it is a `422`. Omit it and the restore uses whatever the backup itself holds, which is the right default.
 
-**`safety_copy`** (since 2026-10-29) is **optional**, `true` by default: take a copy of the application before replacing it, so the restore can be undone. Send `false` to skip it — the user's choice, for every `type`. Then: no copy, no Undo (`safety_backup_id` stays `null`), and a database import that fails part-way leaves the database as far as it got; files are still put back from the copy moved aside while the restore runs (removed once it succeeds). The restore carries `safety_copy` in its response, `total_steps` is one fewer, and the activity log reads *"…without a safety copy"* (`backup.restored_without_copy` / `backup.restore_without_copy_failed`). Anything but a boolean is a `422`.
+**`safety_copy`** is **optional**, `true` by default: take a copy of the application before replacing it, so the restore can be undone. Send `false` to skip it — the user's choice, for every `type`. Then: no copy, no Undo (`safety_backup_id` stays `null`), and a database import that fails part-way leaves the database as far as it got; files are still put back from the copy moved aside while the restore runs (removed once it succeeds). The restore carries `safety_copy` in its response, `total_steps` is one fewer, and the activity log reads *"…without a safety copy"* (`backup.restored_without_copy` / `backup.restore_without_copy_failed`). Anything but a boolean is a `422`.
 
-**What it holds, not what its type says (2026-10-18).** A site with no database still gets `full` backups when its target says `full`, and they contain no dump. Each backup carries **`has_database`**: when `false`, the default restore is `filesystem`, and `database`/`full` are refused with `422 errors.type` (*"This backup does not contain a database"*) before anything is touched. Offer "Files and database" / "Database" only when `has_database` is `true`. (Until this fix such a restore took a safety backup, put the files back and then failed at "Restoring the database".)
+**What it holds, not what its type says.** A site with no database still gets `full` backups when its target says `full`, and they contain no dump. Each backup carries **`has_database`**: when `false`, the default restore is `filesystem`, and `database`/`full` are refused with `422 errors.type` (*"This backup does not contain a database"*) before anything is touched. Offer "Files and database" / "Database" only when `has_database` is `true`. (Until this fix such a restore took a safety backup, put the files back and then failed at "Restoring the database".)
 
 **Five separate `422`s, all worth distinguishing in the UI:**
 
@@ -4425,11 +4420,11 @@ Poll `GET /restores/{id}` until `status` is `succeeded` or `failed`.
 ### GET `/databases/engines`
 **Permission:** `database` (view)
 
-Capability list for every engine the panel knows. **Four as of 2026-09-10** — PostgreSQL joined MySQL, MariaDB and MongoDB.
+Capability list for every engine the panel knows. **Four** — PostgreSQL joined MySQL, MariaDB and MongoDB.
 
-**PostgreSQL is installable** (added 2026-09-10) from Ubuntu's own archive — no third-party repository, unlike MongoDB. `POST /databases/engines/postgresql` installs it, starts its cluster and provisions the panel's own role.
+**PostgreSQL is installable** from Ubuntu's own archive — no third-party repository, unlike MongoDB. `POST /databases/engines/postgresql` installs it, starts its cluster and provisions the panel's own role.
 
-**`system_schemas` added 2026-09-11** — the engine's own databases, which the panel never creates, drops or alters. Read it from here rather than hardcoding a list: it is per *driver*, so MySQL and MariaDB answer identically, and a new engine arrives with its own set.
+**`system_schemas`** — the engine's own databases, which the panel never creates, drops or alters. Read it from here rather than hardcoding a list: it is per *driver*, so MySQL and MariaDB answer identically, and a new engine arrives with its own set.
 
 ```json
 {"engines": [{
@@ -4462,7 +4457,7 @@ Capability list for every engine the panel knows. **Four as of 2026-09-10** — 
 
 **`charsets` are PostgreSQL's, not MySQL's.** `UTF8` / `LATIN1` / `SQL_ASCII`, with LC_COLLATE values (`C`, `C.UTF-8`, `en_US.UTF-8`) in place of MySQL collations. Read them from this endpoint per engine; `utf8mb4` is not a value PostgreSQL has ever heard of, and a create using one is refused.
 
-**`supports_remote_users`** (added 2026-09-10) is on every engine row and is **`true` for every engine** as of 2026-09-12 — PostgreSQL was the last `false` and is no longer one. **Branch on this field, never on the engine name.** It stays because the next engine added is the one that will need it, and adding the field then would be a contract change.
+**`supports_remote_users`** is on every engine row and is **`true` for every engine** — PostgreSQL was the last `false` and is no longer one. **Branch on this field, never on the engine name.** It stays because the next engine added is the one that will need it, and adding the field then would be a contract change.
 
 **Remote database users are refused** with a `422` on `create_user.connection_preference` / `connection_preference` for any engine whose `supports_remote_users` is `false`. No shipped engine is currently in that state.
 
@@ -4482,9 +4477,9 @@ To go ahead, re-send the same request with **`restart_cluster: true`** (or `crea
 
 A cluster that already listens remotely — because the panel widened it earlier, or an operator configured it themselves — skips all of this and never returns `409`.
 
-**MySQL and MariaDB answer the same `409` (added 2026-09-26).** Ubuntu ships both with `bind-address = 127.0.0.1`, so a remote user used to be created and could never connect. The first remote user on an engine bound to loopback now gets the same `409` / `code: restart_required` (the message names the engine), and `restart_cluster: true` makes the panel write `bind-address = 0.0.0.0` to a drop-in (`/etc/mysql/mariadb.conf.d/99-panel-remote.cnf` or `/etc/mysql/mysql.conf.d/zz-panel-remote.cnf`) and restart the engine. Same dialog, same consent, one code path on the client.
+**MySQL and MariaDB answer the same `409`.** Ubuntu ships both with `bind-address = 127.0.0.1`, so a remote user used to be created and could never connect. The first remote user on an engine bound to loopback now gets the same `409` / `code: restart_required` (the message names the engine), and `restart_cluster: true` makes the panel write `bind-address = 0.0.0.0` to a drop-in (`/etc/mysql/mariadb.conf.d/99-panel-remote.cnf` or `/etc/mysql/mysql.conf.d/zz-panel-remote.cnf`) and restart the engine. Same dialog, same consent, one code path on the client.
 
-**MySQL's drop-in is `zz-panel-remote.cnf` since 2026-10-06 (MY-01).** It was `99-…`, which MySQL reads before Ubuntu's `mysqld.cnf`, so `bind-address = 127.0.0.1` won. The user was created and success reported, but 3306 stayed closed and every later remote user asked for another restart. A leftover `99-panel-remote.cnf` is removed the next time the panel opens MySQL. A firewall rule that ufw refuses is no longer left on the Firewall screen.
+**MySQL's drop-in is `zz-panel-remote.cnf`.** It was `99-…`, which MySQL reads before Ubuntu's `mysqld.cnf`, so `bind-address = 127.0.0.1` won. The user was created and success reported, but 3306 stayed closed and every later remote user asked for another restart. A leftover `99-panel-remote.cnf` is removed the next time the panel opens MySQL. A firewall rule that ufw refuses is no longer left on the Firewall screen.
 
 **`connection_string` of a remote or anywhere user** now points at this server's public address (it used to print the user's own allowed host, i.e. the client's machine). Local users still get `127.0.0.1`.
 
@@ -4496,7 +4491,7 @@ A cluster that already listens remotely — because the panel widened it earlier
 
 **`install_reason` = `os_unsupported` is the one failure a retry cannot fix.** It means the engine's vendor has not published a build for this server's Ubuntu release — MongoDB on Ubuntu 26.04 (resolute) is the live case: it ships the tools and not the server, so the repository adds, the index fetches, and the package is simply not there. Nothing on the server is broken and nothing in the panel can be configured to change it. `install_message` names the release (read live from `/etc/os-release`) and says so. **Don't offer a retry button for this reason** — every other failure here is worth one, this one is not until the vendor releases.
 
-`install_message` is worded per runtime. Until 2026-09-11 the whole panel shared one set of install-failure sentences, written for PHP, so a failed MongoDB install said "check the PHP repository is configured and reachable". It no longer does, and neither does a failed Node install.
+`install_message` is worded per runtime. Before, the whole panel shared one set of install-failure sentences, written for PHP, so a failed MongoDB install said "check the PHP repository is configured and reachable". It no longer does, and neither does a failed Node install.
 
 While an install is queued, running, or failed, `install_progress` carries the detailed lifecycle:
 
@@ -4518,7 +4513,7 @@ While an install is queued, running, or failed, `install_progress` carries the d
 
 `current_step` is one of `queued`, `checking_conflicts`, `preparing_repository`, `updating_package_index`, `waiting_for_package_manager`, `preparing`, `downloading`, `unpacking`, `configuring`, `starting_service`, `verifying_cluster`, `verifying_connection`, or `creating_panel_account`. MongoDB uses the repository steps; MySQL and MariaDB use the conflict check; **PostgreSQL uses `verifying_cluster`** — a step of its own because neither of its systemd units can report a cluster that failed to start (`postgresql.service` is `ExecStart=/bin/true`, and `postgresql@.service` ignores its own exit code), so the panel asks `pg_isready` instead. It is a different failure from `verifying_connection`, which is about credentials, and telling someone with a dead cluster to check their password would send them the wrong way. `waiting_for_package_manager` means Ubuntu is holding the package lock — usually a freshly booted server running its own unattended upgrades. **The install is not stuck**: the panel waits up to ten minutes and continues on its own. A step that never appeared before will now show on a busy server instead of a failure. Package phases are parsed from APT's real output rather than advanced on a timer. `output` is an 8 KB tail of APT output and contains no command arguments or credentials. `current_step_title` and failure `message` are localized for the viewer. On failure, the last real step remains in place and `retryable` becomes `true`.
 
-**`queued`** (added 2026-10-08, FS-B1) is `true` while the install is still waiting for the queue worker — which runs installs and application setups one at a time, so an install can wait minutes behind them. `status` already reads `installing`; show "Waiting in the queue" rather than a progress bar while `queued` is true. Every install and removal row carries it (PHP versions and extensions, Node, database engines, fail2ban, `GET /setup` components as `queued`).
+**`queued`** is `true` while the install is still waiting for the queue worker — which runs installs and application setups one at a time, so an install can wait minutes behind them. `status` already reads `installing`; show "Waiting in the queue" rather than a progress bar while `queued` is true. Every install and removal row carries it (PHP versions and extensions, Node, database engines, fail2ban, `GET /setup` components as `queued`).
 
 The database component returned by `GET /setup` exposes the same object as `progress`. Once installation succeeds, the transient row is deleted, both progress objects become `null`, and `installed`/`running` are derived from the server itself.
 
@@ -4529,7 +4524,7 @@ The database component returned by `GET /setup` exposes the same object as `prog
 
 Install a database engine. All three are installable now — MongoDB was the last one that was not, because it is not in Ubuntu's archive and needed its own apt repository.
 
-**`409`** `reason: install_in_progress` when that engine is already queued or installing (since 2026-10-08, FS-C14). A second click used to answer `202` for an install that was silently dropped.
+**`409`** `reason: install_in_progress` when that engine is already queued or installing. A second click used to answer `202` for an install that was silently dropped.
 
 Do not hardcode which engines are installable: read `installable` from `GET /databases/engines`. It is driven by config, so an engine can be *operable* (the panel manages databases on one that already exists) before it is *installable*, and a `false` there means the button must not be offered.
 
@@ -4558,7 +4553,7 @@ Already installed → `200` with the engine list.
 
 
 ### DELETE `/databases/engines/{engine}/install`
-**Permission:** `database` (manage). Since 2026-12-15.
+**Permission:** `database` (manage).
 
 Clears a **failed** engine install, so the Databases page stops showing it (`install_status` goes back to `null`). Only the record: **nothing runs on the server**, and whatever the failed install left on disk stays; installing again (`POST /databases/engines/{engine}`) repairs it.
 
@@ -4605,7 +4600,7 @@ Set, change or reset the MySQL/MariaDB root password. The old password is normal
 
 **Request:** `{"password": "…", "password_confirmation": "…", "current_password": "…"}` — `password` 12–128 characters, no line breaks or control characters. Quotes and spaces are fine (v7 refused them).
 
-**`current_password`** (optional, 2026-11-05, RC-26) — root's current password, for a server whose root has a password the panel never stored (moved from v7) and no socket login. Tried **last**, only when socket login and the stored root password both fail; ignored otherwise. Never stored, never logged, not in the activity entry: it reaches the client only in a 0600 option file that is deleted after the sign-in, never on a command line or in SQL. At most 128 characters, no control characters. What *is* stored on success is the new `password`, as always.
+**`current_password`** (optional) — root's current password, for a server whose root has a password the panel never stored (moved from v7) and no socket login. Tried **last**, only when socket login and the stored root password both fail; ignored otherwise. Never stored, never logged, not in the activity entry: it reaches the client only in a 0600 option file that is deleted after the sign-in, never on a command line or in SQL. At most 128 characters, no control characters. What *is* stored on success is the new `password`, as always.
 
 **Dialog flow:** send without `current_password`. Only if the answer is `422` with `reason: "root_unreachable"`, show a "Current root password" field and send again with it. `reason: "current_password_wrong"` means that password did not sign root in either — keep the field open, show `errors.current_password`.
 
@@ -4667,16 +4662,16 @@ Paged. `?search=` case-insensitively matches the database name; `?filter[engine]
 }]}
 ```
 
-`size_bytes` is stored and refreshed every 10 minutes by a scheduled command. It is also measured again right after anything fills the database (2026-12-16): an app install (WordPress etc.), an import (also a failed one that was put back), a backup restore and a site clone — before, the list showed the size measured while the database was still empty ("0 B") until the next refresh.
+`size_bytes` is stored and refreshed every 10 minutes by a scheduled command. It is also measured again right after anything fills the database: an app install (WordPress etc.), an import (also a failed one that was put back), a backup restore and a site clone — before, the list showed the size measured while the database was still empty ("0 B") until the next refresh.
 
 
-`sort` also accepts **`size_bytes`** (`-size_bytes` for largest first; added 2026-10-08, OLD-13).
+`sort` also accepts **`size_bytes`** (`-size_bytes` for largest first).
 ---
 
 ### POST `/databases`
 **Permission:** `database` (manage)
 
-**A MongoDB name already on the server is a `422` on `name` (2026-11-07)** (`errors/database.exists_on_server`), even when the panel does not manage that database. Mongo's create does not fail on an existing database, so the panel used to adopt it, and drop it with its data if the initial user then failed. Bring such a database in with Sync instead. MySQL, MariaDB and PostgreSQL already refused an existing name.
+**A MongoDB name already on the server is a `422` on `name`** (`errors/database.exists_on_server`), even when the panel does not manage that database. Mongo's create does not fail on an existing database, so the panel used to adopt it, and drop it with its data if the initial user then failed. Bring such a database in with Sync instead. MySQL, MariaDB and PostgreSQL already refused an existing name.
 
 **Request:**
 ```json
@@ -4696,14 +4691,14 @@ Field limits differ and the difference is not arbitrary: `name` allows up to **6
 
 `collation` must belong to the chosen `charset` — a valid-but-mismatched pair fails validation on `collation`, it is not silently corrected. Reserved system schema names are refused.
 
-`engine` must be one that is **running** on this server (`running: true` in `GET /databases/engines`), otherwise **`422`** on `engine` (*"MySQL is not running on this server…"*) before any SQL runs. Until 2026-10-22 a stopped or absent engine was accepted and failed as a `500` — e.g. `mysql` on a MariaDB server, whose port answers as MariaDB and refuses the password-less `root`.
+`engine` must be one that is **running** on this server (`running: true` in `GET /databases/engines`), otherwise **`422`** on `engine` (*"MySQL is not running on this server…"*) before any SQL runs. A stopped or absent engine used to be accepted and failed as a `500` — e.g. `mysql` on a MariaDB server, whose port answers as MariaDB and refuses the password-less `root`.
 
 ---
 
 ### GET `/databases/{database}`
 **Permission:** `database` (view)
 
-Size is re-measured on this single-record view (exact figure worth one query). When it cannot be measured (2026-10-20, FS-C12) `size_bytes` and `size_human` are `null` and `size_reason` says why: `engine_unreachable` (the engine does not answer — stopped) or `unmeasured` (it answers, the size query failed). `size_reason` is `null` when the size is current. The stored size is never overwritten by a failed reading; lists keep showing the last measured value.
+Size is re-measured on this single-record view (exact figure worth one query). When it cannot be measured `size_bytes` and `size_human` are `null` and `size_reason` says why: `engine_unreachable` (the engine does not answer — stopped) or `unmeasured` (it answers, the size query failed). `size_reason` is `null` when the size is current. The stored size is never overwritten by a failed reading; lists keep showing the last measured value.
 
 ```json
 {"database": {"id": 1, "name": "shop_db", …, "users": [{…full user object…}]}}
@@ -4775,9 +4770,9 @@ Reads a migrated server into the panel. `preview` (the default) changes nothing;
 
 `firewall_rule` is the one that has to be asked for: it is skipped unless `include_firewall: true`, because adopting a rule set is the one step here that can lock you out of the box.
 
-**System users and sudo (2026-09-28).** An adopted user's `sudo` is what the server says — membership of the `sudo` group (or the older `admin` group) — where it used to be recorded as `false` for everyone, so an account with full sudo was listed as having none. The found item's `evidence.sudo` shows it in a preview. An `apply` also corrects `sudo` on users the panel **already** tracks when the group changed outside the panel; the server is never touched. Grants written directly into `/etc/sudoers.d` are not read. If the groups cannot be read at all, nothing is corrected.
+**System users and sudo.** An adopted user's `sudo` is what the server says — membership of the `sudo` group (or the older `admin` group) — where it used to be recorded as `false` for everyone, so an account with full sudo was listed as having none. The found item's `evidence.sudo` shows it in a preview. An `apply` also corrects `sudo` on users the panel **already** tracks when the group changed outside the panel; the server is never touched. Grants written directly into `/etc/sudoers.d` are not read. If the groups cannot be read at all, nothing is corrected.
 
-**What an adopted site is called (2026-09-24).** A site is adopted only if its document root is `{owner's home}/{folder}/public_html[/sub]`, and it is recorded with **`slug` = that folder** and `web_root` = the part after `public_html`. The slug used to be made from the domain, so the panel looked for the site in a folder that did not exist and its files, PHP settings, workers and backups all pointed at nothing. New skip `reason`s: `folder_taken` (another site in the panel already uses that folder name; slugs are unique) and `folder_name_unusable` (the folder name has characters the panel cannot put in a file name). A root not in that shape is `outside_panel_layout`, as before.
+**What an adopted site is called.** A site is adopted only if its document root is `{owner's home}/{folder}/public_html[/sub]`, and it is recorded with **`slug` = that folder** and `web_root` = the part after `public_html`. The slug used to be made from the domain, so the panel looked for the site in a folder that did not exist and its files, PHP settings, workers and backups all pointed at nothing. New skip `reason`s: `folder_taken` (another site in the panel already uses that folder name; slugs are unique) and `folder_name_unusable` (the folder name has characters the panel cannot put in a file name). A root not in that shape is `outside_panel_layout`, as before.
 
 **Database users.** MySQL/MariaDB users are now found (they never were: the account list was mis-read). PostgreSQL offers only non-superuser roles, each only for databases it **owns or was granted by name**; superusers (`postgres`, the panel's own `panel_*` account) are never offered, and PUBLIC's default CONNECT no longer makes every role look like a user of every database.
 
@@ -4842,21 +4837,21 @@ Dismissed items stop appearing in later runs entirely. `POST {"resource_type", "
 
 The server-side half of taking over from the old panel: stop and disable its agent, make PM2 start at boot for every account with an adopted `pm2` application, and give PM2's logs a rotation policy. Nothing here restarts an application. Adopted applications carry `supervisor_mode: "pm2"`, and Sync reports such processes with the resource type `pm2_process`.
 
-**POST** runs the steps and reports each one (2026-10-07, FS-C27 — it used to answer the same "done" whatever happened):
+**POST** runs the steps and reports each one (it used to answer the same "done" whatever happened):
 
 ```json
 {"ok": true,
- "agent": {"unit": "sureshcloud.service", "stopped": true, "disabled": true, "reference": null},
+ "agent": {"unit": "examplecloud.service", "stopped": true, "disabled": true, "reference": null},
  "users": [{"username": "appuser", "boot_unit": "written", "log_rotation": "ok"}]}
 ```
 
 `agent` is `null` when no old agent was found. `boot_unit` is `healthy` (already in place), `written` or `failed`; `log_rotation` is `ok` or `failed`. **`500` with the same body when any step failed** (`ok: false`) — the steps that worked are not undone.
 
-**GET** answers whether a handover is needed, without changing anything (FS-C26):
+**GET** answers whether a handover is needed, without changing anything:
 
 ```json
 {"needed": true,
- "agent": {"unit": "sureshcloud.service", "running": true},
+ "agent": {"unit": "examplecloud.service", "running": true},
  "users": [{"username": "appuser", "boot_unit_healthy": false, "log_rotation": false}]}
 ```
 
@@ -4874,11 +4869,11 @@ Structure only — no data browsing.
 ]}
 ```
 
-**`503`** with `reason: engine_unreachable` when the engine is stopped or not answering (since 2026-10-08, FS-C12). It used to answer `{"tables": []}`, which read as an empty database.
+**`503`** with `reason: engine_unreachable` when the engine is stopped or not answering. It used to answer `{"tables": []}`, which read as an empty database.
 
 ---
 
-> **Removed 2026-09-08: `POST /databases/{database}/optimize` and `POST /databases/{database}/repair`.**
+> **Removed: `POST /databases/{database}/optimize` and `POST /databases/{database}/repair`.**
 > Both now return `404`. `REPAIR TABLE` is a MyISAM/ARCHIVE/CSV operation — on InnoDB, MariaDB answers "The storage engine for the table doesn't support repair" as a *note* and exits 0, so the endpoint reported success without doing anything on any table this panel manages. `OPTIMIZE TABLE` on InnoDB is a full table rebuild, and it ran synchronously against a 60-second timeout across every table at once. Use phpMyAdmin, where you can pick individual tables and watch the operation.
 
 ### POST `/databases/{database}/export`
@@ -4888,22 +4883,22 @@ Dump a database to a file. Queued.
 
 `manage`, not the read tier: this copies an entire database off the server, which is the most data-revealing thing this feature does.
 
-**No request body.** An export stays until the user deletes it (`DELETE /databases/exports/{export}`) — nothing deletes one on a schedule (Dipali, 2026-10-26; a `keep_days` option was added and removed the same day, and a client still sending it is ignored).
+**No request body.** An export stays until the user deletes it (`DELETE /databases/exports/{export}`) — nothing deletes one on a schedule (a `keep_days` option was added and removed, and a client still sending it is ignored).
 
 **Response `202`:** `{"export": {"id": 1, "status": "queued", "file": null}}`
 
 Poll `GET /databases/exports`.
 
-**MySQL, MariaDB and PostgreSQL exports are gzipped** (2026-10-26): the file is `….sql.gz`, typically 5–10× smaller, and `POST /databases/{database}/imports` takes it as it is. MongoDB's `.archive.gz` was already compressed. An import's own safety copy (`purpose: "import_safety"`) is gzipped too since 2026-12-04 (it was plain `.sql`, 5× the size); if the import fails it is unpacked beside itself, loaded back, and the unpacked copy removed. A copy that is cut short is not loaded and the database is not dropped again. If compressing fails (e.g. no disk left for the `.gz`), the plain `.sql` is kept and the export still completes.
+**MySQL, MariaDB and PostgreSQL exports are gzipped**: the file is `….sql.gz`, typically 5–10× smaller, and `POST /databases/{database}/imports` takes it as it is. MongoDB's `.archive.gz` was already compressed. An import's own safety copy (`purpose: "import_safety"`) is gzipped too (it was plain `.sql`, 5× the size); if the import fails it is unpacked beside itself, loaded back, and the unpacked copy removed. A copy that is cut short is not loaded and the database is not dropped again. If compressing fails (e.g. no disk left for the `.gz`), the plain `.sql` is kept and the export still completes.
 
 **One export per database at a time.** A second request while one is queued or running is a **`422`** naming that, rather than a second `mysqldump` writing another full copy to the same disk. A run whose worker was killed is closed out automatically before the check, so a stranded row cannot block a database permanently — it gets `status: failed`, `reason: worker`.
 
-*Since 2026-10-14:* also a **`422`** while an **import** into the same database is queued or running — a dump taken while the import drops and reloads the database would be a half-empty file that looks like a good one.
+Also a **`422`** while an **import** into the same database is queued or running — a dump taken while the import drops and reloads the database would be a half-empty file that looks like a good one.
 
 ---
 
 ### Database import — `/databases/{database}/imports`
-*Added 2026-10-14.* Upload a dump and **replace** the database's contents with it (operator decision: replace, never merge — afterwards the database holds exactly the file). All four engines:
+Upload a dump and **replace** the database's contents with it (replace, never merge — afterwards the database holds exactly the file). All four engines:
 
 | Engine | Accepted (judged by the file's bytes, not its name) |
 |---|---|
@@ -4915,7 +4910,7 @@ Poll `GET /databases/exports`.
 
 **What a run does, in order — nothing is dropped before step 3:**
 1. **Checks** the file. SQL is decompressed and cleaned into what the database's own user can load: `CREATE DATABASE`/`USE`, definers, GTID lines (MySQL) and ownership/grants/role switches (PostgreSQL) are removed, the same things the panel's own exports leave out. A PostgreSQL file containing a **psql client command** (`\!`, `\connect`, `\copy`… outside strings, comments and data) is **refused**: psql runs those itself, and `\!` is a shell command.
-2. **Backs up** the database — an ordinary export, listed in `GET /databases/exports` with **`purpose: "import_safety"`** (label it *"Automatic backup before import"*), kept **until the user deletes it** (2026-10-26; the 7-day removal of RC-14 was taken back). **Skipped when `start` sends `safety_copy: false`** (2026-10-26): faster and no extra disk, but step 4 then has nothing to put back.
+2. **Backs up** the database — an ordinary export, listed in `GET /databases/exports` with **`purpose: "import_safety"`** (label it *"Automatic backup before import"*), kept **until the user deletes it** (nothing removes it on a schedule). **Skipped when `start` sends `safety_copy: false`**: faster and no extra disk, but step 4 then has nothing to put back.
 3. **Replaces**: drop, recreate, give the users back, load the file **as the database's own user** (never the admin account — a dump's `USE other_db` reaches nothing). PostgreSQL loads in one transaction.
 4. If the load fails, **puts the backup back** automatically (when one was taken).
 
@@ -4934,7 +4929,7 @@ The import needs a user of this database whose password the panel knows and who 
 **Raw body** (not multipart), appended in order. **Throttle:** 1200/min (per chunk; the global API throttle does not apply). **Response `200`:** `{"received": 4194304}` — bytes stored so far, also the resume point after a dropped connection. A body that would go past `size_bytes` is cut off and refused (`422`). `409` once the import is no longer uploading.
 
 #### POST `/databases/{database}/imports/{import}/start` — run it
-**Throttle:** 6/min. **Request:** `{"confirm_replace": true, "safety_copy": true}` — `confirm_replace` **required**; without it `422` on `confirm_replace`. `safety_copy` optional boolean, **default `true`** (2026-10-26): `false` skips the copy taken before the database is replaced. Show it as a checkbox ticked by default, and when unticked warn that a failed import can leave the database empty.
+**Throttle:** 6/min. **Request:** `{"confirm_replace": true, "safety_copy": true}` — `confirm_replace` **required**; without it `422` on `confirm_replace`. `safety_copy` optional boolean, **default `true`**: `false` skips the copy taken before the database is replaced. Show it as a checkbox ticked by default, and when unticked warn that a failed import can leave the database empty.
 
 **Response `202`:** `{"import": {"status": "queued", …}}`. **`422`:** the file has not fully arrived (`file`); an export of this database is running (`database`). **`409`:** not uploading any more.
 
@@ -4964,7 +4959,7 @@ Cancel an upload or clear a finished row; removes the uploaded file. **`409`** w
 
 All exports, newest first. Includes in-flight rows.
 
-**`purpose`** (added 2026-10-14): `null` for an export someone asked for; **`"import_safety"`** for the backup an import takes automatically before replacing a database — show it as *"Automatic backup before import"*. Downloadable and deletable like any other export, and **kept until the user deletes it** (2026-10-26: nothing deletes exports on a schedule — the 7-day `exports:prune-import-safety` of 2026-10-20, RC-14, was removed).
+**`purpose`**: `null` for an export someone asked for; **`"import_safety"`** for the backup an import takes automatically before replacing a database — show it as *"Automatic backup before import"*. Downloadable and deletable like any other export, and **kept until the user deletes it** (nothing deletes exports on a schedule).
 
 ```json
 {"exports": [{
@@ -5004,7 +4999,7 @@ Stream a previously-created export for download. Filename is strictly validated 
 
 Delete the export row **and** its file.
 
-**`409`** `reason: export_in_progress` while the export is queued or running (since 2026-10-08, FS-C14) — its job would still write the file afterwards. A stale one (its worker is gone) can be deleted.
+**`409`** `reason: export_in_progress` while the export is queued or running — its job would still write the file afterwards. A stale one (its worker is gone) can be deleted.
 
 **Response `204`:**
 
@@ -5013,7 +5008,7 @@ Delete the export row **and** its file.
 ### GET `/databases/{database}/users`
 **Permission:** `database` (view)
 
-**`password` and `connection_string` are `null` unless the caller has `database` (manage)** (2026-09-28, DB-01 — a read-only role was handed working credentials). `password_known` still says whether a password is stored, so a read-only screen can show "set" without the value. Applies everywhere a database user is returned, including `GET /databases/{database}`.
+**`password` and `connection_string` are `null` unless the caller has `database` (manage)** (a read-only role would otherwise be handed working credentials). `password_known` still says whether a password is stored, so a read-only screen can show "set" without the value. Applies everywhere a database user is returned, including `GET /databases/{database}`.
 
 ```json
 {"users": [{
@@ -5042,9 +5037,9 @@ The password is returned in full, deliberately: the user has to paste it into th
 
 `connection_preference`: `localhost | remote | anywhere`. Remote/anywhere opens the engine port in the firewall (`origin: db_user`); the rule is closed again when the last user needing it is deleted, moved, or its database deleted.
 
-**PostgreSQL, more than one user (2026-10-04, bug #23).** A PostgreSQL database has one owner, and the second user used to take it over: it could read none of the first user's tables, and the first lost the ability to create any. Now, when a second user is added, the database and everything the first user owns in it move to a shared role (`{database}#owner`, cannot log in, never listed as a user), both users become members, and each acts as that role inside this database — so every user can read, write and alter every table, whoever made it. Further users just join. Deleting a user hands what it made to the shared role. A database with one user is unchanged.
+**PostgreSQL, more than one user.** A PostgreSQL database has one owner, and the second user used to take it over: it could read none of the first user's tables, and the first lost the ability to create any. Now, when a second user is added, the database and everything the first user owns in it move to a shared role (`{database}#owner`, cannot log in, never listed as a user), both users become members, and each acts as that role inside this database — so every user can read, write and alter every table, whoever made it. Further users just join. Deleting a user hands what it made to the shared role. A database with one user is unchanged.
 
-**Restoring a PostgreSQL database (2026-10-04)** gives it back to the users recorded here before loading it, and loads it as its owner (the one user, or the shared role), so the restored tables are theirs. Before this a restored database belonged to the panel's account and every user was refused at connect. A dump that needs an extension only a superuser may create (e.g. PostGIS) still loads as the panel account. MySQL/MariaDB grants survive the drop and need nothing.
+**Restoring a PostgreSQL database** gives it back to the users recorded here before loading it, and loads it as its owner (the one user, or the shared role), so the restored tables are theirs. Before this a restored database belonged to the panel's account and every user was refused at connect. A dump that needs an extension only a superuser may create (e.g. PostGIS) still loads as the panel account. MySQL/MariaDB grants survive the drop and need nothing.
 
 **Response `201`:** `{"user": {...}}`
 
@@ -5073,24 +5068,24 @@ Update username, connection preference, or password.
 ### DELETE `/databases/{database}/users/{user}`
 **Permission:** `database` (manage)
 
-The panel's own account (`panel_…`) and the engine's built-in accounts are refused with `422` on `username` — here and on `PATCH …/users/{user}` (since 2026-10-08, FS-C14).
+The panel's own account (`panel_…`) and the engine's built-in accounts are refused with `422` on `username` — here and on `PATCH …/users/{user}`.
 
 **Response `204`:**
 
 ---
 
 ### POST `/databases/{database}/phpmyadmin-sso`
-**Permission:** `database` (**manage**) — was `view` until 2026-09-28 (DB-02): the session signs in as the database's own user, which can write, so a read-only role could run an INSERT. Hide the button for view-only users; they get `403`.
+**Permission:** `database` (**manage**) — was `view`: the session signs in as the database's own user, which can write, so a read-only role could run an INSERT. Hide the button for view-only users; they get `403`.
 
 One-click auto-login to phpMyAdmin for the database's user. Works only for MySQL/MariaDB databases (MongoDB is not supported by phpMyAdmin — see `mongo-express` instead). Requires a running phpMyAdmin site on this server.
 
 The frontend receives a `redirect_url` and should immediately redirect the browser to it. The URL contains a one-time token (TTL 60 s) that the `sso.php` script on the phpMyAdmin site consumes — it deletes the token before using it, so the link works exactly once.
 
-**HTTPS only (changed 2026-10-03, bug #98).** A phpMyAdmin site without a servable certificate is refused with `422` (below): the link and the session cookie it buys would otherwise cross the network in clear text. Magic Login already refused the same case. `redirect_url` is therefore always `https://`; still redirect to the URL as given rather than building one.
+**HTTPS only.** A phpMyAdmin site without a servable certificate is refused with `422` (below): the link and the session cookie it buys would otherwise cross the network in clear text. Magic Login already refused the same case. `redirect_url` is therefore always `https://`; still redirect to the URL as given rather than building one.
 
 **Query (optional):** `?database_user_id=1` — log in as a specific database user. Without this the first available user is used.
 
-**Query (optional):** `?application_id=7` (added 2026-09-09) — **which phpMyAdmin to open**, when the server has more than one. Omit it and the oldest Active phpMyAdmin site is used, which is stable between requests.
+**Query (optional):** `?application_id=7` — **which phpMyAdmin to open**, when the server has more than one. Omit it and the oldest Active phpMyAdmin site is used, which is stable between requests.
 
 This has to be chosen here: the one-time token is written **into the chosen site's own directory**, so a client cannot pick a different installation by redirecting afterwards. Before this parameter existed the endpoint took the first row an unordered query returned, so a second installation was unreachable and the choice could change between two identical requests.
 
@@ -5101,7 +5096,7 @@ To build a picker, list `GET /applications?filter[site_type]=phpmyadmin` and pas
 {"redirect_url": "https://pma.example.com/sso.php?token=***"}
 ```
 
-**Response `422`** — the phpMyAdmin site has no HTTPS (added 2026-10-03). Offer to issue a certificate for it:
+**Response `422`** — the phpMyAdmin site has no HTTPS. Offer to issue a certificate for it:
 ```json
 {"message": "This phpMyAdmin site has no HTTPS, so the sign-in link and the database session would travel unencrypted. Issue an SSL certificate for it first."}
 ```
@@ -5138,7 +5133,7 @@ Signing in this way writes a `database.phpmyadmin_signed_in` row to the activity
 ### POST `/databases/{database}/adminer-sso`
 **Permission:** `database` (**manage**) — the same bar as phpMyAdmin's sign-in, for the same reason: the session it opens is the database user's, and it can write. Hide the button for view-only users; they get `403`.
 
-*Added 2026-10-14.* One-click sign-in to **Adminer** for the database's user. Adminer is a site type (`site_type: "adminer"`, installed from the application catalog like phpMyAdmin) that opens **MySQL, MariaDB and PostgreSQL** — the browser client PostgreSQL databases had no equivalent of before. MongoDB is refused (`422`): Adminer's MongoDB driver needs a PHP extension the panel does not install.
+One-click sign-in to **Adminer** for the database's user. Adminer is a site type (`site_type: "adminer"`, installed from the application catalog like phpMyAdmin) that opens **MySQL, MariaDB and PostgreSQL** — the browser client PostgreSQL databases had no equivalent of before. MongoDB is refused (`422`): Adminer's MongoDB driver needs a PHP extension the panel does not install.
 
 Same contract as `phpmyadmin-sso` above: redirect the browser to `redirect_url` as given. It is always `https://`, holds a one-time token (TTL 60 s) that the site's `sso.php` deletes before use, and lands the browser in Adminer signed in and opened on this database.
 
@@ -5178,7 +5173,7 @@ Live process list for the active SQL engine.
 }]}
 ```
 
-`is_panel` (since 2026-10-08) is `true` for the panel's own connection: give it no Stop button.
+`is_panel` is `true` for the panel's own connection: give it no Stop button.
 
 ---
 
@@ -5231,11 +5226,11 @@ Today: `slow_queries` is `null` on **PostgreSQL** (no counter without `pg_stat_s
 ### GET `/system-users`
 **Permission:** `system_user` (view)
 
-**`password` is `null` unless the caller has `system_user` (manage)** (2026-09-28, SU-01 — it is a working SSH/SFTP login). New field **`password_known`** says whether one is set. Same on `GET /system-users/{id}` and every endpoint returning a system user.
+**`password` is `null` unless the caller has `system_user` (manage)** (it is a working SSH/SFTP login). New field **`password_known`** says whether one is set. Same on `GET /system-users/{id}` and every endpoint returning a system user.
 
 Paged. `?search=` case-insensitively matches the username; `?sort=created_at|username`, default `-created_at`; `?per_page=10|20|30|50|100`, default 10. Responds `meta{current_page, per_page, total, last_page, ssh_access_enforced}`.
 
-**Server Sync reads `ssh_access` from the server (2026-10-05, SYNC-01):** an imported account gets `ssh_access: true` when it is in the `ssh-users` group, and accounts already in the panel are corrected on apply, as `sudo` already was.
+**Server Sync reads `ssh_access` from the server:** an imported account gets `ssh_access: true` when it is in the `ssh-users` group, and accounts already in the panel are corrected on apply, as `sudo` already was.
 
 `meta.ssh_access_enforced` — whether the `ssh_access` toggle actually keeps anyone out on this server: `true` once sshd's `AllowGroups` names `ssh-users` (written by saving **Settings → Security**), `false` before that, `null` if sshd could not be asked. **When it is `false`, users with `ssh_access: false` can still log in** — show that next to the toggle rather than presenting it as a control.
 
@@ -5265,7 +5260,7 @@ Everything but `username` is optional. `shell` defaults to `/bin/bash`; `sudo` a
 
 **`422` on `ssh_access`** when it is `true` alongside a shell with `allows_login: false`.
 
-**`422` on `username`** when a user **or group** of that name already exists on the server (e.g. `lsadm`, `ssh-users`, the panel's own account) — the name is only unique among the panel's rows. Asked of the server (`getent passwd` and `getent group`) once the rest of the request is valid, before anything is written; the same check guards `system_user.username` on `POST /applications` and the generated name (2026-10-22 — a group-only name such as `docker` used to pass there and fail in the provisioning job). Names that are system groups or the panel's own (`sudo`, `adm`, `docker`, `lxd`, `ssh-users`, `sv-app-shell`, `panel`, …) are refused as reserved without asking.
+**`422` on `username`** when a user **or group** of that name already exists on the server (e.g. `lsadm`, `ssh-users`, the panel's own account) — the name is only unique among the panel's rows. Asked of the server (`getent passwd` and `getent group`) once the rest of the request is valid, before anything is written; the same check guards `system_user.username` on `POST /applications` and the generated name (a group-only name such as `docker` used to pass there and fail in the provisioning job). Names that are system groups or the panel's own (`sudo`, `adm`, `docker`, `lxd`, `ssh-users`, `sv-app-shell`, `panel`, …) are refused as reserved without asking.
 
 **`422` on `password`** when it contains a line break or any other control character. **`422` on `public_key`** when it is more than one line, or its key data is not the type it claims to be.
 
@@ -5290,14 +5285,14 @@ Everything but `username` is optional. `shell` defaults to `/bin/bash`; `sudo` a
 
 `422` if the user owns any applications, or still has running processes (an open SSH session, a running job) — nothing is removed; end them and retry.
 
-**`?end_sessions=1`** (added 2026-10-08, FS-C31) ends every process the account has first — an open SSH session, a shell, a running job — and then deletes it. Offer it as an "End sessions and delete" option on the dialog after the `422`; without it nobody is signed out behind their back.
+**`?end_sessions=1`** ends every process the account has first — an open SSH session, a shell, a running job — and then deletes it. Offer it as an "End sessions and delete" option on the dialog after the `422`; without it nobody is signed out behind their back.
 
 **Response `204`:**
 
 ---
 
 ### DELETE `/system-users`
-**Permission:** `system_user` (manage) · **Throttle:** 6/min — added 2026-10-17 (v7's bulk delete)
+**Permission:** `system_user` (manage) · **Throttle:** 6/min
 
 Delete several system users. Each goes through the single delete above, with the same refusals; one refused account does not stop the others.
 
@@ -5395,11 +5390,11 @@ Enable/disable SSH login for this system user.
 
 **Response `201`:** `{"ssh_key": {"id": 1, "name": "MacBook Pro", "fingerprint": "SHA256:abc123…", "type": "ssh-ed25519"}, "existing": false}`
 
-**The same key again returns the one already there** (since 2026-10-28; it was a `422`): **`200`** with `existing: true`, the stored key **unchanged** (its name is not replaced) and a `message` naming the user and the key's name. Same shape as git accounts and storage destinations.
+**The same key again returns the one already there** (it used to be a `422`): **`200`** with `existing: true`, the stored key **unchanged** (its name is not replaced) and a `message` naming the user and the key's name. Same shape as git accounts and storage destinations.
 
-**Accepted key types** (since 2026-10-28; also on `POST /system-users` `public_key` and container login): `ssh-ed25519`, `ssh-rsa` of **at least 2048 bits**, `ecdsa-sha2-nistp256/384/521`, and hardware-token keys `sk-ssh-ed25519@openssh.com` / `sk-ecdsa-sha2-nistp256@openssh.com`. Refused with their own `422` message on `public_key`: **DSA** (`ssh-dss` — OpenSSH no longer logs in with it, so it used to be added and never work) and **RSA under 2048 bits**.
+**Accepted key types** (also on `POST /system-users` `public_key` and container login): `ssh-ed25519`, `ssh-rsa` of **at least 2048 bits**, `ecdsa-sha2-nistp256/384/521`, and hardware-token keys `sk-ssh-ed25519@openssh.com` / `sk-ecdsa-sha2-nistp256@openssh.com`. Refused with their own `422` message on `public_key`: **DSA** (`ssh-dss` — OpenSSH no longer logs in with it, so it used to be added and never work) and **RSA under 2048 bits**.
 
-**Keys added by hand on the server are kept (2026-10-06, SU-03).** The panel writes its keys between `# BEGIN panel-managed keys (edit outside this block)` and `# END panel-managed keys` in `~/.ssh/authorized_keys`, and leaves every other line alone. It used to write the whole file, so adding or removing a key here deleted any key put there by hand. On a file from before this change, the panel's own keys are moved into the block, and a key deleted here is removed wherever it is. If the file exists but cannot be read, nothing is written and the answer is a `500` with a `reference`.
+**Keys added by hand on the server are kept.** The panel writes its keys between `# BEGIN panel-managed keys (edit outside this block)` and `# END panel-managed keys` in `~/.ssh/authorized_keys`, and leaves every other line alone. It used to write the whole file, so adding or removing a key here deleted any key put there by hand. On a file from before this change, the panel's own keys are moved into the block, and a key deleted here is removed wherever it is. If the file exists but cannot be read, nothing is written and the answer is a `500` with a `reference`.
 
 ---
 
@@ -5410,7 +5405,7 @@ Enable/disable SSH login for this system user.
 
 ---
 
-### SSH keys across all system users (for central, 2026-10-28)
+### SSH keys across all system users (for central)
 
 For a key list kept somewhere else (central), where a key is known by its **fingerprint**, not by this panel's id. Only keys added through the panel are listed or changed: keys put into `authorized_keys` by hand, and root's or the cloud provider's keys, are never touched. The private key never comes here — only public keys.
 
@@ -5418,16 +5413,16 @@ For a key list kept somewhere else (central), where a key is known by its **fing
 **Permission:** `system_user` (view). Filters: `fingerprint`, `system_user_id`.
 
 ```json
-{"ssh_keys": [{"id": 4, "name": "Dipali laptop", "fingerprint": "SHA256:…", "public_key": "ssh-ed25519 AAAA… dipali@laptop", "type": "ssh-ed25519",
+{"ssh_keys": [{"id": 4, "name": "Work laptop", "fingerprint": "SHA256:…", "public_key": "ssh-ed25519 AAAA… alice@laptop", "type": "ssh-ed25519",
   "system_user": {"id": 2, "username": "alice"}, "created_at": "28-10-2026 19:50:00", "created_at_human": "1 minute ago"}]}
 ```
 
-**Paged, one item per key** (since 2026-12-15): send `page` and/or `per_page` (`10 | 20 | 50 | 100`, default 10). Each item is one key (fingerprint) with **every** user that has it, newest key first; `meta` is as on `/system-users`. `system_user_id` still chooses which keys are listed (the keys that user has), but each item names all of the key's users. `fingerprint` still filters. Without `page`/`per_page` the response is the one-row-per-user list above, unchanged.
+**Paged, one item per key**: send `page` and/or `per_page` (`10 | 20 | 50 | 100`, default 10). Each item is one key (fingerprint) with **every** user that has it, newest key first; `meta` is as on `/system-users`. `system_user_id` still chooses which keys are listed (the keys that user has), but each item names all of the key's users. `fingerprint` still filters. Without `page`/`per_page` the response is the one-row-per-user list above, unchanged.
 ```json
-{"ssh_keys": [{"fingerprint": "SHA256:…", "name": "Dipali laptop", "public_key": "ssh-ed25519 AAAA… dipali@laptop", "type": "ssh-ed25519",
+{"ssh_keys": [{"fingerprint": "SHA256:…", "name": "Work laptop", "public_key": "ssh-ed25519 AAAA… alice@laptop", "type": "ssh-ed25519",
   "users_count": 2,
-  "users": [{"id": 2, "username": "alice", "ssh_key_id": 4, "name": "Dipali laptop", "created_at": "28-10-2026 19:50:00"},
-            {"id": 3, "username": "bob", "ssh_key_id": 5, "name": "Dipali laptop", "created_at": "28-10-2026 19:50:00"}],
+  "users": [{"id": 2, "username": "alice", "ssh_key_id": 4, "name": "Work laptop", "created_at": "28-10-2026 19:50:00"},
+            {"id": 3, "username": "bob", "ssh_key_id": 5, "name": "Work laptop", "created_at": "28-10-2026 19:50:00"}],
   "created_at": "28-10-2026 19:50:00", "created_at_human": "1 minute ago", "last_added_at": "28-10-2026 19:50:00"}],
  "meta": {"current_page": 1, "per_page": 10, "total": 14, "last_page": 2}}
 ```
@@ -5436,7 +5431,7 @@ For a key list kept somewhere else (central), where a key is known by its **fing
 #### POST `/ssh-keys/deploy`
 **Permission:** `system_user` (manage) | **Throttle:** 30/min
 
-**Request:** `{"name": "Dipali laptop", "public_key": "ssh-ed25519 AAAA…", "system_user_ids": [2, 3]}` (1–100 users, each must exist; the key is checked as for `POST /system-users/{id}/ssh-keys`, so a refused key adds nothing anywhere).
+**Request:** `{"name": "Work laptop", "public_key": "ssh-ed25519 AAAA…", "system_user_ids": [2, 3]}` (1–100 users, each must exist; the key is checked as for `POST /system-users/{id}/ssh-keys`, so a refused key adds nothing anywhere).
 
 **Response `200`**, one result per user — one failing does not stop the rest:
 
@@ -5456,7 +5451,7 @@ For a key list kept somewhere else (central), where a key is known by its **fing
 
 Makes a **new key pair** for someone who has no key yet, installs the public half on the given users (exactly as `POST /ssh-keys/deploy` would), and returns the private half. **The private key is in this response only**: the panel keeps no copy (not in the database, the activity log or any log), so the screen must let the user copy/download it before closing. For one user, send one id.
 
-**Request:** `{"name": "Dipali laptop", "system_user_ids": [2, 3], "type": "ed25519", "passphrase": "optional, 8–1024 chars"}`
+**Request:** `{"name": "Work laptop", "system_user_ids": [2, 3], "type": "ed25519", "passphrase": "optional, 8–1024 chars"}`
 - `name` (required, one line, max 255): the label, also written as the key's comment.
 - `type` (optional): `ed25519` (default, recommended) or `rsa` (4096 bits, for old clients; takes a few seconds).
 - `passphrase` (optional): encrypts the private key; without it the key is unencrypted.
@@ -5465,7 +5460,7 @@ Makes a **new key pair** for someone who has no key yet, installs the public hal
 
 ```json
 {"private_key": "-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----\n",
- "public_key": "ssh-ed25519 AAAA… Dipali laptop",
+ "public_key": "ssh-ed25519 AAAA… Work laptop",
  "fingerprint": "SHA256:…",
  "type": "ed25519",
  "results": [{"system_user": {"id": 2, "username": "alice"}, "status": "added", "ssh_key_id": 9, "warnings": []}],
@@ -5516,7 +5511,7 @@ Each preset carries a **`command` and a separate `expression`** — the schedule
 
 **Substitute `{path}` with the application's `path` field** (see `GET /applications/{id}`), *not* `document_root`. They are the same directory for most site types and different for Craft and Statamic, where the binary these presets invoke sits above the served directory. A cron job pointed at a file that is not there does not error — it runs, finds nothing, and reports success.
 
-**Substitute `{php}` with the application's `php_binary`** (added 2026-10-28) — that site's own PHP version on this server's stack (`/usr/bin/php8.3`; on OpenLiteSpeed `/usr/local/lsws/lsphp83/bin/php`), so the job runs the PHP the site runs, not the server default. With no application picked (a typed path), use plain `php` — the server default. `php_binary` is `null` for a site that serves no PHP. As with `{path}`, `POST`/`PUT /cronjobs` answer `422` on `command` while `{php}` is still in it.
+**Substitute `{php}` with the application's `php_binary`** — that site's own PHP version on this server's stack (`/usr/bin/php8.3`; on OpenLiteSpeed `/usr/local/lsws/lsphp83/bin/php`), so the job runs the PHP the site runs, not the server default. With no application picked (a typed path), use plain `php` — the server default. `php_binary` is `null` for a site that serves no PHP. As with `{path}`, `POST`/`PUT /cronjobs` answer `422` on `command` while `{php}` is still in it.
 
 ---
 
@@ -5683,7 +5678,7 @@ It runs exactly as cron would run it: as the job's account, in its home director
 ### POST `/applications/{application}/cronjobs/switch-php`
 **Permission:** `cronjob` (manage), and `app_php` (view) — a site that serves no PHP answers `404`. Throttled 10/min.
 
-Switch the PHP that **the cron jobs the user ticked** run on (#5). Nothing is switched on its own: the list to choose from is `cronjobs_to_review` on the site's PHP save, or `php_version`/`matches_site_php` on the cron list.
+Switch the PHP that **the cron jobs the user ticked** run on. Nothing is switched on its own: the list to choose from is `cronjobs_to_review` on the site's PHP save, or `php_version`/`matches_site_php` on the cron list.
 
 **Request:** `{"version": "8.4", "cronjob_ids": [12, 15]}`
 
@@ -5709,7 +5704,7 @@ A `500` on the write itself stops at that job: the ones before it are switched (
 
 Every field is `sometimes` — send only what changed. Accepts `name`, `command`, `expression`, `active`, and the run-as account.
 
-**The site can be changed here too (2026-10-29).** Send `application_id` (an application id, or `null` for a server-level job), exactly as on create; an id that does not exist is a `422` on `application_id`. It was ignored until then, so a job moved to another site in the form stayed linked to the old one — offered on the wrong site's PHP switch, and deleted with the wrong site. A job moved to another site (or to none) stops being the site's own (`application_owned: false`), so neither site deletes it.
+**The site can be changed here too.** Send `application_id` (an application id, or `null` for a server-level job), exactly as on create; an id that does not exist is a `422` on `application_id`. It was ignored until then, so a job moved to another site in the form stayed linked to the old one — offered on the wrong site's PHP switch, and deleted with the wrong site. A job moved to another site (or to none) stops being the site's own (`application_owned: false`), so neither site deletes it.
 
 **The account can be changed here.** Send `system_user_id` or `username`, exactly as on create. An account that does not exist on the server is a **`422` on `username`** — cron accepts a file naming an unknown user and then silently fails to run it every tick, so it is refused up front. (This used to be accepted and ignored: the request answered `200` and the job kept running as its old account.)
 
@@ -5737,7 +5732,7 @@ Removes the `/etc/cron.d` file entry.
 {"facts": {
   "hostname": "srv1", "os": "Ubuntu 24.04 LTS", "kernel": "6.8.0-36-generic",
   "arch": "x86_64", "uptime": {"seconds": 1296000, "human": "15 days"},
-  "ip": "10.0.0.5", "public_ip": "23.172.120.38",
+  "ip": "10.0.0.5", "public_ip": "203.0.113.10",
   "cpu": {"model": "AMD EPYC 7282", "cores": 8},
   "memory_total": 8589934592, "memory_total_human": "8 GB",
   "disk_total": 107374182400, "disk_total_human": "100 GB",
@@ -5811,7 +5806,7 @@ Current snapshot — poll every 2–5s for live gauges. **Network and disk I/O a
 
 Top processes by CPU.
 
-**`meta` added 2026-09-11.** `meta.total` is how many processes the server is running; the list is the top `meta.limit` by CPU. Label the table with `meta.total` — the row count is the limit, so it never changes and the screen looks frozen when a process is stopped.
+**`meta`:** `meta.total` is how many processes the server is running; the list is the top `meta.limit` by CPU. Label the table with `meta.total` — the row count is the limit, so it never changes and the screen looks frozen when a process is stopped.
 
 ```json
 {"processes": [
@@ -5820,7 +5815,7 @@ Top processes by CPU.
 ], "meta": {"total": 187, "limit": 25}}
 ```
 
-**`stoppable` / `reason` added 2026-10-04 (bug #7).** Whether `DELETE` below would refuse this process, from the same rules, and the refusal's message when it would. Disable Stop on a row with `stoppable: false` and show `reason`. The endpoint still checks again at stop time.
+**`stoppable` / `reason`:** whether `DELETE` below would refuse this process, from the same rules, and the refusal's message when it would. Disable Stop on a row with `stoppable: false` and show `reason`. The endpoint still checks again at stop time.
 
 ---
 
@@ -5833,9 +5828,9 @@ Stop a process.
 
 **Response `200`:** `{"process": {"pid": 1234, "command": "php-fpm: pool www", "user": "www-data", "signal": "TERM"}}`
 
-`404` — PID no longer running, or a number no process can have (above Linux's 4194304; was a `500` until 2026-10-04). `422` — PID 1, kernel threads, the panel's PHP, a database server, SSH, the panel's own units, the operating system's own services (dbus, cron, systemd-journald/logind/networkd/resolved/udevd/timesyncd, polkit, rsyslog, chrony — added 2026-10-04, bug #5), or protected service processes. Since 2026-10-06 (PK-01) also **fail2ban, supervisor, docker and containerd**: they are managed from the Services screen under its own permission, and a clean `TERM` left fail2ban down for good. `500` — signal failed.
+`404` — PID no longer running, or a number no process can have (above Linux's 4194304). `422` — PID 1, kernel threads, the panel's PHP, a database server, SSH, the panel's own units, the operating system's own services (dbus, cron, systemd-journald/logind/networkd/resolved/udevd/timesyncd, polkit, rsyslog, chrony), or protected service processes. Also **fail2ban, supervisor, docker and containerd**: they are managed from the Services screen under its own permission, and a clean `TERM` left fail2ban down for good. `500` — signal failed.
 
-**`409` (2026-10-04, bug #6)** — the signal was delivered and the process is still running after 5 seconds. For `TERM` the message suggests Force stop (`{"signal": "KILL"}`); after `KILL` it says the process is stuck in the kernel and no signal can end it yet. Before this, Stop answered `200` without checking.
+**`409`** — the signal was delivered and the process is still running after 5 seconds. For `TERM` the message suggests Force stop (`{"signal": "KILL"}`); after `KILL` it says the process is stuck in the kernel and no signal can end it yet. Before this, Stop answered `200` without checking.
 
 ---
 
@@ -5859,13 +5854,13 @@ Live status of every managed systemd service. Compatibility aliases are collapse
 }]}
 ```
 
-**`version` / `package_version`** (2026-10-27): the installed version of the service's package — `version` to show beside the name (`1.24.0`, `10.11.14`, `8.4.13`), `package_version` exactly as dpkg has it, for a tooltip. **`null` when there is nothing to read** — a service not installed from a package, a row still installing — so show nothing (or "–") rather than an error. Read with one `dpkg-query` for the whole list and cached until dpkg's status file changes, so an upgrade shows on the next poll. Packages per service are in `config/server.php` → `services.*.packages` (PHP-FPM rows: `php{v}-fpm`; PostgreSQL: the highest `postgresql-NN`, not the `postgresql` meta package).
+**`version` / `package_version`**: the installed version of the service's package — `version` to show beside the name (`1.24.0`, `10.11.14`, `8.4.13`), `package_version` exactly as dpkg has it, for a tooltip. **`null` when there is nothing to read** — a service not installed from a package, a row still installing — so show nothing (or "–") rather than an error. Read with one `dpkg-query` for the whole list and cached until dpkg's status file changes, so an upgrade shows on the next poll. Packages per service are in `config/server.php` → `services.*.packages` (PHP-FPM rows: `php{v}-fpm`; PostgreSQL: the highest `postgresql-NN`, not the `postgresql` meta package).
 
 **Every row has the same shape, whatever kind of service it is** — a database engine, a PHP-FPM version, nginx. Two fields, two jobs:
 
 - **`status`** — how it is doing, in systemd's three words: `active`, `inactive`, `failed`. Never null, never anything else. Render it the same way for every row.
 
-  **PostgreSQL's status does not come from systemd** (added 2026-09-10), and the row is otherwise identical — nothing to special-case client side. `postgresql.service` is a meta unit (`Type=oneshot`, `ExecStart=/bin/true`, `RemainAfterExit=on`), so systemd reports `active` whatever the clusters are doing, and `postgresql@.service` ignores a failed start. The panel asks `pg_isready` instead, so this screen and the Databases screen give the same answer. Start/stop/restart still go through the meta unit, which works — the per-cluster units are `PartOf` it.
+  **PostgreSQL's status does not come from systemd**, and the row is otherwise identical — nothing to special-case client side. `postgresql.service` is a meta unit (`Type=oneshot`, `ExecStart=/bin/true`, `RemainAfterExit=on`), so systemd reports `active` whatever the clusters are doing, and `postgresql@.service` ignores a failed start. The panel asks `pg_isready` instead, so this screen and the Databases screen give the same answer. Start/stop/restart still go through the meta unit, which works — the per-cluster units are `PartOf` it.
 - **`state`** — what kind of row it is: `installed | installing | install_failed`. Switch on this for behaviour.
 
 | `state` | `status` | meaning |
@@ -5989,16 +5984,16 @@ Treat that as one rule in the UI: **disable the edit control and the enable/disa
 **This endpoint can fail with `500`** (`{message, code, reference}`) when `ufw status` cannot be read. It used to answer `enabled: false` in that case, which is not "unknown" but a specific wrong answer — the screen reported an active firewall as off. Render the error rather than a disabled firewall.
 
 
-**`unmanaged_rules` (2026-10-05, FW-08):** rules `ufw` enforces that the panel has no row for (added with the ufw CLI). Each: `{"key", "rule", "adoptable", "reason"}` — `adoptable: false` means the panel cannot hold it (LIMIT/REJECT, outbound, an application profile) and `reason` says why. `null` when ufw could not be read. Show them under "Added outside the panel".
+**`unmanaged_rules`:** rules `ufw` enforces that the panel has no row for (added with the ufw CLI). Each: `{"key", "rule", "adoptable", "reason"}` — `adoptable: false` means the panel cannot hold it (LIMIT/REJECT, outbound, an application profile) and `reason` says why. `null` when ufw could not be read. Show them under "Added outside the panel".
 
 - `POST /firewall/unmanaged/adopt` `{"key"}` → `201 {"rule": {...}}`: the panel manages it from now on.
 - `DELETE /firewall/unmanaged` `{"key"}` → `204`: removed from ufw, through the same SSH-lockout guard as any rule (the only rule allowing SSH is a `422`).
 - Both need `firewall` (manage); an unknown key or a non-adoptable rule is a `422` on `key`.
 
-**Activity entries (FW-09):** "Added/Removed a firewall rule" now carry the whole rule, e.g. "Deny 80/tcp from 1.2.3.4", the same sentence as the rule's `summary`.
+**Activity entries:** "Added/Removed a firewall rule" now carry the whole rule, e.g. "Deny 80/tcp from 1.2.3.4", the same sentence as the rule's `summary`.
 
 
-**`?rules=0`** (added 2026-10-08, OLD-12) leaves the unpaged `rules` list out (`"rules": null`). Page the rules through `GET /firewall/rules` and send it; the default still includes them for the current screen.
+**`?rules=0`** leaves the unpaged `rules` list out (`"rules": null`). Page the rules through `GET /firewall/rules` and send it; the default still includes them for the current screen.
 ---
 
 ### GET `/firewall/rules`
@@ -6067,11 +6062,11 @@ Enable or disable the firewall entirely.
 
 **Request:** `{"enabled": false}`
 
-**Response `200`:** flat, no wrapper — `{"enabled": false, "default_policy": {"incoming": null, "outgoing": null}}`. `default_policy` values are `null` when ufw does not state them (an inactive ufw prints none) — no longer a guessed "deny/allow" (OLD-1).
+**Response `200`:** flat, no wrapper — `{"enabled": false, "default_policy": {"incoming": null, "outgoing": null}}`. `default_policy` values are `null` when ufw does not state them (an inactive ufw prints none) — no longer a guessed "deny/allow".
 
 Enabling seeds allow rules for the web ports and for **the port SSH is actually listening on**, read from the live sshd configuration rather than from a stored default. If any of those cannot be applied, enabling is refused with a `500` rather than leaving the box behind a deny-incoming policy with no way in.
 
-**A seeded rule the user switched off stays off (changed 2026-09-11).** Enabling used to apply every default rule regardless of its `enabled` flag, so a web port closed while the firewall was down came back open on the next enable while the panel still showed the rule as off — and, because a seeded rule is locked while the firewall is enforcing, it could not then be corrected. The rules list and the box now agree.
+**A seeded rule the user switched off stays off.** Enabling used to apply every default rule regardless of its `enabled` flag, so a web port closed while the firewall was down came back open on the next enable while the panel still showed the rule as off — and, because a seeded rule is locked while the firewall is enforcing, it could not then be corrected. The rules list and the box now agree.
 
 **SSH is the exception.** If the rule for the SSH port is recorded as off, enabling switches it back on, applies it, and writes a `firewall.rule_enabled` entry to the activity log. A box whose only way in is recorded shut is one enable away from being unreachable, so this is not left to the user's last click.
 
@@ -6172,7 +6167,7 @@ Updates are rollback-safe: the panel validates the new `/etc/fail2ban/jail.local
 ---
 
 ### POST `/fail2ban/ignore-ips` · DELETE `/fail2ban/ignore-ips`
-**Permission:** `fail2ban` (manage) · added 2026-10-16 (v7's ignore-ip add/remove)
+**Permission:** `fail2ban` (manage) (v7's ignore-ip add/remove)
 
 Add or remove **one** ignore-list entry, against the list as it is on disk now. `PUT /fail2ban` replaces the whole list, so two people editing at once lose the first save; these do not, and every write of `jail.local` (including `PUT`) now goes one at a time. Ban settings and jails are left exactly as they are.
 
@@ -6188,7 +6183,7 @@ Add or remove **one** ignore-list entry, against the list as it is on disk now. 
 | `422` `lockout_risk` | DELETE: removing **your own address** while the SSH jail runs, with no other entry still covering you. Re-send with `"acknowledged": true` to confirm |
 | `422` `not_installed` | fail2ban is not installed |
 
-The code in the second column is the error's **`reason`** field (2026-10-20, RC-22) — every Fail2ban error now carries one beside `message`, so a screen can tell these apart without matching the sentence.
+The code in the second column is the error's **`reason`** field — every Fail2ban error now carries one beside `message`, so a screen can tell these apart without matching the sentence.
 
 The two loopback entries (`127.0.0.1/8`, `::1`) are always there and never part of `ignore_ips`, so they cannot be removed.
 
@@ -6203,7 +6198,7 @@ Ban an IP manually.
 
 **Response `200`:** `{"banned": {"ip": "203.0.113.50", "jail": "sshd"}}`
 
-`422` when the address is your own, or is covered by the jail's `ignoreip` list. Since 2026-10-06 (F2B-01) addresses are compared the way fail2ban reads them: `::ffff:203.0.113.50` is `203.0.113.50`, and a range such as `10.0.0.0/8` in `ignoreip` covers every address in it. The ban is stored in that form too.
+`422` when the address is your own, or is covered by the jail's `ignoreip` list. Addresses are compared the way fail2ban reads them: `::ffff:203.0.113.50` is `203.0.113.50`, and a range such as `10.0.0.0/8` in `ignoreip` covers every address in it. The ban is stored in that form too.
 
 ---
 
@@ -6228,14 +6223,14 @@ Unban every address from every jail.
 ## Server — Activity Log
 
 ### GET `/server/activity-log/filters`
-**Permission:** `activity_log` (view) — added 2026-10-08 (FS-C11)
+**Permission:** `activity_log` (view)
 
 The filter options for this log, for someone without admin access: the same `types` / `actions` shape as `/admin/activity-log/filters`, limited to the server scope, plus `kinds`.
 
 ### GET `/server/activity-log`
 **Permission:** `activity_log` (view)
 
-Every event in the **`server` scope** (`config/activity.php`) — the same set the admin log's `filter[scope]=server` selects: sites, databases, backups, PHP, Node, system users, services, firewall, fail2ban, settings and the rest. (Until 2026-09-23 it had its own list of nine types and silently left out PHP, system users, build tools, sites, databases and backups.) Separate from `access-admin` which gates the admin-wide log.
+Every event in the **`server` scope** (`config/activity.php`) — the same set the admin log's `filter[scope]=server` selects: sites, databases, backups, PHP, Node, system users, services, firewall, fail2ban, settings and the rest. Separate from `access-admin` which gates the admin-wide log.
 
 **Query:** `?filter[type]=cronjob&filter[action]=created&search=something&page=1&per_page=20` — `per_page` ∈ **10, 20, 50, 100** (default 20); anything else is `422`.
 
@@ -6271,7 +6266,7 @@ reads through the system instead (Let's Encrypt: `/var/log/letsencrypt` is
 `0700 root`; a cron job's output; and **every worker**, whose log lives in
 `{application root}/logs`, which is `root:{site user} 0750` so that the site's
 owner can read its own logs and cannot replace them). **`journal`** is the
-systemd journal, which is not a file at all — as of 2026-09-08 only the
+systemd journal, which is not a file at all — only the
 server-wide System Journal source uses it, since workers moved from systemd to
 supervisord and now write a file.
 
@@ -6326,7 +6321,7 @@ sources support clearing; follow/download are unavailable.
 For live tail: poll with `?after=<cursor>`.
 
 
-**`search_window_capped`** (added 2026-10-08, OLD-15): `true` when a `grep` searched only the last 5,000 lines of a source read through sudo and there was more log above them — an empty result then means "not in the last 5,000 lines", not "not in the log". Always `false` for a plain file, which is searched whole. Same field the application logs carry.
+**`search_window_capped`**: `true` when a `grep` searched only the last 5,000 lines of a source read through sudo and there was more log above them — an empty result then means "not in the last 5,000 lines", not "not in the log". Always `false` for a plain file, which is searched whole. Same field the application logs carry.
 ---
 
 ### GET `/logs/{key}/download`
@@ -6377,15 +6372,15 @@ See also `DELETE /applications/{application}/logs/{key}` for a site's own logs, 
 
 `method`: `delete | truncate | command`. `note` (localised) explains what each category does and what it keeps.
 
-**`safe: false` means the category may be cleaned manually but never on a schedule.** Today that is only `apt_orphans` (`site_logs` became schedulable on 2026-10-26, see the keep choice below): everything else here removes files that come back, while that one removes *packages*, on the strength of apt's auto-installed flags — which are routinely wrong on a migrated or script-built server — and `--purge` takes their configuration too. Show it in the manual list, and hide or disable it in the schedule form; `PUT /disk-cleaner/schedule` refuses it with a `422` on `categories.*`.
+**`safe: false` means the category may be cleaned manually but never on a schedule.** Today that is only `apt_orphans` (`site_logs` is schedulable too, see the keep choice below): everything else here removes files that come back, while that one removes *packages*, on the strength of apt's auto-installed flags — which are routinely wrong on a migrated or script-built server — and `--purge` takes their configuration too. Show it in the manual list, and hide or disable it in the schedule form; `PUT /disk-cleaner/schedule` refuses it with a `422` on `categories.*`.
 
 `paths` is display-only and may include an exclusion note rather than a pattern — `rotated_logs` lists `"excluding /var/log/mysql"`, because database binary logs live there and are removed with `PURGE BINARY LOGS`, never by deleting files.
 
 ---
 
-**`site_logs`** (2026-09-23) empties every hosted site's current `*.log` files in `{home}/{slug}/logs`, on every web server — truncated, never deleted. It is its own category, not part of `service_logs`, because it removes the site owner's visitor and error history. With a keep choice it also removes the site's **rotated copies** (`*.log.*` — the site's logrotate keeps 14 days of up to 50 MB each, and nothing cleaned them before). It was `safe: false` until 2026-10-26. Before this, the cleaner looked for site logs under `/usr/local/lsws/conf/vhosts/*/logs`, where they no longer live, and cleaned none. **Both log categories now list their files through the server**, so root-only directories such as `/usr/local/lsws/logs` are included — with PHP's own `glob()` they were silently missing.
+**`site_logs`** empties every hosted site's current `*.log` files in `{home}/{slug}/logs`, on every web server — truncated, never deleted. It is its own category, not part of `service_logs`, because it removes the site owner's visitor and error history. With a keep choice it also removes the site's **rotated copies** (`*.log.*` — the site's logrotate keeps 14 days of up to 50 MB each, and nothing cleaned them before). It used to be `safe: false`. Before this, the cleaner looked for site logs under `/usr/local/lsws/conf/vhosts/*/logs`, where they no longer live, and cleaned none. **Both log categories now list their files through the server**, so root-only directories such as `/usr/local/lsws/logs` are included — with PHP's own `glob()` they were silently missing.
 
-#### The keep choice (2026-10-26)
+#### The keep choice
 
 One `keep_days` for the whole clean, the same on every category, on `POST /disk-cleaner/clean` and on the schedule: `0` = **delete all**, `1 | 3 | 7 | 14 | 30` = keep that many days. Any other value is a `422` on `keep_days`. `reclaimable_by_keep_days` prices every choice before anything runs — show it beside each option; `reclaimable` stays the clean **without** a choice.
 
@@ -6398,13 +6393,13 @@ One `keep_days` for the whole clean, the same on every category, on `POST /disk-
 | `tmp` | every file **not written to in the last hour** (running installs/uploads live there) | files older than N days | 7 days |
 | `apt_cache` | `apt-get clean` | packages downloaded more than N days ago (by arrival, not apt's date stamp) | `apt-get clean` |
 | `apt_orphans` | — `keeps_days: false`: the choice is ignored, it always removes all | | |
-| `docker_images` (2026-10-29, only where Docker is installed) | — `keeps_days: false`, always all: `docker image prune --all --force` (images **no container uses**, running or stopped) then `docker builder prune --all --force`. Never volumes, containers or networks. The estimate is what `docker system df` calls reclaimable for images and the build cache. Schedulable (`safe: true`): anything it removes is downloaded again when needed. | | |
+| `docker_images` (only where Docker is installed) | — `keeps_days: false`, always all: `docker image prune --all --force` (images **no container uses**, running or stopped) then `docker builder prune --all --force`. Never volumes, containers or networks. The estimate is what `docker system df` calls reclaimable for images and the build cache. Schedulable (`safe: true`): anything it removes is downloaded again when needed. | | |
 
 A log that is still being written keeps all its lines under "keep N days": its older days are in the rotated copies, and there is no safe way to cut lines out of a file a web server is appending to.
 
 **`null` (an older client, or a schedule saved before the choice) does exactly what each category did before**, so no existing server changes behaviour until somebody picks a value. Delete all **is** allowed on the schedule; pairing it with `threshold_percent` is the advice to give, not a rule.
 
-**A new schedule first runs at its first slot after being saved** (2026-09-23). It used to run within a minute of saving, whatever slot was chosen, while `next_run_at` said otherwise.
+**A new schedule first runs at its first slot after being saved**. It used to run within a minute of saving, whatever slot was chosen, while `next_run_at` said otherwise.
 
 ### POST `/disk-cleaner/clean`
 **Permission:** `disk_cleaner` (manage)
@@ -6487,9 +6482,9 @@ Manual + scheduled run history, paginated.
   "redis": {"maxmemory": "256mb", "maxmemory_policy": "volatile-lru", "unsafe_policies": ["allkeys-lru", "allkeys-lfu", "allkeys-random"], "has_password": true, "password": "s3cr3t-redis", "password_out_of_sync": false, "password_manageable": true, "running": true, "memory_used": 8388608, "memory_used_human": "8 MB"}
 ```
 
-**`swap.path` is `/swapfile-panel`, not `/swapfile`** (changed 2026-09-14). It is the file `install.sh` creates, and the panel manages exactly that one — `swap.enabled` is answered by looking for this path in the kernel's swap list. The two names used to disagree, so on a fresh install the installer's swap was live and this block read `enabled: false, size: 0`. A server whose swap was created through this screen before the change has it at `/swapfile`; that file is now reported under `unmanaged` / `system_total` and is no longer resizable from the screen. Don't hardcode the path — render `swap.path`.
+**`swap.path` is `/swapfile-panel`, not `/swapfile`**. It is the file `install.sh` creates, and the panel manages exactly that one — `swap.enabled` is answered by looking for this path in the kernel's swap list. The two names used to disagree, so on a fresh install the installer's swap was live and this block read `enabled: false, size: 0`. A server whose swap was created through this screen before the change has it at `/swapfile`; that file is now reported under `unmanaged` / `system_total` and is no longer resizable from the screen. Don't hardcode the path — render `swap.path`.
 
-**`redis.password` is the real value**, sent so the panel can show and copy it (operator decision, 2026-08-31). It comes from the panel's own configuration — the value `install.sh` generated, wrote to `redis.conf` and recorded in `.env` — not from `CONFIG GET requirepass`. Reading it back from Redis required authenticating with that same value first, so a successful answer only echoed it, a failed one left the field blank on the very screen someone opens to investigate, and `CONFIG GET` can be renamed or disabled on a hardened Redis.
+**`redis.password` is the real value**, sent so the panel can show and copy it (on purpose). It comes from the panel's own configuration — the value `install.sh` generated, wrote to `redis.conf` and recorded in `.env` — not from `CONFIG GET requirepass`. Reading it back from Redis required authenticating with that same value first, so a successful answer only echoed it, a failed one left the field blank on the very screen someone opens to investigate, and `CONFIG GET` can be renamed or disabled on a hardened Redis.
 
 **`redis.password_out_of_sync`** answers the separate question of whether that stored value still works:
 
@@ -6581,7 +6576,7 @@ The panel **never reboots here**, even when the upgrade demands one. `reboot_req
 
 **Response `200`:** `{"general": {...}}`
 
-**PHP 5.6–7.4 are told the new zone (2026-10-05, junior re-test #14).** Those versions die with "Timezone database is corrupt" when they have to guess any zone but UTC, so every site on them answered 500 after a change here. A timezone change now writes `date.timezone` into `00-panel-timezone.ini` in each of their scan directories and reloads them; installing PHP below 8.0 does the same with the current zone. PHP 8.x is left alone. A site's own `php_timezone` still wins. Never fails the request: the server timezone has already changed.
+**PHP 5.6–7.4 are told the new zone.** Those versions die with "Timezone database is corrupt" when they have to guess any zone but UTC, so every site on them answered 500 after a change here. A timezone change now writes `date.timezone` into `00-panel-timezone.ini` in each of their scan directories and reloads them; installing PHP below 8.0 does the same with the current zone. PHP 8.x is left alone. A site's own `php_timezone` still wins. Never fails the request: the server timezone has already changed.
 
 ---
 
@@ -6719,14 +6714,14 @@ A policy listed in `unsafe_policies` (the `allkeys-*` ones, whenever the panel's
 
 **`installing` and `removing` rows have no other fields** (apart from `full_version`, always `null` there) — the requested filesystem state is still changing.
 
-**`full_version`** (added 2026-11-04) is the exact version of the installed interpreter — `"8.4.14"` where `version` is the minor line `"8.4"`. Use it for display (e.g. `8.4.14`), and keep using `version` as the identifier everywhere else (`/php/versions/{version}`, `php_version` on sites).
+**`full_version`** is the exact version of the installed interpreter — `"8.4.14"` where `version` is the minor line `"8.4"`. Use it for display (e.g. `8.4.14`), and keep using `version` as the identifier everywhere else (`/php/versions/{version}`, `php_version` on sites).
 
 - Present on **every** row, and **`null`** when it is not known: the row is `installing`, `removing` or `failed`; the version's CLI binary is not installed (an FPM package can exist without `php-cli`); or the binary did not answer within 3 s, exited non-zero or printed something that is not a version. The response is never slowed or failed by it — fall back to `version`.
 - Read from the interpreter itself (`<path> -n -r 'echo PHP_VERSION;'`, `path` being the row's own, so `/usr/bin/php8.4` on nginx/Apache and `/usr/local/lsws/lsphp84/bin/php` on OpenLiteSpeed). `-n` skips php.ini, so a broken ini cannot pollute the answer. No sudo.
 - A distribution's packaging suffix is dropped (`8.1.2-1ubuntu2.14` → `8.1.2`); a real pre-release marker is kept (`8.5.0RC1`, `8.5.0beta2`). An answer whose minor line differs from the row's `version` is discarded as `null`.
 - Cached per binary (path + size + mtime), so an upgrade is picked up immediately and polling the screen costs nothing; a failed read is remembered for 60 s only.
 
-**`default_full_version`** (added 2026-11-04) is `full_version` of the default row — `null` when there is no default or its `full_version` is `null`.
+**`default_full_version`** is `full_version` of the default row — `null` when there is no default or its `full_version` is `null`.
 
 Not offered for `installable` entries: nothing is installed to ask yet.
 
@@ -6738,7 +6733,7 @@ intl, no pgsql.
 
 This is not hypothetical. On OpenLiteSpeed the `openlitespeed` package pulls in
 `lsphp83` as its *own* apt dependency, so a fresh server lists a PHP 8.3 the
-panel never set up. Measured on a real box, 2026-09-21:
+panel never set up. Measured on a real box:
 
 ```
 8.3 (apt dependency)   curl ✗  sqlite3 ✗  redis ✗  intl ✗  pgsql ✗
@@ -6778,9 +6773,9 @@ though they have no package.
 
 **Response `200`:** `{"php": {"default": "8.3", …}, "cronjobs_on_default_php": [{"id": 3, "name": "Laravel scheduler", "command": "php artisan schedule:run", "application_id": 7}]}`
 
-**`cronjobs_on_default_php`** (added 2026-10-27, #5) lists every cron job that runs plain `php`. They follow the default, so **they now run on the new version** — Linux moved them, not the panel; nothing here changes them. It is there so the screen can say so; a site's job can be pinned to a version with [`POST /applications/{application}/cronjobs/switch-php`](#post-applicationsapplicationcronjobsswitch-php). Jobs that name a version are unaffected and not listed.
+**`cronjobs_on_default_php`** lists every cron job that runs plain `php`. They follow the default, so **they now run on the new version** — Linux moved them, not the panel; nothing here changes them. It is there so the screen can say so; a site's job can be pinned to a version with [`POST /applications/{application}/cronjobs/switch-php`](#post-applicationsapplicationcronjobsswitch-php). Jobs that name a version are unaffected and not listed.
 
-The **CLI** default moves, and (since 2026-10-01) it is also the version **new** sites start on: the create form preselects it and a PHP site created without `php_version` gets it — unless it is outside that site type's PHP range, in which case the newest installed version in range is used. `server.default_php_version` (install.sh's value) is only the fallback for when the server has no default the panel recognises. Existing sites keep whatever version they store — this never migrates a running site.
+The **CLI** default moves, and it is also the version **new** sites start on: the create form preselects it and a PHP site created without `php_version` gets it — unless it is outside that site type's PHP range, in which case the newest installed version in range is used. `server.default_php_version` (install.sh's value) is only the fallback for when the server has no default the panel recognises. Existing sites keep whatever version they store — this never migrates a running site.
 
 What runs depends on the stack, because the two register alternatives differently:
 
@@ -6808,14 +6803,14 @@ The `phar` groups are **best-effort**: a box that has the interpreter without th
 
 **Response `202`:** queued (apt takes minutes). Already installed → `200`.
 
-**`422` on `version`** (added 2026-09-26) when the version is neither installed nor in the server's package index — the same list `GET /php` returns as `installable`. It used to be queued and fail minutes later as `package_not_found`.
+**`422` on `version`** when the version is neither installed nor in the server's package index — the same list `GET /php` returns as `installable`. It used to be queued and fail minutes later as `package_not_found`.
 
 ---
 
 ### DELETE `/php/versions/{version}`
 **Permission:** `php` (manage)
 
-`422` if the version is the panel's own, is currently the default, is pinned by any site (site names returned in the message), or **is named by any cron job** (added 2026-10-27: `errors/php.version_used_by_cronjobs`, job names in the message). Removing it would leave each of those jobs failing on every tick, silently. Plain `php` jobs do not count — they follow the default, which cannot be removed. Switch them first with [`POST /applications/{application}/cronjobs/switch-php`](#post-applicationsapplicationcronjobsswitch-php), or edit or delete them.
+`422` if the version is the panel's own, is currently the default, is pinned by any site (site names returned in the message), or **is named by any cron job** (`errors/php.version_used_by_cronjobs`, job names in the message). Removing it would leave each of those jobs failing on every tick, silently. Plain `php` jobs do not count — they follow the default, which cannot be removed. Switch them first with [`POST /applications/{application}/cronjobs/switch-php`](#post-applicationsapplicationcronjobsswitch-php), or edit or delete them.
 
 **Response `204`:**
 
@@ -6843,11 +6838,11 @@ Sequence: back up → write → config test (`php-fpm -t`, or `lsphp -c php.ini 
 
 `422` on invalid ini — including a **syntax error**, which PHP itself only warns about (exit 0) while ignoring every line after it.
 
-**`safety_copy`** (optional, `true` by default, since 2026-10-29 — the user's choice): keep the current file as `php.ini.panel-bak` before writing. `false` writes no copy at all: the old text is held in memory for the config test and written back from there if PHP refuses the new file, so a broken ini still never stays — but if the panel itself dies during those seconds there is nothing on disk to recover from. The activity line ends *"(without a safety copy)"*. Same on `PUT …/settings`, where sending only `safety_copy` changes nothing.
+**`safety_copy`** (optional, `true` by default — the user's choice): keep the current file as `php.ini.panel-bak` before writing. `false` writes no copy at all: the old text is held in memory for the config test and written back from there if PHP refuses the new file, so a broken ini still never stays — but if the panel itself dies during those seconds there is nothing on disk to recover from. The activity line ends *"(without a safety copy)"*. Same on `PUT …/settings`, where sending only `safety_copy` changes nothing.
 
 ---
 ### GET / PUT `/php/versions/{version}/settings`
-**Permission:** `php` (view to read, manage to save) — added 2026-10-20 (RC-8)
+**Permission:** `php` (view to read, manage to save)
 
 The common php.ini settings of one version **as fields**, so the PHP page does not have to parse the file: `memory_limit`, `upload_max_filesize`, `post_max_size` (`128M`, `1G`, `-1` for unlimited), `max_execution_time` (0–3600), `max_input_time` (-1–3600), `max_input_vars` (100–100000).
 
@@ -6884,7 +6879,7 @@ The common php.ini settings of one version **as fields**, so the PHP page does n
 
 `on, not installed` → `202` (apt queued). `off` → `200` (unlinked, never purged). Built-in / panel-required → `422`.
 
-**Every module of the package moves (2026-10-05, junior re-test #11).** `mysql` is `mysqli`, `mysqlnd` and `pdo_mysql`, and all three are switched together; before, only the package name was passed, which Debian's tool skips with exit 0, so the answer was `200` and nothing changed. The state is now read back after the change: if the extension did not move, the answer is `422` with a message saying so (and a `reference`), and no activity is logged.
+**Every module of the package moves.** `mysql` is `mysqli`, `mysqlnd` and `pdo_mysql`, and all three are switched together; before, only the package name was passed, which Debian's tool skips with exit 0, so the answer was `200` and nothing changed. The state is now read back after the change: if the extension did not move, the answer is `422` with a message saying so (and a `reference`), and no activity is logged.
 
 `500` with a `reference` when the change was made but PHP could not be reloaded — it is **not active yet**, and the message says so. A queued install that ends that way fails with `reason: "reload_failed"` (distinct from `enable_failed`, where the module was not switched on at all).
 
@@ -6921,7 +6916,7 @@ The ionCube Loader, which commercial PHP applications (WHMCS and most licensed s
 
 `202` — the archive is ~29 MB, so the install is queued. Poll `GET` until `status` leaves `installing`. A second call while one is running is a no-op `202`, not a second download. A version ionCube does not publish for is refused `422` before anything is queued, and so is a version whose ionCube is `v7` or `external`.
 
-**`safety_copy`** (optional, `true` by default, since 2026-10-29 — the user's choice): the loader and ini files the install replaces get a recovery copy (`….panel-ioncube-<uuid>.bak`) until the change has held, then it is deleted. `false` writes no copy: their contents are held in memory and written back from there if the install fails. The activity line ends *"(without a safety copy)"*. Same on `DELETE`.
+**`safety_copy`** (optional, `true` by default — the user's choice): the loader and ini files the install replaces get a recovery copy (`….panel-ioncube-<uuid>.bak`) until the change has held, then it is deleted. `false` writes no copy: their contents are held in memory and written back from there if the install fails. The activity line ends *"(without a safety copy)"*. Same on `DELETE`.
 
 **Installing a new PHP version installs ionCube for it too** when another installed PHP version already has ionCube (any `source`), as v7 did. It is a separate queued install on that version's card, so poll its `GET` the same way; the activity log says "Started installing the ionCube Loader for PHP X, because other PHP versions on this server have it". Skipped for versions ionCube publishes no loader for. If it fails, PHP itself is still installed and the card shows the failure.
 
@@ -7039,14 +7034,14 @@ The same component list as the Services page — one read drives both screens.
 
 The `wp_cli` component (WP-CLI) is `recommended: false`, so it never affects `complete`. Its `action` is `POST /api/wp-cli/install`.
 
-The **`docker`** component (added 2026-11-05, RC-34) is listed on a server whose recorded stack is `docker` (even if the engine has gone missing, when it reads `pending`), and on any other stack that has the `docker` binary installed. It is the first row. Same shape as every other row:
+The **`docker`** component is listed on a server whose recorded stack is `docker` (even if the engine has gone missing, when it reads `pending`), and on any other stack that has the `docker` binary installed. It is the first row. Same shape as every other row:
 ```json
 {"key": "docker", "title": "Docker", "description": "The container engine this server runs its applications on. Put in place by the installer.",
  "state": "installed", "detail": "Docker 27.3.1", "recommended": false, "action": null, "options": []}
 ```
 `state` is `installed` when the binary exists, `pending` when it does not. `detail` is `"Docker <version>"` read from the daemon (`docker info`), or `null` while the daemon is not answering. `action` is `null`: the installer owns Docker and the panel cannot install it. `recommended: false`, so it never affects `complete`. `title` and `description` are localized (all 8 locales); the client no longer needs to add a row of its own.
 
-**`system_updates_running`** (boolean, added 2026-11-02) is `true` while Ubuntu is installing its own updates (unattended-upgrades: `apt-daily.service` or `apt-daily-upgrade.service` running, or an `unattended-upgrade` process). The installer now reports "installed" as soon as the panel works, and on a server that booted minutes ago Ubuntu's first-boot updates usually go on for a few more minutes. Anything installed from this page meanwhile (a database engine, a PHP version, fail2ban…) waits for them before it starts, so its row stays `installing` longer than usual. Show a note while it is `true`, e.g. *"Ubuntu is still finishing its security updates in the background (usually a few minutes). Installing new software may take a few extra minutes until it's done."* Read-only, no sudo; re-read on every poll, so it turns `false` by itself once the updates finish.
+**`system_updates_running`** (boolean) is `true` while Ubuntu is installing its own updates (unattended-upgrades: `apt-daily.service` or `apt-daily-upgrade.service` running, or an `unattended-upgrade` process). The installer now reports "installed" as soon as the panel works, and on a server that booted minutes ago Ubuntu's first-boot updates usually go on for a few more minutes. Anything installed from this page meanwhile (a database engine, a PHP version, fail2ban…) waits for them before it starts, so its row stays `installing` longer than usual. Show a note while it is `true`, e.g. *"Ubuntu is still finishing its security updates in the background (usually a few minutes). Installing new software may take a few extra minutes until it's done."* Read-only, no sudo; re-read on every poll, so it turns `false` by itself once the updates finish.
 
 ---
 
@@ -7127,7 +7122,7 @@ Live token health — checked on demand, never cached (tokens can be revoked at 
 
 **Response `201`:** `{"git_account": {"id": 2, "label": "Work", "provider": "github", "status": "valid"}, "existing": false}`
 
-**Already connected (added 2026-10-28).** When an account with **exactly this credential** exists — same `provider`, same host (gitlab.com written as nothing, `gitlab.com` or `https://gitlab.com/` is one), same `workspace`, same `token` — nothing is created and the provider is not asked again: the answer is **`200`** with that account, **unchanged** (its own `label`, whatever this request sent), `"existing": true` and a `message` (*"This git account is already connected as 'Work'."*). The `label` uniqueness check does not apply then, so sending the same request twice — a retry from the central panel — always gets the same account. **A different token is a different account**: it is created as usual, and the existing one is not touched. The same `label` with a different credential is still `422`. The token is never in the response.
+**Already connected.** When an account with **exactly this credential** exists — same `provider`, same host (gitlab.com written as nothing, `gitlab.com` or `https://gitlab.com/` is one), same `workspace`, same `token` — nothing is created and the provider is not asked again: the answer is **`200`** with that account, **unchanged** (its own `label`, whatever this request sent), `"existing": true` and a `message` (*"This git account is already connected as 'Work'."*). The `label` uniqueness check does not apply then, so sending the same request twice — a retry from the central panel — always gets the same account. **A different token is a different account**: it is created as usual, and the existing one is not touched. The same `label` with a different credential is still `422`. The token is never in the response.
 
 ---
 
@@ -7175,7 +7170,7 @@ Show `message` in the delete dialog. Nothing is deleted and nothing is logged.
 ```
 
 
-**GitHub `search` covers every repository the account can see (2026-10-05, junior re-test #15),** not only the first page: the full list (up to 1,000, fetched 100 at a time) is filtered and paged through `page` / `meta.has_more`, and kept for 2 minutes per account so typing does not refetch it. Without `search`, paging works as before. GitLab and Bitbucket already search on their side.
+**GitHub `search` covers every repository the account can see,** not only the first page: the full list (up to 1,000, fetched 100 at a time) is filtered and paged through `page` / `meta.has_more`, and kept for 2 minutes per account so typing does not refetch it. Without `search`, paging works as before. GitLab and Bitbucket already search on their side.
 
 ---
 
@@ -7218,7 +7213,7 @@ Rows are ordered by `name` without case bias.
 
 The list response also carries **`google_oauth_redirect_uri`** at the top level: the address to paste into the Google OAuth client *when creating it*, before any `google_drive_oauth` destination exists.
 
-It also carries **`local`** (2026-11-05, RC-39): where a `local` ("this server") destination may live, and the folder the Add-storage form should start with. Read these instead of repeating them in the client — they are the same values the panel validates `config.path` against.
+It also carries **`local`**: where a `local` ("this server") destination may live, and the folder the Add-storage form should start with. Read these instead of repeating them in the client — they are the same values the panel validates `config.path` against.
 
 ```json
 "local": {"allowed_roots": ["/var/backups", "/mnt", "/media"], "default_path": "/var/backups/panel"}
@@ -7232,11 +7227,11 @@ It also carries **`local`** (2026-11-05, RC-39): where a `local` ("this server")
 
 **The test result is cleared whenever the provider or *any* config key changes** (the one exception is `host_fingerprint`, which a successful probe records itself).
 
-**FTPS certificate pinning (2026-10-05, FTP-01).** An FTPS destination (`ssl: true`) records the server certificate's fingerprint the first time it connects (`config.tls_fingerprint`, `sha256:<hex>`, safe to show) and refuses a different one before any test, backup or restore connects: `test.error_class` `tls_certificate_changed` (or `tls_certificate_unreadable` when it cannot be read). After a legitimate certificate renewal, send `PATCH … {"config": {"trust_new_certificate": true}}` — the pin is forgotten (and the test result cleared) and the next connection records the new one. Plain FTP has no certificate and nothing is checked. Limit: the check runs on its own connection just before the transfer, because PHP's FTP functions expose no certificate. A stored "connected" describes the credentials that were tested, not the ones now saved.
+**FTPS certificate pinning.** An FTPS destination (`ssl: true`) records the server certificate's fingerprint the first time it connects (`config.tls_fingerprint`, `sha256:<hex>`, safe to show) and refuses a different one before any test, backup or restore connects: `test.error_class` `tls_certificate_changed` (or `tls_certificate_unreadable` when it cannot be read). After a legitimate certificate renewal, send `PATCH … {"config": {"trust_new_certificate": true}}` — the pin is forgotten (and the test result cleared) and the next connection records the new one. Plain FTP has no certificate and nothing is checked. Limit: the check runs on its own connection just before the transfer, because PHP's FTP functions expose no certificate. A stored "connected" describes the credentials that were tested, not the ones now saved.
 
-`last_test_error` is a stable category, safe to branch on and to translate: `invalid_credentials` · `bucket_not_found` · `wrong_region` · `tls_failed` · `unreachable` · `host_key_mismatch` · `invalid_private_key` · `mismatch`. The raw exception is never echoed. (S3 only: before 2026-09-24 a wrong bucket, a wrong region and a broken TLS certificate were all reported as `invalid_credentials`. Backblaze B2 still answers a wrong-region endpoint with `invalid_credentials`, because B2 itself says "the key is not valid".)
+`last_test_error` is a stable category, safe to branch on and to translate: `invalid_credentials` · `bucket_not_found` · `wrong_region` · `tls_failed` · `unreachable` · `host_key_mismatch` · `invalid_private_key` · `mismatch`. The raw exception is never echoed.
 
-**Backblaze B2 keeps deleted backups.** A B2 bucket's default lifecycle is *keep all versions*, so when the panel deletes a backup (by hand or by retention), B2 **hides** the file instead of removing it, and it is still stored and billed. Measured 2026-09-24. The panel does not work around this; tell the user to set the bucket's lifecycle to *Keep only the last version* in the Backblaze console. AWS, Wasabi and DigitalOcean Spaces keep no versions unless versioning was turned on deliberately; Cloudflare R2 has no versioning.
+**Backblaze B2 keeps deleted backups.** A B2 bucket's default lifecycle is *keep all versions*, so when the panel deletes a backup (by hand or by retention), B2 **hides** the file instead of removing it, and it is still stored and billed. The panel does not work around this; tell the user to set the bucket's lifecycle to *Keep only the last version* in the Backblaze console. AWS, Wasabi and DigitalOcean Spaces keep no versions unless versioning was turned on deliberately; Cloudflare R2 has no versioning.
 
 `has_credentials` reports whether the provider's secrets are populated, without returning any of them. For SFTP it is *any of* password / private key, since those are alternatives.
 
@@ -7245,7 +7240,7 @@ It also carries **`local`** (2026-11-05, RC-39): where a `local` ("this server")
 ### POST `/integrations/storage/destinations`
 **Permission:** `storage` (manage) | **Throttle:** 20/min
 
-Required for every provider: `name` (unique, single-line, max 100) and **`provider`**. **Already added (2026-10-28):** when a destination with **exactly this credential** exists, nothing is created — the answer is **`200`** with that destination, **unchanged** (its own `name` and settings), `"existing": true` and a `message` (*"This storage is already added as 'Daily backups'."*). A new one is `201` with `"existing": false`. "Exactly" means the same `provider`, the same `prefix` (with or without its slashes), and every `config` field the provider's form takes equal — for S3 endpoint, region (blank = `us-east-1`), bucket, access key **and secret key**; for FTP/SFTP host, port, user, folder and password/key; for `local` the folder (with or without a trailing slash). **Any difference is a new destination** and the existing one is not touched; the same `name` with a different credential is still `422`. Secrets are never in the response. Meant for the central panel, whose retries then always resolve to one destination, and it applies to the panel's own form the same way. Optional: `prefix` (`[A-Za-z0-9._/-]`, max 255). There is **no default provider** — a request that omits it is a `422`, not an implicit S3 destination.
+Required for every provider: `name` (unique, single-line, max 100) and **`provider`**. **Already added:** when a destination with **exactly this credential** exists, nothing is created — the answer is **`200`** with that destination, **unchanged** (its own `name` and settings), `"existing": true` and a `message` (*"This storage is already added as 'Daily backups'."*). A new one is `201` with `"existing": false`. "Exactly" means the same `provider`, the same `prefix` (with or without its slashes), and every `config` field the provider's form takes equal — for S3 endpoint, region (blank = `us-east-1`), bucket, access key **and secret key**; for FTP/SFTP host, port, user, folder and password/key; for `local` the folder (with or without a trailing slash). **Any difference is a new destination** and the existing one is not touched; the same `name` with a different credential is still `422`. Secrets are never in the response. Meant for the central panel, whose retries then always resolve to one destination, and it applies to the panel's own form the same way. Optional: `prefix` (`[A-Za-z0-9._/-]`, max 255). There is **no default provider** — a request that omits it is a `422`, not an implicit S3 destination.
 
 **S3** — `{"name": "S3 Backup", "provider": "s3", "prefix": "backups/", "config": {"endpoint": "https://s3.amazonaws.com", "region": "eu-west-1", "bucket": "my-backups", "access_key": "AKIA…", "secret_key": "…"}}`
 
@@ -7256,7 +7251,7 @@ Required for every provider: `name` (unique, single-line, max 100) and **`provid
 | `config.endpoint` | no | `https` URL; omit for AWS itself and for anything carrying its region in the bucket host (R2, B2, Wasabi). Refused if it resolves to loopback or the cloud metadata range. |
 | `config.region` | no | `[A-Za-z0-9-]`, defaults to `us-east-1` |
 
-**This server (`local`, added 2026-10-27, #14)** — `{"name": "On this server", "provider": "local", "config": {"path": "/mnt/disk2/backups"}}`
+**This server (`local`)** — `{"name": "On this server", "provider": "local", "config": {"path": "/mnt/disk2/backups"}}`
 
 Backups kept in a folder on the panel's own server. **Show the warning** (`storage.local.warning`): they are lost if the server or its disk fails, so this belongs beside an off-server destination, not instead of one.
 
@@ -7286,9 +7281,9 @@ All on `config.path`, and nothing is created or changed when any of them fails. 
 
 **Free space.** A backup is refused when it would leave less than **10% of the disk or 2 GB free, whichever is more** (`server.backups.local.min_free_percent` / `min_free_bytes`). Asked twice, because a backup has no fixed size: **before it starts**, against the last finished backup of the same target (none yet → not asked), and **before the archive is stored**, against its real size. A refused backup is `failed` with `reason: not_enough_space` and `error_class: local_no_space`; nothing is written.
 
-**Room is checked before the action is accepted (2026-10-29, Dipali).** These answer **`422` on `disk_space`** at once — nothing queued, nothing changed — when what they would write does not fit (same 10% / 2 GB reserve): `POST /backups/{backup}/restore` and `POST /databases/{db}/backups/{backup}/restore` (archive download when not on this server + what it unpacks to, at least the archive + the safety backup when `safety_copy` is on), `POST /applications/{id}/backups`, `POST /databases/{db}/backups` and `POST /backups/{backup}/retry` (the backup's estimate), `POST /applications/{id}/staging` (the site's files and databases), staging `push`/`pull` (the files set aside, the database copy when `safety_copy` is on, the live site's backup when `backup` is on), `POST /applications/{id}/clone` (files and databases), and the file manager's compress (what goes in) and extract (what the archive says it holds). The message carries the numbers: *"Not enough free disk space on the server: this needs about 15.2 GB and only 4.1 GB is free to use. Free up space and try again."* (`errors/server.not_enough_disk_space`). Sizes come from the panel's last measurements; an unknown size, or a disk that cannot be measured, is let through. The jobs keep their own checks, as the disk can fill up in between.
+**Room is checked before the action is accepted.** These answer **`422` on `disk_space`** at once — nothing queued, nothing changed — when what they would write does not fit (same 10% / 2 GB reserve): `POST /backups/{backup}/restore` and `POST /databases/{db}/backups/{backup}/restore` (archive download when not on this server + what it unpacks to, at least the archive + the safety backup when `safety_copy` is on), `POST /applications/{id}/backups`, `POST /databases/{db}/backups` and `POST /backups/{backup}/retry` (the backup's estimate), `POST /applications/{id}/staging` (the site's files and databases), staging `push`/`pull` (the files set aside, the database copy when `safety_copy` is on, the live site's backup when `backup` is on), `POST /applications/{id}/clone` (files and databases), and the file manager's compress (what goes in) and extract (what the archive says it holds). The message carries the numbers: *"Not enough free disk space on the server: this needs about 15.2 GB and only 4.1 GB is free to use. Free up space and try again."* (`errors/server.not_enough_disk_space`). Sizes come from the panel's last measurements; an unknown size, or a disk that cannot be measured, is let through. The jobs keep their own checks, as the disk can fill up in between.
 
-**Every backup is asked, whatever its destination (2026-10-29).** The archive is always built in the panel's working folder (`server.backups.working_dir`) on this server first, so a backup to S3, Google Drive, SFTP or FTP is refused the same way — `reason: not_enough_space`, `error_class: local_no_space` — when it would leave that disk too full. A target with no finished backup yet is estimated from the current size of what it captures (the site's measured folder size, its database's size, its volumes), uncompressed and so on the safe side; when none of that is known, it is let through. A **restore** whose safety copy is refused this way fails with `reason: not_enough_space` (the title says to free space or restore without a safety copy), and nothing is overwritten. A **staging push/pull** checks room for its database copy the same way and fails with `422` on `safety_copy` (`errors/application.staging_not_enough_space`); a copy that fails part-way is deleted. On the same disk as the panel's working folder the archive is **moved** in (no second copy); on another disk it is copied (`.part` until complete). `config.free_bytes` / `total_bytes` / `used_bytes` are there so the screen can show it filling. The files it sets aside while they are replaced (a whole copy of the site's files, removed afterwards) are checked first too, whether or not `safety_copy` is on: `422` on `mode` (`errors/application.staging_files_not_enough_space`).
+**Every backup is asked, whatever its destination.** The archive is always built in the panel's working folder (`server.backups.working_dir`) on this server first, so a backup to S3, Google Drive, SFTP or FTP is refused the same way — `reason: not_enough_space`, `error_class: local_no_space` — when it would leave that disk too full. A target with no finished backup yet is estimated from the current size of what it captures (the site's measured folder size, its database's size, its volumes), uncompressed and so on the safe side; when none of that is known, it is let through. A **restore** whose safety copy is refused this way fails with `reason: not_enough_space` (the title says to free space or restore without a safety copy), and nothing is overwritten. A **staging push/pull** checks room for its database copy the same way and fails with `422` on `safety_copy` (`errors/application.staging_not_enough_space`); a copy that fails part-way is deleted. On the same disk as the panel's working folder the archive is **moved** in (no second copy); on another disk it is copied (`.part` until complete). `config.free_bytes` / `total_bytes` / `used_bytes` are there so the screen can show it filling. The files it sets aside while they are replaced (a whole copy of the site's files, removed afterwards) are checked first too, whether or not `safety_copy` is on: `422` on `mode` (`errors/application.staging_files_not_enough_space`).
 
 **A folder that disappears is not recreated** — it may be a disk that is no longer mounted. The test answers `local_missing`, and a backup fails at its first step (`reason: check_local_space`, `error_class: local_missing`) before anything is archived.
 
@@ -7397,7 +7392,7 @@ For a **This server** (`local`) destination the success message gives the free s
 
 ---
 
-### POST `/integrations/storage/destinations/test` (2026-12-16)
+### POST `/integrations/storage/destinations/test`
 **Permission:** `storage` (manage) | **Throttle:** 20/min
 
 Test details **before adding them**: the same probe as above, on a destination built in memory. **Nothing is saved and nothing goes in the activity log**, so a wrong key no longer means "add → test → delete".
@@ -7420,7 +7415,7 @@ Stops and removes the database's container and its compose folder. **Request bod
 | Flag | Effect |
 |---|---|
 | `remove_data` | also remove its data volume (`sv-db-…_data`). A volume already gone counts as removed. |
-| `remove_image` (2026-12-15, OB-4) | also remove the image it ran (e.g. `redis:8-alpine`), but only when **no other container** on the server, running or stopped, was created from it (Docker's `ancestor` filter, asked after this database's container is gone). Never `--force`. |
+| `remove_image` | also remove the image it ran (e.g. `redis:8-alpine`), but only when **no other container** on the server, running or stopped, was created from it (Docker's `ancestor` filter, asked after this database's container is gone). Never `--force`. |
 
 Both accept `true`/`false`/`1`/`0`; anything else is a `422` on the field, before anything is removed.
 
@@ -7446,14 +7441,14 @@ The `docker_database.deleted` activity row records `data_removed` and, when aske
 
 ## Docker — Image discovery (search, versions, inspect)
 
-Added 2026-10-07 (DS-02). These three endpoints let the Docker create form fill itself in. They read registry APIs and **never pull**: nothing lands on the server until the user deploys. They are only on Docker servers (`409` elsewhere). Each needs `application` (view). Passing `registry_id` also needs `registry` (view).
+These three endpoints let the Docker create form fill itself in. They read registry APIs and **never pull**: nothing lands on the server until the user deploys. They are only on Docker servers (`409` elsewhere). Each needs `application` (view). Passing `registry_id` also needs `registry` (view).
 
 Two kinds of "no" are kept apart:
 - **An answer about the image** ("no such image", "no such version", "the credential cannot read it") comes back `200` with `found: false` (inspect) or an empty list (tags).
 - **"We could not ask the registry"** (no internet, timeout, 5xx, Docker Hub rate limit) is not a verdict. Search and tags return empty lists with `offline: true`. Inspect returns `503`, and the form should then ask the user for the port.
 
 ### `GET /docker/images/search?q=<text>&limit=10`
-Throttle: 60/min. `q` 2–100 chars, `limit` 1–50. Searches Docker Hub and re-ranks: the exact name typed first, then official images, then most pulled. A repository whose namespace and name both contain the search term (`umamisoftware/umami`) counts its pulls five times, but only from 10,000 pulls up, so a near-empty look-alike never takes first place (DS-09). Cached 10 min.
+Throttle: 60/min. `q` 2–100 chars, `limit` 1–50. Searches Docker Hub and re-ranks: the exact name typed first, then official images, then most pulled. A repository whose namespace and name both contain the search term (`umamisoftware/umami`) counts its pulls five times, but only from 10,000 pulls up, so a near-empty look-alike never takes first place. Cached 10 min.
 ```json
 { "results": [ { "image": "neosmemo/memos", "registry": "docker.io", "description": "A privacy-first, lightweight note-taking service.",
   "stars": 233, "pulls": 11672941, "official": false, "verified_publisher": false } ] }
@@ -7510,7 +7505,7 @@ The image is resolved for **this server's architecture**. A manifest list is nar
   - a download of 1 GB or more
   - no declared port
   - several ports
-- **`warning_codes`** (added 2026-11-05, RC-32): one code per entry in `warnings`, **same length and same order**, so `warning_codes[i]` names `warnings[i]`. They do not depend on the language, so a client can switch on them instead of parsing a sentence. `warnings` is unchanged. The codes, in the order the sentences are produced:
+- **`warning_codes`**: one code per entry in `warnings`, **same length and same order**, so `warning_codes[i]` names `warnings[i]`. They do not depend on the language, so a client can switch on them instead of parsing a sentence. `warnings` is unchanged. The codes, in the order the sentences are produced:
 
   | code | when |
   |---|---|
@@ -7540,34 +7535,34 @@ Errors:
 
 ---
 
-## Docker — creating a site from an image (DS-03)
+## Docker — creating a site from an image
 
 `POST /applications` with `site_type: "docker"` (simple mode, no `compose`):
 
 | Field | |
 |---|---|
 | `image` | Required. |
-| `container_port` | **Optional.** Empty → read from the image's `EXPOSE` (the `suggested_port` of `/docker/images/inspect`). An image that declares none, one that cannot be found, or a registry that cannot be reached is a `422` on `container_port` asking for it. There is no default of 80 any more (rows created before keep theirs). A port the image does not declare is accepted with a warning. On `PUT …/container` leave it out to keep the current port; `null` there is a `422` (DS-09). |
+| `container_port` | **Optional.** Empty → read from the image's `EXPOSE` (the `suggested_port` of `/docker/images/inspect`). An image that declares none, one that cannot be found, or a registry that cannot be reached is a `422` on `container_port` asking for it. There is no default of 80 any more (rows created before keep theirs). A port the image does not declare is accepted with a warning. On `PUT …/container` leave it out to keep the current port; `null` there is a `422`. |
 | `env` | Optional, max 100: `[{key, value}]`. `key` matches `^[A-Za-z_][A-Za-z0-9_]*$`, unique; `value` may be multi-line. Written to the site's env file (the one `GET/PUT …/environment` edits) when it is provisioned, quoted so Compose reads it back literally (`$`, `#` and quotes included). Kept encrypted until then and never returned. |
 | `volume_mounts` | Optional, max 20: `[{path, volume?}]`, the same shape as `PUT …/container`. A missing `volume` is named `<site slug>-<last path segment>`, with `-2`, `-3`… if taken. An existing volume name is mounted as is; a new one is created. **Absent** (and no `volume_new`) → the image's own `VOLUME`s are used; `[]` means none. `volume_new` + `volume_path` still work and come first. |
-| `docker_network` / `docker_network_new` | Optional, one or the other. `docker_network` is an existing network to join; `docker_network_new` a name to create. Since 2026-11-05 (RC-28) `docker_network` refuses Docker's own networks and every site's private `sv-app-<id>_*` network, and `docker_network_new` refuses those names and the whole `sv-app-` prefix — see *Which networks a site may join* below. The `docker_network` field's `options` list only joinable networks. |
+| `docker_network` / `docker_network_new` | Optional, one or the other. `docker_network` is an existing network to join; `docker_network_new` a name to create. `docker_network` refuses Docker's own networks and every site's private `sv-app-<id>_*` network, and `docker_network_new` refuses those names and the whole `sv-app-` prefix — see *Which networks a site may join* below. The `docker_network` field's `options` list only joinable networks. |
 
 `env` and `volume_mounts` are refused (`422`) alongside a pasted `compose`, which says its own.
 
-An image listed in `server.docker.images.required_env` (e.g. Umami → `DATABASE_URL`) is refused with a `422` on `env` when any of those keys is missing or empty: *"This image will not start without DATABASE_URL. …"* (DS-09). Checked from config, so it applies even when the registry cannot be read.
+An image listed in `server.docker.images.required_env` (e.g. Umami → `DATABASE_URL`) is refused with a `422` on `env` when any of those keys is missing or empty: *"This image will not start without DATABASE_URL. …"*. Checked from config, so it applies even when the registry cannot be read.
 
 Response `201`: `{ application, warnings: [] }`. `warnings` is always a list of sentences, e.g.
 `"The image listens on 5230, not 8082. The site will not answer unless the application really listens on 8082."`
 
 ### Readiness check, `container_status`, `last_failure`
 
-After `compose up`, a simple-mode or pasted-compose site (not the one-click apps, whose installers wait themselves) is checked until anything answers HTTP on `127.0.0.1:<app_port>` — **any status counts** — or until `DOCKER_READINESS_TIMEOUT` seconds (90) of wall-clock time have passed, capped at 150 (DS-09). The cap bounds the check, not the request: the wait and the diagnostics after it (`compose ps`/`logs`, at most 30 s each) stay inside the panel's 300 s request timeout, but the `compose up` and pull before it may take up to `DOCKER_COMMAND_TIMEOUT` (600 s) because an image can be gigabytes (the first install, which runs in the queued provisioning job rather than a request, gives that `compose up` `DOCKER_INSTALL_TIMEOUT` instead: 1200 s, for every one-click app and every Container-tab site, RC-20) — so on a slow pull the synchronous `PUT …/container` can still end in a gateway timeout (Pull and redeploy is queued since 2026-11-04 and cannot). PHP normally carries on past the gateway and stores the outcome on the site, so re-read the application rather than treating a timeout as a failure (DS-12). A container that exits fails at once. One that keeps restarting with nothing answering fails after `DOCKER_READINESS_RESTART_GRACE` seconds (30) — except in a pasted compose file, whose services may restart while they wait for each other: there it fails only at the deadline. The same check runs on `PUT …/container` and on Pull and redeploy, and a pass clears the previous failure. `seconds` in a `container_not_answering` failure is the time actually waited. A pasted compose file has no single container port, so its message names none rather than the host port.
+After `compose up`, a simple-mode or pasted-compose site (not the one-click apps, whose installers wait themselves) is checked until anything answers HTTP on `127.0.0.1:<app_port>` — **any status counts** — or until `DOCKER_READINESS_TIMEOUT` seconds (90) of wall-clock time have passed, capped at 150. The cap bounds the check, not the request: the wait and the diagnostics after it (`compose ps`/`logs`, at most 30 s each) stay inside the panel's 300 s request timeout, but the `compose up` and pull before it may take up to `DOCKER_COMMAND_TIMEOUT` (600 s) because an image can be gigabytes (the first install, which runs in the queued provisioning job rather than a request, gives that `compose up` `DOCKER_INSTALL_TIMEOUT` instead: 1200 s, for every one-click app and every Container-tab site) — so on a slow pull the synchronous `PUT …/container` can still end in a gateway timeout (Pull and redeploy is queued and cannot). PHP normally carries on past the gateway and stores the outcome on the site, so re-read the application rather than treating a timeout as a failure. A container that exits fails at once. One that keeps restarting with nothing answering fails after `DOCKER_READINESS_RESTART_GRACE` seconds (30) — except in a pasted compose file, whose services may restart while they wait for each other: there it fails only at the deadline. The same check runs on `PUT …/container` and on Pull and redeploy, and a pass clears the previous failure. `seconds` in a `container_not_answering` failure is the time actually waited. A pasted compose file has no single container port, so its message names none rather than the host port.
 
-**An image with its own `HEALTHCHECK` is judged by it instead (DS-14).** `healthy` passes, `unhealthy` fails at once with `container_unhealthy`, and while Docker still says `starting` the panel does not request `/` at all — Docker's check is already asking, and a second requester during a first boot is what left Kanboard's lazy migration half applied (DS-11). If the check is still `starting` at the deadline, one request to `/` decides: an answer passes the deploy with `container_status: starting`, which the live read below turns into `running` or `unhealthy` once Docker has a verdict. Images without a healthcheck are checked exactly as before.
+**An image with its own `HEALTHCHECK` is judged by it instead.** `healthy` passes, `unhealthy` fails at once with `container_unhealthy`, and while Docker still says `starting` the panel does not request `/` at all — Docker's check is already asking, and a second requester during a first boot is what left Kanboard's lazy migration half applied. If the check is still `starting` at the deadline, one request to `/` decides: an answer passes the deploy with `container_status: starting`, which the live read below turns into `running` or `unhealthy` once Docker has a verdict. Images without a healthcheck are checked exactly as before.
 
 **Moving a site to another network (`PUT …/container` with `docker_network`).** Optional `remove_previous_network` (boolean, default `true`). When the network actually changes and the move came up, `true` removes the network the site was created on (`sv-app-<id>_default`), but only when Compose's own labels show it is this site's, no other site uses it and no other container is attached. `false` keeps it. Ignored when `docker_network` does not change. Deleting the site with Docker resources still removes it, as before.
 
-**Which networks a site may join (RC-28, 2026-11-05).** Until now every field that names a network only checked that it exists. It now also refuses two kinds, with a `422` and a localized sentence on the field, before `docker` is asked anything and before anything is written:
+**Which networks a site may join.** Until now every field that names a network only checked that it exists. It now also refuses two kinds, with a `422` and a localized sentence on the field, before `docker` is asked anything and before anything is written:
 - **Docker's own:** `host`, `none`, `bridge`, `default`, `ingress`, `docker_gwbridge` — `errors/docker.network_docker_own`. `host` would put the container on the server's own network.
 - **Another site's private network:** a name `sv-app-<id>_…` (or `sv-app-<id>-…`) whose `<id>` is not this site — `errors/docker.network_other_application`. That is the network Compose made for that site, and its database is on it. To connect two sites, create a network on the Docker screen (`POST /docker/networks`) and put both on it.
 
@@ -7575,15 +7570,15 @@ Allowed: the site's **own** `sv-app-<its id>_*` networks, any network a user mad
 
 The same rule applies to `docker_network` on `POST /applications` (no site yet, so every `sv-app-*` network is someone else's), `docker_network` on `POST /docker/databases`, and to a **pasted compose file** (`compose` on `POST /applications` and `PUT …/container/compose`): any top-level network it names, `external: true` or with an explicit `name:`, is checked the same way, and the error is on `compose`. Files already saved are not re-checked on a redeploy. New names (`docker_network_new`, `name` on `POST /docker/networks`) refuse the names above and anything starting `sv-app-` with `errors/docker.network_name_reserved` (`422` on the field, or `{"message"}` from `POST /docker/networks`).
 
-**A site that runs its own compose file refuses a changed port, network or volume list (`PUT …/container`, RC-31).** A 1-Click Recipe app, a site whose compose file you pasted, and a site whose generated file was edited on the Compose File page (`GET …/container/compose` answers `generated: false`) are run from the stored file, which decides its own ports, network and volumes. For those sites `container_port`, `docker_network` and `volume_mounts` are not applied, so a request that carries one with a value different from the site's current one is refused with `422` on that field: *"This app's own setup file sets its ports, network and volumes, so they can't be changed here."* (`errors/application.container_fields_owned_by_compose`, all 8 locales). Every offending field is named, and nothing is saved or run, even when `memory_limit` or `cpu_limit` travel in the same request. The value the site already has is accepted and ignored (the form sends the current values back on a save): a port equal as a number, a network equal to `docker_network` (empty and `null` both mean none), a mount list with the same `volume`/`path` pairs in any order. A changed field is not validated further (no Docker network or volume lookup). `memory_limit`, `cpu_limit` and `registry_id` still apply to these sites and keep their normal validation, and `remove_previous_network` is accepted and has no effect because the network cannot change. A site with no stored compose file (the simple-mode Docker site) is unchanged: all of these fields apply as before.
+**A site that runs its own compose file refuses a changed port, network or volume list (`PUT …/container`).** A 1-Click Recipe app, a site whose compose file you pasted, and a site whose generated file was edited on the Compose File page (`GET …/container/compose` answers `generated: false`) are run from the stored file, which decides its own ports, network and volumes. For those sites `container_port`, `docker_network` and `volume_mounts` are not applied, so a request that carries one with a value different from the site's current one is refused with `422` on that field: *"This app's own setup file sets its ports, network and volumes, so they can't be changed here."* (`errors/application.container_fields_owned_by_compose`, all 8 locales). Every offending field is named, and nothing is saved or run, even when `memory_limit` or `cpu_limit` travel in the same request. The value the site already has is accepted and ignored (the form sends the current values back on a save): a port equal as a number, a network equal to `docker_network` (empty and `null` both mean none), a mount list with the same `volume`/`path` pairs in any order. A changed field is not validated further (no Docker network or volume lookup). `memory_limit`, `cpu_limit` and `registry_id` still apply to these sites and keep their normal validation, and `remove_previous_network` is accepted and has no effect because the network cannot change. A site with no stored compose file (the simple-mode Docker site) is unchanged: all of these fields apply as before.
 
-**A compose file Docker cannot read answers with Docker's own error (`compose` on `POST /applications`, `PUT …/container/compose`, RC-29, 2026-11-05).** The `422` on `compose` used to end *"the error from Docker itself is in the server operations log"*, a log the person editing the file cannot open. It now carries Docker's own complaint: `errors.compose[0]` is `errors/application.compose_unparsable` — *"Docker could not read this compose file: yaml: line 3: did not find expected key"* (all 8 locales; the part after the colon is Docker's own English text and is not translated). The text is what `docker compose config` printed on stderr, with these rules: warning lines (`WARN…`, `level=warning`) are dropped so a deprecated `version:` key is not quoted as the problem; several lines are joined into one with single spaces; values Docker echoes back are replaced with `[REDACTED]` — the value in `invalid interpolation format for …`, the backquoted scalar in a `cannot unmarshal` error, the value in `… contains …, which is an invalid type`, plus anything `CommandRedactor` already masks (`KEY=value` with a secret-looking name, `scheme://user:password@`, bearer tokens); and it is cut to 300 characters in total, ending with `…`. When there is nothing safe to quote (Docker printed only warnings, nothing at all, or the panel's `sudo` grant refused the command, which is the panel's setup and not the file) the sentence is `errors/application.compose_unparsable_generic` — *"Docker could not read this compose file. Check the indentation and quoting, then try again."* — with no trailing colon. Nothing else about the response changed: still `422` with `errors.compose` as a one-item list, nothing saved or run.
+**A compose file Docker cannot read answers with Docker's own error (`compose` on `POST /applications`, `PUT …/container/compose`).** The `422` on `compose` used to end *"the error from Docker itself is in the server operations log"*, a log the person editing the file cannot open. It now carries Docker's own complaint: `errors.compose[0]` is `errors/application.compose_unparsable` — *"Docker could not read this compose file: yaml: line 3: did not find expected key"* (all 8 locales; the part after the colon is Docker's own English text and is not translated). The text is what `docker compose config` printed on stderr, with these rules: warning lines (`WARN…`, `level=warning`) are dropped so a deprecated `version:` key is not quoted as the problem; several lines are joined into one with single spaces; values Docker echoes back are replaced with `[REDACTED]` — the value in `invalid interpolation format for …`, the backquoted scalar in a `cannot unmarshal` error, the value in `… contains …, which is an invalid type`, plus anything `CommandRedactor` already masks (`KEY=value` with a secret-looking name, `scheme://user:password@`, bearer tokens); and it is cut to 300 characters in total, ending with `…`. When there is nothing safe to quote (Docker printed only warnings, nothing at all, or the panel's `sudo` grant refused the command, which is the panel's setup and not the file) the sentence is `errors/application.compose_unparsable_generic` — *"Docker could not read this compose file. Check the indentation and quoting, then try again."* — with no trailing colon. Nothing else about the response changed: still `422` with `errors.compose` as a one-item list, nothing saved or run.
 
 On the application:
-- `container_status`: `running` | `starting` | `unhealthy` | `restarting` | `exited` | `not_answering` | `null` (never checked). A stored `running` or `starting` is checked against Docker on every read (one `docker ps -a` per request; for several containers see the main-part rule below): a container that has stopped since is reported as `exited`, and for an image with a healthcheck its live verdict is reported — `starting`, `unhealthy` (serving, but its own check fails: show it as failed) or `running`. A stored `unhealthy` whose check now says healthy reads `running` and its `last_failure` is dropped. Starting, stopping or restarting the containers without a new check resets `running` to `null` (DS-09).
-- **One-click container apps** (Ghost, Vaultwarden, …) store `running` when their deploy's check (container up, not restarting) passes, and with nothing stored report what Docker says while the container is up — `running`, `starting` or `unhealthy` — so the API agrees with the page (DS-14). A stopped one-click reads `null`.
-- **Several containers: the main part decides `container_status` (health badge, 2026-11-03).** For an app of more than one container, `container_status` answers "does the app's main part work?", not "is every container perfect?". Every container is **essential** unless its one-click recipe marks the service `"optional": true` (shipped: only Supabase `functions`, Edge Functions; the recipe API's `services[]` carries the key when it is set). Pasted-compose and single-image apps have no optional services: every container is essential.
-  - An essential container that is `unhealthy` reads `unhealthy`, one that is `restarting` reads `restarting`, and one that has **stopped while others still run** reads `exited` (until 2026-11-03 this read `running`: only running containers were asked). Any stop counts for a one-click app, because every recipe service runs `restart: unless-stopped`; in a pasted compose file a container that exited with code `0` is taken for a job that finished and is ignored, any other code counts. An essential container that is created but not started yet (`compose up` waiting on a dependency) reads `starting`. Several at once: `exited` over `restarting` over `unhealthy` over `starting`.
+- `container_status`: `running` | `starting` | `unhealthy` | `restarting` | `exited` | `not_answering` | `null` (never checked). A stored `running` or `starting` is checked against Docker on every read (one `docker ps -a` per request; for several containers see the main-part rule below): a container that has stopped since is reported as `exited`, and for an image with a healthcheck its live verdict is reported — `starting`, `unhealthy` (serving, but its own check fails: show it as failed) or `running`. A stored `unhealthy` whose check now says healthy reads `running` and its `last_failure` is dropped. Starting, stopping or restarting the containers without a new check resets `running` to `null`.
+- **One-click container apps** (Ghost, Vaultwarden, …) store `running` when their deploy's check (container up, not restarting) passes, and with nothing stored report what Docker says while the container is up — `running`, `starting` or `unhealthy` — so the API agrees with the page. A stopped one-click reads `null`.
+- **Several containers: the main part decides `container_status` (health badge).** For an app of more than one container, `container_status` answers "does the app's main part work?", not "is every container perfect?". Every container is **essential** unless its one-click recipe marks the service `"optional": true` (shipped: only Supabase `functions`, Edge Functions; the recipe API's `services[]` carries the key when it is set). Pasted-compose and single-image apps have no optional services: every container is essential.
+  - An essential container that is `unhealthy` reads `unhealthy`, one that is `restarting` reads `restarting`, and one that has **stopped while others still run** reads `exited` (it used to read `running`: only running containers were asked). Any stop counts for a one-click app, because every recipe service runs `restart: unless-stopped`; in a pasted compose file a container that exited with code `0` is taken for a job that finished and is ignored, any other code counts. An essential container that is created but not started yet (`compose up` waiting on a dependency) reads `starting`. Several at once: `exited` over `restarting` over `unhealthy` over `starting`.
   - An optional helper never changes `container_status`; its problem is reported in `health_warnings`. A helper still `health: starting` keeps the app `starting`, as before.
   - Everything stopped is still a stop, not a failure: `exited` for a stored `running`, `null` for a one-click app.
   - Containers labelled `com.docker.compose.oneoff=True` (`docker compose run`) are ignored. A service with no container at all is not judged.
@@ -7605,7 +7600,7 @@ On the application:
 ### POST `/applications/{application}/container/pull` — Pull and redeploy
 **Permission:** `app_container` (manage). **Throttle:** 6/min.
 
-`compose pull`, then `compose up -d --remove-orphans` on the new image, then the readiness check — what a floating tag or a private image needs to actually move. **Queued since 2026-11-04 (D5):** it ran inside the request (19 s for a small image, minutes for a large one) and recorded nothing while it ran. It now answers at once:
+`compose pull`, then `compose up -d --remove-orphans` on the new image, then the readiness check — what a floating tag or a private image needs to actually move. **Queued:** it used to run inside the request (19 s for a small image, minutes for a large one) and recorded nothing while it ran. It now answers at once:
 
 **Response `202`:** `{"application": {...}, "redeploy": {"id": 7, "kind": "container_redeploy", "status": "queued", "in_flight": true, "failed_step": null, "failed_reason": null, "failed_reason_title": null, "reference": null, "created_at": "04-11-2026 12:00:00", "started_at": null, "finished_at": null, "finished_at_human": null}}`
 
@@ -7646,9 +7641,9 @@ The existing `application.container_secrets_viewed` activity is still recorded b
 ## Application — Command-line access
 
 ### GET `/applications/{application}/container/access`
-**Permission:** `app_compose` (view), the same as reading the compose file. **Throttle:** 60/min. A site type without container screens (WordPress, PHP, Node, …) returns `404` through the feature gate; a container type on another serving profile returns `422` with `errors/application.not_a_container`, as `…/container/compose` does (RC-23).
+**Permission:** `app_compose` (view), the same as reading the compose file. **Throttle:** 60/min. A site type without container screens (WordPress, PHP, Node, …) returns `404` through the feature gate; a container type on another serving profile returns `422` with `errors/application.not_a_container`, as `…/container/compose` does.
 
-What the dashboard's Command-line access card needs. Since RC-28 the way in is the app's **own system user**: with container login on, `ssh -t <owner>@<host>` lands inside the app's main container, with no sudo grant and no docker group (see **Container login** below).
+What the dashboard's Command-line access card needs. The way in is the app's **own system user**: with container login on, `ssh -t <owner>@<host>` lands inside the app's main container, with no sudo grant and no docker group (see **Container login** below).
 
 ```bash
 curl --fail-with-body -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' "$PANEL/api/applications/12/container/access"
@@ -7667,18 +7662,18 @@ curl --fail-with-body -H "Authorization: Bearer $TOKEN" -H 'Accept: application/
   ],
   "password_login": true,
   "owner": {
-    "username": "adarsh-oc", "ssh_access": true, "container_login": true,
+    "username": "ocowner", "ssh_access": true, "container_login": true,
     "has_password": false, "ssh_keys": 1, "other_apps": 0
   },
   "app": "openclaw",
   "commands": {
-    "shell": "ssh -t adarsh-oc@203.0.113.10",
-    "exec_example": "ssh adarsh-oc@203.0.113.10 'ls -la'",
-    "logs": "ssh adarsh-oc@203.0.113.10 @logs --tail 100"
+    "shell": "ssh -t ocowner@203.0.113.10",
+    "exec_example": "ssh ocowner@203.0.113.10 'ls -la'",
+    "logs": "ssh ocowner@203.0.113.10 @logs --tail 100"
   },
   "cli_examples": [
-    { "label": "List pending browsers", "command": "ssh adarsh-oc@203.0.113.10 'openclaw devices list'" },
-    { "label": "Approve a browser", "command": "ssh adarsh-oc@203.0.113.10 'openclaw devices approve <requestId>'" }
+    { "label": "List pending browsers", "command": "ssh ocowner@203.0.113.10 'openclaw devices list'" },
+    { "label": "Approve a browser", "command": "ssh ocowner@203.0.113.10 'openclaw devices approve <requestId>'" }
   ]
 }
 ```
@@ -7697,7 +7692,7 @@ curl --fail-with-body -H "Authorization: Bearer $TOKEN" -H 'Accept: application/
 ### POST `/applications/{application}/container/access`
 **Permission:** `system_user` (manage). **Throttle:** 10/min. Same `404`/`422` as the GET for sites that are not containers, answered before the body is validated.
 
-Turns **container login** on for the app's owner (RC-28): sets its key and/or password if sent, gives a `nologin` user `/bin/bash` (the forced command runs through the login shell), makes sure the server pieces are installed (`containers:sync-shell-access`), rewrites the access map, adds the user to `sv-app-shell`, asks `sshd -T -C user=<owner>` whether the Match block now applies, and only then turns `ssh_access` on through the System Users path. Answers `200` with the GET body.
+Turns **container login** on for the app's owner: sets its key and/or password if sent, gives a `nologin` user `/bin/bash` (the forced command runs through the login shell), makes sure the server pieces are installed (`containers:sync-shell-access`), rewrites the access map, adds the user to `sv-app-shell`, asks `sshd -T -C user=<owner>` whether the Match block now applies, and only then turns `ssh_access` on through the System Users path. Answers `200` with the GET body.
 
 ```json
 { "ssh_key": "ssh-ed25519 AAAA… me@laptop", "password": null, "confirm_container_only": false }
@@ -7741,7 +7736,7 @@ Unauthenticated. The bootstrap call — safe to make before anyone is logged in,
   "cookie_auth_enabled": true
 }}
 ```
-`password_policy.max_bytes` (since 2026-12-15): panel passwords (register, change, admin create/reset, `panel:create-admin`) are at most 72 **bytes**, because bcrypt reads only the first 72; a non-English letter counts as more than one byte. Error: `validation.max_bytes`.
+`password_policy.max_bytes`: panel passwords (register, change, admin create/reset, `panel:create-admin`) are at most 72 **bytes**, because bcrypt reads only the first 72; a non-English letter counts as more than one byte. Error: `validation.max_bytes`.
 
 `registration_open` is `true` only while **no user exists at all** — it is the first-admin bootstrap, not an open sign-up. Once the first account is created it is `false` forever and `POST /auth/register` stops accepting.
 
@@ -7755,7 +7750,7 @@ Unauthenticated.
 ```
 
 
-**`?for=php`** (added 2026-10-08, FS-B8): only the zones PHP's `date.timezone` accepts — use it for the PHP settings timezone field. The OS list has names PHP refuses (`US/Eastern`); the PHP field validates against PHP's own list including its backward-compatible names (`Etc/UTC`, `Etc/GMT+5`, `EST`), which it used to refuse.
+**`?for=php`**: only the zones PHP's `date.timezone` accepts — use it for the PHP settings timezone field. The OS list has names PHP refuses (`US/Eastern`); the PHP field validates against PHP's own list including its backward-compatible names (`Etc/UTC`, `Etc/GMT+5`, `EST`), which it used to refuse.
 ---
 
 ### GET `/health`
@@ -7794,7 +7789,7 @@ Generates a token, replacing any existing one. Enabling again rotates it and inv
 
 Revokes the current token. **Response `200`:** `{"message": "…"}`
 
-### POST `/central/login-link` — Open panel from Central (2026-12-10)
+### POST `/central/login-link` — Open panel from Central
 **Auth:** Central's token only (`Authorization: Bearer <central token>`). **404** to anyone else, administrators included; **401** with no or a revoked token. Throttled to 30/min.
 
 Central has already decided that its user may open this server. The panel answers with a link that signs in its **main administrator** (the first administrator account a person holds — never Central's machine account).
@@ -7876,7 +7871,7 @@ The Log Monitoring Suite fields are `false`/`null` while it is not installed. Re
 | `version` | required, ≤ 64 chars, `[A-Za-z0-9][A-Za-z0-9.+_-]*` — recorded in the result and the activity log |
 | `url` | required, **https on the host of the panel's `CENTRAL_URL`** (else `422`, nothing queued). Redirects are followed only over https |
 | `sha256` | required, 64 hex characters, of the file's bytes |
-| `signature` | required, base64 of a 64-byte **Ed25519 signature over the file's raw bytes**, checked against `ADDON_SIGNING_PUBLIC_KEY` (base64 public key in the panel's `.env`). **Test mode** (`ADDON_REQUIRE_SIGNATURE=false`, the default until launch, 2026-11-05): optional, and no key is needed; a signature that is sent is still checked when a key is set, and the SHA-256 is always checked |
+| `signature` | required, base64 of a 64-byte **Ed25519 signature over the file's raw bytes**, checked against `ADDON_SIGNING_PUBLIC_KEY` (base64 public key in the panel's `.env`). **Test mode** (`ADDON_REQUIRE_SIGNATURE=false`, the default until launch): optional, and no key is needed; a signature that is sent is still checked when a key is set, and the SHA-256 is always checked |
 | `retention_days` | Log Monitoring Suite only (prohibited for wp-toolkit): `7`, `14` or `30`, default `7` |
 
 `202` with the run (`command: "install"`, `application_id: null`). What the run does, in order — any failure after the download undoes everything it changed and the run fails:
@@ -7981,7 +7976,7 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 
 **Central only.** Answers **404 to anyone but Central** (administrators included), **401** with no or a revoked token; reached with `Authorization: Bearer <central token>`, like the addon routes. Central moves a site between two servers by calling both panels; these routes are on the panel being called. Phase 1a: the preflight only — nothing is created on any server.
 
-### POST `/central/migrations/preflight` — on the TARGET (2026-12-14)
+### POST `/central/migrations/preflight` — on the TARGET
 "Can this site be moved here, under these names?" Every check runs every time, so the answer lists **every** problem at once. Each check asks **this machine** as well as the panel's tables: a folder, vhost, PHP pool, MySQL database or user, or Linux account made outside the panel is a conflict too. A check that cannot run (engine down, sudo refused, a listing that went unanswered) is reported as `check_failed`, never as free. Throttled to 30/min. Run it again right before starting: the server can change in between.
 
 ```json
@@ -8010,13 +8005,13 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 | `system_user.username` | Linux name: `[a-z_][a-z0-9_-]{0,31}` |
 | `database` | `null` for a site without a database; else `engine` (`mysql`, `mariadb`), `version` (the source's, `10.11` or `10.11.6`), `name` (`[A-Za-z0-9_]{1,63}`, not a system schema), `user` (`[A-Za-z0-9_]{1,32}`, not a system account) |
 | `size_bytes.files` / `.database` | bytes, integers ≥ 0 |
-| `php_settings` | optional (2026-12-15), the source facts' `php_settings` passed on: an object of scalars (strings ≤ 4000). Informational: lists what the move carries over; the target copies the values from the source's own facts file and checks each one when it applies it |
-| `ssl` | optional (2026-12-15), the source facts' `ssl` passed on (`type`: `letsencrypt` / `custom` / `self_signed`, `domain`, `names[]`, `expires_at`, `expired`, `force_https`), or `null` when the source site has none. Informational |
-| `source.domain` | optional (2026-12-15), the site's domain on the source (required on create). For `notes` only: whether the site keeps its domain decides the certificate note and how the copy is tested |
-| `ssh_login` | optional (2026-12-15), the source facts' `ssh_login` passed on (`ok`, `user`, and when not ok `code`, `params`, `message`). For `notes` only |
-| `stack`, `htaccess`, `web_config` | optional (2026-12-15), the source facts' values passed on, for the `web_server` check and the notes |
-| `confirm_web_server_change` | optional boolean (2026-12-15). **Required `true` on create** when the `web_server` check says `needs_confirmation` (Nginx ↔ Apache/OpenLiteSpeed); else create answers 422 `confirm_web_server_change: web_server_change_needs_confirmation`. The preflight itself never refuses over it |
-| `cron_jobs`, `workers` | optional (2026-12-15), the source facts' lists passed on (each item needs `name`, ≤ 255; `cron_jobs.*.active`, `cron_jobs.*.runs_as_site_user`, `workers.*.enabled` booleans when sent; other keys are ignored; ≤ 1000 items each). Informational: the target reads them from the source's facts file when it copies |
+| `php_settings` | optional, the source facts' `php_settings` passed on: an object of scalars (strings ≤ 4000). Informational: lists what the move carries over; the target copies the values from the source's own facts file and checks each one when it applies it |
+| `ssl` | optional, the source facts' `ssl` passed on (`type`: `letsencrypt` / `custom` / `self_signed`, `domain`, `names[]`, `expires_at`, `expired`, `force_https`), or `null` when the source site has none. Informational |
+| `source.domain` | optional, the site's domain on the source (required on create). For `notes` only: whether the site keeps its domain decides the certificate note and how the copy is tested |
+| `ssh_login` | optional, the source facts' `ssh_login` passed on (`ok`, `user`, and when not ok `code`, `params`, `message`). For `notes` only |
+| `stack`, `htaccess`, `web_config` | optional, the source facts' values passed on, for the `web_server` check and the notes |
+| `confirm_web_server_change` | optional boolean. **Required `true` on create** when the `web_server` check says `needs_confirmation` (Nginx ↔ Apache/OpenLiteSpeed); else create answers 422 `confirm_web_server_change: web_server_change_needs_confirmation`. The preflight itself never refuses over it |
+| `cron_jobs`, `workers` | optional, the source facts' lists passed on (each item needs `name`, ≤ 255; `cron_jobs.*.active`, `cron_jobs.*.runs_as_site_user`, `workers.*.enabled` booleans when sent; other keys are ignored; ≤ 1000 items each). Informational: the target reads them from the source's facts file when it copies |
 
 **Response `200`:**
 ```json
@@ -8035,13 +8030,13 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 ```
 `status` is `ok`, `skipped` (the `database` check when `database` is `null`), or `needs_confirmation` (the `web_server` check, below).
 
-**`web_server` (2026-12-15)** replaces the old hard "same web server only" rule (it was part of `runtime`):
+**`web_server`** replaces the old hard "same web server only" rule (it was part of `runtime`):
 
 | Source → this server | `status` | `detail` |
 |---|---|---|
 | the same | `ok` | `null` (or the hand-edited-vhost sentence) |
 | Apache → OpenLiteSpeed, **no** `.htaccess` rules of its own | `ok` (no confirmation) | "Apache → OpenLiteSpeed: OpenLiteSpeed applies only part of what .htaccess files can hold … None of the site's .htaccess files has rules beyond WordPress's own." |
-| Apache → OpenLiteSpeed **with** `.htaccess` rules of its own (`htaccess` not empty) | `needs_confirmation` (Dipali, 2026-12-15) | "Apache → OpenLiteSpeed needs your confirmation: OpenLiteSpeed ignores some .htaccess rules (in tests, redirects, including RewriteRule … [R=301], did nothing there), so the site's own rules may not work after the move. Files with rules of their own: …" — seen live: a `Redirect` and a `RewriteRule … [R=301]` copied from Apache did nothing on the panel's OpenLiteSpeed vhost |
+| Apache → OpenLiteSpeed **with** `.htaccess` rules of its own (`htaccess` not empty) | `needs_confirmation` | "Apache → OpenLiteSpeed needs your confirmation: OpenLiteSpeed ignores some .htaccess rules (in tests, redirects, including RewriteRule … [R=301], did nothing there), so the site's own rules may not work after the move. Files with rules of their own: …" — seen live: a `Redirect` and a `RewriteRule … [R=301]` copied from Apache did nothing on the panel's OpenLiteSpeed vhost |
 | OpenLiteSpeed → Apache | `ok` | "OpenLiteSpeed → Apache: Apache reads every rule in .htaccess files, including any OpenLiteSpeed ignored. … These .htaccess files have rules OpenLiteSpeed ignored, which start to apply here: …" |
 | Apache/OpenLiteSpeed → Nginx | `needs_confirmation` | "… Nginx doesn't read .htaccess files, so the rules in them stop working on this server. Files with rules of their own: public_html/.htaccess (redirects, headers), …" (or "None of the site's .htaccess files has rules beyond WordPress's own.") |
 | Nginx → Apache/OpenLiteSpeed | `needs_confirmation` | "… the site's Nginx rules aren't copied; this server writes its own Apache configuration." plus, if any, "These .htaccess files have rules Nginx ignored, which start to apply here: …" |
@@ -8049,15 +8044,15 @@ Fixed vs the agent (numbers can differ from v7 on these): `dashboard/top-records
 
 Any pair adds "The site's hand-edited web configuration (…) isn't copied; this server writes its own." when the source's vhost was edited on the Web Configuration page.
 
-The `web_server` entry also has two **machine-readable** keys (2026-12-15), for Central to show a clear flag next to the confirmation checkbox: **`htaccess_rules_may_not_work`** (`true` when the site has `.htaccess` files with rules of their own and the move may break them: to Nginx from Apache/OpenLiteSpeed, and Apache → OpenLiteSpeed; else `false`) and **`htaccess_files`** (their paths, relative to the site folder; `[]` when the flag is `false`):
+The `web_server` entry also has two **machine-readable** keys, for Central to show a clear flag next to the confirmation checkbox: **`htaccess_rules_may_not_work`** (`true` when the site has `.htaccess` files with rules of their own and the move may break them: to Nginx from Apache/OpenLiteSpeed, and Apache → OpenLiteSpeed; else `false`) and **`htaccess_files`** (their paths, relative to the site folder; `[]` when the flag is `false`):
 ```json
 {"check": "web_server", "status": "needs_confirmation", "detail": "Apache → OpenLiteSpeed needs your confirmation: …",
  "htaccess_rules_may_not_work": true, "htaccess_files": ["public_html/.htaccess", "public_html/wp-content/plugins/akismet/.htaccess"]}
 ``` Rule kinds are translated (`redirects`, `rewrites`, `access rules`, `password protection`, `headers`, `PHP settings`, `caching`, `error pages`, `directory options`, `file types`, `other rules`). Central shows the detail with a checkbox and sends `confirm_web_server_change: true` on create.
 
-**`php_settings` and `certificate` (2026-12-15) are never a problem**: they say what the move carries over. `php_settings` is `skipped` when the body has no `php_settings`; its detail lists the values, or says the source uses the defaults. `certificate` is `skipped` (with the reason in `detail`) when the body has no `ssl`, the source has no certificate, the site uses **another domain here** than on the source, or the certificate has expired; otherwise `ok`, with a Let's Encrypt next step when it is one.
+**`php_settings` and `certificate` are never a problem**: they say what the move carries over. `php_settings` is `skipped` when the body has no `php_settings`; its detail lists the values, or says the source uses the defaults. `certificate` is `skipped` (with the reason in `detail`) when the body has no `ssl`, the source has no certificate, the site uses **another domain here** than on the source, or the certificate has expired; otherwise `ok`, with a Let's Encrypt next step when it is one.
 
-**`notes`** (2026-12-15), in the **200 and the 422** (and in the create answer, `data.notes`): what the user should know before starting, for Central to show on the wizard's first screen. A list of `{"code", "group", "message"}`, always in this order; `code` and `group` are stable, `message` is translated (`Accept-Language`, 8 locales) and built from the body's real facts:
+**`notes`**, in the **200 and the 422** (and in the create answer, `data.notes`): what the user should know before starting, for Central to show on the wizard's first screen. A list of `{"code", "group", "message"}`, always in this order; `code` and `group` are stable, `message` is translated (`Accept-Language`, 8 locales) and built from the body's real facts:
 
 | `group` | `code` | Says (wording depends on the facts) |
 |---|---|---|
@@ -8077,7 +8072,7 @@ The `web_server` entry also has two **machine-readable** keys (2026-12-15), for 
 
 The 409 `busy` has no notes.
 
-**`background_jobs` (2026-12-15) is never a problem either**: `skipped` when the body has neither `cron_jobs` nor `workers`; otherwise `ok`, and `detail` gives the counts plus, when they apply: the cron jobs that run as another account than the site's (not copied), the cron job names already used on this server (copied with a `-2`, `-3`… suffix; cron job names are server-wide, worker names are per site so they never clash), and that Supervisor is missing here (installed during the first copy).
+**`background_jobs` is never a problem either**: `skipped` when the body has neither `cron_jobs` nor `workers`; otherwise `ok`, and `detail` gives the counts plus, when they apply: the cron jobs that run as another account than the site's (not copied), the cron job names already used on this server (copied with a `-2`, `-3`… suffix; cron job names are server-wide, worker names are per site so they never clash), and that Supervisor is missing here (installed during the first copy).
 
 **Response `422`** — Laravel's `message` + `errors`, plus two members keyed by the same fields: `codes` (one stable code per field, for Central to branch on) and `suggestions` (a free value to offer instead; every suggestion was itself checked free). `errors` and `message` are translated (`Accept-Language`); codes are not.
 ```json
@@ -8122,7 +8117,7 @@ The 409 `busy` has no notes.
 
 `database.engine` is the **source's** engine. MySQL ↔ MariaDB moves in either direction are accepted: when the source's engine is not installed here but the other flavour is, the copy goes into that one (the `database` check's `detail` says so: "MySQL 8.0.46 → MariaDB 10.11.14 (the dump is adapted on import)"), and `db_version_older` only compares versions within one flavour.
 
-## Central — Site migration: transfer, cutover, cancel (phases 1b–1d, 2026-12-14)
+## Central — Site migration: transfer, cutover, cancel (phases 1b–1d)
 
 **Central only**, same as the preflight (404 to everyone else, 401 without the token). Central drives both panels step by step; the two servers copy directly to each other over SSH. **Copy-first:** the source site is never changed or deleted. The only exception is maintenance mode during the cutover, and revoking the access turns that off again. Cancel removes only what the target created.
 
@@ -8162,13 +8157,13 @@ The user changes DNS themselves (MVP). The old site stays on the source until th
 ```
 `blockers[]` (`code` + translated `message`): `site_type_unsupported`, `multiple_databases`, `db_engine_unsupported`, `site_not_active`. Never a password.
 
-**`php_settings`** (2026-12-15): the values the owner set on the site's PHP Settings screen, only those that are set (a value at the default stays the target's default). Keys: `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time`, `max_input_vars`, `session_gc_maxlifetime`, `php_timezone`, `disable_functions`, `allow_url_fopen`, `open_basedir_enabled`, `open_basedir_paths`, `auto_prepend_file`, `additional_directives`. **Pool sizing (`pm_*`) is not carried**: the target sizes the pool for its own memory. **`ssl`**: the site's certificate as it would be copied, or `null` (none, or not active). Never the key or any file content. Pass both on to the preflight.
+**`php_settings`**: the values the owner set on the site's PHP Settings screen, only those that are set (a value at the default stays the target's default). Keys: `memory_limit`, `upload_max_filesize`, `post_max_size`, `max_execution_time`, `max_input_time`, `max_input_vars`, `session_gc_maxlifetime`, `php_timezone`, `disable_functions`, `allow_url_fopen`, `open_basedir_enabled`, `open_basedir_paths`, `auto_prepend_file`, `additional_directives`. **Pool sizing (`pm_*`) is not carried**: the target sizes the pool for its own memory. **`ssl`**: the site's certificate as it would be copied, or `null` (none, or not active). Never the key or any file content. Pass both on to the preflight.
 
-**`ssh_login`** (2026-12-15): whether the site's owner can log in over SSH, which the copy needs: `{"ok": true, "user": "shopuser"}`, or `{"ok": false, "user", "code", "params", "message"}` with the same codes as authorize's 422 (`source_owner_missing`, `source_shell_disabled`, `source_rrsync_missing`, `source_ssh_not_allowed`), or `null` when it could not be asked. sshd's per-host rules are read for an outside address (`192.0.2.1`), since no target is known yet; authorize checks again with the real one. Pass it on to the preflight for its `notes`.
+**`ssh_login`**: whether the site's owner can log in over SSH, which the copy needs: `{"ok": true, "user": "shopuser"}`, or `{"ok": false, "user", "code", "params", "message"}` with the same codes as authorize's 422 (`source_owner_missing`, `source_shell_disabled`, `source_rrsync_missing`, `source_ssh_not_allowed`), or `null` when it could not be asked. sshd's per-host rules are read for an outside address (`192.0.2.1`), since no target is known yet; authorize checks again with the real one. Pass it on to the preflight for its `notes`.
 
-**`stack`, `htaccess`, `web_config`** (2026-12-15), for moves between web servers: `stack` is the source's (`lemp`, `lamp`, `ols`, `mern`, `docker`, or `null`). `htaccess` lists the site's `.htaccess` files (under `public_html`, ≤ 8 levels, not in `node_modules`/`vendor`/`.git`, ≤ 256 KB, ≤ 50 files; found without following links and read as the site's owner) that hold rules **beyond WordPress's own block**: `[{"path": "public_html/.htaccess", "rules": ["redirects", "headers"], "lines": 2}]`. Rule kinds: `redirects`, `rewrite`, `access`, `auth`, `headers`, `php_settings`, `caching`, `error_pages`, `options`, `mime`, `other`; `RewriteEngine`/`RewriteBase`/`RewriteCond`, comments and section tags are not rules. `web_config`: `{"custom": true, "files": ["/etc/nginx/sites-available/shop.conf"]}` when the vhost was hand-edited on the Web Configuration page (the target never copies a vhost; it writes its own). Pass all three on to the preflight.
+**`stack`, `htaccess`, `web_config`**, for moves between web servers: `stack` is the source's (`lemp`, `lamp`, `ols`, `mern`, `docker`, or `null`). `htaccess` lists the site's `.htaccess` files (under `public_html`, ≤ 8 levels, not in `node_modules`/`vendor`/`.git`, ≤ 256 KB, ≤ 50 files; found without following links and read as the site's owner) that hold rules **beyond WordPress's own block**: `[{"path": "public_html/.htaccess", "rules": ["redirects", "headers"], "lines": 2}]`. Rule kinds: `redirects`, `rewrite`, `access`, `auth`, `headers`, `php_settings`, `caching`, `error_pages`, `options`, `mime`, `other`; `RewriteEngine`/`RewriteBase`/`RewriteCond`, comments and section tags are not rules. `web_config`: `{"custom": true, "files": ["/etc/nginx/sites-available/shop.conf"]}` when the vhost was hand-edited on the Web Configuration page (the target never copies a vhost; it writes its own). Pass all three on to the preflight.
 
-**`cron_jobs`, `workers`** (2026-12-15): the site's cron jobs (its Cron Jobs screen: `application_id` = this site) and workers (its Workers screen), as the panel stores them, sorted by name, at most 201 each. Nothing else (no environment: the panel stores none for workers). Pass both on to the preflight. **The source's own are never changed**, at any step: they keep running after the move.
+**`cron_jobs`, `workers`**: the site's cron jobs (its Cron Jobs screen: `application_id` = this site) and workers (its Workers screen), as the panel stores them, sorted by name, at most 201 each. Nothing else (no environment: the panel stores none for workers). Pass both on to the preflight. **The source's own are never changed**, at any step: they keep running after the move.
 
 **`POST /central/migrations/source/sites/{application}/authorize`**: `{"migration_id": "<target id>", "public_key": "ssh-ed25519 AAAA… panel-migration-…", "allow_from": ["203.0.113.7"], "expires_in_minutes": 360}` (10–1440, default 360).
 Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block (`# BEGIN panel-migration <id>`), outside the panel's managed keys:
@@ -8187,7 +8182,7 @@ Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block
 
 **`GET /central/migrations/source/{id}`**: the same resource; `connection` while the access is active. **`POST …/source/{id}/dump`**: **202**, queued. A consistent dump (`--single-transaction --routines --triggers --hex-blob`, `--set-gtid-purged=OFF` on MySQL; the password only in a 0600 defaults file) and a facts file go into `.panel/migration/` (root-owned, group = site owner, 0640). `dump.status`: `queued` → `running` → `ready` | `failed` (`error.code` `dump_failed`). `dump.frozen` is true when the site was in maintenance at the time. **409** `dump_running`, `access_revoked`.
 
-**Also in each dump (2026-12-15).** The facts file carries `php_settings` (as above), `paths` (`root`, `home`: the target moves those prefixes in `open_basedir_paths`, `auto_prepend_file` and `additional_directives`, and in cron and worker commands, folders and log files, to its own), `php_version` (the site's, for cron and worker commands that name it), `cron_jobs`, `workers` (as above), `web_server`, `htaccess`, `web_config` (as above) and `ssl`. When the site has an active certificate that has not expired, its **full chain** and **private key** are written next to the dump as `.panel/migration/<id>.crt` / `<id>.key`, with the dump's protection (root-owned folder; files `root:<site owner>` 0640, so only the restricted key reads them). The key is copied root to root with `install`; it is never read by the panel on the source, never logged, never in a response. `ssl` in the facts file: `status` (`exported`, `expired` — not exported —, or `unreadable`), `type`, `names`, `expires_at`, `serial`, `fingerprint_sha256`, `sha256` (of the `.crt` as written), `force_https`. A dump made again after the certificate was removed deletes the old pair.
+**Also in each dump.** The facts file carries `php_settings` (as above), `paths` (`root`, `home`: the target moves those prefixes in `open_basedir_paths`, `auto_prepend_file` and `additional_directives`, and in cron and worker commands, folders and log files, to its own), `php_version` (the site's, for cron and worker commands that name it), `cron_jobs`, `workers` (as above), `web_server`, `htaccess`, `web_config` (as above) and `ssl`. When the site has an active certificate that has not expired, its **full chain** and **private key** are written next to the dump as `.panel/migration/<id>.crt` / `<id>.key`, with the dump's protection (root-owned folder; files `root:<site owner>` 0640, so only the restricted key reads them). The key is copied root to root with `install`; it is never read by the panel on the source, never logged, never in a response. `ssl` in the facts file: `status` (`exported`, `expired` — not exported —, or `unreadable`), `type`, `names`, `expires_at`, `serial`, `fingerprint_sha256`, `sha256` (of the `.crt` as written), `force_https`. A dump made again after the certificate was removed deletes the old pair.
 
 **`POST …/source/{id}/maintenance`** `{"enabled": true|false}`: on = the panel's "unavailable" page (the same as Disable). `enabled_by_migration` is only set when the site was live, so "off" never re-enables a site its owner had disabled. When "off" does take the site out of maintenance, the dump, facts file and certificate export are deleted (`dump.status` back to `null`, `dump.frozen` false): the live site takes writes again, so a cutover needs maintenance on and a new dump. A dump that was still running when maintenance went off is reported `frozen: false`. **409** `access_revoked`.
 
@@ -8201,9 +8196,9 @@ Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block
   "source": {"host": "198.51.100.20", "domain": "shop.example.com", "ssh_port": null, "ssh_user": null},
   "error": null, "warnings": [], "connected_at": null, "synced_at": null, "cancel_requested_at": null, "finished_at": null}}
 ```
-Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `queued` (sync/cutover accepted, waiting for the queue worker), `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`, `applying_php_settings` (2026-12-15), `copying_background_jobs` (2026-12-15), `installing_certificate` (cutover only, 2026-12-15), `enabling_background_jobs` (cutover only, last, 2026-12-15).
+Statuses: `creating` → `created` → `connected` → `syncing` → `synced` → `cutting_over` → `completed`; `failed` (keeps everything for a retry; a failed *create* removes what it made), `cancelling` → `cancelled`. `step` while busy: `queued` (sync/cutover accepted, waiting for the queue worker), `provisioning`, `creating_database`, `reading_source`, `copying_files`, `verifying_files`, `importing_database`, `updating_config`, `applying_php_settings`, `copying_background_jobs`, `installing_certificate` (cutover only), `enabling_background_jobs` (cutover only, last).
 
-**`background_jobs`** (2026-12-15, `null` until the first copy): `{"cron_jobs": {"source": 2, "copied": 2, "enabled": 0}, "workers": {"source": 1, "copied": 1, "enabled": 0}, "running_on_source": {"cron_jobs": 1, "workers": 1}}`. `source` = on the source site; `copied` = made here by this migration; `enabled` = switched on here (0 until the final move); `running_on_source` = the source's that are switched on, which **keep running after the move** (the panel never pauses the old site): Central shows the user that they must stop them there if the old site stays online.
+**`background_jobs`** (`null` until the first copy): `{"cron_jobs": {"source": 2, "copied": 2, "enabled": 0}, "workers": {"source": 1, "copied": 1, "enabled": 0}, "running_on_source": {"cron_jobs": 1, "workers": 1}}`. `source` = on the source site; `copied` = made here by this migration; `enabled` = switched on here (0 until the final move); `running_on_source` = the source's that are switched on, which **keep running after the move** (the panel never pauses the old site): Central shows the user that they must stop them there if the old site stays online.
 
 **`POST /central/migrations/{id}/connect`**: `{"host", "ssh_port", "ssh_user", "host_keys": [...], "files_path", "dump_path", "meta_path"}` (step 4's `connection` + the source IP). Writes a known_hosts file for this migration only (`StrictHostKeyChecking=yes`, global file ignored), then lists the folder over the restricted key. **200** `connected`. **409** `wrong_state` when the migration is not `created`, `connected`, `synced` or `failed`, or its database is not made yet. **422** with a code the user can act on:
 | `code` | when |
@@ -8213,17 +8208,17 @@ Statuses: `creating` → `created` → `connected` → `syncing` → `synced` �
 | `source_unreachable` | connection refused / timed out / no route: the source's SSH port is closed to the target |
 | `source_path_missing` | the site folder is not there any more |
 
-**`POST /central/migrations/{id}/sync`**, **`/cutover`**: **202**, queued; **409** `wrong_state` (also when a step already runs), `not_synced` (cutover before a first sync). A pass reads the source's facts file, copies the files **as the new site's own user** (2026-12-15: `runuser -u <site user> -- rsync -rlpt --delete`, never as root; no ownership flags, no `--numeric-ids`, caches excluded; for each pass the key and pinned host keys are copied into `/run/panel-migrations/<id>/` (folder root:<site user> 0750, files root:<site user> 0640) and removed when the pass ends; the facts file, dump and certificate are still single files pulled by the panel into its own folder), pulls the dump and checks its SHA-256 against the facts file, adapts it (`DEFINER`s dropped; GTID/binlog lines dropped; MySQL → MariaDB: `utf8mb4_0900_*` → `utf8mb4_unicode_520_ci`, `_0900_bin`/`_0900_as_cs` → `utf8mb4_bin`, MySQL-only `/*!80xxx */` removed; MariaDB → MySQL: sandbox line and six-digit `/*!1xxxxx */` removed, `utf8mb4_uca1400_*` → `utf8mb4_0900_ai_ci`), drops and re-creates the copy's database, and imports it **as the site's own database user**. It then rewrites credentials: WordPress `DB_NAME`/`DB_USER`/`DB_PASSWORD` in wp-config.php in place, `.env` values, and for plain PHP the usual config files (config.php, configuration.php, …) that contain the old password. It also rewrites WordPress URLs (serialized-safe `wp search-replace`) when the domain changed. **Cutover** additionally requires a dump made in maintenance (`source_not_frozen`), and checksum-verifies every file (`rsync --checksum --dry-run`, as the site user too) **before** any fixup (`verify_failed`, with the count). On `completed` the key is deleted on the target.
+**`POST /central/migrations/{id}/sync`**, **`/cutover`**: **202**, queued; **409** `wrong_state` (also when a step already runs), `not_synced` (cutover before a first sync). A pass reads the source's facts file, copies the files **as the new site's own user** (`runuser -u <site user> -- rsync -rlpt --delete`, never as root; no ownership flags, no `--numeric-ids`, caches excluded; for each pass the key and pinned host keys are copied into `/run/panel-migrations/<id>/` (folder root:<site user> 0750, files root:<site user> 0640) and removed when the pass ends; the facts file, dump and certificate are still single files pulled by the panel into its own folder), pulls the dump and checks its SHA-256 against the facts file, adapts it (`DEFINER`s dropped; GTID/binlog lines dropped; MySQL → MariaDB: `utf8mb4_0900_*` → `utf8mb4_unicode_520_ci`, `_0900_bin`/`_0900_as_cs` → `utf8mb4_bin`, MySQL-only `/*!80xxx */` removed; MariaDB → MySQL: sandbox line and six-digit `/*!1xxxxx */` removed, `utf8mb4_uca1400_*` → `utf8mb4_0900_ai_ci`), drops and re-creates the copy's database, and imports it **as the site's own database user**. It then rewrites credentials: WordPress `DB_NAME`/`DB_USER`/`DB_PASSWORD` in wp-config.php in place, `.env` values, and for plain PHP the usual config files (config.php, configuration.php, …) that contain the old password. It also rewrites WordPress URLs (serialized-safe `wp search-replace`) when the domain changed. **Cutover** additionally requires a dump made in maintenance (`source_not_frozen`), and checksum-verifies every file (`rsync --checksum --dry-run`, as the site user too) **before** any fixup (`verify_failed`, with the count). On `completed` the key is deleted on the target.
 `error.code` on `failed`: the connect codes above plus `source_dump_missing`, `source_dump_unreadable`, `dump_checksum_mismatch`, `source_not_frozen`, `verify_failed`, `target_disk_full`, `db_import_failed`, `wp_config_missing`, `wp_config_unrecognised`, `config_write_failed`, `url_rewrite_failed`, `transfer_failed`, `transfer_stopped` (rsync ended by a signal, e.g. the worker restarted), `dump_unreadable_local` (the pulled dump could not be opened for adapting), `create_failed`, `sync_failed`, `cutover_failed`. Every one comes with a translated `message` and a `reference` into the server-ops log.
 `warnings[]`: `credentials_rewritten` (`Database settings updated in: wp-config.php.`), `credentials_not_found` (plain PHP site where no config file held the old password: the user must edit it by hand), `credentials_ambiguous` (the source's database and user had the same name and a file sets it without a telling key, e.g. `new mysqli('localhost', 'shop', …, 'shop')`: left as it was; the message names the file). When the source's database and user share a name, `.env` values and quoted config values are set by their key (`DB_DATABASE`/`DB_USERNAME`, `'username' =>`, `$db_name =`, `define('DB_USER', …)`). `warnings` describe the latest pass (each sync or cutover starts them again).
 
-**PHP settings (2026-12-15), every pass.** After the config fixups, the source's `php_settings` (from its facts file, paths moved to this site) are checked with **this server's PHP Settings rules** (the same as `PUT /applications/{id}/php`: memory not above this server's RAM, `max_input_vars` 100–100000, timezones, directives this stack allows, …) and saved through the same action, so this server's driver writes the pool (PHP-FPM, tested with `php-fpm -t` before the reload) or the site's ini (OpenLiteSpeed, with the vhost). A refused value is left out; the move goes on.
+**PHP settings, every pass.** After the config fixups, the source's `php_settings` (from its facts file, paths moved to this site) are checked with **this server's PHP Settings rules** (the same as `PUT /applications/{id}/php`: memory not above this server's RAM, `max_input_vars` 100–100000, timezones, directives this stack allows, …) and saved through the same action, so this server's driver writes the pool (PHP-FPM, tested with `php-fpm -t` before the reload) or the site's ini (OpenLiteSpeed, with the vhost). A refused value is left out; the move goes on.
 
-**Cron jobs and workers (2026-12-15), every pass, created switched off.** After the PHP settings, each of the source's cron jobs and workers is checked with **this server's Cron Jobs and Workers rules** (the same as `POST /cronjobs` and `POST /applications/{id}/workers`, as a non-admin: the site's own account, folders inside its home, logs in its `logs` folder, no confined Extra config keys) and saved through the same actions, so this server writes the cron.d file and the supervisor program. Paths move from the source's root and home to this site's; a command that names the PHP version the source site ran (`/usr/bin/php8.2 …`, a worker's `php8.2 artisan …`) or one not installed here is pointed at this site's version on this stack (`/usr/local/lsws/lsphp83/bin/php` on OpenLiteSpeed); plain `php` is left alone. A cron job runs as this site's system user; one that ran as another account on the source (root, another site's user) is not copied. **Cron jobs are created inactive (no cron.d file) and workers disabled (program written with `autostart=false`, stopped)**, so a copy being tested never sends the emails or works the queue a second time. A later sync makes the copies match the source again: unchanged ones are kept, changed ones are made again, ones deleted on the source are removed. A cron job name already used here gets `-2`, `-3`…. Workers need Supervisor: when it is missing, the first pass installs it in the background (as the Workers screen does) and the workers are copied by the next pass; at cutover they are left out with `workers_not_copied`. **At cutover, as the very last step before `completed`** (after the certificate), the copies of the ones that were switched on at the source are switched on (the Cron Jobs / Workers screens' own edit: cron.d written; worker started and checked running). The ones switched off at the source stay off. Nothing here ever fails the move. **Cancel** removes exactly the cron jobs and workers this migration made (by id), through the screens' own deletes, before the site.
+**Cron jobs and workers, every pass, created switched off.** After the PHP settings, each of the source's cron jobs and workers is checked with **this server's Cron Jobs and Workers rules** (the same as `POST /cronjobs` and `POST /applications/{id}/workers`, as a non-admin: the site's own account, folders inside its home, logs in its `logs` folder, no confined Extra config keys) and saved through the same actions, so this server writes the cron.d file and the supervisor program. Paths move from the source's root and home to this site's; a command that names the PHP version the source site ran (`/usr/bin/php8.2 …`, a worker's `php8.2 artisan …`) or one not installed here is pointed at this site's version on this stack (`/usr/local/lsws/lsphp83/bin/php` on OpenLiteSpeed); plain `php` is left alone. A cron job runs as this site's system user; one that ran as another account on the source (root, another site's user) is not copied. **Cron jobs are created inactive (no cron.d file) and workers disabled (program written with `autostart=false`, stopped)**, so a copy being tested never sends the emails or works the queue a second time. A later sync makes the copies match the source again: unchanged ones are kept, changed ones are made again, ones deleted on the source are removed. A cron job name already used here gets `-2`, `-3`…. Workers need Supervisor: when it is missing, the first pass installs it in the background (as the Workers screen does) and the workers are copied by the next pass; at cutover they are left out with `workers_not_copied`. **At cutover, as the very last step before `completed`** (after the certificate), the copies of the ones that were switched on at the source are switched on (the Cron Jobs / Workers screens' own edit: cron.d written; worker started and checked running). The ones switched off at the source stay off. Nothing here ever fails the move. **Cancel** removes exactly the cron jobs and workers this migration made (by id), through the screens' own deletes, before the site.
 
-**Another web server (2026-12-15), every pass**, after the config fixups: the target always writes its own vhost. When the source's web server (facts file `web_server`) differs, the warnings say so and name what changes. On **Apache/OpenLiteSpeed** a WordPress site needs WordPress's `.htaccess` block for its pretty links (Nginx serves them through the panel's `try_files`): when the document root's `.htaccess` has no `# BEGIN WordPress` block (a site from Nginx usually has none), the target runs `wp rewrite flush --hard` as the site user with the panel's mod_rewrite hint (as the installer and staging do) and says whether the block is now there.
+**Another web server, every pass**, after the config fixups: the target always writes its own vhost. When the source's web server (facts file `web_server`) differs, the warnings say so and name what changes. On **Apache/OpenLiteSpeed** a WordPress site needs WordPress's `.htaccess` block for its pretty links (Nginx serves them through the panel's `try_files`): when the document root's `.htaccess` has no `# BEGIN WordPress` block (a site from Nginx usually has none), the target runs `wp rewrite flush --hard` as the site user with the panel's mod_rewrite hint (as the installer and staging do) and says whether the block is now there.
 
-**Certificate (2026-12-15), cutover only, last.** Only when the site's domain here equals `source.domain`. The `.crt` / `.key` are fetched from the folder of `meta_path` (never a path from the facts file), the `.crt` is compared with the facts' `sha256`, and the pair must pass **the SSL screen's upload rules** (a certificate, not expired or not yet valid, covering a domain of the site, key matching). It is then installed as an uploaded (`custom`) certificate through the same action as `POST /applications/{id}/certificate`: files in `/etc/ssl`, this server's driver writes the vhost's TLS and reloads, WordPress's address becomes `https://`. Force HTTPS is turned on when it was on at the source. The fetched copies are deleted right after, whatever happened. Nothing about the certificate ever fails the move. A Let's Encrypt certificate is imported as it is and **does not renew here**: certbot's renewal state stays on the source, and its HTTP challenge only passes once DNS points here. The panel has no "issue when DNS resolves" trigger, so the next step is the user's (or Central's): `POST /applications/{id}/certificate {"type": "letsencrypt"}` after the DNS change.
+**Certificate, cutover only, last.** Only when the site's domain here equals `source.domain`. The `.crt` / `.key` are fetched from the folder of `meta_path` (never a path from the facts file), the `.crt` is compared with the facts' `sha256`, and the pair must pass **the SSL screen's upload rules** (a certificate, not expired or not yet valid, covering a domain of the site, key matching). It is then installed as an uploaded (`custom`) certificate through the same action as `POST /applications/{id}/certificate`: files in `/etc/ssl`, this server's driver writes the vhost's TLS and reloads, WordPress's address becomes `https://`. Force HTTPS is turned on when it was on at the source. The fetched copies are deleted right after, whatever happened. Nothing about the certificate ever fails the move. A Let's Encrypt certificate is imported as it is and **does not renew here**: certbot's renewal state stays on the source, and its HTTP challenge only passes once DNS points here. The panel has no "issue when DNS resolves" trigger, so the next step is the user's (or Central's): `POST /applications/{id}/certificate {"type": "letsencrypt"}` after the DNS change.
 
 | `warnings[].code` | When | Example message |
 |---|---|---|
@@ -8292,7 +8287,7 @@ A disabled webhook receiving a delivery **without** a valid signature, and an id
 Server-operation records use `feature`, `operation`, `exit_code`, `command`, `duration_ms`, `attempts`, and a redacted, 1,000-character `error` summary to make a support reference actionable. `command` is the command line that failed, redacted where it was written rather than here. `attempts` and `duration_ms` separate a lock retried three times over twelve seconds from something that died once in 40ms — a distinction the timestamps cannot make. The summary uses non-empty stderr first and falls back to stdout because installers and other CLI tools often report failures there; it remains `null` when neither stream contains output. API failures use the existing fields. Validation, authentication, authorization, and not-found responses are excluded. Entries never expose request bodies, credentials, cookies, tokens, SQL bindings, unredacted command output, or stack traces. The log rotates automatically and retains 30 days by default.
 
 
-**Background failures (2026-10-05, ERR-02):** failed queued jobs and failed scheduled tasks are listed too — `operation` `job.failed` / `schedule.failed`, `message` "A background job failed." / "A scheduled task failed.", `command` the job class or the command, `exit_code` for a command, `error` the cause. An API 500 entry now uses the same `reference` the user was shown.
+**Background failures:** failed queued jobs and failed scheduled tasks are listed too — `operation` `job.failed` / `schedule.failed`, `message` "A background job failed." / "A scheduled task failed.", `command` the job class or the command, `exit_code` for a command, `error` the cause. An API 500 entry now uses the same `reference` the user was shown.
 
 ---
 
