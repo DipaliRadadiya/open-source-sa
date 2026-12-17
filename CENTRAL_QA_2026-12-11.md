@@ -6,7 +6,7 @@ Last checked: **17 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | CB-8, CB-10, CB-11, CB-12, CB-13 |
+| Central backend | Jayshree / Vishal | CB-8, CB-10, CB-11, CB-12, CB-13, CB-14 |
 | Central frontend | Krishna / Mukesh / Bhavik | CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43 |
 | OSS panel | Dipali / Krishna | — none |
 
@@ -31,6 +31,10 @@ Last checked: **17 December 2026**, against the code and the test site. Only iss
 - [ ] **CB-12. 🟠 Managed servers out of credit: the customer is told only by e-mail.**
   - What happens: Central sets power-off and delete dates, but only sends an e-mail (`app/Notifications/Server/ManagedServersEmail.php`); no page shows the dates. The e-mail says "add credits by the due date to keep them running", but servers keep running until a later date.
   - Fix: send the dates to the frontend (screen part: CF-41) and make the e-mail match the real dates.
+
+- [ ] **CB-14. ⚪ The "managed servers were powered off" e-mail doesn't say the user must power them on again.**
+  - What happens: after credits run out, servers are powered off and stay off even after credits are added; the user has to turn them on from the server page. The e-mail only says "Add credits to keep them" (`lang/en/servers.php`, `managed_credits.powered_off` and `next.powered_off`), so a user can add credits and wait for sites that never come back.
+  - Fix: add a line like "After adding credits, power your servers on again from the server page." (and the same in the on-screen notice, CF-41).
 
 - [ ] **CB-13. ⚪ Discount code errors don't say what is wrong.** _(billing, `cards` branch)_
   - Still open: an already-used code, and a credit code the account can't use, get only the general "not available" / "cannot be used" message.
