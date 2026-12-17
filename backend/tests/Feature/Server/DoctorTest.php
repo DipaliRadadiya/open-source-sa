@@ -316,6 +316,36 @@ describe('the checks added for "routes error after setup"', function () {
         'LEMP on 24.04' => ['lemp', 'noble', ['wp', 'mongosh', 'psql', 'mysql'], []],
     ]);
 
+    it('does not report phpenmod as missing on an OpenLiteSpeed server, whose PHP has no extension toggle', function () {
+        ServerCapability::query()->delete();
+        app(ServerCapabilities::class)->recordStack('ols');
+
+        Process::fake(fn ($process) => str_contains(implode(' ', $process->command), 'phpenmod')
+            ? Process::result(exitCode: 1)
+            : Process::result(output: '/usr/bin/thing', exitCode: 0));
+
+        config()->set('server.doctor.checks', [BinariesCheck::class]);
+        $report = app(Doctor::class)->run();
+
+        expect($report['checks'][0]['status'])->toBe('pass')
+            ->and((string) ($report['checks'][0]['detail'] ?? ''))->not->toContain('phpenmod');
+    });
+
+    it('still reports a missing phpenmod on a PHP-FPM server, where the toggle uses it', function () {
+        ServerCapability::query()->delete();
+        app(ServerCapabilities::class)->recordStack('lemp');
+
+        Process::fake(fn ($process) => str_contains(implode(' ', $process->command), 'phpenmod')
+            ? Process::result(exitCode: 1)
+            : Process::result(output: '/usr/bin/thing', exitCode: 0));
+
+        config()->set('server.doctor.checks', [BinariesCheck::class]);
+        $report = app(Doctor::class)->run();
+
+        expect($report['checks'][0]['status'])->toBe('warn')
+            ->and($report['checks'][0]['detail'])->toContain('phpenmod');
+    });
+
     it('fails when a required tool is missing', function () {
         Process::fake(function ($process) {
             return str_contains(implode(' ', $process->command), 'systemctl')

@@ -3,6 +3,7 @@
 namespace App\Services\Server\Doctor\Checks;
 
 use App\Contracts\DoctorCheck;
+use App\Contracts\PhpStack;
 use App\Services\Applications\SiteTypeManager;
 use App\Services\Server\Capabilities\ServerCapabilities;
 use App\Services\Server\Databases\Installers\EngineInstallerManager;
@@ -53,6 +54,7 @@ class BinariesCheck implements DoctorCheck
         private EngineInstallerManager $engines,
         private SiteTypeManager $siteTypes,
         private ServerCapabilities $capabilities,
+        private PhpStack $phpStack,
     ) {}
 
     public function key(): string
@@ -113,7 +115,8 @@ class BinariesCheck implements DoctorCheck
             'mongosh' => $this->engines->canInstall('mongodb'),
             'psql' => $this->engines->canInstall('postgresql'),
             'wp' => $this->siteTypeOffered('wordpress'),
-            'phpenmod' => $this->capabilities->supports('php'),
+            // Only a stack whose extension toggle runs it: LSPHP (OpenLiteSpeed) has no toggle.
+            'phpenmod' => $this->capabilities->supports('php') && $this->phpStack->togglesExtensions(),
             default => true,
         };
     }
