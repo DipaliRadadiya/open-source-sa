@@ -166,6 +166,7 @@ return [
     'addon.removed' => ':addon を削除しました',
     'addon.install_failed' => ':addon :version をインストールできませんでした',
     'addon.remove_failed' => ':addon を削除できませんでした',
+    'addon.retention_changed' => ':addon は統計を :days 日間保持するようになりました',
     'application.certificate_dry_run' => ':domain の証明書ドライランを開始しました',
     'application.certificate_dry_run_finished' => ':domain の証明書ドライランが完了しました (:result)',
     'application.certificate_issued' => ':domain の :type 証明書を発行しました',

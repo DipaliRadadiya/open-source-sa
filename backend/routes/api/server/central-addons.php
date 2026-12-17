@@ -35,6 +35,10 @@ Route::middleware('central.only')->prefix('central/addons')->group(function (): 
         ->whereIn('addon', ['wp-toolkit', 'log-monitoring-suite'])
         ->middleware('throttle:10,1');
 
+    // Days of access logs kept: one unit file rewritten, answered at once (no run).
+    Route::put('log-monitoring-suite/retention', [AddonInstallController::class, 'retention'])
+        ->middleware('throttle:10,1');
+
     // ── WP Toolkit ───────────────────────────────────────────────────────────
     Route::prefix('applications/{application}/wordpress')->group(function (): void {
         $wp = fn (string $method, string $uri, string $command) => Route::{$method}($uri, WordPressAddonController::class)

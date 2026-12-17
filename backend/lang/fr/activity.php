@@ -166,6 +166,7 @@ return [
     'addon.removed' => ':addon supprimé',
     'addon.install_failed' => ':addon :version n\'a pas pu être installé',
     'addon.remove_failed' => ':addon n\'a pas pu être supprimé',
+    'addon.retention_changed' => ':addon conserve désormais les statistiques pendant :days jours',
     'application.certificate_dry_run' => 'A lancé une simulation de certificat pour :domain',
     'application.certificate_dry_run_finished' => 'Simulation de certificat pour :domain terminée (:result)',
     'application.certificate_issued' => 'A émis un certificat :type pour :domain',

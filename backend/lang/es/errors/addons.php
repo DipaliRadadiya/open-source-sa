@@ -26,6 +26,7 @@ return [
     'disk_low' => ':addon necesita más de 5 GB libres para sus datos; este servidor tiene :message GB libres.',
     'install_failed' => 'No se pudo instalar :addon (paso :message). Se deshicieron los cambios de esta instalación.',
     'remove_failed' => 'No se pudo eliminar :addon por completo (paso :message).',
+    'settings_failed' => 'No se pudo cambiar la configuración de :addon (paso :message). No se cambió nada.',
     'stranded' => 'Esta ejecución se detuvo sin terminar.',
     'url_not_central' => 'La dirección de descarga debe usar https en el propio host de Central.',
     'signature_malformed' => 'La firma debe ser una firma Ed25519 codificada en base64.',

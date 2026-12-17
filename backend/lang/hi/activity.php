@@ -166,6 +166,7 @@ return [
     'addon.removed' => ':addon हटाया गया',
     'addon.install_failed' => ':addon :version इंस्टॉल नहीं हो सका',
     'addon.remove_failed' => ':addon हटाया नहीं जा सका',
+    'addon.retention_changed' => ':addon अब आँकड़े :days दिन तक रखता है',
     'application.certificate_dry_run' => ':domain के लिए प्रमाणपत्र ड्राई रन शुरू किया',
     'application.certificate_dry_run_finished' => ':domain के लिए प्रमाणपत्र ड्राई रन पूरा हुआ (:result)',
     'application.certificate_issued' => ':domain के लिए :type प्रमाणपत्र जारी किया',

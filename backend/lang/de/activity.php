@@ -166,6 +166,7 @@ return [
     'addon.removed' => ':addon entfernt',
     'addon.install_failed' => ':addon :version konnte nicht installiert werden',
     'addon.remove_failed' => ':addon konnte nicht entfernt werden',
+    'addon.retention_changed' => ':addon speichert Statistiken jetzt :days Tage',
     'application.certificate_dry_run' => 'Hat einen Zertifikat-Testlauf für :domain gestartet',
     'application.certificate_dry_run_finished' => 'Zertifikat-Testlauf für :domain abgeschlossen (:result)',
     'application.certificate_issued' => 'Hat ein :type-Zertifikat für :domain ausgestellt',

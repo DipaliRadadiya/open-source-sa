@@ -26,6 +26,7 @@ return [
     'disk_low' => ':addon a besoin de plus de 5 Go libres pour ses données ; ce serveur a :message Go libres.',
     'install_failed' => ':addon n\'a pas pu être installé (étape :message). Les modifications de cette installation ont été annulées.',
     'remove_failed' => ':addon n\'a pas pu être entièrement supprimé (étape :message).',
+    'settings_failed' => 'Les réglages de :addon n\'ont pas pu être modifiés (étape :message). Rien n\'a été changé.',
     'stranded' => 'Cette exécution s\'est arrêtée sans se terminer.',
     'url_not_central' => 'L\'adresse de téléchargement doit utiliser https sur l\'hôte de Central.',
     'signature_malformed' => 'La signature doit être une signature Ed25519 encodée en base64.',

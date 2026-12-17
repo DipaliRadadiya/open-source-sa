@@ -166,6 +166,7 @@ return [
     'addon.removed' => 'Удалено :addon',
     'addon.install_failed' => 'Не удалось установить :addon :version',
     'addon.remove_failed' => 'Не удалось удалить :addon',
+    'addon.retention_changed' => ':addon теперь хранит статистику :days дн.',
     'application.certificate_dry_run' => 'Запустил пробный выпуск сертификата для :domain',
     'application.certificate_dry_run_finished' => 'Пробный выпуск сертификата для :domain завершён (:result)',
     'application.certificate_issued' => 'Выпустил сертификат :type для :domain',

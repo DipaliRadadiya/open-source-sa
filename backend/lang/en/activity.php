@@ -172,6 +172,7 @@ return [
     'addon.removed' => 'Removed :addon',
     'addon.install_failed' => ':addon :version could not be installed',
     'addon.remove_failed' => ':addon could not be removed',
+    'addon.retention_changed' => ':addon now keeps statistics for :days days',
     'application.certificate_dry_run' => 'Started a certificate dry run for :domain',
     'application.certificate_dry_run_finished' => 'Certificate dry run for :domain finished (:result)',
     'application.certificate_issued' => 'Issued a :type certificate for :domain',

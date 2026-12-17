@@ -35,6 +35,9 @@ class AddonInstaller
 
     private string $runId = '';
 
+    /** The code a failed step is reported under: an install, or a settings change. */
+    private string $failCode = 'addon_install_failed';
+
     public function __construct(
         private ServerOps $serverOps,
         private AddonPackage $package,
@@ -157,6 +160,56 @@ class AddonInstaller
         }
 
         return ['status' => 'success', 'action' => 'removed'];
+    }
+
+    /**
+     * Change how many days of access logs Log Monitoring Suite keeps, without a reinstall.
+     *
+     * Only the prune unit names the number, so only that file is rewritten, then
+     * `daemon-reload`. No download, no restart, and the collected data is not touched: the
+     * next daily prune uses the new number. If the reload fails the old unit is put back.
+     *
+     * @return int the days the prune unit now says
+     *
+     * @throws AddonException
+     */
+    public function changeRetention(LogMonitoringSuite $addon, int $days, string $runId): int
+    {
+        $path = $addon->unitPath(LogMonitoringSuite::PRUNE_UNIT.'.service');
+
+        if (! $addon->installed() || ! is_file($path)) {
+            throw AddonException::of('addon_not_installed', $addon->label());
+        }
+
+        if ($addon->retentionDays() === $days) {
+            return $days;
+        }
+
+        $this->runId = $runId;
+        $this->undo = $this->commit = [];
+        $this->failCode = 'addon_settings_failed';
+
+        try {
+            try {
+                // Pushed before the unit is written, so on failure it runs after it is restored.
+                $this->undo[] = ['systemctl', 'daemon-reload'];
+                $this->file($addon, $path, $addon->unitFiles($days)[$path], '0644');
+                $this->must(['systemctl', 'daemon-reload'], 'daemon_reload', $addon);
+            } catch (Throwable $e) {
+                $this->rollBack();
+
+                throw $e;
+            }
+
+            foreach ($this->commit as $step) {
+                $this->run($step, 'commit');
+            }
+        } finally {
+            $this->undo = $this->commit = [];
+            $this->failCode = 'addon_install_failed';
+        }
+
+        return $addon->retentionDays() ?? $days;
     }
 
     /** @throws AddonException */
@@ -387,7 +440,7 @@ class AddonInstaller
 
     private function stepFailed(AddonCli $addon, string $step, ServerOpsResult $result): AddonException
     {
-        return AddonException::of('addon_install_failed', $addon->label(), $step.' ('.$result->reference.')');
+        return AddonException::of($this->failCode, $addon->label(), $step.' ('.$result->reference.')');
     }
 
     private function run(array $command, string $step, ?string $input = null): ServerOpsResult

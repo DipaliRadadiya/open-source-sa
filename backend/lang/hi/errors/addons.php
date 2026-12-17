@@ -26,6 +26,7 @@ return [
     'disk_low' => ':addon को अपने डेटा के लिए 5 GB से अधिक खाली जगह चाहिए; इस सर्वर पर :message GB खाली है।',
     'install_failed' => ':addon इंस्टॉल नहीं हो सका (चरण :message)। इस इंस्टॉल के बदलाव वापस ले लिए गए।',
     'remove_failed' => ':addon पूरी तरह हटाया नहीं जा सका (चरण :message)।',
+    'settings_failed' => ':addon की सेटिंग बदली नहीं जा सकी (चरण :message)। कुछ भी नहीं बदला गया।',
     'stranded' => 'यह रन पूरा हुए बिना रुक गया।',
     'url_not_central' => 'डाउनलोड पता Central के अपने होस्ट पर https होना चाहिए।',
     'signature_malformed' => 'सिग्नेचर base64 में एन्कोड किया हुआ Ed25519 सिग्नेचर होना चाहिए।',

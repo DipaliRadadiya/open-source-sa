@@ -29,6 +29,7 @@ return [
     'disk_low' => ':addon needs more than 5 GB free for its data; this server has :message GB free.',
     'install_failed' => ':addon could not be installed (step :message). The changes this install made were undone.',
     'remove_failed' => ':addon could not be fully removed (step :message).',
+    'settings_failed' => ':addon settings could not be changed (step :message). Nothing was changed.',
     'stranded' => 'This run stopped without finishing.',
     'url_not_central' => 'The download address must use https on Central\'s own host.',
     'signature_malformed' => 'The signature must be a base64-encoded Ed25519 signature.',

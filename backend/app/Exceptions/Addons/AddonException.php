@@ -29,6 +29,7 @@ use RuntimeException;
  *   addon_disk_low            422  too little free space for the addon's data
  *   addon_install_failed      500  a step on the server failed; everything was rolled back
  *   addon_remove_failed       500  a step of the removal failed
+ *   addon_settings_failed     500  a settings change (retention) failed on the server; it was undone
  */
 class AddonException extends RuntimeException
 {
@@ -51,6 +52,7 @@ class AddonException extends RuntimeException
         'addon_disk_low' => 422,
         'addon_install_failed' => 500,
         'addon_remove_failed' => 500,
+        'addon_settings_failed' => 500,
     ];
 
     /**

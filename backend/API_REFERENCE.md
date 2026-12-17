@@ -7847,6 +7847,7 @@ The panel's `/magic-login` page reads `#code`, removes it from the address bar, 
 | 422 | `addon_disk_low` | Install run, Log Monitoring Suite: 5 GiB or less free for its data |
 | 500 | `addon_install_failed` | Install run: a step on the server failed (`message` names it and the server-ops log reference); everything the run changed was undone |
 | 500 | `addon_remove_failed` | Remove run: a step failed (named in `message`) |
+| 500 | `addon_settings_failed` | Retention change: a step on the server failed (named in `message`); the old setting was put back |
 
 Plain `422` with `errors` is ordinary request validation. WordPress routes on a non-WordPress or not-yet-active site answer `404`.
 
@@ -7888,6 +7889,19 @@ Result on success: `{"status":"success","action":"installed|updated","version":"
 
 ### DELETE `/central/addons/{addon}` — *queued*
 Removes the addon. wp-toolkit: the binary. Log Monitoring Suite: disables and stops its timers, deletes the four units, `daemon-reload`, then the binary, the working directory and **the data directory with all its data**, and clears every site's registration. Removing an addon that is not installed succeeds. `202` with the run (`command: "remove"`); result `{"status":"success","action":"removed"}`. Throttled to 10/min; `409 addon_busy` as above. Activity: `addon.removed` / `addon.remove_failed`.
+
+### PUT `/central/addons/log-monitoring-suite/retention`
+Changes how many days of access logs (the visitor statistics) Log Monitoring Suite keeps, **in place**: no download, no reinstall, no run to poll. Takes about a second. Use this instead of a reinstall with a new `retention_days`.
+
+| Field | Rules |
+|---|---|
+| `retention_days` | required, `7`, `14` or `30` |
+
+Rewrites only `log-monitoring-suite-prune.service` (`logs:prune --days=<retention_days>`) and runs `daemon-reload`. The collected data is not touched; the next daily prune uses the new number. Setting the value it already has changes nothing.
+
+`200` `{"status":"success","retention_days":14}` — the value now in the prune unit (the same one `GET /central/addons` reports). Throttled to 10/min. Activity: `addon.retention_changed`.
+
+Errors: `404 addon_not_installed` (Log Monitoring Suite is not installed), `409 addon_busy` (an install or remove of it is queued or running), `500 addon_settings_failed` (the reload failed; the old unit was put back), `422` validation.
 
 ### GET `/central/addons/runs/{run}`
 A queued run (shape above).

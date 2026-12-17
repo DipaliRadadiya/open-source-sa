@@ -755,3 +755,90 @@ it('refuses a program built for another CPU', function () {
 
     expect(file_exists("{$this->dir}/bin/wp-toolkit"))->toBeFalse();
 });
+
+// ── changing how many days Log Monitoring Suite keeps ────────────────────────
+
+function changeRetention(mixed $days)
+{
+    return test()->withHeaders(['Authorization' => 'Bearer '.test()->token])
+        ->putJson('/api/central/addons/log-monitoring-suite/retention', ['retention_days' => $days]);
+}
+
+describe('retention', function () {
+    beforeEach(function () {
+        installAddon('log-monitoring-suite', installBody($this->binary, ['retention_days' => 7]))->assertJsonPath('data.status', 'succeeded');
+        $this->prune = "{$this->dir}/units/log-monitoring-suite-prune.service";
+        $this->fetch = file_get_contents("{$this->dir}/units/log-monitoring-suite-fetch.service");
+        file_put_contents("{$this->dir}/var-lms/log-monitoring-suite.sqlite", 'collected statistics');
+        $this->runsBefore = AddonRun::count();
+        fakeLifecycle();
+    });
+
+    it('rewrites only the prune unit and reloads, in the request, with no reinstall', function () {
+        changeRetention(14)->assertOk()->assertExactJson(['status' => 'success', 'retention_days' => 14]);
+
+        expect(file_get_contents($this->prune))->toContain('logs:prune --days=14')
+            ->and(file_get_contents("{$this->dir}/units/log-monitoring-suite-fetch.service"))->toBe($this->fetch)
+            ->and(ranLifecycle('systemctl daemon-reload'))->toBeTrue()
+            // No download, no binary, no restart, no run to poll.
+            ->and(ranLifecycle('install '))->toBeFalse()
+            ->and(ranLifecycle('enable --now'))->toBeFalse()
+            ->and(ranLifecycle('restart'))->toBeFalse()
+            ->and(AddonRun::count())->toBe($this->runsBefore)
+            // The collected data is left as it is, and the backup of the old unit is gone.
+            ->and(file_get_contents("{$this->dir}/var-lms/log-monitoring-suite.sqlite"))->toBe('collected statistics')
+            ->and(file_exists($this->prune.'.panel-previous'))->toBeFalse();
+
+        expect(ActivityLog::where('type', 'addon')->where('action', 'retention_changed')->first()->properties)
+            ->toMatchArray(['addon' => 'Log Monitoring Suite', 'days' => 14, 'previous_days' => 7]);
+
+        // What Central reads back agrees.
+        $this->withHeaders(['Authorization' => 'Bearer '.$this->token])->getJson('/api/central/addons')
+            ->assertJsonPath('addons.1.retention_days', 14);
+    });
+
+    it('does nothing when the days are already set', function () {
+        changeRetention(7)->assertOk()->assertJsonPath('retention_days', 7);
+
+        expect($GLOBALS['lifecycleRan'])->toBe([])
+            ->and(ActivityLog::where('action', 'retention_changed')->exists())->toBeFalse();
+    });
+
+    it('accepts only the offered choices', function (mixed $days) {
+        changeRetention($days)->assertStatus(422)->assertJsonValidationErrors('retention_days');
+
+        expect(file_get_contents($this->prune))->toContain('logs:prune --days=7')
+            ->and($GLOBALS['lifecycleRan'])->toBe([]);
+    })->with([9, 0, -7, 365, 'abc', null]);
+
+    it('puts the old unit back when the reload fails', function () {
+        fakeLifecycle(['systemctl daemon-reload' => ['', 'Failed to reload', 1]]);
+
+        changeRetention(30)
+            ->assertStatus(500)
+            ->assertJsonPath('code', 'addon_settings_failed');
+
+        expect(file_get_contents($this->prune))->toContain('logs:prune --days=7')
+            ->and(file_exists($this->prune.'.panel-previous'))->toBeFalse()
+            ->and(ActivityLog::where('action', 'retention_changed')->exists())->toBeFalse();
+    });
+
+    it('waits for an install or remove that is under way', function () {
+        Queue::fake();
+        removeAddon('log-monitoring-suite')->assertStatus(202);
+
+        changeRetention(14)->assertStatus(409)->assertJsonPath('code', 'addon_busy');
+
+        expect(file_get_contents($this->prune))->toContain('logs:prune --days=7');
+    });
+});
+
+it('answers 404 addon_not_installed for retention when Log Monitoring Suite is not installed', function () {
+    changeRetention(14)->assertStatus(404)->assertJsonPath('code', 'addon_not_installed');
+
+    expect($GLOBALS['lifecycleRan'])->toBe([]);
+});
+
+it('does not offer the retention change to an administrator', function () {
+    $this->actingAs($this->admin)->putJson('/api/central/addons/log-monitoring-suite/retention', ['retention_days' => 14])->assertNotFound();
+});

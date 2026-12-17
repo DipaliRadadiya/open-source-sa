@@ -26,6 +26,7 @@ return [
     'disk_low' => ':addon のデータには 5 GB を超える空き容量が必要です。このサーバーの空き容量は :message GB です。',
     'install_failed' => ':addon をインストールできませんでした (ステップ :message)。このインストールによる変更は元に戻されました。',
     'remove_failed' => ':addon を完全には削除できませんでした (ステップ :message)。',
+    'settings_failed' => ':addon の設定を変更できませんでした (ステップ :message)。何も変更されていません。',
     'stranded' => 'この実行は完了せずに停止しました。',
     'url_not_central' => 'ダウンロード先は Central 自身のホスト上の https である必要があります。',
     'signature_malformed' => '署名は base64 でエンコードされた Ed25519 署名である必要があります。',
