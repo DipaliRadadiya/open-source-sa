@@ -6,7 +6,7 @@ Last checked: **17 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | CB-8, CB-10, CB-11, CB-12, CB-13, CB-14 |
+| Central backend | Jayshree / Vishal | CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15 |
 | Central frontend | Krishna / Mukesh / Bhavik | CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43 |
 | OSS panel | Dipali / Krishna | — none |
 
@@ -35,6 +35,12 @@ Last checked: **17 December 2026**, against the code and the test site. Only iss
 - [ ] **CB-14. ⚪ The "managed servers were powered off" e-mail doesn't say the user must power them on again.**
   - What happens: after credits run out, servers are powered off and stay off even after credits are added; the user has to turn them on from the server page. The e-mail only says "Add credits to keep them" (`lang/en/servers.php`, `managed_credits.powered_off` and `next.powered_off`), so a user can add credits and wait for sites that never come back.
   - Fix: add a line like "After adding credits, power your servers on again from the server page." (and the same in the on-screen notice, CF-41).
+
+- [ ] **CB-15. 🟡 Log Monitoring "Statistics kept": changing the days takes about 3½ minutes.**
+  - What happens: changing 7 → 14 days reinstalls the whole program (download, check, install, restart). The screen shows only "Reinstalling…" for about 3½ minutes, so the user thinks it is stuck.
+  - Where: `app/Services/LogMonitoring/LogMonitoringInstallations.php:73` (`changeRetention` starts a full install).
+  - Fix: the OSS panel now has a fast call: `PUT /api/central/addons/log-monitoring-suite/retention` with `{"retention_days": 14}` (7, 14 or 30). It answers in about a second: `200 {"status":"success","retention_days":14}`. No reinstall, and the statistics are kept. Errors: `404 addon_not_installed`, `409 addon_busy`, `500 addon_settings_failed` (old setting put back). Details in the panel's `API_REFERENCE.md`.
+  - For an older panel without this call (it answers `404` with no `code`), keep today's reinstall.
 
 - [ ] **CB-13. ⚪ Discount code errors don't say what is wrong.** _(billing, `cards` branch)_
   - Still open: an already-used code, and a credit code the account can't use, get only the general "not available" / "cannot be used" message.
