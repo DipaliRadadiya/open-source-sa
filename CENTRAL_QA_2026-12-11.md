@@ -1,14 +1,14 @@
 # ServerAvatar v8 test report – Central + OSS panel
 
-Last checked: **16 December 2026**, against the code and the test site. Only **open** items are listed; fixed ones are removed.
+Last checked: **17 December 2026**, against the code and the test site. Only **open** items are listed; fixed ones are removed.
 
 🟠 medium · 🟡 small · ⚪ cosmetic. IDs: **CB** Central backend · **CF** Central frontend · **OB** OSS panel backend (oss-api) · **OF** OSS panel frontend (oss-app). "(was #N)" is the number in the earlier version of this file.
 
 | Group | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | CB-5 … CB-13 |
-| Central frontend | Krishna / Mukesh / Bhavik | CF-6 … CF-43 |
-| OSS backend | Dipali (oss-api) | OB-2 … OB-11 |
+| Central backend | Jayshree / Vishal | CB-8, CB-10 … CB-13 |
+| Central frontend | Krishna / Mukesh / Bhavik | CF-17, 24, 27, 28, 40–43 |
+| OSS backend | Dipali (oss-api) | — |
 | OSS frontend | Krishna (oss-app) | — |
 
 ## What was tested (all main flows work)
@@ -28,11 +28,12 @@ Last checked: **16 December 2026**, against the code and the test site. Only **o
 
 ## Central backend · Jayshree / Vishal
 
+_Fixed and removed 17 Dec (checked in code: Central `main` da44e86a / c77ac1c8, OSS `main` efae502c5): CB-5, CF-6, CF-13, CF-15, CF-16, CF-19, CF-20, CF-21, CF-23, CF-29, CF-30, CF-31, CF-32, CF-33, CF-34, CF-35, CF-36, CF-37, OF-2._
+
 _Fixed and removed 16 Dec: CB-1, 2, 3, 4, 6, 7, 9 (checked in Central `main`)._
 
 **Found 15 Dec (site screens, server screens, roles/account/admin)**
 
-- [ ] **CB-5. 🟡 "Environment" (and Magic Login) offer View in the permission catalogue but every route needs Manage.** `can_view: true` for `application.environment` while `routes/v1/application-panel.php:246` requires manage for reads too. Set it so View can't be granted alone (frontend side: CF-15).
 - [ ] **CB-8. ⚪ Activity log: "Started installing Node.js …" still has Action "Create".** The log-download and service wording are fixed (`cace80c3`); `app/Support/Activity/ActivityEvents.php:273` still maps `node.install_started` to `['nodejs', 'create']`.
 - [ ] **CB-10. ⚪ A new server whose IP matches another account's old offline server fails at the very last install step with only "This server is already connected to ServerAvatar."**
   - Steps: a fresh box got an IP that another organization's old server record (Ready, offline for hours) still holds. Add server → run the install command → the install finishes on the box, then Central shows "Failed at step 8 of 8: Securing and checking — This server is already connected to ServerAvatar. ServerAvatar removed it. … its IP can be used straight away."
@@ -48,71 +49,29 @@ _Fixed and removed 16 Dec: CB-1, 2, 3, 4, 6, 7, 9 (checked in Central `main`)._
   - Fix: return the dates to the frontend and show an in-app notice/banner with the power-off and delete dates (frontend side: CF-41); make the e-mail wording match the real dates.
 - [ ] **CB-13. ⚪ Discount code errors don't say what is wrong.** At plan checkout, a free-credit code (meant for Wallet → Redeem) and a code the user already used both get only "not available for this account or request" / "This code cannot be used for this purchase".
   - Fix: a clear message for each case (free-credit code → redeem it in Wallet; code already used).
+  - _Update 17 Dec: on `cards` (`12ed1dcf`) a credit code at plan checkout now says "This code is for adding credit… Use it on the Billing page". Still generic: an already-used plan code and an ineligible credit code (`code_invalid` / `code_not_applicable`)._
 
 ## Central frontend · Krishna / Mukesh / Bhavik
 
 _Fixed and removed 16 Dec: CF-1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 18, 25, 26 (checked in Central `main`). CF-22 fixed (checked live 16 Dec) and removed._
 
-**Server screens**
-
-- [ ] **CF-6. ⚪ Database size "0 B". _(was #16)_** A WordPress site's page showed its database as "0 B" while the API said 768 KB (seen once, 4 minutes after install); probably shown before the size arrived.
-  - 16 Dec (round 9): seen on **every** new WordPress site, not once: when the header turns "Running", the overview shows Disk usage "—" and Database Size "0 B" for 75+ s (API already 656–768 KB); right after a reload both are correct. The sizes are read once with the page (`components/applications/overview-cards.jsx:422`, `application-masthead.jsx:550`) and not refreshed.
-
-**Applications, sharing, time**
-
-- [ ] **CF-13. ⚪ Two time zones on neighbouring screens. _(was #22)_**
-  - Steps: account time zone Asia/Kolkata → server → Backups → Storage (connection test time), then Server Sync, Backups → Restores, and the restore dialog title.
-  - Actual: the storage test shows "Tested … 4:52 PM" (IST) for an API time of 11:22 UTC; Server Sync ("Scanned … 10:53 AM"), Restores ("11:29 AM") and the restore dialog ("backup from … 11:17 AM") show UTC with no zone label.
-  - Expected: one time zone everywhere (the account's), or a label.
-  - 16 Dec: Server Sync, restores and backup lists now use the account's zone (`37185fa1`). Still UTC: the Environment → Restore dialog (`components/applications/environment/environment-backups.jsx:132` passes the raw `created_at`), while "View changes" next to it shows the account's zone.
-
-**Roles**
-
-- [ ] **CF-15. 🟡 Role editor: "Environment" View must also tick Manage** _(found 15 Dec, decided by Dipali)_.
-  - Steps: Organization → Roles & permissions → create a role with Applications: Dashboard View + **Environment View** only → add a member → open an application as that member.
-  - Actual: the Environment menu item is missing and `GET …/applications/{id}/environment` answers 403 "You do not have permission to do this in this organization." The editor gives no hint.
-  - Why: reading the `.env` shows secrets, so every Environment route needs **Manage** (Central `routes/v1/application-panel.php:246`, same as OSS `routes/api/server/application-environment.php`, all `app_environment,manage`). View alone grants nothing.
-  - Fix (Dipali): in the role editor (organization roles and admin roles), ticking **Environment View** also ticks **Manage**, and unticking Manage unticks View, so a saved role never holds View without Manage for Environment. Same rule for Magic Login, which is manage-only too.
-
 **Found 15 Dec — site screens**
 
-- [ ] **CF-16. 🟠 Staging "Push to live" fails by default on every site without a backup plan.**
-  - Steps: WordPress site with no backup plan → Staging → Create staging copy → Push to live → any mode → Push to production.
-  - Actual: "Back up the live application first" is shown ticked; push fails "The server panel did not accept the request. The server said: Backups are not set up for this application yet." (422 `{"errors":{"backup":[…]}}`). With `backup:false` it works (202).
-  - Cause: `…/applications/[application]/staging/page.jsx:66` `canBackUp={Boolean(backupPlan?.ok && backupPlan.data)}` — with no plan the API returns `data: {backup_target: null}`, which is truthy, so the box shows and starts ticked (`staging-move-dialog.jsx:66`). Check `backupPlan.data.backup_target`.
 - [ ] **CF-17. 🟡 Lists show the old state for 3–13 s after an action.** Add worker: toast "Worker saved." but "No workers yet" for ~13 s; Start/Stop state late; Fail2ban banned list after Unban; Node versions after install/remove; file manager list 4–5 s after rename/move/delete. The server is done in 1–2 s. Refetch on success or update the row at once.
   - 16 Dec (round 9): much smaller now. Toast → list: create folder 2.0 s, rename 3.6 s, delete 2.1 s, Add worker 3.0 s (was ~13 s), Stop worker 2.5 s; Auto-recharge "Card added." still showed "No saved cards" 9 s later.
-- [ ] **CF-19. ⚪ SFTP card offers a password that can't be used on this server.** The Dashboard SFTP card shows Password / Copy / Email me while password SSH login is off; the System Users page already shows "Password sign-in over SSH is off on this server…" (`system-users.jsx:229`). Show the same note.
-- [ ] **CF-20. ⚪ The same site type has two names:** "Blank PHP application" (create page, header, Settings) vs "Plain PHP" (Change site type dialog).
-- [ ] **CF-21. ⚪ WP-CLI card always offers "Install WP-CLI"** even when installed (the answer is "WP-CLI is already installed."). Show "Installed".
+  - _Update 17 Dec: the workers list is fixed (`053d2c17`). Still open: billing "Card added." / "No saved cards" lag (`add-card-dialog.jsx:148–154`)._
 
 **Found 15 Dec — server screens**
 
-- [ ] **CF-23. 🟡 "Run security updates now" says "Security updates installed" when nothing was installed.** `security-update-progress.jsx:131–137` shows "installed" for `packages_upgraded: null` and "No security updates were waiting" only for 0. Treat `null` as "nothing done / unknown" wording (OSS side: OB-9 returns 0 for that case).
 - [ ] **CF-24. ⚪ SSH Keys: "Add a key" is disabled with no reason when the server has no system users** (`server-ssh-keys-sheet.jsx:192`). Say "Create a system user first" with a link.
+  - _Update 17 Dec: the SSH keys page now explains (`053d2c17`, `ssh-management.jsx:135,219`). Still silent: the disabled Add in the server SSH keys sheet when keys exist but there are no users (`server-ssh-keys-sheet.jsx:192,246`)._
 
 **Found 15 Dec — roles, account, admin**
 
 - [ ] **CF-27. ⚪ Empty states tell a view-only member to create things** ("No databases yet · Create a database or adopt an existing one." with no button). Show the create text only with Manage.
+  - _Update 17 Dec: databases and fail2ban fixed (`053d2c17`). Still "Create one…" for view-only users: Docker empty states (`docker-resources.jsx:169,255`, `docker-databases.jsx:133`)._
 - [ ] **CF-28. ⚪ A joined organization keeps the owner's default name "Personal"** in the switcher, leave dialog and toast ("Leave Personal?"). Use "Personal · <owner name>" everywhere, as the overview already does.
-- [ ] **CF-29. ⚪ Admin → Servers status filter and row labels differ:** filter Waiting for install / Creating / Installing / Connecting / Installed / Failed; rows show Online / Not responding; "Installed" returns both and there's no "Online" option.
-- [ ] **CF-30. ⚪ A failed first deploy of a Git site shows only a support reference, not the reason.**
-  - Steps: create a Git site whose build command fails (e.g. a Laravel repo whose `composer install --no-dev` fails in `package:discover`).
-  - Actual: the app page says "Setup failed · Support reference …" with the steps and "Retry setup", no reason. The real error is only in the deployment's output (`GET …/applications/{id}/deployments/{id}` → `output`); `failed_reason` is null for a script failure.
-  - Fix: on the failed card, show the last lines of the deploy output or link to that deployment.
-
-**Found 16 Dec — LAMP / OpenLiteSpeed / MERN / Node apps (round 8)**
-
-- [ ] **CF-31. ⚪ Create a Node app with `npm start` as start command: clicking Create seems to do nothing.** The button shows "Creating…" for a moment and goes back; no toast, no scroll, nothing created. The only sign is "Fix: Start command" in the side summary and a red hint far up the form. Scroll to the field or show a toast ("Use the entry file, e.g. `node index.js`, not `npm start`").
-- [ ] **CF-32. ⚪ The application header says "Running" while the Node process is stopped.** App → Process card → Stop: the card says "State: Stopped" and the site answers 503, but the header badge stays "Running" (it shows the application's install status `active`, not the process state). Show the process state, or "Stopped".
-- [ ] **CF-33. ⚪ "Fix permissions" is greyed out on a Node site with no reason.** Settings: disabled button, no text. The API gives the reason ("only available for PHP and static sites… programs that must stay executable"); show it under the button.
-- [ ] **CF-34. ⚪ Fix permissions dialog says "Files rw-r--r-- · 644", but executable files become 755** (on purpose in OSS: owner-executable files keep 0755). Add "executable files stay 755" to the dialog.
-- [ ] **CF-35. ⚪ "A storage destination has never been tested" stays after a successful backup and restore.** The storage was tested at organization level and used for a backup and a restore, but the server's Storage tab says "Not tested yet" and the app's Backups page keeps the warning. Count a successful run as a test, or test per server.
-- [ ] **CF-36. ⚪ Server Sync result says "These items are now in ServerAvatar" next to "0 added · 1 skipped".** Fix the header when nothing was added. (The skip itself was an OSS bug, fixed in `4fdd28067`: a hand-made cron job of an existing site user is now added even when only cron jobs are sent.) The preview row also shows the raw slug (`bintrue-b15afd`): `components/servers/sync/sync-results.jsx` should show `evidence.name`, same as OF-2.
-
-**Found 16 Dec — panel update (round 9)**
-
-- [ ] **CF-37. ⚪ A failed panel update shows no reason.** Server → Settings → Updates & restart, after an update that failed and was rolled back: the card says only "The last update didn't finish. The previous version was restored…" and the support reference. The OSS panel already sends why: `reason`, `reason_title`, the failed step `current_step` and `output` (`GET /panel-update`, OSS `PanelUpdateResource.php`). Show `reason_title` and the failed step in the card (`components/servers/settings/panel-update-card.jsx:262–273`).
+  - _Update 17 Dec: switcher and leave dialog fixed (`5ed71f9b`, `f01f7c8d`). Still the raw name: `dashboard-greeting.jsx:17`, `organization-members.jsx:51`._
 
 **Found 16 Dec — billing and wallet** _(seen on the `cards` test copy; CF-40 is on the `cards` branch only, the others are on `main` too)_
 
@@ -140,11 +99,7 @@ _No open items._
 
 ## OSS frontend · Krishna (oss-app)
 
-- [ ] **OF-2. ⚪ Server Sync preview shows a cron job as a raw slug** (was OB-5).
-  - Steps: a cron job created outside the panel (e.g. running `/bin/true`) → Server Sync → Scan.
-  - Actual: the preview row reads `qa-r3-sync:bintrue-qa-r3-sync-job-248384`; after adding, Cron Jobs shows `qa-r3-sync-job`.
-  - Backend is done (`13695b619` on main): each cron row now carries the name it gets on adoption in `evidence.name`.
-  - Fix: `frontend/lib/server/sync-names.js` should show `evidence.name` when present instead of cutting it from `resource_key`. Keep `resource_key` itself as it is (ignores are stored by it).
+_OF-2 fixed (`310be90a8`) and removed 17 Dec. No open items._
 
 ---
 
