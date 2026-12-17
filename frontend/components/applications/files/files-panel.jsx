@@ -54,6 +54,8 @@ export function FilesPanel({
   siteType = null,
   servingProfile = null,
   openName = null,
+  htaccessIgnored = false,
+  webConfigHref = null,
 }) {
   const t = useTranslations("applications.files");
   const opened = openName
@@ -451,6 +453,8 @@ export function FilesPanel({
           appId={appId}
           file={action.file}
           canManage={canManage}
+          htaccessIgnored={htaccessIgnored}
+          webConfigHref={webConfigHref}
           open
           onOpenChange={(open) => !open && closeAction()}
         />

@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getPermissions } from "@/lib/permissions/get-permissions";
 import { can } from "@/lib/permissions/can";
-import { getApplication } from "@/lib/applications/get-applications";
+import { getApplication, getServerCapabilities } from "@/lib/applications/get-applications";
 import { getFiles } from "@/lib/applications/get-files";
 import { basename, dirname } from "@/lib/files/path-helpers";
 import { HIDDEN_COOKIE, SORT_COOKIE, parseSort, resolveShowHidden } from "@/lib/files/view-prefs";
@@ -50,11 +50,12 @@ export default async function ApplicationFilesPage({ params, searchParams }) {
   const showHidden = resolveShowHidden(rawHidden, cookieStore.get(HIDDEN_COOKIE)?.value);
   const initialSort = parseSort(cookieStore.get(SORT_COOKIE)?.value);
 
-  const [permissions, appPermissions, t, result] = await Promise.all([
+  const [permissions, appPermissions, t, result, capabilities] = await Promise.all([
     getPermissions(),
     getPermissions("application", id).catch(() => []),
     getTranslations("applications.files"),
     getApplication(id),
+    getServerCapabilities().catch(() => null),
   ]);
 
   if (!can(permissions, "application", "view")) return <PermissionDenied title={t("pageTitle")} />;
@@ -158,6 +159,9 @@ export default async function ApplicationFilesPage({ params, searchParams }) {
             breakdown={breakdown}
             siteType={application.site_type}
             servingProfile={application.serving_profile}
+            /* OpenLiteSpeed reads .htaccess for WordPress only (OlsDriver readsHtaccess). */
+            htaccessIgnored={capabilities?.webServer === "openlitespeed" && application.site_type !== "wordpress" && application.serving_profile !== "docker"}
+            webConfigHref={can(appPermissions, "app_web_config", "view", "application") ? `/applications/${id}/web-config` : null}
             openName={openName}
           />
         </FilesRootProvider>

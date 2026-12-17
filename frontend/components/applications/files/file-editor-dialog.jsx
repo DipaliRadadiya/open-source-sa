@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Caution } from "@/components/ui/caution";
+import Link from "@/components/ui/app-link";
 import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
 import { RestoreFileBackupDialog } from "@/components/applications/files/restore-file-backup-dialog";
 
@@ -38,7 +39,7 @@ const CodeEditor = dynamic(
   },
 );
 
-export function FileEditorDialog({ appId, file, canManage, open, onOpenChange }) {
+export function FileEditorDialog({ appId, file, canManage, open, onOpenChange, htaccessIgnored = false, webConfigHref = null }) {
   const t = useTranslations("applications.files");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -241,6 +242,24 @@ export function FileEditorDialog({ appId, file, canManage, open, onOpenChange })
               </Button>
             ) : null}
           </div>
+        ) : null}
+
+        {/* OpenLiteSpeed reads .htaccess for WordPress only; elsewhere the panel's own rewrite rules apply. */}
+        {htaccessIgnored && file?.name === ".htaccess" && !loading ? (
+          <Caution tone="warning">
+            <p>
+              {t.rich("editor.htaccessIgnored", {
+                link: (chunks) =>
+                  webConfigHref ? (
+                    <Link href={webConfigHref} prefetch={false} className="font-medium text-primary underline-offset-4 hover:underline">
+                      {chunks}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-foreground">{chunks}</span>
+                  ),
+              })}
+            </p>
+          </Caution>
         ) : null}
 
         {canEdit && !blocked && !loading && !safetyCopy ? (

@@ -4889,7 +4889,8 @@
         "keepEditing": "編集を続ける",
         "discardConfirm": "変更を破棄",
         "reload": "ファイルを再読み込み",
-        "reloadFirst": "先にファイルを再読み込みしてください。開いた後に変更されています。"
+        "reloadFirst": "先にファイルを再読み込みしてください。開いた後に変更されています。",
+        "htaccessIgnored": "OpenLiteSpeed はこのアプリケーションの .htaccess を読み込まないため、ここでの変更は反映されません。リライトルールは<link>Web 設定</link>に追加してください。"
       },
       "restore": {
         "action": "復元",

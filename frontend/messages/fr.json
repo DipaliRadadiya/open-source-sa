@@ -4889,7 +4889,8 @@
         "keepEditing": "Continuer à modifier",
         "discardConfirm": "Abandonner les modifications",
         "reload": "Recharger le fichier",
-        "reloadFirst": "Rechargez d'abord le fichier. Il a changé depuis que vous l'avez ouvert."
+        "reloadFirst": "Rechargez d'abord le fichier. Il a changé depuis que vous l'avez ouvert.",
+        "htaccessIgnored": "OpenLiteSpeed ne lit pas le .htaccess de cette application : les modifications ici n’ont aucun effet. Ajoutez plutôt les règles de réécriture dans <link>Configuration web</link>."
       },
       "restore": {
         "action": "Restaurer",
