@@ -121,6 +121,8 @@ class CentralBranding
             'tag_line' => $this->text($settings['tag_line'] ?? null, 200),
             'logo' => $this->link($settings['logo_url'] ?? null),
             'icon' => $this->link($settings['icon_url'] ?? null),
+            'logo_dark' => $this->link($settings['logo_dark_url'] ?? null),
+            'icon_dark' => $this->link($settings['icon_dark_url'] ?? null),
             'favicon' => $this->link($settings['favicon_url'] ?? null),
             'primary_color' => $this->colour($settings['color_code'] ?? null),
             'links' => array_filter([

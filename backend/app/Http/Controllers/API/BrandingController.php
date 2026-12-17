@@ -13,10 +13,10 @@ class BrandingController extends Controller
      *
      * Same shape as before, so nothing that reads it has to change: Central's
      * name, logo, icon, favicon and colour replace the panel's own one by one,
-     * and only where Central has a usable value. Central has no dark-mode logo
-     * or icon, so `logo_dark` / `icon_dark` stay the panel's — unless Central
-     * set a logo, which then stands in for both rather than pairing a
-     * reseller's light logo with ours in dark mode.
+     * and only where Central has a usable value. Dark mode: Central's own dark
+     * logo / icon (`logo_dark_url` / `icon_dark_url`) when it sends one;
+     * otherwise its light one stands in, rather than pairing a reseller's light
+     * logo with ours in dark mode. Neither set: the panel's own pair.
      *
      * Added, for screens that want them: `tag_line`, `links`,
      * `display_message`, and `source` (`central` | `panel`).
@@ -33,12 +33,12 @@ class BrandingController extends Controller
                 }
             }
 
-            if (isset($fromCentral['logo'])) {
-                $branding['logo_dark'] = $fromCentral['logo'];
-            }
+            foreach (['logo', 'icon'] as $key) {
+                $dark = $fromCentral[$key.'_dark'] ?? $fromCentral[$key] ?? null;
 
-            if (isset($fromCentral['icon'])) {
-                $branding['icon_dark'] = $fromCentral['icon'];
+                if ($dark !== null) {
+                    $branding[$key.'_dark'] = $dark;
+                }
             }
         }
 

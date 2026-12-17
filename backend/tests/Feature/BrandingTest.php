@@ -79,6 +79,30 @@ describe('from Central', function () {
             ->assertJsonPath('branding.display_message', 'Maintenance on Sunday');
     });
 
+    it('uses Central\'s own dark logo and icon in dark mode when it sends them', function () {
+        centralSays([
+            'logo_url' => 'https://cdn.acme.test/logo.png', 'logo_dark_url' => 'https://cdn.acme.test/logo-dark.png',
+            'icon_url' => 'https://cdn.acme.test/icon.png', 'icon_dark_url' => 'https://cdn.acme.test/icon-dark.png',
+        ]);
+
+        $this->getJson('/api/branding')->assertOk()
+            ->assertJsonPath('branding.logo', 'https://cdn.acme.test/logo.png')
+            ->assertJsonPath('branding.logo_dark', 'https://cdn.acme.test/logo-dark.png')
+            ->assertJsonPath('branding.icon', 'https://cdn.acme.test/icon.png')
+            ->assertJsonPath('branding.icon_dark', 'https://cdn.acme.test/icon-dark.png');
+    });
+
+    it('refuses a dark logo that is not a link, and falls back to the light one', function () {
+        centralSays([
+            'logo_url' => 'https://cdn.acme.test/logo.png', 'logo_dark_url' => 'javascript:alert(1)',
+            'icon_dark_url' => 'data:image/png;base64,AAAA',
+        ]);
+
+        $this->getJson('/api/branding')->assertOk()
+            ->assertJsonPath('branding.logo_dark', 'https://cdn.acme.test/logo.png')
+            ->assertJsonPath('branding.icon_dark', '/brand/serveravatar-mark-dark.svg');
+    });
+
     it('keeps the panel\'s own value wherever Central has none', function () {
         // What the real Central answers when no logos are set.
         centralSays(['name' => 'ServerAvatar', 'logo_url' => null, 'icon_url' => null, 'favicon_url' => null, 'color_code' => '35b87a']);
