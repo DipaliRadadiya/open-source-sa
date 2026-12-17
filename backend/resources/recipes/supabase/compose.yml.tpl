@@ -1,7 +1,7 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Supabase self-hosted (docker/ at tag self-hosted/v0.8.2): Kong (the published
      gateway, Studio behind basic auth plus every API), Studio, Auth, PostgREST,
-     Realtime, Storage, imgproxy, postgres-meta, Edge Functions, PostgreSQL (RC-41). --}}
+     Realtime, Storage, imgproxy, postgres-meta, Edge Functions, PostgreSQL. --}}
 name: {{ project }}
 
 services:

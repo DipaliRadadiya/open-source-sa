@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Firefly III with private MariaDB and the daily cron call, from the official compose file and .env.example (RC-36). --}}
+     Firefly III with private MariaDB and the daily cron call, from the official compose file and .env.example. --}}
 name: {{ project }}
 
 services:

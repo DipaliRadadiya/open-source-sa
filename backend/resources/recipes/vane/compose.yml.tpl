@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Vane 1.12 (formerly Perplexica, with its bundled SearXNG) behind a Caddy
-     password gate: Vane has no login of its own (RC-39). --}}
+     password gate: Vane has no login of its own. --}}
 name: {{ project }}
 
 services:

@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      SearXNG metasearch behind a Caddy password gate, copied from the vane
-     recipe: SearXNG has no login of its own (RC-46). --}}
+     recipe: SearXNG has no login of its own. --}}
 name: {{ project }}
 
 services:

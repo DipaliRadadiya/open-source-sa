@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     marimo notebook editor, one container, locked by a password (RC-35). --}}
+     marimo notebook editor, one container, locked by a password. --}}
 name: {{ project }}
 
 services:

@@ -50,6 +50,6 @@
     "notes": [
         "The named /var/opt/memos volume preserves the SQLite database and uploaded resources.",
         "The first visitor registers; no generated administrator password or public URL environment setting is required.",
-        "The 0.31.0 stable release and Docker Hub tag were verified for RC-09; live acceptance remains RC-13."
+        "The 0.31.0 stable release and Docker Hub tag were verified."
     ]
 }

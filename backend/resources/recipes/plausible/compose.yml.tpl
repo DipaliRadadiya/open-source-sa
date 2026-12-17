@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Plausible Analytics CE with PostgreSQL and ClickHouse, from the official compose file (RC-32). --}}
+     Plausible Analytics CE with PostgreSQL and ClickHouse, from the official compose file. --}}
 name: {{ project }}
 
 services:

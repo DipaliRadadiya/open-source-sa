@@ -95,6 +95,6 @@
         "Twenty v2.46.0 recommends a dedicated ENCRYPTION_KEY for new installs, in addition to APP_SECRET. Both are generated and shared by server and worker. Preserve the encryption key with backups: losing or changing it can make stored OAuth tokens and other encrypted secrets unreadable.",
         "No SMTP, external object storage or OAuth provider is configured. Password authentication and the upstream default of no required email verification support initial setup; email invitations and password-reset delivery require configuring email later.",
         "Upstream requires at least 2GB environment RAM. Server floor 2g; the worker gets a 2g literal because Node sizes its heap from the container limit: at 1g (about 560 MB of heap) the worker crashed four times with 'JavaScript heap out of memory' running GenerateSdkClientJob after the first workspace was created. Database and cache use the panel database-memory default.",
-        "The upstream PostgreSQL 16 and unversioned Redis images are pinned to verified exact 16.15 Debian and 8.2.2 releases with immutable digests. Verified live on Ubuntu 24.04 and 26.04 (RC-18): every image ref below is in its tested list."
+        "The upstream PostgreSQL 16 and unversioned Redis images are pinned to verified exact 16.15 Debian and 8.2.2 releases with immutable digests. Verified live on Ubuntu 24.04 and 26.04: every image ref below is in its tested list."
     ]
 }

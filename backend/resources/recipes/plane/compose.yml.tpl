@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Plane 1.4.2 community stack: Caddy proxy, web, space, admin, live, api, worker,
-     beat worker, PostgreSQL, Valkey, RabbitMQ and Silo object storage (RC-33). --}}
+     beat worker, PostgreSQL, Valkey, RabbitMQ and Silo object storage. --}}
 name: {{ project }}
 
 services:

@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Gotify: one container with its SQLite database, images and plugins in /app/data (RC-38). --}}
+     Gotify: one container with its SQLite database, images and plugins in /app/data. --}}
 name: {{ project }}
 
 services:

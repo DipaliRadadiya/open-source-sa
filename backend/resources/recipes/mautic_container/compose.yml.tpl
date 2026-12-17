@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Mautic 7 (Apache image) with its cron and worker roles and a private MariaDB, from the official docker-mautic basic example (RC-37). --}}
+     Mautic 7 (Apache image) with its cron and worker roles and a private MariaDB, from the official docker-mautic basic example. --}}
 name: {{ project }}
 
 services:

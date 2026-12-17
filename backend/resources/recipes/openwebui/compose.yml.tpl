@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Open WebUI 0.12 (slim), without a bundled Ollama (RC-39). --}}
+     Open WebUI 0.12 (slim), without a bundled Ollama. --}}
 name: {{ project }}
 
 services:

@@ -54,6 +54,6 @@
         "Actual Budget runs in the browser and keeps a local copy of each budget; the server syncs those copies between devices. HTTPS is required for that (the browser refuses the needed features on plain http), which the panel provides.",
         "The healthcheck is the official one (node scripts/health-check.js, which asks the server's own /health).",
         "The 256m floor fits the measured use: about 50 MiB idle and 105 MiB at peak with a budget open, on both Ubuntu 24.04 and 26.04.",
-        "Verified live on Ubuntu 24.04 and 26.04 (RC-32): created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
+        "Verified live on Ubuntu 24.04 and 26.04: created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
     ]
 }

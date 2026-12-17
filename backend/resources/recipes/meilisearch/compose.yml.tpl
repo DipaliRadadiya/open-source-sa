@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Meilisearch search engine API (RC-31). --}}
+     Meilisearch search engine API. --}}
 name: {{ project }}
 
 services:

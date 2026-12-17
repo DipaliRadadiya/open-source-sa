@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     code-server: VS Code in the browser, home directory in a named volume (RC-25). --}}
+     code-server: VS Code in the browser, home directory in a named volume. --}}
 name: {{ project }}
 
 services:

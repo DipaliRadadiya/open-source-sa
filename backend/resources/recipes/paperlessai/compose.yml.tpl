@@ -1,7 +1,7 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Paperless-AI 3.0 behind a Caddy password gate, copied from the searxng
      recipe: upstream's /setup answers without a login even after setup and
-     replaces the account (RC-47). --}}
+     replaces the account. --}}
 name: {{ project }}
 
 services:

@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Invoice Ninja 5 (Debian image) with nginx, MySQL and Redis, from the official compose file and .env (RC-32). --}}
+     Invoice Ninja 5 (Debian image) with nginx, MySQL and Redis, from the official compose file and .env. --}}
 name: {{ project }}
 
 services:

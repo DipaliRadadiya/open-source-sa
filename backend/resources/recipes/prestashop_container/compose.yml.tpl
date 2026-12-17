@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     PrestaShop 9 (Apache image) with its private MariaDB, installed by the image's PS_INSTALL_AUTO (RC-37). --}}
+     PrestaShop 9 (Apache image) with its private MariaDB, installed by the image's PS_INSTALL_AUTO. --}}
 name: {{ project }}
 
 services:

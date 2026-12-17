@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     nanobot gateway and WebUI on the official Python image; the pinned PyPI release installs into its own volume (RC-34). --}}
+     nanobot gateway and WebUI on the official Python image; the pinned PyPI release installs into its own volume. --}}
 name: {{ project }}
 
 services:

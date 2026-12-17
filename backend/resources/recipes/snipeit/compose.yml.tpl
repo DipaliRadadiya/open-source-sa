@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Snipe-IT with private MariaDB, from the official compose file and .env.docker (RC-32). --}}
+     Snipe-IT with private MariaDB, from the official compose file and .env.docker. --}}
 name: {{ project }}
 
 services:

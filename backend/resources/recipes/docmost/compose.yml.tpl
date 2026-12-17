@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Docmost with a private PostgreSQL database and Redis (RC-30). --}}
+     Docmost with a private PostgreSQL database and Redis. --}}
 name: {{ project }}
 
 services:

@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Hasura GraphQL Engine (CE v2) with a private PostgreSQL database (RC-31). --}}
+     Hasura GraphQL Engine (CE v2) with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:

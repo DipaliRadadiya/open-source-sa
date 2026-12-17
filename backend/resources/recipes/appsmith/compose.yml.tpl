@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Appsmith Community all-in-one container (embedded MongoDB and Redis) (RC-27). --}}
+     Appsmith Community all-in-one container (embedded MongoDB and Redis). --}}
 name: {{ project }}
 
 services:

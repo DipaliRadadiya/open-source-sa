@@ -83,6 +83,6 @@
         "Uploaded files, thumbnails and conf.ini live in the data volume (/cloudreve/data, the default local storage policy). TZ is set to UTC: the image otherwise defaults to Asia/Shanghai.",
         "Only the web port is published. The aria2 downloader for offline downloads runs inside the container, but its BitTorrent listen port (6888) is not exposed, so torrent downloads work without incoming peers.",
         "The healthcheck calls /api/v4/site/ping with the image's busybox wget. The 1g floor leaves room for the thumbnail generators bundled in the image (LibreOffice, ffmpeg, libvips), which run inside the same container when previews are made.",
-        "Verified live on Ubuntu 24.04 and 26.04 (RC-31): created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
+        "Verified live on Ubuntu 24.04 and 26.04: created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
     ]
 }

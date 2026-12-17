@@ -1,6 +1,6 @@
 <?php
 
-// Managed by the panel's PrestaShop recipe (RC-37). Run by the container's start
+// Managed by the panel's PrestaShop recipe. Run by the container's start
 // command, as www-data, before Apache starts on an installed shop.
 //
 // PrestaShop keeps its domain in the database. The panel passes the site's

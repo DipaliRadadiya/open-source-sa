@@ -44,7 +44,7 @@ server {
 		proxy_set_header Upgrade $http_upgrade;
 		proxy_set_header Connection "upgrade";
 		proxy_set_header X-Frappe-Site-Name ${FRAPPE_SITE_NAME_HEADER};
-		# Changed from frappe_docker v4.0.1 for the panel's recipe (RC-33): the socket
+		# Changed from frappe_docker v4.0.1 for the panel's recipe: the socket
 		# server refuses a connection whose Host and Origin hostnames differ, and calls
 		# back to Frappe at the Origin. Both name this nginx by its compose service name,
 		# so the callback stays inside the app network.

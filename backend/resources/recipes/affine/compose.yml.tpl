@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     AFFiNE with folded migrations, private pgvector PostgreSQL and Redis (RC-18). --}}
+     AFFiNE with folded migrations, private pgvector PostgreSQL and Redis. --}}
 name: {{ project }}
 
 services:

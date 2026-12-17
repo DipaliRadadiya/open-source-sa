@@ -1,5 +1,5 @@
 #!/bin/bash
-# Managed by the panel's Mautic recipe (RC-37). The web container runs this
+# Managed by the panel's Mautic recipe. The web container runs this
 # before the image's own /entrypoint.sh. Delete it to get the image's
 # behaviour back (Mautic's web installer at the site address).
 set -e
@@ -33,7 +33,7 @@ fi
 
 # Mautic compiles cookie_secure (true when site_url is https) into its Symfony
 # cache, and the image ships a cache built without a site_url, so the session
-# cookie was not Secure (RC-37 smoke). Rebuild the cache once per container
+# cookie was not Secure (seen in the live smoke). Rebuild the cache once per container
 # and address: the marker lives in the container's own filesystem, so a
 # recreated container (new image, new domain) rebuilds it and a plain restart
 # does not. It takes about a minute.

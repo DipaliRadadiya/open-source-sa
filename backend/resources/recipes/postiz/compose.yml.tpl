@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Postiz with PostgreSQL, Redis and a Temporal server on PostgreSQL visibility (RC-40). --}}
+     Postiz with PostgreSQL, Redis and a Temporal server on PostgreSQL visibility. --}}
 name: {{ project }}
 
 services:

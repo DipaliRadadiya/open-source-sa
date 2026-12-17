@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     TREK: one container with its SQLite database, from the official compose file (RC-36). --}}
+     TREK: one container with its SQLite database, from the official compose file. --}}
 name: {{ project }}
 
 services:

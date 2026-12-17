@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Stirling PDF: generated from the golden fixture by template-from-golden.php (RC-04). --}}
+     Stirling PDF: generated from the golden fixture by template-from-golden.php. --}}
 name: {{ project }}
 
 services:

@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     YOURLS (Apache image) with private MariaDB, from the official image documentation (RC-36). --}}
+     YOURLS (Apache image) with private MariaDB, from the official image documentation. --}}
 name: {{ project }}
 
 services:

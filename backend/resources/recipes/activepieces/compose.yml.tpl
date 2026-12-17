@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Activepieces app and worker with a private PostgreSQL (pgvector) and Redis (RC-27). --}}
+     Activepieces app and worker with a private PostgreSQL (pgvector) and Redis. --}}
 name: {{ project }}
 
 services:

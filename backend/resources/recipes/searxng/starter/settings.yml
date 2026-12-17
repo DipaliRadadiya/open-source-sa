@@ -1,4 +1,4 @@
-# SearXNG settings for this app (one-click recipe, RC-46).
+# SearXNG settings for this app (one-click recipe).
 # Based on the image's own settings.template.yml: every setting not listed here
 # comes from SearXNG's defaults (use_default_settings).
 # https://docs.searxng.org/admin/settings/

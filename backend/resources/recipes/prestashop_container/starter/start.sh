@@ -1,5 +1,5 @@
 #!/bin/sh
-# Managed by the panel's PrestaShop recipe (RC-37). The container runs this
+# Managed by the panel's PrestaShop recipe. The container runs this
 # before the image's own /tmp/docker_run.sh.
 root=/var/www/html
 
@@ -41,7 +41,7 @@ elif [ ! -e "$root/admin-dev" ]; then
     # PrestaShop 9.2's installer installs the back-office assets into admin/,
     # or into admin-dev/ when admin/ is gone. The image has already renamed
     # admin/ to PS_FOLDER_ADMIN by then, so the install died on a missing
-    # admin-dev/ and left the web installer public (RC-37 smoke). Point
+    # admin-dev/ and left the web installer public (seen in the live smoke). Point
     # admin-dev at the real folder for the installation, and remove the alias
     # as soon as the image reports the setup completed.
     ln -s "$PS_FOLDER_ADMIN" "$root/admin-dev"

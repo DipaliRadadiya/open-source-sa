@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Memos: the Vaultwarden single-container template structure (RC-09). --}}
+     Memos: the Vaultwarden single-container template structure. --}}
 name: {{ project }}
 
 services:

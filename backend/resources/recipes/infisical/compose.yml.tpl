@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Infisical with a private PostgreSQL database and Redis (RC-26). --}}
+     Infisical with a private PostgreSQL database and Redis. --}}
 name: {{ project }}
 
 services:

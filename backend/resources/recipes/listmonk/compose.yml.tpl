@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Listmonk with a private PostgreSQL database (RC-25). --}}
+     Listmonk with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:

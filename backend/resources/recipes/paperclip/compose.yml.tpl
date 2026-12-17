@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Paperclip (authenticated, private) with a private PostgreSQL database (RC-49). --}}
+     Paperclip (authenticated, private) with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:

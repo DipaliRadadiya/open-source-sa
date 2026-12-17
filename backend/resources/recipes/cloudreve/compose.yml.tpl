@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Cloudreve v4 with private PostgreSQL and Redis (RC-31). --}}
+     Cloudreve v4 with private PostgreSQL and Redis. --}}
 name: {{ project }}
 
 services:

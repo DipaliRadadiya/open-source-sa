@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Langfuse 4.57.0: web, worker, PostgreSQL, ClickHouse, Redis and Silo object storage,
-     from the official docker-compose.yml (RC-33). --}}
+     from the official docker-compose.yml. --}}
 name: {{ project }}
 
 services:

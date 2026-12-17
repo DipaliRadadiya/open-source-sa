@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     OpenClaw gateway and Control UI behind the panel's HTTPS proxy (RC-17). --}}
+     OpenClaw gateway and Control UI behind the panel's HTTPS proxy. --}}
 name: {{ project }}
 
 services:

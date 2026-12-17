@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Odoo Community: threaded application and private PostgreSQL (RC-16). --}}
+     Odoo Community: threaded application and private PostgreSQL. --}}
 name: {{ project }}
 
 services:

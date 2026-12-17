@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Karakeep with its headless Chrome crawler and Meilisearch (RC-30). --}}
+     Karakeep with its headless Chrome crawler and Meilisearch. --}}
 name: {{ project }}
 
 services:

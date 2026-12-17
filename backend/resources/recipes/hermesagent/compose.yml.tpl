@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Hermes Agent gateway and web dashboard, supervised together by the image's s6, behind the panel's HTTPS proxy (RC-44). --}}
+     Hermes Agent gateway and web dashboard, supervised together by the image's s6, behind the panel's HTTPS proxy. --}}
 name: {{ project }}
 
 services:

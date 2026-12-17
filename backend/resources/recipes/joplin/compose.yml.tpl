@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Joplin Server with a private PostgreSQL database (RC-30). --}}
+     Joplin Server with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:

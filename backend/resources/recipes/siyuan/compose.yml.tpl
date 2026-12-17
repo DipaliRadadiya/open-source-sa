@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     SiYuan: one container, workspace in a named volume, locked by an access code (RC-30). --}}
+     SiYuan: one container, workspace in a named volume, locked by an access code. --}}
 name: {{ project }}
 
 services:

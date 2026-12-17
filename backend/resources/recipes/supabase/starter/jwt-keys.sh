@@ -1,4 +1,4 @@
-# Supabase legacy API keys, derived from JWT_SECRET (panel recipe, RC-41).
+# Supabase legacy API keys, derived from JWT_SECRET (panel recipe).
 #
 # Sourced (". /opt/supabase-keys/jwt-keys.sh") by the start command of every
 # service that needs the anon or service_role key. Each key is an HS256 JWT

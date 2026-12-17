@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Immich v3.3.1 with CPU machine learning and private Valkey/PostgreSQL (RC-18). --}}
+     Immich v3.3.1 with CPU machine learning and private Valkey/PostgreSQL. --}}
 name: {{ project }}
 
 services:

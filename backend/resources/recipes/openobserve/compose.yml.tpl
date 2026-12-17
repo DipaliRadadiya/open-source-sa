@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     OpenObserve: one container, logs/metrics/traces stored on local disk in /data (RC-38). --}}
+     OpenObserve: one container, logs/metrics/traces stored on local disk in /data. --}}
 name: {{ project }}
 
 services:

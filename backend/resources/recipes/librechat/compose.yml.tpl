@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     LibreChat with a private MongoDB and Meilisearch (RC-27). --}}
+     LibreChat with a private MongoDB and Meilisearch. --}}
 name: {{ project }}
 
 services:

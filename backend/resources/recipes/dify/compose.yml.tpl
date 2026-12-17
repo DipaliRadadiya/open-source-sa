@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Dify 1.17.1 core stack: nginx, api, worker, beat, web, sandbox, plugin daemon,
-     SSRF proxy, PostgreSQL with pgvector, Redis (RC-19). --}}
+     SSRF proxy, PostgreSQL with pgvector, Redis. --}}
 name: {{ project }}
 
 services:

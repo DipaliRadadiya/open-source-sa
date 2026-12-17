@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     ArchiveBox, one container, private by default (RC-35). --}}
+     ArchiveBox, one container, private by default. --}}
 name: {{ project }}
 
 services:

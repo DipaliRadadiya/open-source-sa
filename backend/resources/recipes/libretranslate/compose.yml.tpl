@@ -1,7 +1,7 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      LibreTranslate 1.9 (CPU image): web UI and API on one port, every
      translation needs an API key; the owner key is (re)written into the
-     key database at each start (RC-47). --}}
+     key database at each start. --}}
 name: {{ project }}
 
 services:

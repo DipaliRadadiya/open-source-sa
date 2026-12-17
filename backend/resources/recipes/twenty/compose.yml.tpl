@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Twenty v2.46.0 with its worker and private PostgreSQL/Redis (RC-18). --}}
+     Twenty v2.46.0 with its worker and private PostgreSQL/Redis. --}}
 name: {{ project }}
 
 services:

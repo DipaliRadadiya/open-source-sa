@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Apache Answer: one container with its SQLite database in /data, installed by the image's own AUTO_INSTALL (RC-37). --}}
+     Apache Answer: one container with its SQLite database in /data, installed by the image's own AUTO_INSTALL. --}}
 name: {{ project }}
 
 services:

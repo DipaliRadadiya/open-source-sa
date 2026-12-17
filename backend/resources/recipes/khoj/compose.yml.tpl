@@ -1,7 +1,7 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Khoj in single-user (anonymous) mode behind a Caddy password gate, copied
      from the searxng recipe: without an email service or Google sign-in Khoj
-     has no web login of its own (RC-48). --}}
+     has no web login of its own. --}}
 name: {{ project }}
 
 services:

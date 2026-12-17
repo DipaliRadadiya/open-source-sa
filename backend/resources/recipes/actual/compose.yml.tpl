@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Actual Budget sync server (RC-32). --}}
+     Actual Budget sync server. --}}
 name: {{ project }}
 
 services:

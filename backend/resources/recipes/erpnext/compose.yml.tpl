@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      ERPNext v16.50.0 from the official frappe_docker pwd.yml: nginx frontend, gunicorn backend,
-     websocket, two queue workers, scheduler, MariaDB and two Redis (RC-33). --}}
+     websocket, two queue workers, scheduler, MariaDB and two Redis. --}}
 name: {{ project }}
 
 services:

@@ -1,4 +1,4 @@
-// Starter Edge Function (panel recipe, RC-41). Invoke it with:
+// Starter Edge Function (panel recipe). Invoke it with:
 //
 //   curl https://<your-domain>/functions/v1/hello --header 'apikey: <anon key>'
 //

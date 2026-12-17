@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Langflow with authenticated access and private PostgreSQL (RC-16). --}}
+     Langflow with authenticated access and private PostgreSQL. --}}
 name: {{ project }}
 
 services:

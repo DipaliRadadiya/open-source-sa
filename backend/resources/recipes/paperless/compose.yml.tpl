@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Paperless-ngx: webserver, Redis broker and PostgreSQL (RC-09). --}}
+     Paperless-ngx: webserver, Redis broker and PostgreSQL. --}}
 name: {{ project }}
 
 services:

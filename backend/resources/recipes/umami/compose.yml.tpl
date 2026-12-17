@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Umami v3: analytics application and private PostgreSQL (RC-16). --}}
+     Umami v3: analytics application and private PostgreSQL. --}}
 name: {{ project }}
 
 services:

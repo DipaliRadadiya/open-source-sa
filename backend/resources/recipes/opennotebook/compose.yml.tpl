@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Open Notebook with its private SurrealDB database (RC-35). --}}
+     Open Notebook with its private SurrealDB database. --}}
 name: {{ project }}
 
 services:

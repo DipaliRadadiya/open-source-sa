@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     AnythingLLM 1.18 (default LanceDB build), password-protected from the first start (RC-45). --}}
+     AnythingLLM 1.18 (default LanceDB build), password-protected from the first start. --}}
 name: {{ project }}
 
 services:

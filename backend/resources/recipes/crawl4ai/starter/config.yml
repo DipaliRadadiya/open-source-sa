@@ -1,4 +1,4 @@
-# Crawl4AI 0.9.5 server configuration, written once by the panel (RC-48).
+# Crawl4AI 0.9.5 server configuration, written once by the panel.
 # This is upstream's deploy/docker/config.yml for v0.9.5 with three values
 # changed so the browser pool fits the app's memory limit:
 #   crawler.pool.max_pages 40 -> 10 (pages open at the same time),

@@ -88,6 +88,6 @@
         "Inviting members by email needs SMTP (MAIL_DRIVER/SMTP_* settings); invitation links can also be copied and shared from the members page.",
         "The healthcheck probes /api/health/live on 127.0.0.1 with curl, which the image ships.",
         "The 1g floor covers the Node server and its collaboration engine; the database and Redis use the panel database-memory default.",
-        "Verified live on Ubuntu 24.04 and 26.04 (RC-30): created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
+        "Verified live on Ubuntu 24.04 and 26.04: created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
     ]
 }

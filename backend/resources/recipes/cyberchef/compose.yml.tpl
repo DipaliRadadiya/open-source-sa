@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     CyberChef: static build served by unprivileged nginx on 8080 (RC-31). --}}
+     CyberChef: static build served by unprivileged nginx on 8080. --}}
 name: {{ project }}
 
 services:

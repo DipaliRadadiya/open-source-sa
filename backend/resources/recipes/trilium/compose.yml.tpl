@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Trilium Notes, one container, data in a named volume (RC-35). --}}
+     Trilium Notes, one container, data in a named volume. --}}
 name: {{ project }}
 
 services:

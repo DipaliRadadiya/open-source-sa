@@ -1,4 +1,4 @@
-# Managed by the panel's Dify recipe (RC-19); included by default.conf.
+# Managed by the panel's Dify recipe; included by default.conf.
 # Pre-rendered from Dify 1.17.1 docker/nginx/proxy.conf.template with
 # NGINX_PROXY_READ_TIMEOUT and NGINX_PROXY_SEND_TIMEOUT at 3600s. The panel's
 # nginx in front already set X-Forwarded-For and X-Forwarded-Proto (https), so

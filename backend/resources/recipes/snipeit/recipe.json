@@ -80,6 +80,6 @@
         "Mail goes to the application log (MAIL_MAILER=log) until you configure SMTP: set MAIL_MAILER=smtp and the MAIL_* variables in the panel's environment editor. Password resets and checkout emails are not delivered before that.",
         "MariaDB 11.4 (the official compose file pins 11.4.7; this uses the newer 11.4.13 patch release of the same series) runs as the second service with its own volume and no published port. The image's start script runs the migrations on every start.",
         "Uploads, generated keys and backups live in the data volume (/var/lib/snipeit), the volume of the official compose file.",
-        "Verified live on Ubuntu 24.04 and 26.04 (RC-32): created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
+        "Verified live on Ubuntu 24.04 and 26.04: created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
     ]
 }

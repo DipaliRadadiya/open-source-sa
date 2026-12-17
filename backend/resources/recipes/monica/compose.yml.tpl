@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Monica 4 (Apache image) with its scheduler and private MariaDB, from the official Docker examples (RC-36). --}}
+     Monica 4 (Apache image) with its scheduler and private MariaDB, from the official Docker examples. --}}
 name: {{ project }}
 
 services:

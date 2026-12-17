@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Directus 12 with a private PostgreSQL database (RC-25). --}}
+     Directus 12 with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:

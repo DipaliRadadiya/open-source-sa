@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Penpot 2.18.3: frontend, backend, exporter, private PostgreSQL and Valkey (RC-18). --}}
+     Penpot 2.18.3: frontend, backend, exporter, private PostgreSQL and Valkey. --}}
 name: {{ project }}
 
 services:

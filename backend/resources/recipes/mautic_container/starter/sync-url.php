@@ -1,6 +1,6 @@
 <?php
 
-// Managed by the panel's Mautic recipe (RC-37). Run by start.sh, as www-data,
+// Managed by the panel's Mautic recipe. Run by start.sh, as www-data,
 // on every start of an installed Mautic. Mautic keeps its address as site_url
 // in config/local.php; the panel passes the site's current address as
 // MAUTIC_URL, so after a domain change this writes the new address there.

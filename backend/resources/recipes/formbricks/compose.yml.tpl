@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Formbricks 5 with its private PostgreSQL (pgvector) and Valkey, from the official docker/docker-compose.yml without the optional Hub and Cube services (RC-37). --}}
+     Formbricks 5 with its private PostgreSQL (pgvector) and Valkey, from the official docker/docker-compose.yml without the optional Hub and Cube services. --}}
 name: {{ project }}
 
 services:

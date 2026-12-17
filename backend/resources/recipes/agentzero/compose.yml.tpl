@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Agent Zero v2.14 behind the panel's HTTPS proxy, login required from the first start (RC-45). --}}
+     Agent Zero v2.14 behind the panel's HTTPS proxy, login required from the first start. --}}
 name: {{ project }}
 
 services:

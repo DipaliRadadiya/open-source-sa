@@ -97,6 +97,6 @@
         "Behind the panel's HTTPS proxy, TRUSTED_PROXIES='**' (the value Firefly III's .env.example recommends for Docker) makes it trust the forwarded https scheme and host. APP_URL is the site's HTTPS address.",
         "Mail goes to the application log (MAIL_MAILER=log) until you set the MAIL_* variables for an SMTP server in the panel's environment editor, so password-reset and bill-reminder emails are not sent before that. LOG_CHANNEL=stdout sends the log to the container log.",
         "The upload volume holds attachments; everything else is in MariaDB. Back up both.",
-        "Verified live on Ubuntu 24.04 and 26.04 (RC-36): created from the 1-Click Recipes tab, Running in 32 to 64 s, HTTPS, owner registration and the new-user wizard, an asset account and a withdrawal (1000 - 42.50 = 957.50 on the dashboard), registration closed afterwards, a restart, and the cron service's own request answered HTTP 200 with every daily job fired. Idle about 65 to 76 MiB for the app (of 512m) and 106 to 143 MiB for MariaDB; every image ref below is in its tested list."
+        "Verified live on Ubuntu 24.04 and 26.04: created from the 1-Click Recipes tab, Running in 32 to 64 s, HTTPS, owner registration and the new-user wizard, an asset account and a withdrawal (1000 - 42.50 = 957.50 on the dashboard), registration closed afterwards, a restart, and the cron service's own request answered HTTP 200 with every daily job fired. Idle about 65 to 76 MiB for the app (of 512m) and 106 to 143 MiB for MariaDB; every image ref below is in its tested list."
     ]
 }

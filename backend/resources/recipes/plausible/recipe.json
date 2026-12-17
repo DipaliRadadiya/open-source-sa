@@ -117,6 +117,6 @@
         "ClickHouse uses the official compose file's four config files (console logs at warning level, IPv4-only listening, and the low-resource settings), written once to the site folder under etc/clickhouse-server and mounted read-only; the panel never overwrites an edited copy. As in the official setup, ClickHouse runs its default user without a password and is only reachable on the app's private network, with no published port.",
         "The ulimits (nofile) of the official compose file are kept for the app and ClickHouse. ClickHouse gets a fixed 1g memory limit: the official low-resource config allows a 500 MB mark cache, which does not fit the 512m database default.",
         "To track a website, add it in the dashboard and paste the script snippet it shows into your pages; events go to https://<this site>/api/event.",
-        "Verified live on Ubuntu 24.04 and 26.04 (RC-32): created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
+        "Verified live on Ubuntu 24.04 and 26.04: created from the 1-Click Recipes tab, Running, HTTPS, first login and a real-use check passed; every image ref below is in its tested list."
     ]
 }

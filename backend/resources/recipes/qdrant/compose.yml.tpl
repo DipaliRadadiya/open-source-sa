@@ -1,6 +1,6 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
      Qdrant 1.19 vector database (unprivileged image), REST and dashboard
-     behind its own API key (RC-46). --}}
+     behind its own API key. --}}
 name: {{ project }}
 
 services:

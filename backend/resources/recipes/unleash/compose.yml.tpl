@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Unleash: feature-flag server and its private PostgreSQL (RC-38). --}}
+     Unleash: feature-flag server and its private PostgreSQL. --}}
 name: {{ project }}
 
 services:

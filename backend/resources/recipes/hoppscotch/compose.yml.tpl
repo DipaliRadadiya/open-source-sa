@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Hoppscotch all-in-one image in sub-path mode with a private PostgreSQL database (RC-40). --}}
+     Hoppscotch all-in-one image in sub-path mode with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:

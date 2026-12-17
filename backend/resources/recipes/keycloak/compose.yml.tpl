@@ -1,5 +1,5 @@
 {{-- Managed by the panel. Manual edits are overwritten on the next deploy.
-     Keycloak in production mode with a private PostgreSQL database (RC-26). --}}
+     Keycloak in production mode with a private PostgreSQL database. --}}
 name: {{ project }}
 
 services:
