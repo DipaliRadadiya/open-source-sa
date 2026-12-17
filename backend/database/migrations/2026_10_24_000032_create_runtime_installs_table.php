@@ -65,7 +65,7 @@ return new class extends Migration
             $table->string('reference')->nullable();
 
             $table->timestamp('started_at');
-            // When a worker picked an install up (FS-B1).
+            // When a worker picked an install up.
             //
             // One worker runs installs and site setups in turn, so an install can
             // wait minutes for its turn — and read as "installing" the whole time.

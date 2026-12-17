@@ -14,8 +14,8 @@ class BanIpRequest extends FormRequest
     }
 
     /**
-     * The address fail2ban will really ban, before anything checks it
-     * (F2B-01): `::ffff:1.2.3.4` is 1.2.3.4 to fail2ban, and was a different
+     * The address fail2ban will really ban, before anything checks it:
+     * `::ffff:1.2.3.4` is 1.2.3.4 to fail2ban, and was a different
      * string to every guard.
      */
     protected function prepareForValidation(): void

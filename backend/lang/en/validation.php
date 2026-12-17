@@ -241,7 +241,7 @@ return [
     'waf_exception_characters' => 'An exception is part of a path, such as /wp-json/. It cannot contain “..”, “?” or a line break.',
     'waf_rule_characters' => 'A custom rule must be one line, with no control characters.',
 
-    // FS-B6: an application admin password's policy, named.
+    // An application admin password's policy, named.
     'admin_password_strength' => 'The password needs a lowercase letter, an uppercase letter, a number and a symbol.',
     'admin_password_strength_no_symbol' => 'The password needs a lowercase letter, an uppercase letter and a number.',
 

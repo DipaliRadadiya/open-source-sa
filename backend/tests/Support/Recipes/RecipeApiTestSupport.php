@@ -31,7 +31,7 @@ function recipeApiViewer(string $permission = 'application', bool $manage = fals
 /** A disposable recipe, never a modification to a shipped recipe or golden. */
 function recipeApiFixture(array $overrides = []): Recipe
 {
-    $root = storage_path('framework/testing/rc-08-'.Str::uuid());
+    $root = storage_path('framework/testing/recipe-api-'.Str::uuid());
     test()->recipeApiFixturePaths = [...test()->recipeApiFixturePaths, $root];
     File::makeDirectory($root.'/demo_single', 0755, true);
     $source = base_path('tests/Fixtures/recipes/valid/demo_single');

@@ -208,7 +208,7 @@ return [
     'waf_exception_characters' => 'Исключение — это часть пути, например /wp-json/. В нём не может быть «..», «?» или переноса строки.',
     'waf_rule_characters' => 'Своё правило должно быть одной строкой без управляющих символов.',
 
-    // FS-B6: an application admin password's policy, named.
+    // An application admin password's policy, named.
     'admin_password_strength' => 'Пароль должен содержать строчную и заглавную буквы, цифру и символ.',
     'admin_password_strength_no_symbol' => 'Пароль должен содержать строчную и заглавную буквы и цифру.',
 

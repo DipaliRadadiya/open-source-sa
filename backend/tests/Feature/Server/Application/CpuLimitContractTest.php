@@ -69,9 +69,9 @@ function cpuLimitSite(string $mode): Application
     ])->fresh();
 }
 
-dataset('rc-f02 deployment modes', ['recipe', 'image', 'compose']);
+dataset('cpu-limit deployment modes', ['recipe', 'image', 'compose']);
 
-dataset('rc-f02 raw cpu line breaks', [
+dataset('cpu-limit raw cpu line breaks', [
     'terminal LF' => ["1\n"],
     'terminal CR' => ["1\r"],
     'terminal CRLF' => ["1\r\n"],
@@ -86,7 +86,7 @@ dataset('rc-f02 raw cpu line breaks', [
     'socket mount directive' => ["1\nvolumes: [/var/run/docker.sock:/var/run/docker.sock]"],
 ]);
 
-dataset('rc-f02 valid cpu inputs', [
+dataset('cpu-limit valid cpu inputs', [
     'omitted' => [[], null],
     'null' => [['cpu_limit' => null], null],
     'empty' => [['cpu_limit' => ''], null],
@@ -99,7 +99,7 @@ dataset('rc-f02 valid cpu inputs', [
     'padded decimal' => [['cpu_limit' => " \t1.5\t "], '1.5'],
 ]);
 
-dataset('rc-f02 invalid cpu inputs', [
+dataset('cpu-limit invalid cpu inputs', [
     'zero' => ['0'], 'negative' => ['-1'], 'below floor' => ['0.001'],
     'precision' => ['1.555'], 'over host' => ['4.01'], 'exponent' => ['1e0'],
     'not decimal' => ['one'], 'embedded space' => ['1 2'], 'not string' => [1],
@@ -113,7 +113,7 @@ it('rejects raw CPU line breaks on actual POST without creating any application'
         ->and(ApplicationDomain::count())->toBe(0)
         ->and(SystemUser::count())->toBe(1);
     Queue::assertNothingPushed();
-})->with('rc-f02 deployment modes')->with('rc-f02 raw cpu line breaks');
+})->with('cpu-limit deployment modes')->with('cpu-limit raw cpu line breaks');
 
 it('rejects raw CPU line breaks on actual PUT without changing the row or stored compose', function (string $mode, string $cpu) {
     $site = cpuLimitSite($mode);
@@ -124,7 +124,7 @@ it('rejects raw CPU line breaks on actual PUT without changing the row or stored
     expect($site->fresh()->getRawOriginal())->toBe($before)
         ->and(ActivityLog::where('action', 'container_updated')->count())->toBe(0);
     Queue::assertNothingPushed();
-})->with('rc-f02 deployment modes')->with('rc-f02 raw cpu line breaks');
+})->with('cpu-limit deployment modes')->with('cpu-limit raw cpu line breaks');
 
 it('retains normal CPU defaults decimals and horizontal whitespace on actual POST', function (string $mode, array $input, ?string $expected) {
     $response = $this->actingAs($this->admin)->postJson('/api/applications', cpuLimitPayload($mode, $input))
@@ -132,7 +132,7 @@ it('retains normal CPU defaults decimals and horizontal whitespace on actual POS
     $site = Application::findOrFail($response->json('application.id'));
 
     expect($site->cpu_limit)->toBe($expected)->and($site->site_type)->toBe($mode === 'recipe' ? 'vaultwarden' : 'docker');
-})->with('rc-f02 deployment modes')->with('rc-f02 valid cpu inputs');
+})->with('cpu-limit deployment modes')->with('cpu-limit valid cpu inputs');
 
 it('retains normal CPU inputs on actual PUT and leaves an omitted limit unchanged', function (string $mode, array $input, ?string $expected) {
     $site = cpuLimitSite($mode);
@@ -142,13 +142,13 @@ it('retains normal CPU inputs on actual PUT and leaves an omitted limit unchange
 
     expect($site->fresh()->cpu_limit)->toBe($expected)
         ->and($site->fresh()->compose)->toBe($site->compose);
-})->with('rc-f02 deployment modes')->with('rc-f02 valid cpu inputs');
+})->with('cpu-limit deployment modes')->with('cpu-limit valid cpu inputs');
 
 it('retains decimal type precision and host bounds on actual POST', function (string $mode, mixed $cpu) {
     $this->actingAs($this->admin)->postJson('/api/applications', cpuLimitPayload($mode, ['cpu_limit' => $cpu]))
         ->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
     expect(Application::count())->toBe(0);
-})->with('rc-f02 deployment modes')->with('rc-f02 invalid cpu inputs');
+})->with('cpu-limit deployment modes')->with('cpu-limit invalid cpu inputs');
 
 it('retains decimal type precision and host bounds on actual PUT', function (string $mode, mixed $cpu) {
     $site = cpuLimitSite($mode);
@@ -156,7 +156,7 @@ it('retains decimal type precision and host bounds on actual PUT', function (str
     $this->actingAs($this->admin)->putJson('/api/applications/'.$site->id.'/container', ['cpu_limit' => $cpu])
         ->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
     expect($site->fresh()->getRawOriginal())->toBe($before);
-})->with('rc-f02 deployment modes')->with('rc-f02 invalid cpu inputs');
+})->with('cpu-limit deployment modes')->with('cpu-limit invalid cpu inputs');
 
 it('retains creation and container update authorization', function (bool $authenticated, int $status) {
     if ($authenticated) {
@@ -176,12 +176,12 @@ it('does not introduce PATCH support for the PUT-only container settings route',
     $this->actingAs($this->admin)->patchJson('/api/applications/'.$site->id.'/container', ['cpu_limit' => "1\n"])
         ->assertStatus(405);
     expect($site->fresh()->getRawOriginal())->toBe($before);
-})->with('rc-f02 deployment modes');
+})->with('cpu-limit deployment modes');
 
 it('keeps unrelated trimming and file password exceptions while retaining raw CPU line breaks', function () {
-    Route::post('/api/rc-f02-normalization', fn (Request $request) => response()->json($request->all()));
+    Route::post('/api/cpu-limit-normalization', fn (Request $request) => response()->json($request->all()));
     $file = "  indented\n";
-    $this->postJson('/api/rc-f02-normalization', [
+    $this->postJson('/api/cpu-limit-normalization', [
         'cpu_limit' => "1\n", 'ordinary' => "  ordinary\n", 'empty' => ' ',
         'content' => $file, 'contents' => $file, 'password' => " secret\n",
     ])->assertOk()->assertExactJson([
@@ -195,4 +195,4 @@ it('also rejects raw CPU line breaks before Docker database creation uses the sh
         'name' => 'cpudb', 'engine' => 'postgres', 'version' => '17', 'cpu_limit' => $cpu,
     ])->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
     expect(DockerDatabase::count())->toBe(0);
-})->with('rc-f02 raw cpu line breaks');
+})->with('cpu-limit raw cpu line breaks');

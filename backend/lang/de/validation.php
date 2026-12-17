@@ -208,7 +208,7 @@ return [
     'waf_exception_characters' => 'Eine Ausnahme ist ein Teil eines Pfads, etwa /wp-json/. Sie darf kein „..“, kein „?“ und keinen Zeilenumbruch enthalten.',
     'waf_rule_characters' => 'Eine eigene Regel muss eine einzelne Zeile ohne Steuerzeichen sein.',
 
-    // FS-B6: an application admin password's policy, named.
+    // An application admin password's policy, named.
     'admin_password_strength' => 'Das Passwort braucht einen Klein- und einen Großbuchstaben, eine Ziffer und ein Sonderzeichen.',
     'admin_password_strength_no_symbol' => 'Das Passwort braucht einen Klein- und einen Großbuchstaben und eine Ziffer.',
 

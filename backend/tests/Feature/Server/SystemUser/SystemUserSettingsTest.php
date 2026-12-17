@@ -26,7 +26,7 @@ it('sets the system user password via chpasswd (never in the command)', function
             && ! str_contains(implode(' ', (array) $process->command), 'Password123');
     });
 
-    // Operator decision: the plaintext password is persisted so an admin can
+    // The plaintext password is persisted on purpose so an admin can
     // copy it later for server login.
     expect($this->su->fresh()->password)->toBe('Password123');
 });

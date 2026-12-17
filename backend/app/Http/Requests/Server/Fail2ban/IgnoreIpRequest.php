@@ -18,7 +18,7 @@ class IgnoreIpRequest extends FormRequest
     }
 
     /**
-     * The address in the form fail2ban uses (F2B-01), so `::ffff:1.2.3.4`
+     * The address in the form fail2ban uses, so `::ffff:1.2.3.4`
      * cannot sit on the list beside `1.2.3.4` as a second, different string.
      * A range keeps its mask.
      */

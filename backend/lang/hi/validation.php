@@ -208,7 +208,7 @@ return [
     'waf_exception_characters' => 'अपवाद किसी पाथ का हिस्सा होता है, जैसे /wp-json/। इसमें “..”, “?” या नई पंक्ति नहीं हो सकती।',
     'waf_rule_characters' => 'कस्टम नियम एक ही पंक्ति में होना चाहिए, बिना कंट्रोल कैरेक्टर के।',
 
-    // FS-B6: an application admin password's policy, named.
+    // An application admin password's policy, named.
     'admin_password_strength' => 'पासवर्ड में एक छोटा अक्षर, एक बड़ा अक्षर, एक अंक और एक चिह्न होना चाहिए।',
     'admin_password_strength_no_symbol' => 'पासवर्ड में एक छोटा अक्षर, एक बड़ा अक्षर और एक अंक होना चाहिए।',
 

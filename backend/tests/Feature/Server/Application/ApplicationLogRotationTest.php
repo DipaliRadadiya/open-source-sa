@@ -9,7 +9,7 @@ use App\Services\Server\Applications\ApplicationLogRotation;
 use Illuminate\Support\Facades\Process;
 
 /*
-| LOG-01: Node sites had a logrotate policy that ran as the site user over
+| Node sites had a logrotate policy that ran as the site user over
 | files root writes, so it failed — and took the whole nightly logrotate run
 | with it. Every other site had no policy, and its logs grew forever.
 */

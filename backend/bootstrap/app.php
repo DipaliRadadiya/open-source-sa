@@ -68,7 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trimStrings(except: ['contents', 'content', 'files.*.contents']);
 
         // A terminal CPU newline must fail validation, not disappear into a
-        // valid decimal before the FormRequest sees it (RC-F02).
+        // valid decimal before the FormRequest sees it.
         $middleware->replace(TrimStrings::class, TrimStringsPreservingCpuLineBreaks::class);
 
         // The panel takes itself down to update, and these are the routes that

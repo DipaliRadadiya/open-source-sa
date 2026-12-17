@@ -3,7 +3,7 @@
 use App\Services\Server\Applications\Cloning\CloneEnvironment;
 
 /*
-| CLN-01: a git clone's `.env`, pointed at the clone's database and domain.
+| A git clone's `.env`, pointed at the clone's database and domain.
 | Values are matched exactly; everything else is left byte for byte.
 */
 

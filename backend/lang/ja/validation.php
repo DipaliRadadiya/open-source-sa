@@ -208,7 +208,7 @@ return [
     'waf_exception_characters' => '例外は /wp-json/ のようなパスの一部です。「..」「?」や改行は使えません。',
     'waf_rule_characters' => 'カスタムルールは制御文字を含まない 1 行で指定してください。',
 
-    // FS-B6: an application admin password's policy, named.
+    // An application admin password's policy, named.
     'admin_password_strength' => 'パスワードには小文字、大文字、数字、記号をそれぞれ含めてください。',
     'admin_password_strength_no_symbol' => 'パスワードには小文字、大文字、数字をそれぞれ含めてください。',
 

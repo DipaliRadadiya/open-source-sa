@@ -5012,7 +5012,7 @@ Restart=always
 RestartSec=5
 # TERM only the main worker: Laravel finishes its synchronous accepted job,
 # then exits before reserving the next. control-group would TERM sudo children
-# immediately, regardless of the long timeout (RC-F04).
+# immediately, regardless of the long timeout.
 KillMode=mixed
 KillSignal=SIGTERM
 RestartKillSignal=SIGTERM

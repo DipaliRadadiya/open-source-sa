@@ -208,7 +208,7 @@ return [
     'waf_exception_characters' => 'Une exception est une partie de chemin, comme /wp-json/. Elle ne peut contenir ni « .. », ni « ? », ni saut de ligne.',
     'waf_rule_characters' => 'Une règle personnalisée doit tenir sur une ligne, sans caractère de contrôle.',
 
-    // FS-B6: an application admin password's policy, named.
+    // An application admin password's policy, named.
     'admin_password_strength' => 'Le mot de passe doit contenir une minuscule, une majuscule, un chiffre et un symbole.',
     'admin_password_strength_no_symbol' => 'Le mot de passe doit contenir une minuscule, une majuscule et un chiffre.',
 
