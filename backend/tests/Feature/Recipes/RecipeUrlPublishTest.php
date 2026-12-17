@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Process;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
-function rc13RecipeDisk(string $contents): void
+function recipeDisk(string $contents): void
 {
     $files = Mockery::mock(ManagedFile::class);
     $files->shouldReceive('get')->with('/home/owner/site/public_html/compose.yml', Mockery::type('array'))
@@ -21,9 +21,9 @@ function rc13RecipeDisk(string $contents): void
 }
 
 it('publishes and applies a changed canonical URL for an active recipe without rotating secrets', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->update(['status' => ApplicationStatus::Active]);
-    rc13RecipeDisk($site->compose);
+    recipeDisk($site->compose);
     $before = $site->docker_secrets;
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldReceive('apply')->once()->withArgs(function ($application, $root) use ($site) {
@@ -42,9 +42,9 @@ it('publishes and applies a changed canonical URL for an active recipe without r
 });
 
 it('does not restart an active recipe whose canonical compose is already identical', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->update(['status' => ApplicationStatus::Active]);
-    rc13RecipeDisk($site->compose);
+    recipeDisk($site->compose);
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldNotReceive('apply');
     app()->instance(ContainerSupervisor::class, $containers);
@@ -56,7 +56,7 @@ it('does not restart an active recipe whose canonical compose is already identic
 });
 
 it('does not start an unprovisioned or disabled recipe while updating its stored URL', function (string $status, bool $disabled) {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->forceFill(['status' => $status, 'disabled_at' => $disabled ? now() : null])->save();
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldNotReceive('apply');
@@ -68,9 +68,9 @@ it('does not start an unprovisioned or disabled recipe while updating its stored
 })->with([['pending', false], ['provisioning', false], ['failed', false], ['active', true]]);
 
 it('restores stored and applied compose when the changed URL cannot be published', function (bool $rollbackFails) {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->update(['status' => ApplicationStatus::Active]);
-    rc13RecipeDisk($site->compose);
+    recipeDisk($site->compose);
     $before = $site->compose;
     $secrets = $site->docker_secrets;
     $failure = new ProvisioningFailedException('compose_write', 'original-reference');
@@ -98,10 +98,10 @@ it('restores stored and applied compose when the changed URL cannot be published
 })->with([false, true]);
 
 it('repairs an active recipe whose database URL is canonical but published compose is stale', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->update(['status' => ApplicationStatus::Active]);
     $expected = $site->compose;
-    rc13RecipeDisk(str_replace('https://example.test', 'http://old.test', $expected));
+    recipeDisk(str_replace('https://example.test', 'http://old.test', $expected));
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldReceive('apply')->once()->withArgs(function ($application, $root) use ($expected) {
         return $application->compose === $expected && $root === '/home/owner/site/public_html';
@@ -114,7 +114,7 @@ it('repairs an active recipe whose database URL is canonical but published compo
 });
 
 it('refuses an active URL transition if the existing compose cannot be inspected', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->update(['status' => ApplicationStatus::Active]);
     $before = $site->compose;
     $files = Mockery::mock(ManagedFile::class);
@@ -130,11 +130,11 @@ it('refuses an active URL transition if the existing compose cannot be inspected
 });
 
 it('restores actual stale disk bytes and the independent prior DB after a failed drift repair', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $site->update(['status' => ApplicationStatus::Active]);
     $previous = $site->compose;
     $published = str_replace('https://example.test', 'http://old.test', $previous);
-    rc13RecipeDisk($published);
+    recipeDisk($published);
     $failure = new ProvisioningFailedException('compose_up', 'original-drift-reference');
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldReceive('apply')->once()->ordered()->andThrow($failure);

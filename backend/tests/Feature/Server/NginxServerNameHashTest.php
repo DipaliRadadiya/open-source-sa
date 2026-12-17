@@ -16,12 +16,12 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Symfony\Component\Process\Process as LocalProcess;
 
-function rcF01MaxHostname(): string
+function nginxHashMaxHostname(): string
 {
     return implode('.', [str_repeat('a', 63), str_repeat('b', 63), str_repeat('c', 63), str_repeat('d', 61)]);
 }
 
-function rcF01Config(string $domain, string $directives = ''): string
+function nginxHashConfig(string $domain, string $directives = ''): string
 {
     $root = test()->nginxRoot;
 
@@ -37,7 +37,7 @@ beforeEach(function () {
     $this->nginxPath = $this->nginxRoot.'/nginx.conf';
     $this->existingVhost = "# Existing vhost\nserver { listen 127.0.0.1:18080; server_name existing.example.com; }\n";
     file_put_contents($this->nginxRoot.'/existing.conf', $this->existingVhost);
-    file_put_contents($this->nginxPath, rcF01Config('fresh-wordpress-container.23-172-120-119.nip.io'));
+    file_put_contents($this->nginxPath, nginxHashConfig('fresh-wordpress-container.203-0-113-119.nip.io'));
     $this->nginxChecks = [];
     $this->readFailure = false;
     $this->writeFailure = false;
@@ -132,7 +132,7 @@ it('accepts the valid long hostname at the existing create validation gate', fun
         'system_user_id' => $user->id, 'web_root' => '/',
     ])->assertCreated();
     Queue::assertPushed(ProvisionApplication::class);
-})->with(['fresh-wordpress-container.23-172-120-119.nip.io', fn () => rcF01MaxHostname()]);
+})->with(['fresh-wordpress-container.203-0-113-119.nip.io', fn () => nginxHashMaxHostname()]);
 
 it('rejects invalid or injection hostnames without reaching provisioning', function (string $domain) {
     $this->seed(PermissionSeeder::class);
@@ -147,10 +147,10 @@ it('rejects invalid or injection hostnames without reaching provisioning', funct
     ])->assertUnprocessable()->assertJsonValidationErrors('domain');
     Queue::assertNotPushed(ProvisionApplication::class);
     Process::assertNotRan(fn ($p) => $p->command === ['nginx', '-t']);
-})->with(['evil.example.com; server_names_hash_bucket_size 1;', "evil.exa\nmple.com", '-bad.example.com', 'a..example.com', fn () => 'a'.rcF01MaxHostname()]);
+})->with(['evil.example.com; server_names_hash_bucket_size 1;', "evil.exa\nmple.com", '-bad.example.com', 'a..example.com', fn () => 'a'.nginxHashMaxHostname()]);
 
 it('repairs the actual failed long-name gate and preserves configuration and prior vhosts', function (string $domain) {
-    $original = rcF01Config($domain);
+    $original = nginxHashConfig($domain);
     file_put_contents($this->nginxPath, $original);
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue();
     $repaired = file_get_contents($this->nginxPath);
@@ -162,10 +162,10 @@ it('repairs the actual failed long-name gate and preserves configuration and pri
         ->and(file_get_contents($this->nginxPath))->toBe($repaired);
     Process::assertNotRan(fn ($p) => $p->command[0] === 'systemctl');
     Process::assertRanTimes(fn ($p) => $p->command === ['tee', $this->nginxPath], 1);
-})->with(['fresh-wordpress-container.23-172-120-119.nip.io', fn () => rcF01MaxHostname()]);
+})->with(['fresh-wordpress-container.203-0-113-119.nip.io', fn () => nginxHashMaxHostname()]);
 
 it('leaves an ordinary short hostname and all existing directives byte-identical', function () {
-    $original = rcF01Config('shop.example.com');
+    $original = nginxHashConfig('shop.example.com');
     file_put_contents($this->nginxPath, $original);
     $this->shortHostname = true;
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue()
@@ -174,7 +174,7 @@ it('leaves an ordinary short hostname and all existing directives byte-identical
 });
 
 it('merges an explicit undersized directive without replacing comments or other bytes', function (string $argument) {
-    $original = rcF01Config('fresh-wordpress-container.23-172-120-119.nip.io', "    server_names_hash_bucket_size\t{$argument}; # deliberately configured\n");
+    $original = nginxHashConfig('fresh-wordpress-container.203-0-113-119.nip.io', "    server_names_hash_bucket_size\t{$argument}; # deliberately configured\n");
     file_put_contents($this->nginxPath, $original);
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue()
         ->and(file_get_contents($this->nginxPath))->toBe(str_replace("size\t{$argument};", "size\t".str_replace('64', '512', $argument).';', $original));
@@ -184,7 +184,7 @@ it('updates an included explicit directive instead of inserting a conflicting se
     $included = $this->nginxRoot.'/hash.conf';
     $original = "# Keep included configuration\nserver_names_hash_bucket_size 64; # keep\n";
     file_put_contents($included, $original);
-    $main = rcF01Config('fresh-wordpress-container.23-172-120-119.nip.io', "    include hash.conf;\n");
+    $main = nginxHashConfig('fresh-wordpress-container.203-0-113-119.nip.io', "    include hash.conf;\n");
     file_put_contents($this->nginxPath, $main);
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue()
         ->and(file_get_contents($this->nginxPath))->toBe($main)
@@ -195,7 +195,7 @@ it('finds an explicit directive through a quoted wildcard include', function () 
     File::ensureDirectoryExists($this->nginxRoot.'/conf.d');
     $path = $this->nginxRoot.'/conf.d/hash.conf';
     file_put_contents($path, "server_names_hash_bucket_size 64;\n");
-    $main = rcF01Config('fresh-wordpress-container.23-172-120-119.nip.io', "    include \"{$this->nginxRoot}/conf.d/*.conf\";\n");
+    $main = nginxHashConfig('fresh-wordpress-container.203-0-113-119.nip.io', "    include \"{$this->nginxRoot}/conf.d/*.conf\";\n");
     file_put_contents($this->nginxPath, $main);
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue()
         ->and(file_get_contents($this->nginxPath))->toBe($main)
@@ -205,9 +205,9 @@ it('finds an explicit directive through a quoted wildcard include', function () 
 it('refuses ambiguous or unsupported configuration without writing guessed settings', function (string $layout) {
     $original = match ($layout) {
         'no http' => "events {}\n",
-        'two directives' => rcF01Config('example.com', "    server_names_hash_bucket_size 64;\n    server_names_hash_bucket_size 32;\n"),
-        'variable include' => rcF01Config('example.com', '    include $custom/*.conf;'."\n"),
-        'include cycle' => rcF01Config('example.com', "    include cycle.conf;\n"),
+        'two directives' => nginxHashConfig('example.com', "    server_names_hash_bucket_size 64;\n    server_names_hash_bucket_size 32;\n"),
+        'variable include' => nginxHashConfig('example.com', '    include $custom/*.conf;'."\n"),
+        'include cycle' => nginxHashConfig('example.com', "    include cycle.conf;\n"),
     };
     file_put_contents($this->nginxRoot.'/cycle.conf', "include cycle.conf;\n");
     file_put_contents($this->nginxPath, $original);
@@ -218,7 +218,7 @@ it('refuses ambiguous or unsupported configuration without writing guessed setti
 })->with(['no http', 'two directives', 'variable include', 'include cycle']);
 
 it('preserves an adequate explicit larger setting without reading or writing configuration', function () {
-    $original = rcF01Config(rcF01MaxHostname(), "    server_names_hash_bucket_size 1024; # owner choice\n");
+    $original = nginxHashConfig(nginxHashMaxHostname(), "    server_names_hash_bucket_size 1024; # owner choice\n");
     file_put_contents($this->nginxPath, $original);
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue()
         ->and(file_get_contents($this->nginxPath))->toBe($original);
@@ -226,7 +226,7 @@ it('preserves an adequate explicit larger setting without reading or writing con
 });
 
 it('does not mistake quoted braces or directive text for live http settings', function () {
-    $original = rcF01Config('fresh-wordpress-container.23-172-120-119.nip.io', "    log_format quoted 'http { server_names_hash_bucket_size 64; }';\n");
+    $original = nginxHashConfig('fresh-wordpress-container.203-0-113-119.nip.io', "    log_format quoted 'http { server_names_hash_bucket_size 64; }';\n");
     file_put_contents($this->nginxPath, $original);
     expect(app(NginxDriver::class)->test()->ok)->toBeTrue()
         ->and(str_replace("\n    server_names_hash_bucket_size 512;", '', file_get_contents($this->nginxPath)))->toBe($original);
@@ -293,7 +293,7 @@ it('continues provisioning only after the long-domain config is repaired and tes
     $user = SystemUser::create(['username' => 'hashsite', 'home_path' => $this->nginxRoot.'/home']);
     $application = Application::forceCreate([
         'system_user_id' => $user->id, 'name' => 'Hash regression', 'slug' => 'hashregression',
-        'domain' => 'fresh-wordpress-container.23-172-120-119.nip.io',
+        'domain' => 'fresh-wordpress-container.203-0-113-119.nip.io',
         'site_type' => 'static', 'serving_profile' => 'static', 'web_root' => '/', 'status' => 'pending',
     ]);
     Queue::fake();

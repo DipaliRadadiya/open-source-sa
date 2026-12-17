@@ -511,7 +511,7 @@ it('refuses an IP address as a domain', function (string $domain) {
         ->postJson("/api/applications/{$this->application->id}/domains", ['domain' => $domain])
         ->assertStatus(422)
         ->assertJsonValidationErrors(['domain' => __('errors/application.domain_is_ip')]);
-})->with(['23.172.120.86', '127.0.0.1', '10.0.0.1']);
+})->with(['203.0.113.86', '127.0.0.1', '10.0.0.1']);
 
 it('still takes a domain whose labels are mostly digits', function () {
     $this->actingAs($this->admin)

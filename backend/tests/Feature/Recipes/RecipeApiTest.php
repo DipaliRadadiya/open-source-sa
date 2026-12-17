@@ -7,11 +7,11 @@ use App\Services\Recipes\RecipeRegistry;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeApiTestSupport.php';
 
-beforeEach(fn () => rc08RecipeSetup());
-afterEach(fn () => rc08RecipeCleanup());
+beforeEach(fn () => recipeApiSetup());
+afterEach(fn () => recipeApiCleanup());
 
 it('lists every shipped recipe as a JSON list with application view alone', function () {
-    $this->actingAs(rc08RecipeViewer());
+    $this->actingAs(recipeApiViewer());
     $recipes = $this->getJson('/api/recipes')->assertOk()->assertJsonCount(count(app(RecipeRegistry::class)->all()), 'recipes')->json('recipes');
     expect(array_column($recipes, 'name'))->toContain(
         'bookstack', 'chatwoot', 'excalidraw', 'forgejo', 'freshrss', 'ghost', 'gitea', 'glance', 'grafana', 'homepage',
@@ -33,7 +33,7 @@ it('lists every shipped recipe as a JSON list with application view alone', func
 });
 
 it('returns the same Ghost catalog entry with list-shaped images and volumes', function () {
-    $this->actingAs(rc08RecipeViewer());
+    $this->actingAs(recipeApiViewer());
     $entry = $this->getJson('/api/recipes/ghost')->assertOk()->json('recipe');
     expect($entry['name'])->toBe('ghost')->and($entry['title'])->toBe('Ghost');
     expect($entry['recipe'])->toBe([
@@ -50,14 +50,14 @@ it('returns the same Ghost catalog entry with list-shaped images and volumes', f
 });
 
 it('files Langflow under the ai category in both catalogs', function () {
-    $this->actingAs(rc08RecipeViewer());
+    $this->actingAs(recipeApiViewer());
     expect($this->getJson('/api/recipes/langflow')->assertOk()->json('recipe.category'))->toBe('ai')
         ->and(collect($this->getJson('/api/recipes')->assertOk()->json('recipes'))->firstWhere('name', 'langflow')['category'])->toBe('ai')
         ->and(collect($this->getJson('/api/site-types')->assertOk()->json('site_types'))->firstWhere('name', 'langflow')['category'])->toBe('ai');
 });
 
 it('does not expose credential sources or internal recipe settings in the catalog', function () {
-    $this->actingAs(rc08RecipeViewer());
+    $this->actingAs(recipeApiViewer());
     $entry = $this->getJson('/api/recipes/chatwoot')->assertOk()->json('recipe.recipe');
     expect($entry['first_run'])->toBe(['kind' => 'claimed', 'credential_labels' => ['email', 'password']])
         ->and($entry['inputs'])->toBe(['admin_email'])->and($entry['memory_floor'])->toBe('2g');
@@ -68,8 +68,8 @@ it('does not expose credential sources or internal recipe settings in the catalo
 });
 
 it('omits recipes on non Docker servers and refuses their detail route', function () {
-    rc08RecipeSetup('lemp');
-    $this->actingAs(rc08RecipeViewer())->getJson('/api/recipes')->assertOk()->assertExactJson(['recipes' => []]);
+    recipeApiSetup('lemp');
+    $this->actingAs(recipeApiViewer())->getJson('/api/recipes')->assertOk()->assertExactJson(['recipes' => []]);
     $this->getJson('/api/recipes/ghost')->assertNotFound();
     foreach ($this->getJson('/api/site-types')->assertOk()->json('site_types') as $entry) {
         expect($entry['recipe'])->toBeNull();
@@ -77,7 +77,7 @@ it('omits recipes on non Docker servers and refuses their detail route', functio
 });
 
 it('returns 404 for unknown non recipe and invalid slugs', function (string $slug) {
-    $this->actingAs(rc08RecipeViewer())->getJson('/api/recipes/'.$slug)->assertNotFound();
+    $this->actingAs(recipeApiViewer())->getJson('/api/recipes/'.$slug)->assertNotFound();
 })->with(['nope', 'docker', 'Ghost', 'x', 'bad-slug', str_repeat('x', 41)]);
 
 it('requires authentication for recipe routes', function (string $route) {
@@ -89,7 +89,7 @@ it('denies recipe routes without application view permission', function (string 
 })->with(['/api/recipes', '/api/recipes/ghost']);
 
 it('hides retired recipes in both catalogs and refuses detail and creation', function () {
-    rc08RecipeFixture(['deprecated' => true]);
+    recipeApiFixture(['deprecated' => true]);
     $manager = app(SiteTypeManager::class);
     expect($manager->unavailable($manager->find('demo_single')))->toBe([
         'code' => SiteTypeManager::BLOCKED_DEPRECATED,
@@ -108,8 +108,8 @@ it('hides retired recipes in both catalogs and refuses detail and creation', fun
 });
 
 it('prioritizes the retirement refusal over a stack refusal and translates it', function (string $locale) {
-    rc08RecipeSetup('lemp');
-    rc08RecipeFixture(['deprecated' => true]);
+    recipeApiSetup('lemp');
+    recipeApiFixture(['deprecated' => true]);
     $this->actingAs(User::factory()->admin()->create());
     $response = $this->withHeader('Accept-Language', $locale)->postJson('/api/applications', [
         'name' => 'Retired Demo', 'domain' => 'retired.example.test', 'site_type' => 'demo_single', 'generate_system_user' => true,
@@ -120,11 +120,11 @@ it('prioritizes the retirement refusal over a stack refusal and translates it', 
 })->with(['en', 'es', 'de', 'fr', 'pt', 'ja', 'ru', 'hi']);
 
 it('localizes recipe descriptions with English fallback and carries optional public metadata', function (string $locale, string $description) {
-    $recipe = rc08RecipeFixture([
+    $recipe = recipeApiFixture([
         'description' => ['en' => 'English description', 'es' => 'Descripción en español'],
         'docs_url' => 'https://example.test/docs', 'memory_floor' => '1g',
     ]);
-    $this->actingAs(rc08RecipeViewer())->withHeader('Accept-Language', $locale)->getJson('/api/recipes/demo_single')->assertOk()
+    $this->actingAs(recipeApiViewer())->withHeader('Accept-Language', $locale)->getJson('/api/recipes/demo_single')->assertOk()
         ->assertJsonPath('recipe.recipe.description', $description)
         ->assertJsonPath('recipe.recipe.docs_url', 'https://example.test/docs')
         ->assertJsonPath('recipe.recipe.memory_floor', '1g')
@@ -136,7 +136,7 @@ it('keeps the documented Ghost recipe payload identical to the API metadata', fu
     preg_match('/<!-- ghost-response -->\s*```json\s*(.*?)\s*```/s', file_get_contents(base_path('API_REFERENCE.md')), $match);
     expect($match)->toHaveKey(1);
     $documented = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
-    $entry = $this->actingAs(rc08RecipeViewer())->getJson('/api/recipes/ghost')->assertOk()->json('recipe');
+    $entry = $this->actingAs(recipeApiViewer())->getJson('/api/recipes/ghost')->assertOk()->json('recipe');
     expect($documented['recipe']['recipe'])->toBe($entry['recipe'])
         ->and(array_keys($documented['recipe']))->toBe(array_keys($entry))
         ->and($documented['recipe']['name'])->toBe($entry['name']);

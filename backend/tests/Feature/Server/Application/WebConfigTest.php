@@ -15,7 +15,7 @@ use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Process;
 
 /*
- * Web Configuration (Dipali, 2026-12-03): an application's own vhost, edited by hand, tested
+ * Web Configuration: an application's own vhost, edited by hand, tested
  * before it is saved, every version kept in the database, any version restorable, and a reset to
  * the panel's default.
  */

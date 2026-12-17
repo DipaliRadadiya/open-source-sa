@@ -107,7 +107,7 @@ try {
         }
     }
 
-    $header = "{{-- Managed by the panel. Manual edits are overwritten on the next deploy.\n     ".$meta['catalog']['en']['title'].": generated from the golden fixture by template-from-golden.php (RC-04). --}}\n";
+    $header = "{{-- Managed by the panel. Manual edits are overwritten on the next deploy.\n     ".$meta['catalog']['en']['title'].": generated from the golden fixture by template-from-golden.php. --}}\n";
     fwrite(STDOUT, $header.$text.($trailingNewline ? "\n" : ''));
 } catch (Throwable $exception) {
     fwrite(STDERR, $exception->getMessage()."\n");

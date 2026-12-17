@@ -45,5 +45,5 @@ it('refuses what is not a hostname', function (string $domain) {
 ]);
 
 it('names an IP address as one', function () {
-    expect(hostnameErrors('23.172.120.86'))->toBe([__('errors/application.domain_is_ip')]);
+    expect(hostnameErrors('203.0.113.86'))->toBe([__('errors/application.domain_is_ip')]);
 });

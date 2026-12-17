@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Validator;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
 it('inserts recipes after Docker in registry order and supplies the one-click installer', function () {
     $manager = app(SiteTypeManager::class);
@@ -32,7 +32,7 @@ it('inserts recipes after Docker in registry order and supplies the one-click in
 });
 
 it('refuses recipe types on a non-Docker stack', function () {
-    rc03RecipeSetup('lemp');
+    recipeSetup('lemp');
     $manager = app(SiteTypeManager::class);
     expect(collect($manager->catalog())->pluck('name')->all())->not->toContain('demo_single')
         ->and($manager->unavailable($manager->find('demo_single'))['code'])->toBe(SiteTypeManager::BLOCKED_STACK);
@@ -49,7 +49,7 @@ it('adds input fields and rules without losing sizing fields', function () {
 });
 
 it('rejects duplicate class and recipe names before building the catalog', function () {
-    $root = storage_path('framework/testing/rc03-duplicate-'.bin2hex(random_bytes(6)));
+    $root = storage_path('framework/testing/recipe-duplicate-'.bin2hex(random_bytes(6)));
     mkdir($root.'/docker', 0777, true);
     try {
         $source = base_path('tests/Fixtures/recipes/valid/demo_single');

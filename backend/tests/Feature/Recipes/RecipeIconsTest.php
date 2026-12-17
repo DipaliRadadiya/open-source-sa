@@ -4,8 +4,8 @@ use App\Services\Recipes\RecipeRegistry;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeApiTestSupport.php';
 
-beforeEach(fn () => rc08RecipeSetup());
-afterEach(fn () => rc08RecipeCleanup());
+beforeEach(fn () => recipeApiSetup());
+afterEach(fn () => recipeApiCleanup());
 
 it('loads a safe vector icon for every shipped recipe', function () {
     $recipes = app(RecipeRegistry::class)->all();
@@ -31,7 +31,7 @@ it('loads a safe vector icon for every shipped recipe', function () {
 });
 
 it('exposes each shipped icon unchanged in both authenticated recipe catalogs', function () {
-    $this->actingAs(rc08RecipeViewer());
+    $this->actingAs(recipeApiViewer());
     $recipes = app(RecipeRegistry::class)->all();
     $entries = $this->getJson('/api/recipes')->assertOk()->assertJsonCount(count(app(RecipeRegistry::class)->all()), 'recipes')->json('recipes');
     $siteTypes = collect($this->getJson('/api/site-types')->assertOk()->json('site_types'));

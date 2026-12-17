@@ -4,6 +4,7 @@ use App\Models\Application;
 use App\Models\GitAccount;
 use App\Models\SystemUser;
 use App\Models\User;
+use App\Services\Git\GitProviderManager;
 use Carbon\Carbon;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Http\Client\ConnectionException;
@@ -619,7 +620,7 @@ function fakeGithubRepos(int $count): void
     ]);
 }
 
-it('finds a GitHub repository that is not on the first page (junior re-test #15)', function () {
+it('finds a GitHub repository that is not on the first page', function () {
     $account = connectGithub();
     fakeGithubRepos(54);
 
@@ -649,4 +650,20 @@ it('searches past the first hundred and pages through the matches', function () 
 
     // Both requests share one walk of the list: two calls to GitHub, not four.
     Http::assertSentCount(2);
+});
+
+it('explains the fields that need explaining, and only those', function () {
+    // The GitLab URL and the Bitbucket workspace had no field-scoped help;
+    // their guidance was either absent or buried inside the *token's* help
+    // string — text about one field, describing another.
+    $catalog = collect(app(GitProviderManager::class)->catalog())->keyBy('name');
+
+    $help = fn (string $provider, string $field) => collect($catalog[$provider]['fields'])
+        ->firstWhere('name', $field)['help'] ?? null;
+
+    expect($help('gitlab', 'host'))->toContain('self-hosted')
+        ->and($help('bitbucket', 'workspace'))->toContain('bitbucket.org/')
+        // Null, never the untranslated key: a missing translation showing as
+        // `git.field_help.github.token` under an input is worse than no hint.
+        ->and($help('github', 'token'))->toBeNull();
 });

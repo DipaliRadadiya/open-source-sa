@@ -671,7 +671,7 @@ it('says in the facts whether the site owner can log in over SSH, and why not', 
         ->assertJsonPath('data.ssh_login.params', ['user' => 'shopowner', 'shell' => '/usr/sbin/nologin']);
 });
 
-// ── Web server moves (2026-12-15) ─────────────────────────────────────────────
+// ── Web server moves ─────────────────────────────────────────────
 
 it('lists the .htaccess files with rules of their own and a hand-edited vhost, in the facts and the facts file', function () {
     $site = smSite();

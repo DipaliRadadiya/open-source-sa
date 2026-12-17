@@ -6,7 +6,7 @@ use App\Models\SystemUser;
 use App\Services\Server\Php\PoolManager;
 
 /*
-| A new site gets v7's PHP defaults (operator, 2026-10-07), so a site behaves
+| A new site gets v7's PHP defaults, so a site behaves
 | the same on either panel: 20 workers, 30s idle, 128M uploads, 60s, 1600
 | input vars, open_basedir on, and limits the site may raise itself.
 */

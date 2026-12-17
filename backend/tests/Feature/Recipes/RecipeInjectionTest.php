@@ -7,13 +7,13 @@ use Psr\Log\LoggerInterface;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
 it('refuses stored newline injection at render without saving compose', function (string $field, mixed $value, string $type) {
-    $site = rc03RecipeSite($type);
+    $site = recipeSite($type);
     $site->forceFill([$field => $value])->save();
     try {
-        rc03RecipeInstall($site);
+        recipeInstall($site);
         $this->fail('Unsafe value was rendered');
     } catch (ProvisioningFailedException $e) {
         expect($e->step)->toBe('compose_write')->and($site->fresh()->compose)->toBeNull();
@@ -27,9 +27,9 @@ it('refuses stored newline injection at render without saving compose', function
 ]);
 
 it('refuses scalar injection even when the template newline backstop cannot catch it', function (string $field, mixed $value, string $type) {
-    $site = rc03RecipeSite($type);
+    $site = recipeSite($type);
     $site->forceFill([$field => $value])->save();
-    expect(fn () => rc03RecipeInstall($site))->toThrow(ProvisioningFailedException::class);
+    expect(fn () => recipeInstall($site))->toThrow(ProvisioningFailedException::class);
     expect($site->fresh()->compose)->toBeNull();
 })->with([
     'URL punctuation' => ['domain', 'example.test#injected', 'demo_single'],
@@ -41,9 +41,9 @@ it('refuses scalar injection even when the template newline backstop cannot catc
 
 it('refuses unsafe image overrides including scalar-only injection', function (string $image) {
     config(['recipes.image_overrides.demo_single.app' => $image]);
-    $site = rc03RecipeSite();
+    $site = recipeSite();
     try {
-        rc03RecipeInstall($site);
+        recipeInstall($site);
         $this->fail('Unsafe image was accepted');
     } catch (ProvisioningFailedException $e) {
         expect($e->step)->toBe('compose_write')->and($site->fresh()->compose)->toBeNull();
@@ -52,7 +52,7 @@ it('refuses unsafe image overrides including scalar-only injection', function (s
 
 it('logs only the field name and correlation reference when render fails', function () {
     $secret = 'abcdefgh" #DO_NOT_LOG';
-    $site = rc03RecipeSite(overrides: ['docker_secrets' => ['PASSWORD' => $secret]]);
+    $site = recipeSite(overrides: ['docker_secrets' => ['PASSWORD' => $secret]]);
     $logger = Mockery::mock(LoggerInterface::class);
     Log::shouldReceive('channel')->with('server-ops')->andReturn($logger);
     $logger->shouldReceive('error')->once()->with('Refused to render a recipe compose file', Mockery::on(function ($context) use ($secret, $site) {
@@ -66,7 +66,7 @@ it('logs only the field name and correlation reference when render fails', funct
 });
 
 it('converts sync render errors to the resync-safe provisioning exception', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $stored = $site->compose;
     $site->forceFill(['memory_limit' => 'unsafe #value'])->save();
     expect(fn () => app(DockerAppInstaller::class)->syncUrl($site, 'https://example.test'))->toThrow(ProvisioningFailedException::class);

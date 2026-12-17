@@ -1817,7 +1817,7 @@ it('removes v7\'s chain file once a self-signed certificate replaced v7\'s', fun
 });
 
 /*
-| Support QA 2026-12-11: password protection forced the redirect while the SSL screen showed
+| Password protection forced the redirect while the SSL screen showed
 | Force HTTPS off. `force_https` stays the user's own switch; `https_forced` and
 | `https_forced_by` say what visitors really get and why, from the same rule as the vhost.
 */

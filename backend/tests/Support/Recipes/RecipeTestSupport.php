@@ -8,7 +8,7 @@ use App\Services\Server\Applications\Installers\DockerAppInstaller;
 use App\Services\Server\HostCpus;
 use Illuminate\Support\Facades\Process;
 
-function rc03RecipeSetup(string $stack = 'docker'): void
+function recipeSetup(string $stack = 'docker'): void
 {
     config([
         'recipes.path' => base_path('tests/Fixtures/recipes/valid'),
@@ -35,7 +35,7 @@ function rc03RecipeSetup(string $stack = 'docker'): void
     ]);
 }
 
-function rc03RecipeSite(string $type = 'demo_single', array $overrides = []): Application
+function recipeSite(string $type = 'demo_single', array $overrides = []): Application
 {
     $user = SystemUser::firstOrCreate(['username' => 'owner'], ['home_path' => '/home/owner']);
 
@@ -48,7 +48,7 @@ function rc03RecipeSite(string $type = 'demo_single', array $overrides = []): Ap
     ]);
 }
 
-function rc03RecipeInstall(Application $application): Application
+function recipeInstall(Application $application): Application
 {
     app(DockerAppInstaller::class)->install($application, '/home/owner/site/public_html', []);
 

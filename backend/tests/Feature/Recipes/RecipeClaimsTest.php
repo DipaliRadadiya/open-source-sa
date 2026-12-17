@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Process;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
 it('builds a declarative claim with raw form values and refuses incomplete claims', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('demo_claim'));
+    $site = recipeInstall(recipeSite('demo_claim'));
     $recipe = app(RecipeRegistry::class)->find('demo_claim');
     $claim = app(RecipeClaims::class)->for($recipe, $site);
     expect($claim)->toBe(['path' => '/setup', 'fields' => [
@@ -26,13 +26,13 @@ it('builds a declarative claim with raw form values and refuses incomplete claim
 });
 
 it('uses an allowlisted hook for a recipe first-run claim', function () {
-    $site = rc03RecipeSite('demo_hook');
+    $site = recipeSite('demo_hook');
     expect(app(SiteTypeManager::class)->find('demo_hook')->firstRunClaim($site))
         ->toBe(['path' => '/hook-setup', 'fields' => ['owner' => 'fixed-owner']]);
 });
 
 it('posts the URL-encoded claim on stdin and never in argv', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('demo_claim'));
+    $site = recipeInstall(recipeSite('demo_claim'));
     $posted = null;
     $body = null;
     $checks = 0;

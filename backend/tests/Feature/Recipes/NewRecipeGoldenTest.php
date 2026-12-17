@@ -40,7 +40,7 @@ beforeEach(function () {
     app()->setLocale('en');
 });
 
-function rc09GoldenSite(string $slug, array $overrides = []): Application
+function newGoldenSite(string $slug, array $overrides = []): Application
 {
     $owner = SystemUser::firstOrCreate(['username' => 'owner'], ['home_path' => '/home/owner']);
     $type = app(SiteTypeManager::class)->find($slug);
@@ -65,7 +65,7 @@ function rc09GoldenSite(string $slug, array $overrides = []): Application
     ]);
 }
 
-function rc09GoldenInstall(Application $application): Application
+function newGoldenInstall(Application $application): Application
 {
     app(DockerAppInstaller::class)->install($application, Golden::DOCROOT, []);
 
@@ -75,16 +75,16 @@ function rc09GoldenInstall(Application $application): Application
 dataset('new golden apps', array_combine(['memos', 'paperless', 'langflow', 'umami', 'odoo', 'immich', 'twenty', 'affine', 'penpot', 'openclaw', 'dify', 'codeserver', 'directus', 'docuseal', 'listmonk', 'keycloak', 'infisical', 'litellm', 'librechat', 'activepieces', 'appsmith', 'docmost', 'siyuan', 'joplin', 'karakeep', 'meilisearch', 'hasura', 'cyberchef', 'cloudreve', 'actual', 'plausible', 'snipeit', 'invoiceninja', 'plane', 'langfuse', 'erpnext', 'nanobot', 'opennotebook', 'marimo', 'trilium', 'archivebox', 'monica', 'trek', 'fireflyiii', 'yourls', 'prestashop_container', 'mautic_container', 'formbricks', 'answer', 'openobserve', 'unleash', 'gotify', 'openwebui', 'vane', 'hoppscotch', 'postiz', 'supabase', 'hermesagent', 'anythingllm', 'agentzero', 'qdrant', 'searxng', 'libretranslate', 'paperlessai', 'crawl4ai', 'khoj', 'paperclip'], array_map(fn ($slug) => [$slug], ['memos', 'paperless', 'langflow', 'umami', 'odoo', 'immich', 'twenty', 'affine', 'penpot', 'openclaw', 'dify', 'codeserver', 'directus', 'docuseal', 'listmonk', 'keycloak', 'infisical', 'litellm', 'librechat', 'activepieces', 'appsmith', 'docmost', 'siyuan', 'joplin', 'karakeep', 'meilisearch', 'hasura', 'cyberchef', 'cloudreve', 'actual', 'plausible', 'snipeit', 'invoiceninja', 'plane', 'langfuse', 'erpnext', 'nanobot', 'opennotebook', 'marimo', 'trilium', 'archivebox', 'monica', 'trek', 'fireflyiii', 'yourls', 'prestashop_container', 'mautic_container', 'formbricks', 'answer', 'openobserve', 'unleash', 'gotify', 'openwebui', 'vane', 'hoppscotch', 'postiz', 'supabase', 'hermesagent', 'anythingllm', 'agentzero', 'qdrant', 'searxng', 'libretranslate', 'paperlessai', 'crawl4ai', 'khoj', 'paperclip'])));
 
 it('renders the same compose on install', function (string $slug) {
-    Golden::assertMatches(Golden::dir($slug).'/install-default.yml', rc09GoldenInstall(rc09GoldenSite($slug))->compose);
+    Golden::assertMatches(Golden::dir($slug).'/install-default.yml', newGoldenInstall(newGoldenSite($slug))->compose);
 })->with('new golden apps');
 
 it('renders the same compose with limits', function (string $slug) {
-    $installed = rc09GoldenInstall(rc09GoldenSite($slug, ['memory_limit' => '640m', 'cpu_limit' => '1.5']));
+    $installed = newGoldenInstall(newGoldenSite($slug, ['memory_limit' => '640m', 'cpu_limit' => '1.5']));
     Golden::assertMatches(Golden::dir($slug).'/install-limits.yml', $installed->compose);
 })->with('new golden apps');
 
 it('re-renders the same compose when the url is synced', function (string $slug) {
-    $installed = rc09GoldenInstall(rc09GoldenSite($slug));
+    $installed = newGoldenInstall(newGoldenSite($slug));
     $before = $installed->compose;
     app(DockerAppInstaller::class)->syncUrl($installed->fresh(), 'http://'.Golden::domain($slug));
     $after = $installed->fresh()->compose;
@@ -98,15 +98,15 @@ it('re-renders the same compose when the url is synced', function (string $slug)
 })->with('new golden apps');
 
 it('installs twice to the same file', function (string $slug) {
-    $installed = rc09GoldenInstall(rc09GoldenSite($slug));
-    $again = rc09GoldenInstall($installed);
+    $installed = newGoldenInstall(newGoldenSite($slug));
+    $again = newGoldenInstall($installed);
     expect($again->compose)->toBe($installed->compose)
         ->and($again->compose)->toBe(file_get_contents(Golden::dir($slug).'/install-default.yml'));
 })->with('new golden apps');
 
 it('describes the app the same way', function (string $slug) {
     $type = app(SiteTypeManager::class)->find($slug);
-    $installed = rc09GoldenInstall(rc09GoldenSite($slug));
+    $installed = newGoldenInstall(newGoldenSite($slug));
     $meta = [
         'slug' => $slug,
         'container_port' => $type->containerPort(),
@@ -150,7 +150,7 @@ it('describes the app the same way', function (string $slug) {
 
 it('keeps Memos data in its named volume without generated secrets', function () {
     $type = app(SiteTypeManager::class)->find('memos');
-    $yaml = Yaml::parse(rc09GoldenInstall(rc09GoldenSite('memos'))->compose);
+    $yaml = Yaml::parse(newGoldenInstall(newGoldenSite('memos'))->compose);
     expect($type->generatedSecrets())->toBe([])
         ->and($type->urlEnvKey())->toBeNull()
         ->and($type->recipe()->firstRun)->toBe(['kind' => 'open_registration', 'credentials' => null])
@@ -162,7 +162,7 @@ it('keeps Memos data in its named volume without generated secrets', function ()
 it('uses the documented Paperless database engine and first boot credentials', function () {
     config(['server.docker.default_db_memory_limit' => '384m']);
     $type = app(SiteTypeManager::class)->find('paperless');
-    $site = rc09GoldenInstall(rc09GoldenSite('paperless', ['cpu_limit' => '1.5']));
+    $site = newGoldenInstall(newGoldenSite('paperless', ['cpu_limit' => '1.5']));
     $yaml = Yaml::parse($site->compose);
     $app = $yaml['services']['webserver'];
     expect($app['environment'])->toBe([

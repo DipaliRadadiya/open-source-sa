@@ -124,7 +124,7 @@ describe('rendered files', function () {
         // drop-in directory included at the top, global settings after it. The
         // block is rendered for the group the test runs as, so `sshd -T` can
         // show what a member gets; root, outside it, must get nothing.
-        $dir = sys_get_temp_dir().'/rc28-sshd-'.bin2hex(random_bytes(4));
+        $dir = sys_get_temp_dir().'/app-shell-sshd-'.bin2hex(random_bytes(4));
         mkdir($dir.'/d', 0700, true);
         runForReal(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', $dir.'/hostkey']);
 

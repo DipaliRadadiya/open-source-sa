@@ -4,7 +4,7 @@ use App\Services\Applications\SiteTypeText;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
 it('uses recipe text in the active locale and falls back to English without adding translator lines', function () {
     app()->setLocale('ja');

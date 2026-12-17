@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 /**
- * Settings, as they behaved on a real OpenLiteSpeed server.
+ * Swap, the SSH lockout guard and automatic security updates, as they behaved on a real server.
  *
  * Each test here is one thing that went wrong there. The fakes are built so
  * the bug is reproducible, not so the fix is easy: a swap request the disk
@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
     $this->token = $this->admin->createToken('t')->plainTextToken;
 
-    $this->dir = sys_get_temp_dir().'/sv-oss-live-'.uniqid();
+    $this->dir = sys_get_temp_dir().'/settings-'.uniqid();
     File::ensureDirectoryExists($this->dir);
     File::put($this->dir.'/meminfo', "SwapTotal:       1048572 kB\nSwapFree:        1048572 kB\n");
     File::put($this->dir.'/redis-cli', '');

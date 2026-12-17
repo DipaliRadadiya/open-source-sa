@@ -6,11 +6,11 @@ use App\Services\Server\Applications\Installers\DockerAppInstaller;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeApiTestSupport.php';
 
-beforeEach(fn () => rc08RecipeSetup());
-afterEach(fn () => rc08RecipeCleanup());
+beforeEach(fn () => recipeApiSetup());
+afterEach(fn () => recipeApiCleanup());
 
 it('publishes a disabled recipes changed URL before exposing its real vhost on enable', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+    $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
     $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
     app(DockerAppInstaller::class)->syncUrl($site, 'https://changed.test');
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
@@ -20,7 +20,7 @@ it('publishes a disabled recipes changed URL before exposing its real vhost on e
     });
     app()->instance(ContainerSupervisor::class, $containers);
 
-    $this->actingAs(rc08RecipeViewer('application', manage: true))
+    $this->actingAs(recipeApiViewer('application', manage: true))
         ->postJson('/api/applications/'.$site->id.'/enable')->assertOk()
         ->assertJsonPath('application.is_disabled', false);
 
@@ -28,33 +28,33 @@ it('publishes a disabled recipes changed URL before exposing its real vhost on e
 });
 
 it('keeps a recipe disabled when its stored compose cannot be applied on enable', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+    $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
     $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldReceive('apply')->once()->andThrow(new ProvisioningFailedException('compose_write', 'enable-reference'));
     app()->instance(ContainerSupervisor::class, $containers);
 
-    $this->actingAs(rc08RecipeViewer('application', manage: true))
+    $this->actingAs(recipeApiViewer('application', manage: true))
         ->postJson('/api/applications/'.$site->id.'/enable')->assertStatus(500);
 
     expect($site->fresh()->disabled_at)->not->toBeNull();
 });
 
 it('does not publish containers when a viewer is forbidden to enable the recipe', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+    $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
     $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
     $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
     $containers->shouldNotReceive('apply');
     app()->instance(ContainerSupervisor::class, $containers);
 
-    $this->actingAs(rc08RecipeViewer('application'))
+    $this->actingAs(recipeApiViewer('application'))
         ->postJson('/api/applications/'.$site->id.'/enable')->assertForbidden();
 
     expect($site->fresh()->disabled_at)->not->toBeNull();
 });
 
 describe('a refused resume says why (F3)', function () {
-    function rc08RefuseEnable(ProvisioningFailedException $why): void
+    function refuseRecipeEnable(ProvisioningFailedException $why): void
     {
         $containers = Mockery::mock(ContainerSupervisor::class)->makePartial();
         $containers->shouldReceive('apply')->once()->andThrow($why);
@@ -62,11 +62,11 @@ describe('a refused resume says why (F3)', function () {
     }
 
     it('names the reason the container step gave, keeping code, reference and status', function () {
-        $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+        $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
         $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
-        rc08RefuseEnable(new ProvisioningFailedException('container_restarting', 'loop-reference', 'container_restarting'));
+        refuseRecipeEnable(new ProvisioningFailedException('container_restarting', 'loop-reference', 'container_restarting'));
 
-        $this->actingAs(rc08RecipeViewer('application', manage: true))
+        $this->actingAs(recipeApiViewer('application', manage: true))
             ->postJson('/api/applications/'.$site->id.'/enable')
             ->assertStatus(500)
             ->assertJsonPath('code', 'server_operation_failed')
@@ -80,11 +80,11 @@ describe('a refused resume says why (F3)', function () {
     });
 
     it('answers in the language the user asked for', function () {
-        $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+        $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
         $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
-        rc08RefuseEnable(new ProvisioningFailedException('container_restarting', 'loop-reference', 'container_restarting'));
+        refuseRecipeEnable(new ProvisioningFailedException('container_restarting', 'loop-reference', 'container_restarting'));
 
-        $message = $this->actingAs(rc08RecipeViewer('application', manage: true))
+        $message = $this->actingAs(recipeApiViewer('application', manage: true))
             ->withHeader('Accept-Language', 'de')
             ->postJson('/api/applications/'.$site->id.'/enable')
             ->assertStatus(500)
@@ -95,11 +95,11 @@ describe('a refused resume says why (F3)', function () {
     });
 
     it('keeps the old message when the step gave no reason', function () {
-        $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+        $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
         $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
-        rc08RefuseEnable(new ProvisioningFailedException('compose_write', 'write-reference'));
+        refuseRecipeEnable(new ProvisioningFailedException('compose_write', 'write-reference'));
 
-        $this->actingAs(rc08RecipeViewer('application', manage: true))
+        $this->actingAs(recipeApiViewer('application', manage: true))
             ->postJson('/api/applications/'.$site->id.'/enable')
             ->assertStatus(500)
             ->assertJsonPath('message', __('errors/application.availability_failed'))
@@ -109,11 +109,11 @@ describe('a refused resume says why (F3)', function () {
     it('never shows a reason that is not a known code', function () {
         // `compose_invalid` carries sentences, not a code; an unknown code would
         // render as its raw lang key. Neither reaches the user.
-        $site = rc03RecipeInstall(rc03RecipeSite('gitea', ['docker_secrets' => []]));
+        $site = recipeInstall(recipeSite('gitea', ['docker_secrets' => []]));
         $site->forceFill(['status' => 'active', 'disabled_at' => now()])->save();
-        rc08RefuseEnable(new ProvisioningFailedException('compose_invalid', '', 'services.app.image is required'));
+        refuseRecipeEnable(new ProvisioningFailedException('compose_invalid', '', 'services.app.image is required'));
 
-        $this->actingAs(rc08RecipeViewer('application', manage: true))
+        $this->actingAs(recipeApiViewer('application', manage: true))
             ->postJson('/api/applications/'.$site->id.'/enable')
             ->assertStatus(500)
             ->assertJsonPath('message', __('errors/application.availability_failed'))

@@ -1,4 +1,4 @@
-# RC-F04 queue stop proof boundaries
+# Queue stop proof boundaries
 
 ## Automated local proof
 
@@ -29,64 +29,24 @@ stop bound can still be interrupted. This is not a promise of unlimited drain
 or exactly-once processing following a forced kill. A deadline-interrupted
 reservation is left intact; queue retry/dead-letter policy is not changed here.
 
-## Required main-controlled real-systemd proof — NOT RUN in RC-F04 implementation
+## Not covered by the automated tests: real systemd
 
-Activation requires main's independent exact-commit review **and** approval of
-the concrete driver, QA target identity and cleanup plan. Never run this on the
-Gateway/shared VPS or any real panel queue. No automated activation is included.
+The tests above model the stop signals; they do not run systemd, a cgroup or sudo.
+Before relying on a change to the queue worker's stop policy, prove it by hand on a
+disposable Ubuntu 24.04 or 26.04 server, never on a real panel queue:
 
-1. Identify the task-owned authorized QA box (Ubuntu 24.04/26.04), record host,
-   source SHA, PHP binary/version/pcntl functions, systemd version and clock.
-   Wait for package lifecycle quiescence separately. Do not disable updates.
-2. Stage reviewed, self-contained fixtures in a private task-owned directory.
-   Do not rely on production's dev-autoload: explicitly include QueueDrainJob
-   or use a reviewed fixture-only job. Use an isolated SQLite queue/database,
-   unique `rc-f04-proof-<nonce>.service`, separate test user and log files.
-   Never use panel-queue, the panel's real DB/cache/queues or ACME/Docker apps.
-3. Reviewer adds the fixture-only privileged child variant: synchronous
-   `sudo -n` calling an exact root-owned task fixture/interpreter. Any temporary
-   sudo grant must be narrowly task-specific, reviewed, and removed afterward;
-   never grant arbitrary php or modify the panel's production sudoers. No
-   detached/background privileged command. Capture main/wrapper/child and
-   grandchild PIDs/UIDs/PPIDs and their actual unit/cgroup memberships.
-4. Test the **old** unit (implicit or explicit control-group) and the same unit
-   reconciled by this commit. Keep User/Group/WorkingDirectory/ExecStart/
-   Environment/retries/queues/hardening unchanged; use Type=simple/direct PHP.
-   The candidate must have the same-interpreter pcntl ExecStartPre. For fast
-   deadline tests, use a reviewed short positive TimeoutStopSec in this isolated
-   test unit only; do not raise/change panel timeouts.
-5. Enqueue two fixture jobs, start the isolated worker and wait on an actual
-   child-start handshake (not arbitrary sleep). Capture `systemctl cat/show`
-   including FragmentPath/DropInPaths, KillMode/KillSignal/RestartKillSignal/
-   SendSIGKILL/FinalKillSignal/TimeoutStopSec/TimeoutStopFailureMode, MainPID,
-   ControlGroup and invocation ID **before** stop/restart.
-6. Request one stop/restart during the accepted privileged child. Preserve
-   full UTC journal interval and signal/PID provenance, worker/job/child ledger,
-   syscall/audit signal-sender evidence where available and DB reservation
-   state. Old policy must interrupt; candidate must complete once, exit, then
-   restart without the old child being signalled. No second reservation by the
-   draining worker; no duplicate first-job execution or overlapping worker.
-   If provenance is unavailable, label it unknown; never infer sender from130.
-7. Repeat with a deliberately stuck fixture child: the deadline must force
-   KILL of the **entire actual cgroup**, including sudo/root descendants. Verify
-   no running processes/cgroup remain and no second worker starts before
-   cleanup. Also test the main exiting with a remaining fixture descendant:
-   mixed's final KILL must remove it. Inspect real cgroup population and PID
-   identities, not only process groups or successful systemctl exit status.
-8. Demonstrate missing/disabled pcntl prevents accepting the first job. Exercise
-   fresh template and existing-unit reconciliation; custom unrelated directives
-   remain byte-identical and a repeated update changes/reloads nothing. Inspect
-   drop-ins and prove overriding/unsupported arrangements are refused.
-9. Seal all unit/PID/queue/operation/full-journal records and source hashes
-   before cleanup. Stop/remove only the positively identified task-owned unit,
-   fixture-only sudo grant/user/files. Verify no processes/grants/units remain.
-   Record both OS outcomes; a local/mock pass cannot stand in for either.
-
-Only after this separately activated proof may main authorize one controlled
-original-hostname Ghost/Vaultwarden attempt, with real Running/final HTTPS/first
-screen and exact isolation limits. RC-F03, RC-06R, RC-07, RC-13 and fresh/upgrade
-acceptance remain unwaived. FPM502/readiness coordination is separate; no retries,
-resource workaround or global updater policy change is the queue fix.
+1. Run an isolated worker unit with its own SQLite queue and a fixture job whose
+   child is started through `sudo -n`, and capture `systemctl show` (KillMode,
+   KillSignal, TimeoutStopSec, MainPID, ControlGroup) before stopping it.
+2. Stop or restart the unit while the child runs. The old policy interrupts the
+   child; the reconciled unit lets the job complete once, exits, and only then
+   restarts, with no second reservation by the draining worker.
+3. Repeat with a deliberately stuck child: after the deadline the final KILL must
+   remove the whole cgroup, including sudo/root descendants.
+4. Check that a missing or disabled `pcntl` prevents the worker from accepting a job,
+   that custom unrelated directives stay byte-identical, and that a second update
+   changes and reloads nothing.
+5. Remove the unit, the test user and any temporary sudo grant afterwards.
 
 ## Updater and explicit layout-migration callers
 
@@ -96,7 +56,7 @@ maintenance but before the DB snapshot, and hold queued work until health
 verification succeeds. Rollback drains before reverting source/dependencies or
 copying the snapshot; failed reconciliation/initial stop grants no further
 queue actions. A failed initial stop leaves maintenance in place for explicit
-operator recovery instead of retrying or cancelling an unknown active job.
+manual recovery instead of retrying or cancelling an unknown active job.
 Before final queue resumption, the in-place runner commits to manual recovery:
 a failing delayed ExecStartPost may already have completed queued side effects,
 so it must not rewind code or restore the old job ledger afterward. A missing
@@ -108,15 +68,15 @@ drain before migration/swap. Rollback drains before flipping/removing code and
 only restarts the old queue after a supported successful drain. Release rollback
 still does not restore schema (the existing migrated warning is unchanged).
 Manual layout migration's dry-run plan validates/drains before backup/path
-moves, with its existing stop-at-first-failure/operator-recovery contract.
+moves, with its existing stop-at-first-failure/manual-recovery contract.
 
 `QueueWorkerUpdateDrainTest` executes rendered Bash using closed fixture
 commands ONLY. No real sudo/systemctl/git/php/composer/npm/curl/chown/rm/ln/mv/
 tar action, host checkout or DB restore occurs. It proves caller control flow,
 not systemd or live behavior. The separate privileged/cgroup proof is required.
-Previously generated/running old updater scripts are not retroactively patched;
-main's first-upgrade proof must approve the actual new driver/command and loaded
-policy. Never edit shared immutable QA wrappers or claim they gained new gates.
+Previously generated/running old updater scripts are not retroactively patched:
+the first upgrade to a release that contains this change still runs the old
+updater, so check the loaded policy afterwards.
 
 ## Supported existing configuration
 
@@ -127,13 +87,12 @@ non-direct PHP/wrappers, --once, non-simple/exec main process, custom stops,
 infinite/zero/unsupported stop times, missing group cleanup/delegation and
 conflicting/continued directives, TimeoutSec shorthand, watchdogs and command
 quoting/escapes/environment/specifier expansion that can hide --once. No unit
-writes/restarts on initial refusal. Operators need
-manual review for these cases, not a silently overridden custom policy.
+writes/restarts on initial refusal. These cases need
+manual review, not a silently overridden custom policy.
 
 An exclusive same-directory temporary file preserves ordinary uid/gid and
 permission bits, not ACLs/xattrs; special permission bits are refused. Failed
 daemon-reload or effective-policy verification returns failure and attempts
 restoration/reload only if the file still contains this command's desired bytes.
-A concurrent operator edit is retained. No restart is invoked.
-Main should inspect the actual loaded policy before live proof, not infer it
-from a rewritten source file. Reconciliation itself does not prove live drain.
+A concurrent edit is retained. No restart is invoked.
+Inspect the actual loaded policy, not the rewritten source file. Reconciliation itself does not prove live drain.

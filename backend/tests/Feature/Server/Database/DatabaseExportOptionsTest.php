@@ -106,7 +106,7 @@ describe('compressed exports', function () {
     });
 
     it("gzips an import's safety copy too, like the exports beside it", function () {
-        // Support, 2026-12-04: it was kept plain (5x the size); ImportDatabase unpacks it to load it back.
+        // It was kept plain (5x the size); ImportDatabase unpacks it to load it back.
         $export = app(ExportDatabase::class)->execute($this->db, optionsExport(['purpose' => DatabaseExport::PURPOSE_IMPORT_SAFETY]));
 
         expect($export->file)->toEndWith('.sql.gz')

@@ -15,26 +15,26 @@ use Illuminate\Support\Facades\Process;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
 it('installs exact fixture bytes with and without cpu', function (?string $cpu, string $file) {
-    $site = rc03RecipeInstall(rc03RecipeSite(overrides: ['cpu_limit' => $cpu]));
+    $site = recipeInstall(recipeSite(overrides: ['cpu_limit' => $cpu]));
     expect($site->compose)->toBe(file_get_contents(base_path('tests/Fixtures/recipes/valid/demo_single/expected-'.$file.'.yml')))
         ->and($site->container_port)->toBe(80)->and($site->volume_mounts)->toBe([['volume' => 'sv-app-1_data', 'path' => '/data']])
         ->and(app(ContainerSupervisor::class)->panelRendered($site))->toBeTrue();
 })->with([[null, 'default'], ['1.5', 'cpu']]);
 
 it('generates and preserves secrets across retry installs including complex panel-only credentials', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('demo_claim', ['docker_secrets' => null]));
+    $site = recipeInstall(recipeSite('demo_claim', ['docker_secrets' => null]));
     $secrets = $site->docker_secrets;
     expect($secrets['PASSWORD'])->toMatch('/^[A-Za-z0-9]{32}$/')
         ->and($secrets['ADMIN_PASSWORD'])->toMatch('/[A-Z]/')->toMatch('/[a-z]/')->toMatch('/[0-9]/')->toMatch('/[!@#%^*_=+\-]/')
         ->and($site->compose)->not->toContain($secrets['ADMIN_PASSWORD']);
-    expect(rc03RecipeInstall($site)->docker_secrets)->toBe($secrets);
+    expect(recipeInstall($site)->docker_secrets)->toBe($secrets);
 });
 
 it('writes starter bytes and binds the directory under the document root', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('demo_multi'));
+    $site = recipeInstall(recipeSite('demo_multi'));
     expect($site->compose)->toContain('/home/owner/site/public_html/app/config:/app/config');
     Process::assertRan(function ($process) {
         return in_array('tee', $process->command, true)
@@ -44,22 +44,22 @@ it('writes starter bytes and binds the directory under the document root', funct
 });
 
 it('renders a sync URL without saving and only syncs URL-aware types', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite());
+    $site = recipeInstall(recipeSite());
     $stored = DB::table('applications')->find($site->id)->compose;
     $rendered = app(DockerAppInstaller::class)->renderFor($site, 'http://example.test');
     expect($rendered)->toContain('APP_URL: http://example.test')
         ->and(DB::table('applications')->find($site->id)->compose)->toBe($stored);
     app(DockerAppInstaller::class)->syncUrl($site, 'http://example.test');
     expect($site->fresh()->compose)->toBe($rendered);
-    $legacy = rc03RecipeSite('vaultwarden', ['id' => 2, 'slug' => 'other', 'docker_secrets' => []]);
-    $legacy = rc03RecipeInstall($legacy);
+    $legacy = recipeSite('vaultwarden', ['id' => 2, 'slug' => 'other', 'docker_secrets' => []]);
+    $legacy = recipeInstall($legacy);
     app(DockerAppInstaller::class)->syncUrl($legacy, 'http://changed.test');
     expect($legacy->fresh()->compose)->toBe($legacy->compose)
-        ->and(app(DockerAppInstaller::class)->renderFor(rc03RecipeSite(overrides: ['id' => 3, 'slug' => 'empty', 'docker_secrets' => []]), 'https://example.test'))->toBeNull();
+        ->and(app(DockerAppInstaller::class)->renderFor(recipeSite(overrides: ['id' => 3, 'slug' => 'empty', 'docker_secrets' => []]), 'https://example.test'))->toBeNull();
 });
 
 it('builds only declared input and secret context with image overrides and sizing precedence', function () {
-    $site = rc03RecipeSite(overrides: ['settings' => ['admin_email' => 'ignored@example.test', 'other' => 'ignored'], 'memory_limit' => '640m', 'cpu_limit' => '1.5']);
+    $site = recipeSite(overrides: ['settings' => ['admin_email' => 'ignored@example.test', 'other' => 'ignored'], 'memory_limit' => '640m', 'cpu_limit' => '1.5']);
     $recipe = app(RecipeLoader::class)->load(base_path('tests/Fixtures/recipes/valid/demo_single'));
     config(['recipes.image_overrides.demo_single.app' => 'ghost:5.100']);
     $context = app(RecipeContext::class)->build($recipe, $site, 'https://example.test', ['PASSWORD' => str_repeat('a', 32), 'EXTRA' => 'ignored'], '/home/owner/site/public_html/');
@@ -78,7 +78,7 @@ it('builds only declared input and secret context with image overrides and sizin
 });
 
 it('permits omitted optional inputs only when an inactive conditional prevents substitution', function () {
-    $site = rc03RecipeInstall(rc03RecipeSite('demo_claim'));
+    $site = recipeInstall(recipeSite('demo_claim'));
     $original = app(RecipeRegistry::class)->find('demo_claim');
     $args = get_object_vars($original);
     $args['inputs'][0]['required'] = false;

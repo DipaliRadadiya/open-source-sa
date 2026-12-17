@@ -167,7 +167,7 @@ it('marks the target as run even when the backup failed', function () {
 
 describe('a restore\'s safety backup', function () {
     // "Last backup: 18 seconds ago" named the safety copy while the last real backup was minutes
-    // older (OB-3). `last_run_at` also drives `isDue()`, so each test pins down the schedule too.
+    // older. `last_run_at` also drives `isDue()`, so each test pins down the schedule too.
     it('does not count as the target\'s last run', function () {
         fakeTar();
         $this->travelTo('2026-03-10 02:30:00');

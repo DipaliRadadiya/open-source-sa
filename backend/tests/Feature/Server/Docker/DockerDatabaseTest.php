@@ -496,7 +496,7 @@ it('counts a volume that is already gone as removed, so a retry can finish', fun
 });
 
 /*
- * OB-4: the image the database ran (`redis:8-alpine`) stayed on the server, and only a site's delete
+ * The image the database ran (`redis:8-alpine`) stayed on the server, and only a site's delete
  * offered to remove images. Opt-in, and only when no other container, running or stopped, uses it.
  */
 

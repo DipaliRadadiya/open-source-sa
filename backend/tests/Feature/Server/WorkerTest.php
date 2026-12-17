@@ -355,7 +355,7 @@ it('accepts a stop wait up to an hour, and no more', function () {
         ->assertJsonValidationErrors('stop_wait_seconds');
 });
 
-it('says why a command with shell characters is refused, instead of "format is invalid" (OB-8)', function (string $command) {
+it('says why a command with shell characters is refused, instead of "format is invalid"', function (string $command) {
     fakeWorkerSupervisor();
 
     $response = $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload(['command' => $command]))
@@ -385,7 +385,7 @@ it('words that refusal in the requested language', function () {
     expect(trans('worker.errors.command_no_shell', [], 'de'))->not->toBe(trans('worker.errors.command_no_shell', [], 'en'));
 });
 
-it('reports a pool supervisor is still starting as starting, not stopped (RC-52)', function (array $states, int $requested, string $expected) {
+it('reports a pool supervisor is still starting as starting, not stopped', function (array $states, int $requested, string $expected) {
     fakeWorkerSupervisor();
     $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload(['processes' => $requested]));
     $worker = Worker::first()->load('application.systemUser');
@@ -1669,7 +1669,7 @@ it('refuses a new worker that never loaded with a 422 and keeps no row', functio
     expect(Worker::count())->toBe(0);
 });
 
-describe('the log a deleted worker leaves (OB-11)', function () {
+describe('the log a deleted worker leaves', function () {
     it('deletes the log file supervisord wrote, once the program is gone, without following links', function () {
         fakeWorkerSupervisor();
         $id = $this->actingAs($this->admin)->postJson(workerUrl(), workerPayload())->assertCreated()->json('worker.id');

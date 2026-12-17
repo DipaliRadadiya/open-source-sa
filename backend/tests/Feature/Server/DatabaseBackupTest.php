@@ -414,7 +414,7 @@ describe('finding a database\'s restores', function () {
 
     it('sends no database for a site\'s restore', function () {
         $application = Application::forceCreate([
-            'system_user_id' => SystemUser::create(['username' => 'rc19', 'home_path' => '/home/rc19'])->id,
+            'system_user_id' => SystemUser::create(['username' => 'dbowner1', 'home_path' => '/home/dbowner1'])->id,
             'name' => 'Shop', 'slug' => 'shop', 'domain' => 'shop.test', 'site_type' => 'php',
             'serving_profile' => 'php', 'status' => 'active', 'web_root' => '/',
         ]);
@@ -444,7 +444,7 @@ describe('the overview\'s database rows', function () {
         $backup = dbBackupRow();
         $plain = Database::create(['name' => 'archive', 'engine' => 'pgsql']);
         $site = Application::forceCreate([
-            'system_user_id' => SystemUser::create(['username' => 'rc23', 'home_path' => '/home/rc23'])->id,
+            'system_user_id' => SystemUser::create(['username' => 'dbowner2', 'home_path' => '/home/dbowner2'])->id,
             'name' => 'Shop', 'slug' => 'shop', 'domain' => 'shop.test', 'site_type' => 'php',
             'serving_profile' => 'php', 'status' => 'active', 'web_root' => '/',
         ]);

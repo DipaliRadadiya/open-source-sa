@@ -631,7 +631,7 @@ describe('discovering applications', function () {
             ->and($item->reason)->toBe('vhost_unparsed');
     });
 
-    it('leaves the HTTPS copy certbot makes of a tracked proxy site alone (RC-51)', function () {
+    it('leaves the HTTPS copy certbot makes of a tracked proxy site alone', function () {
         // A Node site has no DocumentRoot, so its `<slug>-le-ssl` copy was listed as "unparsed".
         Application::forceCreate([
             'system_user_id' => $this->owner->id, 'name' => 'Kuma', 'slug' => 'qa-kuma',
@@ -652,7 +652,7 @@ describe('discovering applications', function () {
             ->and($items->first()->reason)->toBe('vhost_unparsed');
     });
 
-    it('does not list the panel\'s own catch-all as a site (RC-51)', function () {
+    it('does not list the panel\'s own catch-all as a site', function () {
         $catchAll = view('server.vhosts.apache._catch-all', ['section' => 'main'])->render();
 
         fakeVhosts(['000-default' => $catchAll, '000-default-ssl' => $catchAll, 'shop' => nginxVhost('shop.example.com')]);
@@ -807,7 +807,7 @@ describe('adopting a site', function () {
  */
 /*
  * The slug is the folder the files are in, not made from the domain: a site in
- * /home/brown/brownsite must not become `brown23-172-120-87nipio`, a folder that does not exist.
+ * /home/brown/brownsite must not become `brown203-0-113-87nipio`, a folder that does not exist.
  */
 describe('where an adopted site lives', function () {
     beforeEach(function () {
@@ -893,7 +893,7 @@ describe('excluding what is not a customer site', function () {
     it('refuses any vhost serving the panel\'s own directory', function () {
         fakeVhosts([
             // Named nothing like "panel", exactly as on a real install.
-            'sv-oss-app' => nginxVhost('panel.example.com', $this->panelRoot.'/frontend'),
+            'webapp' => nginxVhost('panel.example.com', $this->panelRoot.'/frontend'),
         ]);
 
         $item = runSync()->items()->where('resource_type', 'application')->first();
@@ -1561,7 +1561,7 @@ describe('discovering cronjobs', function () {
     }
 
     it('adds a hand-made crontab job of a managed account when only cron jobs are in the run', function () {
-        // Round 8, 2026-12-16: Central sends only the types with something new. The account was
+        // Central sends only the types with something new. The account was
         // already managed, so "system users" was not sent, and the whole type was skipped.
         fakeCron(crontabs: ['siteowner' => "17 3 * * * /bin/true\n"]);
 
@@ -1594,7 +1594,7 @@ describe('discovering cronjobs', function () {
 
     it('names a previewed job the way it is named once adopted, not by its file slug', function () {
         // The preview row showed `siteowner:bintrue-nightly-backup-248384` (the key built for the file
-        // name) while Cron Jobs listed `nightly backup` after adding it (OB-5).
+        // name) while Cron Jobs listed `nightly backup` after adding it.
         fakeCron(crontabs: [
             'siteowner' => "0 3 * * * /bin/true # nightly backup\n30 4 * * * /usr/bin/php /home/siteowner/shop/artisan queue:work\n",
         ]);

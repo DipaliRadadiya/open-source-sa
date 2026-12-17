@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 
 /*
  * One queue worker runs every job in turn, so a 6-minute n8n install made a phpMyAdmin install
- * sit as "waiting" with no reason given (junior QA, 2026-12-02). A waiting job now says where it
+ * sit as "waiting" with no reason given. A waiting job now says where it
  * is in line and what the worker is busy with.
  */
 beforeEach(function () {

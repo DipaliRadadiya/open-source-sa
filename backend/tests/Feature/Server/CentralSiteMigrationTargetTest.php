@@ -1493,7 +1493,7 @@ it('finishes the move with a warning when a worker will not start at cutover, le
         ->and(implode("\n", smWarnings($migration)))->toContain('Worker “queue” was copied but didn\'t start');
 });
 
-// ── Another web server (2026-12-15) ───────────────────────────────────────────
+// ── Another web server ───────────────────────────────────────────
 
 function smOnTarget(string $webServer): void
 {
@@ -1582,7 +1582,7 @@ it('names the .htaccess rules to check after a move from Apache to OpenLiteSpeed
         ->and(collect($warnings)->keys()->contains(fn ($key) => str_starts_with($key, 'htaccess_now_applied')))->toBeFalse();
 });
 
-// ── Files received as the site user (M2, 2026-12-15) ──────────────────────────
+// ── Files received as the site user ──────────────────────────────────────────
 
 it('receives the site\'s files as its own user, with a per-pass key it can read and not change', function () {
     $migration = smConnected();

@@ -6,7 +6,7 @@ use App\Services\Recipes\RecipeRegistry;
 use App\Services\Recipes\RecipeRenderer;
 use Symfony\Component\Yaml\Yaml;
 
-function rc03AssertRecipeStructure(Recipe $recipe): void
+function assertRecipeStructure(Recipe $recipe): void
 {
     foreach ([null, '1.5'] as $cpu) {
         $site = new Application;
@@ -61,7 +61,7 @@ it('renders and structurally verifies every shipped recipe in both CPU variants'
     config(['recipes.path' => resource_path('recipes')]);
     app(RecipeRegistry::class)->flush();
     foreach (app(RecipeRegistry::class)->all() as $recipe) {
-        rc03AssertRecipeStructure($recipe);
+        assertRecipeStructure($recipe);
     }
     expect(true)->toBeTrue();
 });
@@ -73,6 +73,6 @@ it('exercises shipped structural assertions with all demo recipes even before re
     ]);
     app(RecipeRegistry::class)->flush();
     foreach (app(RecipeRegistry::class)->all() as $recipe) {
-        rc03AssertRecipeStructure($recipe);
+        assertRecipeStructure($recipe);
     }
 });

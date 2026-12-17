@@ -264,7 +264,7 @@ describe('version sent by Central', function () {
 });
 
 /*
- * Option B (Dipali, 2026-12-12): when new branding is stored, the backend tells the interface to
+ * When new branding is stored, the backend tells the interface to
  * drop its copy, on 127.0.0.1 with the secret from the interface's env file, so the next page
  * shows it. Never through nginx (the interface answers 404 there), never failing Central's call.
  */

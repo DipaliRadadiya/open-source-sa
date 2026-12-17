@@ -35,7 +35,7 @@ beforeEach(function () {
  *
  * @param  list<array{0: int|string, 1: int}>  $ports
  */
-function rc43Box(array $ports, bool $running = false, array $listening = []): void
+function composePortBox(array $ports, bool $running = false, array $listening = []): void
 {
     Process::fake(function ($process) use ($ports, $running, $listening) {
         $line = implode(' ', (array) $process->command);
@@ -61,7 +61,7 @@ function rc43Box(array $ports, bool $running = false, array $listening = []): vo
     });
 }
 
-function rc43Holder(int $port, string $name = 'cmp-docker'): Application
+function composePortHolder(int $port, string $name = 'cmp-docker'): Application
 {
     return Application::forceCreate([
         'system_user_id' => test()->systemUser->id,
@@ -72,7 +72,7 @@ function rc43Holder(int $port, string $name = 'cmp-docker'): Application
     ]);
 }
 
-function rc43Store(string $compose, array $extra = [])
+function composePortStore(string $compose, array $extra = [])
 {
     return test()->actingAs(test()->admin)->postJson('/api/applications', $extra + [
         'name' => 'cmp2-docker', 'domain' => 'cmp2.example.test',
@@ -83,10 +83,10 @@ function rc43Store(string $compose, array $extra = [])
 }
 
 it('refuses a pasted compose whose port another application already uses', function () {
-    rc43Holder(18080);
-    rc43Box([[18080, 80]]);
+    composePortHolder(18080);
+    composePortBox([[18080, 80]]);
 
-    $response = rc43Store("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"127.0.0.1:18080:80\"\n")
+    $response = composePortStore("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"127.0.0.1:18080:80\"\n")
         ->assertUnprocessable()
         ->assertJsonValidationErrors('compose');
 
@@ -99,10 +99,10 @@ it('refuses a pasted compose whose port another application already uses', funct
 
 it('refuses a clash on a port the file publishes besides the proxied one', function () {
     // nginx proxies to 18081, but the file also binds 18080, which the other application holds.
-    rc43Holder(18080);
-    rc43Box([[18081, 80], [18080, 9090]]);
+    composePortHolder(18080);
+    composePortBox([[18081, 80], [18080, 9090]]);
 
-    $response = rc43Store("services:\n  web:\n    image: nginx:alpine\n", ['container_port' => 80])
+    $response = composePortStore("services:\n  web:\n    image: nginx:alpine\n", ['container_port' => 80])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('compose');
 
@@ -112,11 +112,11 @@ it('refuses a clash on a port the file publishes besides the proxied one', funct
 });
 
 it('names the clash on the proxied port first when there are several', function () {
-    rc43Holder(18080, 'first-app');
-    rc43Holder(18081, 'second-app');
-    rc43Box([[18080, 9090], [18081, 80]]);
+    composePortHolder(18080, 'first-app');
+    composePortHolder(18081, 'second-app');
+    composePortBox([[18080, 9090], [18081, 80]]);
 
-    $response = rc43Store("services:\n  web:\n    image: nginx:alpine\n", ['container_port' => 80])
+    $response = composePortStore("services:\n  web:\n    image: nginx:alpine\n", ['container_port' => 80])
         ->assertUnprocessable();
 
     expect($response->json('errors.compose'))->toBe([
@@ -125,19 +125,19 @@ it('names the clash on the proxied port first when there are several', function 
 });
 
 it('sees a clash inside a published port range', function () {
-    rc43Holder(18085);
-    rc43Box([['18080-18090', 80]]);
+    composePortHolder(18085);
+    composePortBox([['18080-18090', 80]]);
 
-    rc43Store("services:\n  web:\n    image: nginx:alpine\n")
+    composePortStore("services:\n  web:\n    image: nginx:alpine\n")
         ->assertUnprocessable()
         ->assertJsonValidationErrors('compose');
 });
 
 it('still creates the same file when nothing else uses its port', function () {
-    rc43Holder(18090);
-    rc43Box([[18080, 80]]);
+    composePortHolder(18090);
+    composePortBox([[18080, 80]]);
 
-    rc43Store("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"127.0.0.1:18080:80\"\n")
+    composePortStore("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"127.0.0.1:18080:80\"\n")
         ->assertCreated();
 
     expect(Application::count())->toBe(2);
@@ -145,8 +145,8 @@ it('still creates the same file when nothing else uses its port', function () {
 
 it('fails the job with a reason, not on the unique index, when a row bypassed the form', function () {
     // Written directly, so no form saw it (restore, import, hand edit).
-    rc43Holder(18080);
-    rc43Box([[18080, 80]], running: true);
+    composePortHolder(18080);
+    composePortBox([[18080, 80]], running: true);
 
     $app = Application::forceCreate([
         'system_user_id' => $this->systemUser->id,
@@ -198,9 +198,9 @@ describe('a port something on the server is already listening on', function () {
     // nginx holds port 80 would otherwise fail at "Container start" with no reason.
 
     it('refuses it before anything is created, naming the port', function () {
-        rc43Box([[80, 80]], listening: [22, 80, 443]);
+        composePortBox([[80, 80]], listening: [22, 80, 443]);
 
-        $response = rc43Store("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"80:80\"\n")
+        $response = composePortStore("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"80:80\"\n")
             ->assertUnprocessable()
             ->assertJsonValidationErrors('compose');
 
@@ -210,26 +210,26 @@ describe('a port something on the server is already listening on', function () {
     });
 
     it('sees a listened port inside a published range', function () {
-        rc43Box([['18080-18090', 80]], listening: [18085]);
+        composePortBox([['18080-18090', 80]], listening: [18085]);
 
-        $response = rc43Store("services:\n  web:\n    image: nginx:alpine\n")->assertUnprocessable();
+        $response = composePortStore("services:\n  web:\n    image: nginx:alpine\n")->assertUnprocessable();
 
         expect($response->json('errors.compose'))->toContain(__('errors/application.compose_port_in_use', ['port' => 18085]));
     });
 
     it('still creates the file when nothing listens on its ports', function () {
         // The negative control: other ports in use must not refuse this one.
-        rc43Box([[18080, 80]], listening: [22, 80, 443]);
+        composePortBox([[18080, 80]], listening: [22, 80, 443]);
 
-        rc43Store("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"127.0.0.1:18080:80\"\n")
+        composePortStore("services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"127.0.0.1:18080:80\"\n")
             ->assertCreated();
     });
 
     it('names another application before a bare listener, when both hold it', function () {
-        rc43Holder(18080);
-        rc43Box([[18080, 80]], listening: [18080]);
+        composePortHolder(18080);
+        composePortBox([[18080, 80]], listening: [18080]);
 
-        $response = rc43Store("services:\n  web:\n    image: nginx:alpine\n")->assertUnprocessable();
+        $response = composePortStore("services:\n  web:\n    image: nginx:alpine\n")->assertUnprocessable();
 
         expect($response->json('errors.compose'))->toBe([
             __('errors/application.compose_port_taken', ['port' => 18080, 'application' => 'cmp-docker']),
@@ -252,9 +252,9 @@ describe('editing the file of a site that is already running', function () {
      * @param  list<int>  $own
      * @param  list<int>  $listening
      */
-    function rc43EditBox(int $published, array $own, array $listening): Application
+    function composePortEditBox(int $published, array $own, array $listening): Application
     {
-        $site = rc43Holder($published, 'running-site');
+        $site = composePortHolder($published, 'running-site');
 
         Process::fake(function ($process) use ($published, $own, $listening) {
             $line = implode(' ', (array) $process->command);
@@ -285,7 +285,7 @@ describe('editing the file of a site that is already running', function () {
     it('does not refuse the ports its own container holds', function () {
         // While it runs, the listener on its port is the site itself; refusing it would block
         // every save of an unchanged file.
-        $site = rc43EditBox(18080, own: [18080], listening: [22, 18080]);
+        $site = composePortEditBox(18080, own: [18080], listening: [22, 18080]);
 
         $this->actingAs($this->admin)
             ->putJson("/api/applications/{$site->id}/container/compose", [
@@ -295,7 +295,7 @@ describe('editing the file of a site that is already running', function () {
     });
 
     it('still refuses a port something else holds', function () {
-        $site = rc43EditBox(18080, own: [], listening: [18080]);
+        $site = composePortEditBox(18080, own: [], listening: [18080]);
 
         $this->actingAs($this->admin)
             ->putJson("/api/applications/{$site->id}/container/compose", [

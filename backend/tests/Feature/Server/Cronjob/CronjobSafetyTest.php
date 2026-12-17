@@ -6,8 +6,7 @@ use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\Process;
 
 /*
-| What cron itself will and will not read (frontend QA, 2026-09-28; measured on
-| Ubuntu 26.04's cron 3.0pl1 on 2026-10-07).
+| What cron itself will and will not read (measured on Ubuntu 26.04's cron 3.0pl1).
 */
 
 beforeEach(function () {

@@ -427,7 +427,7 @@ it('finds a domain the panel saved in another case', function () {
 });
 
 it('refuses a domain and a name only a file dropped straight into sites-enabled or conf.d claims', function () {
-    // Found live (2026-12-14): a hand-made file in sites-enabled is live config, not a link.
+    // Found live: a hand-made file in sites-enabled is live config, not a link.
     MigrationFake::$files['/etc/nginx/sites-enabled/handmade.conf'] = "server {\n  listen 80;\n  server_name www.shop.example.com;\n}\n";
     MigrationFake::$files['/etc/nginx/sites-enabled/shop.conf'] = "server {\n  server_name other.example.org;\n}\n";
 
@@ -659,7 +659,7 @@ it('reports PHP versions it could not read instead of allowing any', function ()
     preflight(migrationBody())->assertJsonPath('codes', ['php_version' => 'check_failed']);
 });
 
-// ── Web server pairs (2026-12-15) ────────────────────────────────────────────
+// ── Web server pairs ────────────────────────────────────────────
 
 /** This server's web server and stack, as the pair check sees them. */
 function asTarget(string $webServer, string $stack): void
@@ -736,7 +736,7 @@ it('says Nginx rules are not carried to Apache or OpenLiteSpeed, and which ignor
     expect($check['status'])->toBe('needs_confirmation')
         ->and($check['detail'])->toBe('Nginx → OpenLiteSpeed needs your confirmation: the site\'s Nginx rules aren\'t copied; this server writes its own OpenLiteSpeed configuration. These .htaccess files have rules Nginx ignored, which start to apply here: public_html/old/.htaccess (rewrites).');
 
-    // Apache → OpenLiteSpeed with rules of its own: confirmation (Dipali, 2026-12-15), because
+    // Apache → OpenLiteSpeed with rules of its own: confirmation, because
     // OpenLiteSpeed ignores some (a copied Redirect did nothing there, live); the files are named.
     asTarget('openlitespeed', 'ols');
     $check = webServerCheck(preflight(migrationBody(['web_server' => 'apache', 'htaccess' => [['path' => 'public_html/.htaccess', 'rules' => ['redirects']]]])));

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 /*
- * RC-44: on a stack that hosts no PHP sites the distro PHP-FPM ran its default pool for nothing.
+ * On a stack that hosts no PHP sites the distro PHP-FPM ran its default pool for nothing.
  * install.sh now stops it there; panel:idle-php-fpm does the same on servers installed before.
  */
 beforeEach(function () {

@@ -162,7 +162,7 @@ it('resets ownership and modes across the whole site', function () {
 
 it('opens folders the site user cannot enter before the bulk pass, one at a time', function () {
     // A `chmod 000 storage/`: with `-exec +` alone, find cannot read the folder, exits 1, and the
-    // file pass never runs (live, 2026-12-15). `;` runs chmod before find reads the folder.
+    // file pass never runs. `;` runs chmod before find reads the folder.
     fakeFileServer();
 
     $this->actingAs($this->admin)->postJson(fixUrl())->assertOk();
@@ -371,7 +371,7 @@ it('re-tightens secret files after the tree, never before it', function () {
 });
 
 it('resets only the served root where PHP runs as the web server account, so storage/ stays writable for it', function () {
-    // Dipali, 2026-12-15: the whole-folder reset hands every folder to the site user 0755, and
+    // The whole-folder reset hands every folder to the site user 0755, and
     // the panel keeps no list of the folders the shared account must write. On a site without
     // its own pool the reset therefore stays on the served root, as it was before.
     fakeFileServer();
@@ -2275,7 +2275,7 @@ describe('extracting', function () {
     });
 
     /*
-     * OB-7: the tar listing was read with `^([-dl])…`, so a hard link (`h`), a device (`c`/`b`) or a
+     * The tar listing was read with `^([-dl])…`, so a hard link (`h`), a device (`c`/`b`) or a
      * fifo (`p`) line was skipped: never checked, never counted, and still extracted by tar.
      */
     function extractTar(array $entries): TestResponse
@@ -3422,7 +3422,7 @@ describe('trash', function () {
         expect(FileBrowserFake::$fs['qa/note.txt']['content'] ?? null)->toBe('hello v1');
     });
 
-    describe('after a restore (OB-11)', function () {
+    describe('after a restore', function () {
         // What a batch leaves in the trash directory, as the fake file system holds it.
         function trashLeftovers(): array
         {

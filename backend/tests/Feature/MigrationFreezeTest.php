@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Process;
  * no upgrade path across either: such panels are reinstalled, since their `migrations` table
  * records none of the new files. After launch a change is a new migration.
  *
- * A third fold (2026-12-09) moved `certificates.trusted`, added on its own in v8.1, into the
+ * A third fold moved `certificates.trusted`, added on its own in v8.1, into the
  * certificates create migration. Panels on v8.1–v8.2.2 already have the column and keep
  * working; only a panel installed from main between 2026-11-25 and 2026-12-02 lacks it.
  *

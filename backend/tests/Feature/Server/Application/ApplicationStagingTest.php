@@ -741,7 +741,7 @@ it('flushes caches and rewrite rules after a full push', function () {
 });
 
 it('writes the .htaccess rewrite rules on a push to an Apache or OpenLiteSpeed site, not on nginx', function (string $webServer, bool $hinted) {
-    // RC-48: from the command line wp-cli writes no `.htaccess` unless its config says mod_rewrite is
+    // From the command line wp-cli writes no `.htaccess` unless its config says mod_rewrite is
     // there; nginx needs no file at all.
     ServerCapability::query()->update(['web_server' => $webServer]);
     fakeStagingServer();

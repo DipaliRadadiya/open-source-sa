@@ -11,7 +11,7 @@ use Tests\TestCase;
 uses(TestCase::class, RefreshDatabase::class);
 
 /*
- * OpenLiteSpeed's own words: `certChain` is a 0/1 switch, not a path (found live, 2026-12-03),
+ * OpenLiteSpeed's own words: `certChain` is a 0/1 switch, not a path (found live),
  * while `path` / `cmd` and paths outside the site are still refused.
  */
 function olsGuard(string $line): array

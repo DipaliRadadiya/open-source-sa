@@ -272,7 +272,7 @@ it('names the database after the slug rather than the domain', function () {
 
     // The domain would normalize to a long name (every dot becomes an underscore). The slug is
     // the short, unique name the site's own directory already uses.
-    $app = sluggedApp('shop', ['name' => 'Shop', 'domain' => 'shop.dipali-store.co.in']);
+    $app = sluggedApp('shop', ['name' => 'Shop', 'domain' => 'shop.example-store.co.in']);
 
     runProvision($app);
 

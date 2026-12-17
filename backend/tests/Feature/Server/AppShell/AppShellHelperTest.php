@@ -23,7 +23,7 @@ require_once dirname(__DIR__, 4).'/resources/app-shell/helper.php';
 function shellMap(): array
 {
     return ['version' => 1, 'apps' => [
-        ['app' => 'openclaw', 'id' => 3, 'owner' => 'adarsh-oc', 'project' => 'sv-app-3', 'containers' => [
+        ['app' => 'openclaw', 'id' => 3, 'owner' => 'ocowner', 'project' => 'sv-app-3', 'containers' => [
             ['service' => 'openclaw', 'name' => 'sv-app-3-openclaw-1', 'main' => true],
         ]],
         ['app' => 'ghost', 'id' => 4, 'owner' => 'blogger', 'project' => 'sv-app-4', 'containers' => [
@@ -48,7 +48,7 @@ describe('one app', function () {
     });
 
     it('runs a plain command in the main container', function () {
-        expect(plan('adarsh-oc', shellMap(), 'openclaw devices list'))->toBe([
+        expect(plan('ocowner', shellMap(), 'openclaw devices list'))->toBe([
             'action' => 'exec', 'app' => 'openclaw', 'container' => 'sv-app-3-openclaw-1', 'command' => 'openclaw devices list',
         ]);
     });
@@ -168,7 +168,7 @@ describe('refusals', function () {
 
 describe('what reaches docker', function () {
     it('passes injection attempts to the container as the sh -c string and nothing else', function (string $command) {
-        $plan = plan('adarsh-oc', shellMap(), $command);
+        $plan = plan('ocowner', shellMap(), $command);
 
         expect($plan['action'])->toBe('exec')
             ->and(argv('/usr/bin/docker', $plan, false))

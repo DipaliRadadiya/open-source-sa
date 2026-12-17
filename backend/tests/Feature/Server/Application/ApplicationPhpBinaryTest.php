@@ -7,8 +7,7 @@ use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 
 /*
-| `php_binary` on an application: the PHP its cron jobs should run (support
-| list, 2026-10-28). The cron templates say `{php}`, and the frontend puts
+| `php_binary` on an application: the PHP its cron jobs should run. The cron templates say `{php}`, and the frontend puts
 | this in its place — so a site on 8.3 gets 8.3, not the server default.
 */
 

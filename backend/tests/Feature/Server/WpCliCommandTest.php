@@ -7,7 +7,7 @@ use App\Services\Server\WpCli\WpCli;
 
 /*
 | wp-cli runs on the site's own PHP, not on whatever its `#!/usr/bin/env php`
-| shebang finds (2026-10-28: a site on 7.4 had staging, clone and magic login
+| shebang finds (a site on 7.4 had staging, clone and magic login
 | run on the server default 8.4).
 */
 

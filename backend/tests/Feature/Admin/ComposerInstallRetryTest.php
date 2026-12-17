@@ -3,7 +3,7 @@
 use App\Services\Panel\ComposerInstall;
 
 /*
- * 2026-12-05: a fresh install stopped at "curl error 28" on 2 of 2 servers (QA 3 of 3): composer
+ * A fresh install stopped at "curl error 28": composer
  * gives a download 300 s, and google/apiclient-services (~50 MB) needs ~10 minutes when GitHub
  * serves 77-100 KB/s. The installer and both self-updaters now give it 30 minutes and three tries.
  *

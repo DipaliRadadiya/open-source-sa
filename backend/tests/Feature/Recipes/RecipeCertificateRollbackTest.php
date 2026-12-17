@@ -17,10 +17,10 @@ use Illuminate\Support\Facades\Queue;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeTestSupport.php';
 
-beforeEach(fn () => rc03RecipeSetup());
+beforeEach(fn () => recipeSetup());
 
 it('captures the serving HTTPS URL before marking a reissued certificate as issuing', function (bool $requested) {
-    $site = rc03RecipeSite('gitea', ['status' => 'active', 'docker_secrets' => []]);
+    $site = recipeSite('gitea', ['status' => 'active', 'docker_secrets' => []]);
     $certificate = Certificate::create([
         'application_id' => $site->id, 'type' => CertificateType::SelfSigned,
         'status' => CertificateStatus::Active, 'domains' => [$site->domain],

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Testing\TestResponse;
 
 /*
-| SSH keys across every system user, for central's key list (2026-10-28):
+| SSH keys across every system user, for central's key list:
 | one list, one key onto several users, removal by fingerprint.
 */
 
@@ -73,7 +73,7 @@ function deployKey(array $body): TestResponse
 }
 
 it('puts one key on several users in one call, and says so per user', function () {
-    deployKey(['name' => 'Dipali laptop', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id, $this->bob->id]])
+    deployKey(['name' => 'Work laptop', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id, $this->bob->id]])
         ->assertOk()
         ->assertJsonPath('results.0.system_user.username', 'alice')
         ->assertJsonPath('results.0.status', 'added')
@@ -86,14 +86,14 @@ it('puts one key on several users in one call, and says so per user', function (
 });
 
 it('answers "existing" for a user who already has the key, and adds no second copy', function () {
-    deployKey(['name' => 'Dipali laptop', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id]]);
+    deployKey(['name' => 'Work laptop', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id]]);
 
     deployKey(['name' => 'Renamed', 'public_key' => centralKey(), 'system_user_ids' => [$this->alice->id, $this->bob->id]])
         ->assertOk()
         ->assertJsonPath('results.0.status', 'existing')
         ->assertJsonPath('results.1.status', 'added');
 
-    expect(SshKey::where('system_user_id', $this->alice->id)->pluck('name')->all())->toBe(['Dipali laptop'])
+    expect(SshKey::where('system_user_id', $this->alice->id)->pluck('name')->all())->toBe(['Work laptop'])
         ->and(substr_count(keysFile($this->alice), centralKey()))->toBe(1);
 });
 
@@ -149,7 +149,7 @@ it('lists every key on the server with its user and type, and filters', function
     $all = $this->actingAs($this->admin)->getJson('/api/ssh-keys')->assertOk()->json('ssh_keys');
     expect($all)->toHaveCount(3)
         ->and($all[0])->toMatchArray(['type' => 'ssh-ed25519'])
-        // Listed since 2026-12-05 for "Copy public key" (was left out for Central, which keeps its own copy).
+        // Listed for "Copy public key" (was left out for Central, which keeps its own copy).
         ->and($all[0]['public_key'])->toBe(centralKey());
 
     $this->getJson('/api/ssh-keys?fingerprint='.urlencode($fingerprint))->assertJsonCount(2, 'ssh_keys');

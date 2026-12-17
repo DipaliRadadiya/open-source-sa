@@ -78,7 +78,7 @@ describe('the installer and the updater agree', function () {
     });
 });
 
-describe('no new privileges (review finding S1)', function () {
+describe('no new privileges', function () {
     // The unit runs as the panel account, whose sudo grant is root-equivalent.
     // On a real install `systemd-run -p User=panel sudo -n id -u` printed 0, so
     // a code-execution bug in the interface was one command from root.
@@ -130,7 +130,7 @@ describe('no new privileges (review finding S1)', function () {
 });
 
 /*
- * The branding secret (Dipali, 2026-12-12, option B): when new branding arrives from Central the
+ * The branding secret: when new branding arrives from Central the
  * backend tells the interface to drop its copy, with a secret only the two of them hold. The unit
  * reads it from a root:{panel} 0640 file, since the unit itself is readable by every account.
  */

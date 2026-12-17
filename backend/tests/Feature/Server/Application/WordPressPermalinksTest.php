@@ -8,7 +8,7 @@ use App\Services\Server\WpCli\WpCli;
 use Illuminate\Support\Facades\Process;
 
 /*
- * RC-48 (2026-12-05): a one-click WordPress on Apache came out with `/index.php/2026/12/04/post/`
+ * A one-click WordPress on Apache came out with `/index.php/2026/12/04/post/`
  * links and no `.htaccess`, so `/hello-world/` was a 404. `wp core install` probes for pretty
  * links before any `.htaccess` exists, which fails on Apache (and OpenLiteSpeed, which also
  * serves WordPress from `.htaccess`) but succeeds on nginx, whose try_files needs no file.

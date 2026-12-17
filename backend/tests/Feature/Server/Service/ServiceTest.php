@@ -628,7 +628,7 @@ describe('restarting what the panel itself runs on', function () {
 });
 
 /*
- * RC-44: on MERN (and Docker) the distro PHP-FPM ran for nothing and showed here as an
+ * On MERN (and Docker) the distro PHP-FPM ran for nothing and showed here as an
  * "Always on" service; no site there can use it.
  */
 it('does not list the distro PHP-FPM on a stack that hosts no PHP sites', function (string $stack, bool $listed) {

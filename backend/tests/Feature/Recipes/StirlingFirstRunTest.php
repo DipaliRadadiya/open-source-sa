@@ -5,12 +5,12 @@ use App\Services\Recipes\RecipeRegistry;
 
 require_once __DIR__.'/../../Support/Recipes/RecipeApiTestSupport.php';
 
-beforeEach(fn () => rc08RecipeSetup());
-afterEach(fn () => rc08RecipeCleanup());
+beforeEach(fn () => recipeApiSetup());
+afterEach(fn () => recipeApiCleanup());
 
 it('describes the verified Stirling PDF default login without minting a secret', function () {
     $recipe = app(RecipeRegistry::class)->find('stirlingpdf');
-    $site = rc03RecipeSite('stirlingpdf', ['docker_secrets' => []]);
+    $site = recipeSite('stirlingpdf', ['docker_secrets' => []]);
 
     expect($recipe->firstRun)->toBe([
         'kind' => 'default_login',
@@ -23,7 +23,7 @@ it('describes the verified Stirling PDF default login without minting a secret',
         ['label' => 'password', 'value' => 'stirling', 'secret' => false],
     ])->and($recipe->notes)->not->toContain('There are no accounts by default. Use panel password protection when exposing the site publicly.');
 
-    $this->actingAs(rc08RecipeViewer('app_container', manage: true))
+    $this->actingAs(recipeApiViewer('app_container', manage: true))
         ->getJson('/api/applications/'.$site->id.'/container/secrets')
         ->assertOk()->assertJsonPath('secrets', [])
         ->assertJsonPath('credentials', [

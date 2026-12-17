@@ -14,7 +14,7 @@ use phpseclib3\Crypt\PublicKeyLoader;
 use phpseclib3\Exception\NoKeyLoadedException;
 
 /*
-| POST /ssh-keys/generate (2026-12-05): a new key pair, the public half installed on system users
+| POST /ssh-keys/generate: a new key pair, the public half installed on system users
 | through the same path as a pasted key, the private half returned once and kept nowhere.
 */
 
@@ -70,7 +70,7 @@ beforeEach(function () {
 afterEach(fn () => File::deleteDirectory($this->home));
 
 it('makes an Ed25519 pair, installs the public half on every user, and returns the private half', function () {
-    $response = generateKey(['name' => 'Dipali laptop', 'system_user_ids' => [$this->alice->id, $this->bob->id]])
+    $response = generateKey(['name' => 'Work laptop', 'system_user_ids' => [$this->alice->id, $this->bob->id]])
         ->assertCreated()
         ->assertJsonPath('type', 'ed25519')
         ->assertJsonPath('results.0.status', 'added')
@@ -81,8 +81,8 @@ it('makes an Ed25519 pair, installs the public half on every user, and returns t
 
     expect($private)->toBeInstanceOf(PrivateKey::class)
         // The private key opens exactly the key that was installed.
-        ->and($private->getPublicKey()->toString('OpenSSH', ['comment' => 'Dipali laptop']))->toBe($public)
-        ->and($public)->toStartWith('ssh-ed25519 ')->toEndWith(' Dipali laptop')
+        ->and($private->getPublicKey()->toString('OpenSSH', ['comment' => 'Work laptop']))->toBe($public)
+        ->and($public)->toStartWith('ssh-ed25519 ')->toEndWith(' Work laptop')
         ->and($response->json('private_key'))->toStartWith('-----BEGIN OPENSSH PRIVATE KEY-----')->toEndWith("-----\n")
         ->and($response->json('fingerprint'))->toBe(app(SshKeyManager::class)->fingerprint($public))
         ->and(generatedKeysFile($this->alice))->toContain($public)

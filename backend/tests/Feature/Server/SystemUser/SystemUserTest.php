@@ -178,11 +178,11 @@ it('labels the first key with its own comment, not "default"', function () {
     $this->withHeader('Authorization', 'Bearer '.$admin->createToken('t')->plainTextToken)
         ->postJson('/api/system-users', [
             'username' => 'deploy',
-            'public_key' => 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC2jl2RaIM4z9e4xdFQkCOWCbJkF8PqwX5IaDLbPbIGW dipali@laptop',
+            'public_key' => 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC2jl2RaIM4z9e4xdFQkCOWCbJkF8PqwX5IaDLbPbIGW alice@laptop',
         ])
         ->assertCreated();
 
-    expect(SystemUser::where('username', 'deploy')->first()->sshKeys()->value('name'))->toBe('dipali@laptop');
+    expect(SystemUser::where('username', 'deploy')->first()->sshKeys()->value('name'))->toBe('alice@laptop');
 });
 
 it('rejects reserved usernames', function () {
@@ -254,7 +254,7 @@ it('deletes a system user, running userdel', function () {
 });
 
 it('removes the account\'s crontab before userdel, and carries on when there is none', function () {
-    // userdel -r leaves /var/spool/cron/crontabs/<user> behind (round 8, 2026-12-16).
+    // userdel -r leaves /var/spool/cron/crontabs/<user> behind.
     $ran = [];
     Process::fake(function ($process) use (&$ran) {
         $ran[] = $process->command;

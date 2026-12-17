@@ -336,7 +336,7 @@ describe('a run', function () {
     });
 
     it('keeps the safety copy gzipped like every other export, and unpacks it to put it back', function () {
-        // Support, 2026-12-04: the safety copy was plain .sql, 5x the other exports beside it.
+        // The safety copy was plain .sql, 5x the other exports beside it.
         $this->dumpWrites = "CREATE TABLE before_import (id int);\n";
         $this->failOn = '--binary-mode';
 

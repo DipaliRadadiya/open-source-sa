@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 
 /*
- * S-02: `volumes` was accepted for a container site with no volumes — IT-Tools
+ * `volumes` was accepted for a container site with no volumes — IT-Tools
  * declares `"volumes": {}` — and every run then failed at `archive_files`.
  *
  * Docker is faked at the process, not by stubbing `VolumeSizes`, so these go

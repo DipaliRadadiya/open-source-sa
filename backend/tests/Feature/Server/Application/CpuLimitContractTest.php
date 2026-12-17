@@ -46,7 +46,7 @@ beforeEach(function () {
     });
 });
 
-function rcF02CpuPayload(string $mode, array $input): array
+function cpuLimitPayload(string $mode, array $input): array
 {
     $payload = $input + [
         'name' => 'CPU Contract', 'domain' => 'cpu.example.test',
@@ -61,9 +61,9 @@ function rcF02CpuPayload(string $mode, array $input): array
     };
 }
 
-function rcF02CpuSite(string $mode): Application
+function cpuLimitSite(string $mode): Application
 {
-    return Application::forceCreate(rcF02CpuPayload($mode, []) + [
+    return Application::forceCreate(cpuLimitPayload($mode, []) + [
         'slug' => 'cpu-contract', 'serving_profile' => 'docker', 'status' => 'pending',
         'web_root' => 'public_html', 'app_port' => 20001, 'cpu_limit' => '2',
     ])->fresh();
@@ -106,7 +106,7 @@ dataset('rc-f02 invalid cpu inputs', [
 ]);
 
 it('rejects raw CPU line breaks on actual POST without creating any application', function (string $mode, string $cpu) {
-    $this->actingAs($this->admin)->postJson('/api/applications', rcF02CpuPayload($mode, ['cpu_limit' => $cpu]))
+    $this->actingAs($this->admin)->postJson('/api/applications', cpuLimitPayload($mode, ['cpu_limit' => $cpu]))
         ->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
 
     expect(Application::count())->toBe(0)
@@ -116,7 +116,7 @@ it('rejects raw CPU line breaks on actual POST without creating any application'
 })->with('rc-f02 deployment modes')->with('rc-f02 raw cpu line breaks');
 
 it('rejects raw CPU line breaks on actual PUT without changing the row or stored compose', function (string $mode, string $cpu) {
-    $site = rcF02CpuSite($mode);
+    $site = cpuLimitSite($mode);
     $before = $site->getRawOriginal();
     $this->actingAs($this->admin)->putJson('/api/applications/'.$site->id.'/container', ['cpu_limit' => $cpu])
         ->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
@@ -127,7 +127,7 @@ it('rejects raw CPU line breaks on actual PUT without changing the row or stored
 })->with('rc-f02 deployment modes')->with('rc-f02 raw cpu line breaks');
 
 it('retains normal CPU defaults decimals and horizontal whitespace on actual POST', function (string $mode, array $input, ?string $expected) {
-    $response = $this->actingAs($this->admin)->postJson('/api/applications', rcF02CpuPayload($mode, $input))
+    $response = $this->actingAs($this->admin)->postJson('/api/applications', cpuLimitPayload($mode, $input))
         ->assertCreated()->assertJsonPath('application.cpu_limit', $expected);
     $site = Application::findOrFail($response->json('application.id'));
 
@@ -135,7 +135,7 @@ it('retains normal CPU defaults decimals and horizontal whitespace on actual POS
 })->with('rc-f02 deployment modes')->with('rc-f02 valid cpu inputs');
 
 it('retains normal CPU inputs on actual PUT and leaves an omitted limit unchanged', function (string $mode, array $input, ?string $expected) {
-    $site = rcF02CpuSite($mode);
+    $site = cpuLimitSite($mode);
     $expected = $input === [] ? '2' : $expected;
     $this->actingAs($this->admin)->putJson('/api/applications/'.$site->id.'/container', $input)
         ->assertOk()->assertJsonPath('application.cpu_limit', $expected);
@@ -145,13 +145,13 @@ it('retains normal CPU inputs on actual PUT and leaves an omitted limit unchange
 })->with('rc-f02 deployment modes')->with('rc-f02 valid cpu inputs');
 
 it('retains decimal type precision and host bounds on actual POST', function (string $mode, mixed $cpu) {
-    $this->actingAs($this->admin)->postJson('/api/applications', rcF02CpuPayload($mode, ['cpu_limit' => $cpu]))
+    $this->actingAs($this->admin)->postJson('/api/applications', cpuLimitPayload($mode, ['cpu_limit' => $cpu]))
         ->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
     expect(Application::count())->toBe(0);
 })->with('rc-f02 deployment modes')->with('rc-f02 invalid cpu inputs');
 
 it('retains decimal type precision and host bounds on actual PUT', function (string $mode, mixed $cpu) {
-    $site = rcF02CpuSite($mode);
+    $site = cpuLimitSite($mode);
     $before = $site->getRawOriginal();
     $this->actingAs($this->admin)->putJson('/api/applications/'.$site->id.'/container', ['cpu_limit' => $cpu])
         ->assertUnprocessable()->assertJsonValidationErrors('cpu_limit');
@@ -162,16 +162,16 @@ it('retains creation and container update authorization', function (bool $authen
     if ($authenticated) {
         $this->actingAs(User::factory()->create());
     }
-    $this->postJson('/api/applications', rcF02CpuPayload('recipe', ['cpu_limit' => "1\n"]))->assertStatus($status);
+    $this->postJson('/api/applications', cpuLimitPayload('recipe', ['cpu_limit' => "1\n"]))->assertStatus($status);
     expect(Application::count())->toBe(0);
-    $site = rcF02CpuSite('recipe');
+    $site = cpuLimitSite('recipe');
     $before = $site->getRawOriginal();
     $this->putJson('/api/applications/'.$site->id.'/container', ['cpu_limit' => "1\n"])->assertStatus($status);
     expect($site->fresh()->getRawOriginal())->toBe($before);
 })->with([[false, 401], [true, 403]]);
 
 it('does not introduce PATCH support for the PUT-only container settings route', function (string $mode) {
-    $site = rcF02CpuSite($mode);
+    $site = cpuLimitSite($mode);
     $before = $site->getRawOriginal();
     $this->actingAs($this->admin)->patchJson('/api/applications/'.$site->id.'/container', ['cpu_limit' => "1\n"])
         ->assertStatus(405);

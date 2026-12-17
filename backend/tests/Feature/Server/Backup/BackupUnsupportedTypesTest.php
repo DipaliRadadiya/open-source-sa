@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Queue;
 /*
  * phpMyAdmin and Adminer have no backups: their type leaves `app_backup` out of its features, so
  * their sidebar has no Backups screen. The backup API still listed them on the overview (counted
- * as "unprotected") and let a direct API call configure and run backups for them (Dipali,
- * 2026-12-03).
+ * as "unprotected") and let a direct API call configure and run backups for them.
  */
 beforeEach(function () {
     $this->seed(PermissionSeeder::class);

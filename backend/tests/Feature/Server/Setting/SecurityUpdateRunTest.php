@@ -343,7 +343,7 @@ it('reports no package count when the run did not say', function () {
     expect($output->packagesUpgraded())->toBeNull();
 });
 
-describe('when there was nothing to upgrade (OB-9)', function () {
+describe('when there was nothing to upgrade', function () {
     // The tail of a real `unattended-upgrade -d` run on Ubuntu 24.04 with nothing pending.
     $nothing = <<<'LOG'
 2026-11-02 10:54:12,319 WARNING Could not figure out development release: Distribution data outdated. Please check for an update for distro-info-data. See /usr/share/doc/distro-info-data/README.Debian

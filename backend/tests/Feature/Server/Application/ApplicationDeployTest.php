@@ -520,7 +520,7 @@ describe('the post-deploy health check', function () {
             ->and($app->fresh()->status->value)->toBe('active');
     })->with(['404', '401', '302', '200']);
 
-    it('explains a 4xx answer in the deploy log, and says nothing extra for a 2xx/3xx (OB-12)', function (string $code, bool $noted) {
+    it('explains a 4xx answer in the deploy log, and says nothing extra for a 2xx/3xx', function (string $code, bool $noted) {
         // A bare `404` under "Succeeded" reads like a failure to whoever opens the log.
         fakeGitWarmingUp(failFirst: 0, then: $code);
         $app = gitApp();
@@ -612,7 +612,7 @@ it('points the vhost at the port the app now listens on, on the same deploy', fu
 });
 
 it('keeps a custom web configuration on deploy when it already points at the app\'s port', function (int $livePort, bool $rewritten) {
-    // Web Configuration (2026-12-07): every deploy of a Node app rewrote the vhost, replacing the
+    // Web Configuration: every deploy of a Node app rewrote the vhost, replacing the
     // user's custom one without a word. Now only a changed port, which would 502, rewrites it.
     $ran = new ArrayObject;
     Process::fake(function ($process) use ($ran, $livePort) {

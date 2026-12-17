@@ -29,7 +29,7 @@ beforeEach(function () {
     ]);
 
     $this->owner = SystemUser::create([
-        'username' => 'adarsh-oc', 'home_path' => '/home/adarsh-oc', 'shell' => '/bin/bash',
+        'username' => 'ocowner', 'home_path' => '/home/ocowner', 'shell' => '/bin/bash',
         'ssh_access' => false, 'sudo' => false,
     ]);
 
@@ -104,15 +104,15 @@ describe('GET', function () {
 
         expect($response->json())->toHaveKeys(['host', 'ssh_port', 'project', 'containers', 'ssh_users'])
             ->and($response->json('owner'))->toBe([
-                'username' => 'adarsh-oc', 'ssh_access' => false, 'container_login' => false,
+                'username' => 'ocowner', 'ssh_access' => false, 'container_login' => false,
                 'has_password' => false, 'ssh_keys' => 0, 'other_apps' => 0,
             ])
             ->and($response->json('password_login'))->toBeTrue()
             ->and($response->json('app'))->toBe('openclaw')
             ->and($response->json('commands'))->toBe([
-                'shell' => 'ssh -t adarsh-oc@93.184.216.34',
-                'exec_example' => "ssh adarsh-oc@93.184.216.34 'ls -la'",
-                'logs' => 'ssh adarsh-oc@93.184.216.34 @logs --tail 100',
+                'shell' => 'ssh -t ocowner@93.184.216.34',
+                'exec_example' => "ssh ocowner@93.184.216.34 'ls -la'",
+                'logs' => 'ssh ocowner@93.184.216.34 @logs --tail 100',
             ]);
     });
 
@@ -120,9 +120,9 @@ describe('GET', function () {
         $this->port = 2222;
 
         expect($this->withHeaders(loginHeaders())->getJson(loginUrl())->assertOk()->json('commands'))->toBe([
-            'shell' => 'ssh -t -p 2222 adarsh-oc@93.184.216.34',
-            'exec_example' => "ssh -p 2222 adarsh-oc@93.184.216.34 'ls -la'",
-            'logs' => 'ssh -p 2222 adarsh-oc@93.184.216.34 @logs --tail 100',
+            'shell' => 'ssh -t -p 2222 ocowner@93.184.216.34',
+            'exec_example' => "ssh -p 2222 ocowner@93.184.216.34 'ls -la'",
+            'logs' => 'ssh -p 2222 ocowner@93.184.216.34 @logs --tail 100',
         ]);
     });
 
@@ -137,16 +137,16 @@ describe('GET', function () {
         $response = $this->withHeaders(loginHeaders())->getJson(loginUrl())->assertOk();
 
         expect($response->json('commands'))->toBe([
-            'shell' => 'ssh -t adarsh-oc@93.184.216.34 @openclaw',
-            'exec_example' => "ssh adarsh-oc@93.184.216.34 '@openclaw ls -la'",
-            'logs' => 'ssh adarsh-oc@93.184.216.34 @logs openclaw --tail 100',
-        ])->and($response->json('cli_examples.0.command'))->toBe("ssh adarsh-oc@93.184.216.34 '@openclaw openclaw devices list'");
+            'shell' => 'ssh -t ocowner@93.184.216.34 @openclaw',
+            'exec_example' => "ssh ocowner@93.184.216.34 '@openclaw ls -la'",
+            'logs' => 'ssh ocowner@93.184.216.34 @logs openclaw --tail 100',
+        ])->and($response->json('cli_examples.0.command'))->toBe("ssh ocowner@93.184.216.34 '@openclaw openclaw devices list'");
     });
 
     it('gives the recipe\'s command examples as full one-liners', function () {
         expect($this->withHeaders(loginHeaders())->getJson(loginUrl())->assertOk()->json('cli_examples'))->toBe([
-            ['label' => 'List pending browsers', 'command' => "ssh adarsh-oc@93.184.216.34 'openclaw devices list'"],
-            ['label' => 'Approve a browser', 'command' => "ssh adarsh-oc@93.184.216.34 'openclaw devices approve <requestId>'"],
+            ['label' => 'List pending browsers', 'command' => "ssh ocowner@93.184.216.34 'openclaw devices list'"],
+            ['label' => 'Approve a browser', 'command' => "ssh ocowner@93.184.216.34 'openclaw devices approve <requestId>'"],
         ]);
     });
 
@@ -174,7 +174,7 @@ describe('GET', function () {
 
         $response = $this->withHeaders(loginHeaders($viewer))->getJson(loginUrl())->assertOk();
 
-        expect($response->json('owner.username'))->toBe('adarsh-oc')
+        expect($response->json('owner.username'))->toBe('ocowner')
             ->and($response->json('ssh_users'))->toBe([])
             ->and($response->getContent())->not->toContain('home_path');
     });
@@ -206,10 +206,10 @@ describe('POST', function () {
         expect(loginRan(['groupadd', '-f', 'sv-app-shell']))->toBeTrue()
             ->and(loginRan(['mv', '-f', '/etc/panel-app-shell/map.json.new', '/etc/panel-app-shell/map.json']))->toBeTrue()
             // In the group before sshd is asked, and asked before SSH goes on.
-            ->and($at(['usermod', '-aG', 'sv-app-shell', 'adarsh-oc']))
-            ->toBeLessThan($at(['sshd', '-T', '-C', 'user=adarsh-oc,host=localhost,addr=127.0.0.1']))
-            ->and($at(['sshd', '-T', '-C', 'user=adarsh-oc,host=localhost,addr=127.0.0.1']))
-            ->toBeLessThan($at(['usermod', '-aG', 'ssh-users', 'adarsh-oc']))
+            ->and($at(['usermod', '-aG', 'sv-app-shell', 'ocowner']))
+            ->toBeLessThan($at(['sshd', '-T', '-C', 'user=ocowner,host=localhost,addr=127.0.0.1']))
+            ->and($at(['sshd', '-T', '-C', 'user=ocowner,host=localhost,addr=127.0.0.1']))
+            ->toBeLessThan($at(['usermod', '-aG', 'ssh-users', 'ocowner']))
             // No sudo grant, no docker group, ever.
             ->and(collect($this->ran)->contains(fn ($args) => in_array('docker', $args, true) || in_array('sudo', $args, true)))->toBeFalse();
     });
@@ -229,7 +229,7 @@ describe('POST', function () {
 
         $this->withHeaders(loginHeaders())->postJson(loginUrl(), [])->assertOk();
 
-        expect(loginRan(['usermod', '-s', '/bin/bash', 'adarsh-oc']))->toBeTrue();
+        expect(loginRan(['usermod', '-s', '/bin/bash', 'ocowner']))->toBeTrue();
     });
 
     it('asks for confirmation when the owner also has non-Docker apps', function () {
@@ -242,7 +242,7 @@ describe('POST', function () {
             ->assertUnprocessable()
             ->assertJsonValidationErrors('confirm_container_only');
 
-        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'adarsh-oc']))->toBeFalse();
+        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'ocowner']))->toBeFalse();
 
         $this->withHeaders(loginHeaders())->postJson(loginUrl(), ['confirm_container_only' => true])->assertOk();
     });
@@ -272,7 +272,7 @@ describe('POST', function () {
 
         $this->owner->refresh();
 
-        expect(loginRan(['gpasswd', '-d', 'adarsh-oc', 'sv-app-shell']))->toBeTrue()
+        expect(loginRan(['gpasswd', '-d', 'ocowner', 'sv-app-shell']))->toBeTrue()
             ->and($this->owner->container_login)->toBeFalse()
             // SSH never went on: without the block, that would be a host shell.
             ->and($this->owner->ssh_access)->toBeFalse();
@@ -292,7 +292,7 @@ describe('POST', function () {
 
         $this->withHeaders(loginHeaders())->postJson(loginUrl(), [])->assertStatus(500);
 
-        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'adarsh-oc']))->toBeFalse()
+        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'ocowner']))->toBeFalse()
             ->and($this->owner->refresh()->container_login)->toBeFalse();
     });
 });
@@ -306,7 +306,7 @@ describe('DELETE', function () {
             ->assertJsonPath('owner.container_login', false)
             ->assertJsonPath('owner.ssh_access', true);
 
-        expect(loginRan(['gpasswd', '-d', 'adarsh-oc', 'sv-app-shell']))->toBeTrue()
+        expect(loginRan(['gpasswd', '-d', 'ocowner', 'sv-app-shell']))->toBeTrue()
             ->and($this->owner->refresh()->container_login)->toBeFalse();
     });
 });
@@ -318,8 +318,8 @@ describe('who may', function () {
         $this->withHeaders(loginHeaders($viewer))->postJson(loginUrl(), [])->assertForbidden();
         $this->withHeaders(loginHeaders($viewer))->deleteJson(loginUrl())->assertForbidden();
 
-        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'adarsh-oc']))->toBeFalse()
-            ->and(loginRan(['gpasswd', '-d', 'adarsh-oc', 'sv-app-shell']))->toBeFalse();
+        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'ocowner']))->toBeFalse()
+            ->and(loginRan(['gpasswd', '-d', 'ocowner', 'sv-app-shell']))->toBeFalse();
     });
 
     it('is allowed with system_user manage, without being an administrator', function () {
@@ -344,6 +344,6 @@ describe('who may', function () {
         $this->withHeaders(loginHeaders())->postJson(loginUrl($php), [])->assertNotFound();
         $this->withHeaders(loginHeaders())->deleteJson(loginUrl($php))->assertNotFound();
 
-        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'adarsh-oc']))->toBeFalse();
+        expect(loginRan(['usermod', '-aG', 'sv-app-shell', 'ocowner']))->toBeFalse();
     });
 });

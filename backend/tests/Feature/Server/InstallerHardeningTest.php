@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 
 /*
- * install.sh's fixes from the installer review, each run for real under bash: the installer's
+ * install.sh's hardening and failure handling, each run for real under bash: the installer's
  * own functions, pulled out of install.sh, against a temporary root with the commands they
  * call stubbed.
  *
@@ -26,7 +26,7 @@ use Illuminate\Support\Sleep;
  *
  * @return array{code: int, out: string}
  */
-function reviewBash(string $script): array
+function installerBash(string $script): array
 {
     $script = 'set -Eeuo pipefail
         trap '.escapeshellarg('echo "ERR-TRAP line $LINENO: $BASH_COMMAND"').' ERR
@@ -41,16 +41,16 @@ function reviewBash(string $script): array
 }
 
 /** A scratch directory, removed after the test. */
-function reviewDir(): string
+function installerTempDir(): string
 {
-    $dir = sys_get_temp_dir().'/installer-review-'.bin2hex(random_bytes(4));
+    $dir = sys_get_temp_dir().'/installer-hardening-'.bin2hex(random_bytes(4));
     mkdir($dir);
     register_shutdown_function(fn () => exec('rm -rf '.escapeshellarg($dir)));
 
     return $dir;
 }
 
-describe('R1: the failure report after the admin password is unset', function () {
+describe('the failure report after the admin password is unset', function () {
     /*
      * setup_backend unsets PANEL_ADMIN_PASSWORD once the admin exists; redact_log must name it
      * with a default, or under `set -u` every later failure printed "unbound variable" instead of
@@ -58,9 +58,9 @@ describe('R1: the failure report after the admin password is unset', function ()
      */
     function failureAfterAdminCreated(string $unset): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
 
-        return reviewBash(installerFunctions('redact_log', 'log_tail', 'report_failure', 'save_install_state', 'send_progress', 'json_str', 'json_text', 'one_line', 'report_log_tail').'
+        return installerBash(installerFunctions('redact_log', 'log_tail', 'report_failure', 'save_install_state', 'send_progress', 'json_str', 'json_text', 'one_line', 'report_log_tail').'
             progress_stop() { :; }
             die() { progress_stop 2>/dev/null || true; report_failure "$*"; exit 1; }
             STEP_NO=17; STEP_TOTAL=20; CURRENT_STEP="Building the web interface"; LOGIN_STATUS=0; INSTALL_STARTED=1700000000
@@ -109,7 +109,7 @@ describe('R1: the failure report after the admin password is unset', function ()
  *
  * @param  array<int, string>  $prefixes
  */
-function reviewRooted(string $source, string $root, array $prefixes): string
+function installerRooted(string $source, string $root, array $prefixes): string
 {
     foreach ($prefixes as $prefix) {
         $source = str_replace($prefix, $root.$prefix, $source);
@@ -118,7 +118,7 @@ function reviewRooted(string $source, string $root, array $prefixes): string
     return $source;
 }
 
-describe('R4: OpenLiteSpeed reloads after its certificate renews', function () {
+describe('OpenLiteSpeed reloads after its certificate renews', function () {
     /*
      * certbot --nginx and --apache reload their server on renewal; `certonly --webroot` (the only
      * way to issue on OpenLiteSpeed) reloads nothing, so lshttpd kept serving the old certificate
@@ -126,8 +126,8 @@ describe('R4: OpenLiteSpeed reloads after its certificate renews', function () {
      */
     function olsTls(bool $issued): array
     {
-        $root = reviewDir();
-        $run = reviewBash(reviewRooted(installerFunctions('configure_tls_ols', 'make_self_signed_certificate'), $root, ['/etc/letsencrypt/', '/etc/ssl/']).'
+        $root = installerTempDir();
+        $run = installerBash(installerRooted(installerFunctions('configure_tls_ols', 'make_self_signed_certificate'), $root, ['/etc/letsencrypt/', '/etc/ssl/']).'
             run() { "$@"; }
             certbot_issue() { '.($issued ? 'return 0' : 'return 1').'; }
             install_ols_certificate() { echo "install_ols_certificate $3"; }
@@ -178,7 +178,7 @@ describe('R4: OpenLiteSpeed reloads after its certificate renews', function () {
     });
 });
 
-describe('S1: the web interface cannot use the panel account\'s sudo', function () {
+describe('the web interface cannot use the panel account\'s sudo', function () {
     /*
      * The frontend unit runs as APP_USER, whose sudoers grant is root-equivalent (see
      * configure_sudoers); nothing stopped its processes from using it, so a code-execution bug in
@@ -186,11 +186,11 @@ describe('S1: the web interface cannot use the panel account\'s sudo', function 
      */
     function installedUnits(): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         @mkdir($root.'/etc/systemd/system', 0777, true);
         @mkdir($root.'/etc/cron.d', 0777, true);
 
-        $run = reviewBash(reviewRooted(installerFn('install_services'), $root, ['/etc/systemd/', '/etc/cron.d/']).'
+        $run = installerBash(installerRooted(installerFn('install_services'), $root, ['/etc/systemd/', '/etc/cron.d/']).'
             run() { :; }
             step() { :; }
             write_frontend_secret() { :; }
@@ -223,7 +223,7 @@ describe('S1: the web interface cannot use the panel account\'s sudo', function 
     });
 });
 
-describe('S2: the sudoers grant is replaced only by a validated one', function () {
+describe('the sudoers grant is replaced only by a validated one', function () {
     /*
      * configure_sudoers redirected the render straight into /etc/sudoers.d/<slug>: on a re-run the
      * `>` emptied the working grant before rendering, and a render or visudo failure then removed
@@ -231,7 +231,7 @@ describe('S2: the sudoers grant is replaced only by a validated one', function (
      */
     function sudoersRun(string $render, int $visudo = 0): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         @mkdir($root.'/etc/sudoers.d', 0777, true);
         @mkdir($root.'/etc/tmpfiles.d', 0777, true);
         file_put_contents($root.'/etc/sudoers.d/panel', "panel ALL=(root) NOPASSWD: /usr/bin/old\n");
@@ -239,7 +239,7 @@ describe('S2: the sudoers grant is replaced only by a validated one', function (
         // runs as root, and a 0440 grant would stop only this test.
         chmod($root.'/etc/sudoers.d/panel', 0640);
 
-        $run = reviewBash(reviewRooted(installerFn('configure_sudoers'), $root, ['/etc/sudoers.d/', '/etc/tmpfiles.d/']).'
+        $run = installerBash(installerRooted(installerFn('configure_sudoers'), $root, ['/etc/sudoers.d/', '/etc/tmpfiles.d/']).'
             run() { :; }
             step() { :; }
             die() { echo "DIE: $*"; exit 1; }
@@ -290,7 +290,7 @@ describe('S2: the sudoers grant is replaced only by a validated one', function (
     });
 });
 
-describe('S4: values from the command line and environment are checked first', function () {
+describe('values from the command line and environment are checked first', function () {
     /*
      * --domain, --branch, --repo, --email and the PANEL_SLUG, APP_USER and APP_DIR environment
      * values were used as given. A pasted `https://panel.example.com/` failed late, at certbot; a
@@ -306,7 +306,7 @@ describe('S4: values from the command line and environment are checked first', f
             $set .= $name.'='.escapeshellarg($value)."\n";
         }
 
-        return reviewBash(installerFn('validate_inputs').'
+        return installerBash(installerFn('validate_inputs').'
             die() { echo "DIE: $*"; exit 1; }
             '.$set.'
             validate_inputs
@@ -323,7 +323,7 @@ describe('S4: values from the command line and environment are checked first', f
         'a deep domain, digits and hyphens' => [['DOMAIN' => 'a-1.b2.panel.example.co.uk']],
         'an IDN in punycode' => [['DOMAIN' => 'xn--bcher-kva.xn--p1ai']],
         'an email' => [['ADMIN_EMAIL' => 'ops+le@example.com']],
-        'a branch with a slash' => [['REPO_BRANCH' => 'fix/installer-review-dipali']],
+        'a branch with a slash' => [['REPO_BRANCH' => 'fix/installer-hardening']],
         'a release-style branch' => [['REPO_BRANCH' => 'release/v8.0.1']],
         'an ssh repository' => [['REPO_URL' => 'git@github.com:someone/fork.git']],
         'a local mirror' => [['REPO_URL' => '/srv/mirror/panel.git']],
@@ -367,8 +367,8 @@ describe('S4: values from the command line and environment are checked first', f
     it('does not show an earlier install\'s log as the reason', function () {
         // A re-run's refusal printed the last install's log tail and "What to do" under
         // "Install stopped".
-        $dir = reviewDir();
-        $run = reviewBash(installerFunctions('validate_inputs', 'redact_log', 'log_tail', 'report_failure', 'save_install_state', 'send_progress', 'json_str', 'json_text', 'one_line', 'report_log_tail').'
+        $dir = installerTempDir();
+        $run = installerBash(installerFunctions('validate_inputs', 'redact_log', 'log_tail', 'report_failure', 'save_install_state', 'send_progress', 'json_str', 'json_text', 'one_line', 'report_log_tail').'
             die() { report_failure "$*"; exit 1; }
             STEP_NO=0; STEP_TOTAL=0; CURRENT_STEP="starting up"; LOGIN_STATUS=0; INSTALL_STARTED=1700000000
             REDACT=(); PANEL_ADMIN_PASSWORD=""; CENTRAL_TOKEN=""; PROGRESS_READY=0
@@ -393,7 +393,7 @@ describe('S4: values from the command line and environment are checked first', f
             $this->markTestSkipped('runs the real installer; only safe as a non-root user');
         }
 
-        $dir = reviewDir();
+        $dir = installerTempDir();
         $env = 'INSTALL_STATE_DIR='.escapeshellarg($dir.'/state').' UPDATE_STATE_DIR='.escapeshellarg($dir.'/update');
         exec($env.' bash '.escapeshellarg(base_path('../install.sh')).' --dry-run '.escapeshellarg('--domain=https://panel.example.com/').' 2>&1', $out, $code);
         $out = implode("\n", $out);
@@ -404,23 +404,23 @@ describe('S4: values from the command line and environment are checked first', f
     });
 });
 
-it('S4: ends git clone\'s options before the repository and directory', function () {
+it('ends git clone\'s options before the repository and directory', function () {
     expect(installerCode())->toMatch('/git clone [^\n]*-- "\$REPO_URL" "\$APP_DIR"/');
 });
 
-describe('R2: a directory in the panel\'s place is moved aside, never deleted', function () {
+describe('a directory in the panel\'s place is moved aside, never deleted', function () {
     /*
      * fetch_source found APP_DIR without a .git, called it "a leftover from an interrupted attempt"
      * and ran rm -rf on it. With the fresh-server guard treating any directory there as a re-run,
      * that was somebody else's application.
      */
     it('keeps what was there, beside the new checkout', function () {
-        $root = reviewDir();
+        $root = installerTempDir();
         $app = $root.'/var/www/panel';
         mkdir($app, 0777, true);
         file_put_contents($app.'/customer.txt', 'customer data');
 
-        $run = reviewBash(installerFn('fetch_source_body').'
+        $run = installerBash(installerFn('fetch_source_body').'
             run() { "$@"; }
             progress_start() { :; }; progress_stop() { :; }
             assert_panel_knows_stack() { :; }; fetch_release_tags() { :; }
@@ -459,7 +459,7 @@ function installerFnBefore(string $name, string $next): string
     return substr($chunk, 0, (int) strrpos($chunk, "\n}\n") + 3);
 }
 
-describe('R3: a TLS config OpenLiteSpeed rejects is taken back out', function () {
+describe('a TLS config OpenLiteSpeed rejects is taken back out', function () {
     /*
      * install_ols_certificate appended vhssl{} and a Defaultssl listener to the OpenLiteSpeed
      * config and, when `openlitespeed -t` rejected the result, only set SCHEME=http: the next
@@ -467,7 +467,7 @@ describe('R3: a TLS config OpenLiteSpeed rejects is taken back out', function ()
      */
     function olsCertificateRun(int $test): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         $conf = $root.'/httpd_config.conf';
         $vhconf = $root.'/vhconf.conf';
         file_put_contents($conf, "listener Default{\n    address                  *:80\n}\n");
@@ -476,7 +476,7 @@ describe('R3: a TLS config OpenLiteSpeed rejects is taken back out', function ()
         file_put_contents($root.'/usr/local/lsws/bin/openlitespeed', "#!/bin/sh\necho \"[ERROR] test said no\"\nexit {$test}\n");
         chmod($root.'/usr/local/lsws/bin/openlitespeed', 0755);
 
-        $run = reviewBash(reviewRooted(installerFnBefore('install_ols_certificate', 'configure_tls'), $root, ['/usr/local/lsws/']).'
+        $run = installerBash(installerRooted(installerFnBefore('install_ols_certificate', 'configure_tls'), $root, ['/usr/local/lsws/']).'
             run() { "$@"; }
             systemctl() { echo "systemctl $*"; }
             wait_for_ols_serving() { echo "wait_for_ols_serving $*"; }
@@ -515,7 +515,7 @@ describe('R3: a TLS config OpenLiteSpeed rejects is taken back out', function ()
     });
 });
 
-describe('R5: a re-run that gets a real certificate drops the self-signed fallback', function () {
+describe('a re-run that gets a real certificate drops the self-signed fallback', function () {
     /*
      * When Let's Encrypt failed the installer wrote a self-signed site, <slug>-tls, beside the
      * port-80 one. Nothing removed it on the re-run: after certbot succeeded, two server blocks
@@ -523,7 +523,7 @@ describe('R5: a re-run that gets a real certificate drops the self-signed fallba
      */
     function tlsRerun(string $webServer, bool $issued): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         foreach (['/etc/nginx/sites-available', '/etc/nginx/sites-enabled', '/etc/apache2/sites-available', '/etc/apache2/sites-enabled'] as $dir) {
             @mkdir($root.$dir, 0777, true);
         }
@@ -535,7 +535,7 @@ describe('R5: a re-run that gets a real certificate drops the self-signed fallba
             file_put_contents($root.$path, "# Self-signed fallback, written by the Control panel installer.\n");
         }
 
-        $run = reviewBash(reviewRooted(installerFnBefore('configure_tls', 'certbot_issue')."\n".installerFn('make_self_signed_certificate'), $root, ['/etc/nginx/', '/etc/apache2/', '/etc/ssl/']).'
+        $run = installerBash(installerRooted(installerFnBefore('configure_tls', 'certbot_issue')."\n".installerFn('make_self_signed_certificate'), $root, ['/etc/nginx/', '/etc/apache2/', '/etc/ssl/']).'
             run() { "$@"; }
             step() { :; }
             certbot_issue() { echo "certbot $*"; '.($issued ? 'return 0' : 'return 1').'; }
@@ -575,7 +575,7 @@ describe('R5: a re-run that gets a real certificate drops the self-signed fallba
     });
 });
 
-describe('R6: a rejected OpenLiteSpeed config on a re-run restores this run\'s copy', function () {
+describe('a rejected OpenLiteSpeed config on a re-run restores this run\'s copy', function () {
     /*
      * configure_ols saved httpd_config.conf as .preinstall on the first run only and restored that
      * copy whenever `openlitespeed -t` rejected the generated config. On a re-run the live file
@@ -583,7 +583,7 @@ describe('R6: a rejected OpenLiteSpeed config on a re-run restores this run\'s c
      */
     function olsRerun(): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         $conf = $root.'/usr/local/lsws/conf/httpd_config.conf';
         @mkdir(dirname($conf), 0777, true);
         @mkdir($root.'/usr/local/lsws/bin', 0777, true);
@@ -596,7 +596,7 @@ describe('R6: a rejected OpenLiteSpeed config on a re-run restores this run\'s c
         file_put_contents($root.'/usr/local/lsws/bin/openlitespeed', "#!/bin/sh\nif grep -q BROKEN {$conf}; then echo '[ERROR] no'; exit 2; fi\nexit 0\n");
         chmod($root.'/usr/local/lsws/bin/openlitespeed', 0755);
 
-        $run = reviewBash(reviewRooted(installerFnBefore('configure_ols', 'ensure_ols_context_paths'), $root, ['/usr/local/lsws/', '/etc/', '/run/']).'
+        $run = installerBash(installerRooted(installerFnBefore('configure_ols', 'ensure_ols_context_paths'), $root, ['/usr/local/lsws/', '/etc/', '/run/']).'
             run() { case "$1" in mkdir|cp) "$@" ;; *) : ;; esac; }
             step() { :; }
             die() { echo "DIE: $*"; exit 1; }
@@ -621,7 +621,7 @@ describe('R6: a rejected OpenLiteSpeed config on a re-run restores this run\'s c
     });
 });
 
-describe('S3: what is run or trusted as root is checked first', function () {
+describe('what is run or trusted as root is checked first', function () {
     /*
      * Composer's installer, fnm's install script and the sury.org and Docker apt keys were fetched
      * and used unchecked, so a compromised upstream or CDN was root on every new server. Each is
@@ -648,10 +648,10 @@ describe('S3: what is run or trusted as root is checked first', function () {
 
     function aptKeyRun(string $download, string $colons): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         file_put_contents($root.'/colons', $colons);
 
-        $run = reviewBash(installerFunctions('download_tmp', 'fetch_apt_key').$download.'
+        $run = installerBash(installerFunctions('download_tmp', 'fetch_apt_key').$download.'
             run_progress() { shift; "$@"; }
             curl() { while [[ "$1" != -o ]]; do shift; done; echo "key bytes" >"$2"; }
             gpg() { cat '.escapeshellarg($root.'/colons').'; }
@@ -689,12 +689,12 @@ describe('S3: what is run or trusted as root is checked first', function () {
 
     function composerRun(string $download, bool $tampered): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         $installer = "<?php echo 'composer installer';\n";
         $sig = hash('sha384', $installer);
         file_put_contents($root.'/served', $tampered ? $installer."// and something else\n" : $installer);
 
-        $run = reviewBash(installerFunctions('download_tmp', 'run_retry', 'install_composer_binary').$download.'
+        $run = installerBash(installerFunctions('download_tmp', 'run_retry', 'install_composer_binary').$download.'
             curl() { local out url; while (( $# )); do case "$1" in -o) out="$2"; shift ;; https://*) url="$1" ;; esac; shift; done
                 case "$url" in *installer.sig) echo '.$sig.' >"$out" ;; *) cp '.escapeshellarg($root.'/served').' "$out" ;; esac; }
             PANEL_PHP_BIN=fakephp; fakephp() { echo "RAN THE INSTALLER $1"; }
@@ -721,7 +721,7 @@ describe('S3: what is run or trusted as root is checked first', function () {
 
     function fnmRun(string $download, bool $tampered): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         $zip = $root.'/fnm-linux.zip';
         file_put_contents($root.'/fnm', "#!/bin/sh\necho fnm\n");
         exec('cd '.escapeshellarg($root).' && zip -q fnm-linux.zip fnm && rm fnm');
@@ -731,7 +731,7 @@ describe('S3: what is run or trusted as root is checked first', function () {
         }
         mkdir($root.'/fnm-dir');
 
-        $run = reviewBash(installerFunctions('download_tmp', 'run_retry', 'install_fnm_binary').$download.'
+        $run = installerBash(installerFunctions('download_tmp', 'run_retry', 'install_fnm_binary').$download.'
             curl() { local out; while (( $# )); do case "$1" in -o) out="$2"; shift ;; esac; shift; done; cp '.escapeshellarg($zip).' "$out"; }
             uname() { echo x86_64; }
             FNM_VERSION=1.39.0; FNM_SHA256_X86_64='.$sha.'; FNM_SHA256_AARCH64=none
@@ -763,7 +763,7 @@ describe('S3: what is run or trusted as root is checked first', function () {
     });
 });
 
-describe('R7: OpenLiteSpeed stops at once if the panel\'s own PHP cannot be installed', function () {
+describe('OpenLiteSpeed stops at once if the panel\'s own PHP cannot be installed', function () {
     /*
      * install_ols_packages (the fallback after the one big apt transaction failed) installed
      * lsphp and every extension in one call and only warned on failure, so a missing name left the
@@ -772,7 +772,7 @@ describe('R7: OpenLiteSpeed stops at once if the panel\'s own PHP cannot be inst
      */
     function olsPackagesRun(string $missing): array
     {
-        return reviewBash(installerFunctions('install_ols_packages', 'apt_install_retry', 'log_size', 'apt_failure_reason', 'apt_download_failed').'
+        return installerBash(installerFunctions('install_ols_packages', 'apt_install_retry', 'log_size', 'apt_failure_reason', 'apt_download_failed').'
             progress_start() { :; }; progress_stop() { :; }
             die() { echo "DIE: $*"; exit 1; }
             apt-get() { for a in "$@"; do [[ "$a" == '.escapeshellarg($missing).' ]] && { echo "E: Unable to locate package $a"; return 100; }; done; echo "apt-get $*"; }
@@ -800,7 +800,7 @@ describe('R7: OpenLiteSpeed stops at once if the panel\'s own PHP cannot be inst
     })->with(['lsphp84-pgsql', 'lsphp84-mysql', 'lsphp84-imap']);
 
     it('still lists every package for the one big transaction', function () {
-        $run = reviewBash(installerFn('install_ols_packages').'
+        $run = installerBash(installerFn('install_ols_packages').'
             PHP_VERSION=8.4
             install_ols_packages --list');
 
@@ -811,7 +811,7 @@ describe('R7: OpenLiteSpeed stops at once if the panel\'s own PHP cannot be inst
     });
 });
 
-describe('S5: OpenLiteSpeed\'s WebAdmin console listens on this server only', function () {
+describe('OpenLiteSpeed\'s WebAdmin console listens on this server only', function () {
     /*
      * harden_ols_webadmin claimed ":7080 is not opened in the firewall", but the installer never
      * enables ufw, so on a stock Ubuntu box the console answered on every address. Its listener is
@@ -821,12 +821,12 @@ describe('S5: OpenLiteSpeed\'s WebAdmin console listens on this server only', fu
 
     function webAdminRun(?string $config): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         if ($config !== null) {
             file_put_contents($dir.'/admin_config.conf', $config);
         }
 
-        $run = reviewBash(installerFn('harden_ols_webadmin').'
+        $run = installerBash(installerFn('harden_ols_webadmin').'
             LOG_FILE=/dev/null
             harden_ols_webadmin '.escapeshellarg($dir.'/admin_config.conf').'
             echo "CONTINUED"');
@@ -866,7 +866,7 @@ describe('S5: OpenLiteSpeed\'s WebAdmin console listens on this server only', fu
     });
 
     it('panel:ols-webadmin rebinds an existing server and restarts OpenLiteSpeed', function () use ($shipped) {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         config(['server.web_server_drivers.openlitespeed.webadmin_config' => $dir.'/admin_config.conf']);
         file_put_contents($dir.'/admin_config.conf', $shipped);
         // OpenLiteSpeed gone at the first look after the stop, and on
@@ -891,7 +891,7 @@ describe('S5: OpenLiteSpeed\'s WebAdmin console listens on this server only', fu
     });
 
     it('panel:ols-webadmin does nothing on a server without OpenLiteSpeed', function () {
-        config(['server.web_server_drivers.openlitespeed.webadmin_config' => reviewDir().'/absent.conf']);
+        config(['server.web_server_drivers.openlitespeed.webadmin_config' => installerTempDir().'/absent.conf']);
         Process::fake();
 
         $this->artisan('panel:ols-webadmin')->expectsOutputToContain('nothing to change')->assertSuccessful();
@@ -919,7 +919,7 @@ describe('S5: OpenLiteSpeed\'s WebAdmin console listens on this server only', fu
     });
 });
 
-describe('R11: the firewall allows the SSH port set in sshd_config itself', function () {
+describe('the firewall allows the SSH port set in sshd_config itself', function () {
     /*
      * configure_firewall read the port from sshd_config.d drop-ins only (as did the panel's
      * SshPort). With `Port 2222` in sshd_config itself it allowed 22: on a server whose ufw is
@@ -927,7 +927,7 @@ describe('R11: the firewall allows the SSH port set in sshd_config itself', func
      */
     function sshFixture(?string $main, array $dropIns = []): string
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         mkdir($dir.'/sshd_config.d');
         if ($main !== null) {
             file_put_contents($dir.'/sshd_config', $main);
@@ -941,7 +941,7 @@ describe('R11: the firewall allows the SSH port set in sshd_config itself', func
 
     function installerSshPort(string $dir): string
     {
-        $run = reviewBash(installerFn('find_ssh_port').'
+        $run = installerBash(installerFn('find_ssh_port').'
             find_ssh_port '.escapeshellarg($dir.'/sshd_config').' '.escapeshellarg($dir.'/sshd_config.d'));
 
         expect($run['code'])->toBe(0, $run['out']);
@@ -973,7 +973,7 @@ describe('R11: the firewall allows the SSH port set in sshd_config itself', func
     it('allows that port in ufw', function () use ($stock) {
         $dir = sshFixture(str_replace('#Port 22', 'Port 2222', $stock));
 
-        $run = reviewBash(installerFunctions('find_ssh_port', 'configure_firewall').'
+        $run = installerBash(installerFunctions('find_ssh_port', 'configure_firewall').'
             eval "real_$(declare -f find_ssh_port)"
             find_ssh_port() { real_find_ssh_port '.escapeshellarg($dir.'/sshd_config').' '.escapeshellarg($dir.'/sshd_config.d').'; }
             step() { :; }; run() { echo "RUN $*"; }
@@ -987,7 +987,7 @@ describe('R11: the firewall allows the SSH port set in sshd_config itself', func
     });
 });
 
-describe('P1: nginx installs and starts on a host without IPv6', function () {
+describe('nginx installs and starts on a host without IPv6', function () {
     /*
      * On a server booted with ipv6.disable=1 (no AF_INET6 at all) nginx failed to start on its
      * default site's `listen [::]:80`, and the installer's own vhosts had the same lines. The
@@ -997,14 +997,14 @@ describe('P1: nginx installs and starts on a host without IPv6', function () {
     $vhost = "server {\n    listen 80;\n    listen [::]:80;\n    server_name panel.example.com;\n}\nserver {\n    listen 443 ssl;\n    listen [::]:443 ssl;\n}\n";
 
     it('takes the [::] listens out of the installer\'s nginx files only when there is no IPv6', function (bool $ipv6, string $expected) use ($vhost) {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         file_put_contents($dir.'/panel.conf', $vhost);
         file_put_contents($dir.'/panel-tls.conf', $vhost);
         if ($ipv6) {
             touch($dir.'/if_inet6');
         }
 
-        $run = reviewBash(installerFunctions('have_ipv6', 'nginx_without_ipv6').'
+        $run = installerBash(installerFunctions('have_ipv6', 'nginx_without_ipv6').'
             eval "real_$(declare -f have_ipv6)"
             have_ipv6() { real_have_ipv6 '.escapeshellarg($dir.'/if_inet6').'; }
             nginx_without_ipv6 '.escapeshellarg($dir.'/panel.conf').' '.escapeshellarg($dir.'/panel-tls.conf').'
@@ -1031,7 +1031,7 @@ describe('P1: nginx installs and starts on a host without IPv6', function () {
 
     function nginxRoom(string $webServer, bool $ipv6, ?string $existing): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         mkdir($dir.'/sites-available');
         file_put_contents($dir.'/sites-available/default', "server { listen [::]:80 default_server; }\n");
         if ($ipv6) {
@@ -1045,7 +1045,7 @@ describe('P1: nginx installs and starts on a host without IPv6', function () {
             file_put_contents($dir.'/sites-enabled/default', $existing);
         }
 
-        $run = reviewBash(installerFunctions('have_ipv6', 'make_room_for_nginx_without_ipv6').'
+        $run = installerBash(installerFunctions('have_ipv6', 'make_room_for_nginx_without_ipv6').'
             WEB_SERVER='.escapeshellarg($webServer).'
             make_room_for_nginx_without_ipv6 '.escapeshellarg($dir.'/if_inet6').' '.escapeshellarg($dir.'/sites-enabled').'
             echo "CONTINUED"');
@@ -1090,18 +1090,18 @@ describe('P1: nginx installs and starts on a host without IPv6', function () {
     });
 });
 
-describe('R13: a failed install gives needrestart its unit back', function () {
+describe('a failed install gives needrestart its unit back', function () {
     /*
      * protect_from_needrestart writes a conf.d drop-in naming the unit the install runs as, and
      * only finish() removed it: after a failed install needrestart went on skipping that unit.
      */
     function needrestartExit(string $failure): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         mkdir($dir.'/confd');
         file_put_contents($dir.'/cgroup', "0::/system.slice/panel-install.service\n");
 
-        $run = reviewBash(installerFunctions('protect_from_needrestart', 'release_needrestart', 'resume_ubuntu_updates', 'on_exit').'
+        $run = installerBash(installerFunctions('protect_from_needrestart', 'release_needrestart', 'resume_ubuntu_updates', 'on_exit').'
             progress_stop() { :; }
             die() { echo "DIE: $*"; exit 1; }
             PANEL_SLUG=panel; NEEDRESTART_GUARD=""; RUN_DIR=$(mktemp -d)
@@ -1136,7 +1136,7 @@ describe('R13: a failed install gives needrestart its unit back', function () {
     });
 });
 
-describe('R10: a swap file the kernel will not turn off stops the install with the reason', function () {
+describe('a swap file the kernel will not turn off stops the install with the reason', function () {
     /*
      * configure_swap ran `swapoff "$swapfile" 2>/dev/null || true` and then `rm -f`: when the
      * kernel refuses swapoff, the install died on "rm -f /swapfile-panel" with swapoff's "Cannot
@@ -1144,10 +1144,10 @@ describe('R10: a swap file the kernel will not turn off stops the install with t
      */
     function swapResize(int $ours, bool $swapoffWorks): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         file_put_contents($dir.'/swapfile-panel', 'in use');
 
-        $run = reviewBash(installerFunctions('swap_to_add_mb', 'configure_swap').'
+        $run = installerBash(installerFunctions('swap_to_add_mb', 'configure_swap').'
             step() { :; }; run() { echo "RUN: $*"; }
             die() { echo "DIE: $*"; exit 1; }
             # fd 9 is the real stdout: configure_swap sends swapoff to the log.
@@ -1209,7 +1209,7 @@ describe('R10: a swap file the kernel will not turn off stops the install with t
     })->with(['2G', 'abc', '-1', '1e3', '08', '2048 ', '1234567', '$(id)']);
 });
 
-describe('S6: the self-signed nginx fallback is TLS 1.2+ and plain HTTP redirects', function () {
+describe('the self-signed nginx fallback is TLS 1.2+ and plain HTTP redirects', function () {
     /*
      * When Let's Encrypt failed, the nginx fallback's 443 blocks set no ssl_protocols, so
      * nginx.conf's stock list (TLS 1.0 and 1.1 included) applied, and port 80 kept serving the
@@ -1217,12 +1217,12 @@ describe('S6: the self-signed nginx fallback is TLS 1.2+ and plain HTTP redirect
      */
     function selfSigned(bool $singleHost, bool $valid): array
     {
-        $root = reviewDir();
+        $root = installerTempDir();
         foreach (['/etc/nginx/sites-available', '/etc/nginx/sites-enabled', '/etc/nginx/snippets', '/etc/ssl'] as $dir) {
             @mkdir($root.$dir, 0777, true);
         }
 
-        $run = reviewBash(reviewRooted(
+        $run = installerBash(installerRooted(
             installerFunctions('have_ipv6', 'nginx_without_ipv6')."\n"
             .installerFnBefore('configure_nginx', 'configure_apache')."\n"
             .installerFnBefore('configure_tls', 'certbot_issue')."\n"
@@ -1291,7 +1291,7 @@ describe('S6: the self-signed nginx fallback is TLS 1.2+ and plain HTTP redirect
     });
 });
 
-describe('S7: the install state file is for administrators only', function () {
+describe('the install state file is for administrators only', function () {
     /*
      * The login script shows the install's status to root and the sudo group only, but the file it
      * reads was 0644: any account on the box could read the failure reason, which can quote a
@@ -1299,9 +1299,9 @@ describe('S7: the install state file is for administrators only', function () {
      */
     function stateFile(bool $chgrpWorks): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
 
-        $run = reviewBash(installerFunctions('save_install_state', 'one_line', 'branding_name', 'panel_units', 'installed_version').'
+        $run = installerBash(installerFunctions('save_install_state', 'one_line', 'branding_name', 'panel_units', 'installed_version').'
             send_progress() { :; }
             chgrp() { echo "chgrp $*" >>'.escapeshellarg($dir.'/calls').'; '.($chgrpWorks ? 'return 0' : 'return 1').'; }
             LOGIN_STATUS=1; INSTALL_STATE_DIR='.escapeshellarg($dir).'
@@ -1340,7 +1340,7 @@ describe('S7: the install state file is for administrators only', function () {
     });
 });
 
-describe('R8: a failed copy of the interface\'s assets fails its start', function () {
+describe('a failed copy of the interface\'s assets fails its start', function () {
     /*
      * The frontend unit's ExecStartPre ended in `2>/dev/null || true`, which covered the whole
      * `&&` chain (`sh -c 'false && true || true'` exits 0): a failed copy of .next/static still
@@ -1351,7 +1351,7 @@ describe('R8: a failed copy of the interface\'s assets fails its start', functio
         $line = collect(explode("\n", installedUnits()['frontend']))
             ->first(fn (string $l) => str_starts_with($l, 'ExecStartPre='));
 
-        $dir = reviewDir();
+        $dir = installerTempDir();
         mkdir($dir.'/.next', 0777, true);
         if ($static) {
             mkdir($dir.'/.next/static/chunks', 0777, true);
@@ -1396,7 +1396,7 @@ describe('R8: a failed copy of the interface\'s assets fails its start', functio
             // An operator's own line is theirs.
             ->and(FrontendUnit::withStrictAssetCopy("[Service]\nExecStartPre=/bin/sh -c 'cp -a .next/static x || true'\n"))->toBeNull();
 
-        $dir = reviewDir();
+        $dir = installerTempDir();
         config(['server.applications.systemd_dir' => $dir, 'panel_update.services.frontend' => 'panel-frontend.service']);
         file_put_contents("{$dir}/panel-frontend.service", $unit);
         Process::fake();
@@ -1409,7 +1409,7 @@ describe('R8: a failed copy of the interface\'s assets fails its start', functio
     });
 });
 
-describe('R9: a failed config rewrite is not carried on past', function () {
+describe('a failed config rewrite is not carried on past', function () {
     /*
      * `awk … >"$tmp" && mv -f "$tmp" "$conf"`: under `set -e` a failure left of `&&` neither stops
      * the script nor fires the ERR trap, so a failed awk left OpenLiteSpeed's config as shipped and
@@ -1422,7 +1422,7 @@ describe('R9: a failed config rewrite is not carried on past', function () {
     // -v, the listener map does.
     function olsRegister(string $shipped, ?string $failing): array
     {
-        $dir = reviewDir();
+        $dir = installerTempDir();
         file_put_contents($dir.'/httpd_config.conf', $shipped);
         $fail = match ($failing) {
             'listener' => '[[ $1 == -v ]] || return 2',
@@ -1430,7 +1430,7 @@ describe('R9: a failed config rewrite is not carried on past', function () {
             default => ':',
         };
 
-        $run = reviewBash(installerFnBefore('register_ols_panel_vhost', 'harden_ols_webadmin').'
+        $run = installerBash(installerFnBefore('register_ols_panel_vhost', 'harden_ols_webadmin').'
             die() { echo "DIE: $*"; exit 1; }
             awk() { '.$fail.'; command awk "$@"; }
             ols_listener_maps() { echo "  map                     panel panel.example.com"; }
@@ -1467,7 +1467,7 @@ describe('R9: a failed config rewrite is not carried on past', function () {
     ]);
 
     it('takes the TLS config back out when the Defaultssl map cannot be added', function () {
-        $root = reviewDir();
+        $root = installerTempDir();
         $conf = $root.'/httpd_config.conf';
         $vhconf = $root.'/vhconf.conf';
         $before = "listener Defaultssl {\n  address                 *:443\n  secure                  1\n}\n";
@@ -1477,7 +1477,7 @@ describe('R9: a failed config rewrite is not carried on past', function () {
         file_put_contents($root.'/usr/local/lsws/bin/openlitespeed', "#!/bin/sh\nexit 0\n");
         chmod($root.'/usr/local/lsws/bin/openlitespeed', 0755);
 
-        $run = reviewBash(reviewRooted(installerFnBefore('install_ols_certificate', 'configure_tls'), $root, ['/usr/local/lsws/']).'
+        $run = installerBash(installerRooted(installerFnBefore('install_ols_certificate', 'configure_tls'), $root, ['/usr/local/lsws/']).'
             run() { "$@"; }
             systemctl() { echo "systemctl $*"; }
             wait_for_ols_serving() { echo "wait_for_ols_serving $*"; }
@@ -1498,14 +1498,14 @@ describe('R9: a failed config rewrite is not carried on past', function () {
     });
 
     it('says so when the config still fails after the self-signed fallback is taken out', function (string $webServer) {
-        $root = reviewDir();
+        $root = installerTempDir();
         foreach (['/etc/nginx/sites-available', '/etc/nginx/sites-enabled', '/etc/apache2/sites-available', '/etc/apache2/sites-enabled', '/etc/ssl'] as $dir) {
             @mkdir($root.$dir, 0777, true);
         }
         file_put_contents($root.'/etc/nginx/sites-available/panel.conf', "server {\n    listen 80;\n    location /.well-known/acme-challenge/ { root /var/www/panel/backend/public; }\n    include /etc/nginx/snippets/panel-web.conf;\n}\n");
         file_put_contents($root.'/etc/apache2/sites-available/panel.conf', "# Managed\n<VirtualHost *:80>\n    ServerName panel.example.com\n</VirtualHost>\n");
 
-        $run = reviewBash(reviewRooted(
+        $run = installerBash(installerRooted(
             installerFunctions('have_ipv6', 'nginx_without_ipv6')."\n"
             .installerFn('self_signed_apache')."\n"
             .installerFnBefore('configure_tls', 'certbot_issue')."\n"
@@ -1533,7 +1533,7 @@ describe('R9: a failed config rewrite is not carried on past', function () {
     })->with(['nginx', 'apache']);
 });
 
-describe('R12: the final screen names the right way to a real certificate', function () {
+describe('the final screen names the right way to a real certificate', function () {
     /*
      * After a self-signed fallback the last screen said `sudo certbot --nginx -d <panel host>` on
      * every stack: wrong on Apache, useless on OpenLiteSpeed, and without the API host in two-host
@@ -1541,7 +1541,7 @@ describe('R12: the final screen names the right way to a real certificate', func
      */
     function certificateHint(string $webServer, bool $singleHost): string
     {
-        $run = reviewBash(installerFn('certificate_hint').'
+        $run = installerBash(installerFn('certificate_hint').'
             WEB_SERVER='.$webServer.'; PANEL_SLUG=panel; PANEL_HOST=panel.1-2-3-4.nip.io; API_HOST=api.1-2-3-4.nip.io
             SINGLE_HOST='.($singleHost ? 1 : 0).'
             certificate_hint');
@@ -1568,7 +1568,7 @@ describe('R12: the final screen names the right way to a real certificate', func
     });
 });
 
-describe('C4: the helpers that replaced duplicated installer code', function () {
+describe('the helpers that replaced duplicated installer code', function () {
     /*
      * The self-signed certificate and the MongoDB key were each written by two copies of the same
      * code, and the LiteSpeed key's scratch directory was created outside the install's own temp
@@ -1576,8 +1576,8 @@ describe('C4: the helpers that replaced duplicated installer code', function () 
      */
     function selfSignedCertificate(): array
     {
-        $root = reviewDir();
-        $run = reviewBash(reviewRooted(installerFn('make_self_signed_certificate'), $root, ['/etc/ssl/']).'
+        $root = installerTempDir();
+        $run = installerBash(installerRooted(installerFn('make_self_signed_certificate'), $root, ['/etc/ssl/']).'
             run() { "$@"; }
             PANEL_SLUG=panel; PANEL_HOST=panel.example.com
             make_self_signed_certificate
@@ -1614,8 +1614,8 @@ describe('C4: the helpers that replaced duplicated installer code', function () 
 
     function mongodbKey(string $served, int $dry = 0): array
     {
-        $root = reviewDir();
-        $run = reviewBash(reviewRooted(installerFn('fetch_mongodb_key'), $root, ['/etc/apt/keyrings']).'
+        $root = installerTempDir();
+        $run = installerBash(installerRooted(installerFn('fetch_mongodb_key'), $root, ['/etc/apt/keyrings']).'
             DRY_RUN='.$dry.'
             run() { echo "run: $*"; "$@"; }
             run_progress() { local label="$1"; shift; echo "progress: $label"; "$@"; }
@@ -1658,9 +1658,9 @@ describe('C4: the helpers that replaced duplicated installer code', function () 
     });
 
     it('keeps the LiteSpeed key scratch directory under the install\'s own temp dir', function () {
-        $root = reviewDir();
+        $root = installerTempDir();
         mkdir($root.'/tmp');
-        $run = reviewBash(reviewRooted(installerFn('add_ols_repository'), $root, ['/usr/share/keyrings/', '/etc/apt/sources.list.d/']).'
+        $run = installerBash(installerRooted(installerFn('add_ols_repository'), $root, ['/usr/share/keyrings/', '/etc/apt/sources.list.d/']).'
             export TMPDIR='.escapeshellarg($root.'/tmp').'
             RUN_DIR=$(mktemp -d "$TMPDIR/panel-install.XXXXXX"); trap "rm -rf $RUN_DIR" EXIT
             run() { "$@"; }

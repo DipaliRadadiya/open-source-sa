@@ -209,7 +209,7 @@ it('touches no process for a PHP site', function () {
 });
 
 /*
-| RC-49 (2026-12-05): a paused site on Apache showed Apache's own "503 … while trying to use an
+| A paused site on Apache showed Apache's own "503 … while trying to use an
 | ErrorDocument" page. The pause page lives in a dot-directory, which the vhost's dot-directory
 | deny refused; and on http the error page's internal request was redirected to
 | https://…/index.html by the force-HTTPS rules.

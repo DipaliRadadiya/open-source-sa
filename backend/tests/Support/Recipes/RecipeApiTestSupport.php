@@ -10,17 +10,17 @@ use Illuminate\Support\Str;
 
 require_once __DIR__.'/RecipeTestSupport.php';
 
-function rc08RecipeSetup(string $stack = 'docker'): void
+function recipeApiSetup(string $stack = 'docker'): void
 {
-    test()->rc08FixturePaths = [];
-    rc03RecipeSetup($stack);
+    test()->recipeApiFixturePaths = [];
+    recipeSetup($stack);
     config(['recipes.path' => resource_path('recipes')]);
     app(RecipeRegistry::class)->flush();
     test()->seed(PermissionSeeder::class);
     Queue::fake();
 }
 
-function rc08RecipeViewer(string $permission = 'application', bool $manage = false): User
+function recipeApiViewer(string $permission = 'application', bool $manage = false): User
 {
     $user = User::factory()->create();
     grantPermission($user, $permission, view: true, manage: $manage);
@@ -29,10 +29,10 @@ function rc08RecipeViewer(string $permission = 'application', bool $manage = fal
 }
 
 /** A disposable recipe, never a modification to a shipped recipe or golden. */
-function rc08RecipeFixture(array $overrides = []): Recipe
+function recipeApiFixture(array $overrides = []): Recipe
 {
     $root = storage_path('framework/testing/rc-08-'.Str::uuid());
-    test()->rc08FixturePaths = [...test()->rc08FixturePaths, $root];
+    test()->recipeApiFixturePaths = [...test()->recipeApiFixturePaths, $root];
     File::makeDirectory($root.'/demo_single', 0755, true);
     $source = base_path('tests/Fixtures/recipes/valid/demo_single');
     $data = json_decode(File::get($source.'/recipe.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -44,9 +44,9 @@ function rc08RecipeFixture(array $overrides = []): Recipe
     return app(RecipeRegistry::class)->find('demo_single');
 }
 
-function rc08RecipeCleanup(): void
+function recipeApiCleanup(): void
 {
-    foreach (test()->rc08FixturePaths ?? [] as $root) {
+    foreach (test()->recipeApiFixturePaths ?? [] as $root) {
         File::deleteDirectory($root);
     }
 }

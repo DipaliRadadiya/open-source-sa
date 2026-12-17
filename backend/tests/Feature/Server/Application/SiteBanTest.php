@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\View;
 | A site's fail2ban jail bans an address for that site only, in its own
 | web-server config. It used to ban at the firewall on 80/443: three wrong
 | WordPress logins took the address off every site and off the panel
-| itself (frontend QA FB-K, seen live).
+| itself.
 */
 
 beforeEach(function () {

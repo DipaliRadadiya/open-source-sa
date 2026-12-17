@@ -54,7 +54,7 @@ it('asks the SQL server to exclude our own connection', function () {
 
 it('also leaves out the panel\'s own monitoring statements, only for its own account', function () {
     // The Health page polls status and this list at once: the panel's parallel `SHOW GLOBAL
-    // STATUS` showed as a running query with a Stop button (round 8, 2026-12-16).
+    // STATUS` showed as a running query with a Stop button.
     $sql = null;
     Process::fake(function ($process) use (&$sql) {
         $sql ??= (string) $process->input;

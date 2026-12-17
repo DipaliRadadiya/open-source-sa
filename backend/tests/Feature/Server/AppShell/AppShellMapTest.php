@@ -30,7 +30,7 @@ beforeEach(function () {
     });
 
     $this->owner = SystemUser::create(['username' => 'blogger', 'home_path' => '/home/blogger', 'ssh_access' => false]);
-    $this->other = SystemUser::create(['username' => 'adarsh-oc', 'home_path' => '/home/adarsh-oc', 'ssh_access' => false]);
+    $this->other = SystemUser::create(['username' => 'ocowner', 'home_path' => '/home/ocowner', 'ssh_access' => false]);
 });
 
 function shellLastMap(): array
@@ -103,7 +103,7 @@ it('maps a recipe app, an image app and a pasted compose file', function () {
         ['app' => 'tools', 'id' => $image->id, 'owner' => 'blogger', 'project' => "sv-app-{$image->id}", 'containers' => [
             ['service' => 'app', 'name' => "sv-app-{$image->id}-app-1", 'main' => true],
         ]],
-        ['app' => 'pasted', 'id' => $pasted->id, 'owner' => 'adarsh-oc', 'project' => "sv-app-{$pasted->id}", 'containers' => [
+        ['app' => 'pasted', 'id' => $pasted->id, 'owner' => 'ocowner', 'project' => "sv-app-{$pasted->id}", 'containers' => [
             ['service' => 'web', 'name' => 'pasted-web', 'main' => true],
             ['service' => 'worker', 'name' => 'pasted-worker', 'main' => false],
         ]],
@@ -161,7 +161,7 @@ it('follows a new app, an owner change, a clone, a rename and a delete', functio
     expect(collect(shellLastMap()['apps'])->pluck('owner', 'app')->all())->toBe(['ghost' => 'blogger']);
 
     $ghost->forceFill(['system_user_id' => $this->other->id])->save();
-    expect(collect(shellLastMap()['apps'])->pluck('owner', 'app')->all())->toBe(['ghost' => 'adarsh-oc']);
+    expect(collect(shellLastMap()['apps'])->pluck('owner', 'app')->all())->toBe(['ghost' => 'ocowner']);
 
     // A clone or staging copy is a new Application row like any other.
     $clone = shellDockerApp($this->other, [

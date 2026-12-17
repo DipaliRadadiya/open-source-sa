@@ -308,7 +308,7 @@ describe('the journal estimate', function () {
         expect(app(JournalTarget::class)->estimate())->toBe(2048);
     });
 
-    it('counts only this machine\'s folder, since a vacuum cleans nothing else (OB-10)', function () {
+    it('counts only this machine\'s folder, since a vacuum cleans nothing else', function () {
         $ran = new ArrayObject;
         $now = now()->getTimestamp();
         // An image that kept the folder of a previous machine-id: 4096 B of archive that

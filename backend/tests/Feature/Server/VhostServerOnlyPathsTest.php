@@ -30,7 +30,7 @@ beforeEach(function () {
 
     // A NAT'd server: a private interface address and a public one.
     $addresses = Mockery::mock(ServerAddresses::class);
-    $addresses->shouldReceive('local')->andReturn(['127.0.0.1', '::1', '10.50.0.52', '23.172.120.118']);
+    $addresses->shouldReceive('local')->andReturn(['127.0.0.1', '::1', '10.50.0.52', '203.0.113.118']);
     app()->instance(ServerAddresses::class, $addresses);
 });
 
@@ -39,7 +39,7 @@ it('turns the nginx password off only for wp-cron.php from the server itself', f
 
     expect($config)
         ->toContain('if ($uri ~ "^(/wp\\-cron\\.php)$")')
-        ->toContain('if ($remote_addr ~ "^(127\\.0\\.0\\.1|\\:\\:1|10\\.50\\.0\\.52|23\\.172\\.120\\.118)$")')
+        ->toContain('if ($remote_addr ~ "^(127\\.0\\.0\\.1|\\:\\:1|10\\.50\\.0\\.52|203\\.0\\.113\\.118)$")')
         // Both must hold: the path alone, or the address alone, is not enough.
         ->toContain('if ($sv_auth_open = "ps")')
         ->toContain('auth_basic           $sv_auth_realm;')
@@ -51,7 +51,7 @@ it('lets Apache skip the password for that path from those addresses, under the 
 
     expect($config)
         ->toContain('Require expr "%{REQUEST_URI} =~ m#^(/wp\\-cron\\.php)$#"')
-        ->toContain('Require ip 127.0.0.1 ::1 10.50.0.52 23.172.120.118')
+        ->toContain('Require ip 127.0.0.1 ::1 10.50.0.52 203.0.113.118')
         ->toContain('Require valid-user');
 });
 
@@ -61,7 +61,7 @@ it('gives OpenLiteSpeed a password-free context for that path, open to the serve
     expect($config)
         // A regex context: a plain one inherits the realm of `context /`.
         ->toMatch('#context exp:\^/wp\\\\-cron\\\\\.php\$ \{\n  location\s+/home/siteowner/blog/public_html/wp-cron\.php#')
-        ->toContain('allow                 127.0.0.1, ::1, 10.50.0.52, 23.172.120.118')
+        ->toContain('allow                 127.0.0.1, ::1, 10.50.0.52, 203.0.113.118')
         ->toContain('deny                  ALL');
 });
 
