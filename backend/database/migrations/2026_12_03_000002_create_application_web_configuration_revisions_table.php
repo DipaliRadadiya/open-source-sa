@@ -5,29 +5,14 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Web Configuration: an application's own vhost, edited by hand, with every version kept.
- *
- * `application_web_configurations` says whether the panel still generates the vhost (`managed`) or
- * a user's edit is live and must not be overwritten by a routine resync (`custom`). No row = managed.
- *
- * `application_web_configuration_revisions` is the history: every version of the vhost files seen
- * by the panel (a user's save, a restore, a reset, a write by another panel screen, a change made
- * outside the panel), with the full text of each file. Bounded per application on write.
- *
- * Tables only: no existing vhost is read or changed by this migration.
+ * Every version of an application's vhost files the panel has seen (a save, a restore, a reset, a
+ * write by another panel screen, a change made outside the panel), with the full text of each file.
+ * Bounded per application on write.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('application_web_configurations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('application_id')->unique()->constrained()->cascadeOnDelete();
-            $table->string('mode', 16)->default('managed');
-            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamps();
-        });
-
         Schema::create('application_web_configuration_revisions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('application_id')->constrained()->cascadeOnDelete();
@@ -48,6 +33,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('application_web_configuration_revisions');
-        Schema::dropIfExists('application_web_configurations');
     }
 };

@@ -36,6 +36,8 @@ return new class extends Migration
             $table->text('public_key')->nullable();
             $table->text('private_key')->nullable();
             $table->json('warnings')->nullable();
+            // The cron jobs and workers a target migration recreated (cancel removes exactly those).
+            $table->json('background_jobs')->nullable();
             $table->timestamp('connected_at')->nullable();
             $table->timestamp('synced_at')->nullable();
             $table->timestamp('cancel_requested_at')->nullable();

@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\Process;
  * certificates create migration. Panels on v8.1–v8.2.2 already have the column and keep
  * working; only a panel installed from main between 2026-11-25 and 2026-12-02 lacks it.
  *
+ * A fourth fold (2026-12-17, before the public launch) made it one migration per table: the web
+ * configuration tables were split in two and `site_migrations.background_jobs` moved into its create
+ * migration. Test panels installed before it are reinstalled.
+ *
  * Three checks hold from the baseline on:
  *
  *  - A released migration may be missing only when it sorts before the baseline.
@@ -33,10 +37,10 @@ function migrationSquashBaseline(): string
     return '2026_10_24_000000';
 }
 
-/** The last release whose migration files a fold replaced on purpose (the 2026-12-09 fold). */
+/** The last release whose migration files a fold replaced on purpose (the 2026-12-17 fold). */
 function lastFoldThroughRelease(): string
 {
-    return 'v8.2.2';
+    return 'v8.2.5';
 }
 
 /** Skip the release comparison for a release whose files a squash or fold replaced. */
