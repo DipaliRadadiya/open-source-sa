@@ -7658,7 +7658,7 @@ curl --fail-with-body -H "Authorization: Bearer $TOKEN" -H 'Accept: application/
     { "service": "openclaw", "name": "sv-app-12-openclaw-1", "main": true }
   ],
   "ssh_users": [
-    { "username": "adarsh", "ssh_access": true, "sudo": true, "has_password": true }
+    { "username": "deploy", "ssh_access": true, "sudo": true, "has_password": true }
   ],
   "password_login": true,
   "owner": {

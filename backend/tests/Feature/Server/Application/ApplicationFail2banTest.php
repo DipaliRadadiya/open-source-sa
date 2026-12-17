@@ -922,8 +922,8 @@ it('counts a failed WordPress login and not a successful one', function () {
 
     $matches = fn (string $line) => $regexes->contains(fn (string $regex) => preg_match($regex, $line) === 1);
 
-    expect($matches('167.233.229.184 - - [02/Oct/2026:15:32:47 +0000] "POST /wp-login.php HTTP/2.0" 200 6388 "-" "curl/8.5.0"'))->toBeTrue()
-        ->and($matches('167.233.229.184 - - [02/Oct/2026:15:32:49 +0000] "POST /wp-login.php HTTP/2.0" 302 0 "-" "curl/8.5.0"'))->toBeFalse()
+    expect($matches('203.0.113.10 - - [02/Oct/2026:15:32:47 +0000] "POST /wp-login.php HTTP/2.0" 200 6388 "-" "curl/8.5.0"'))->toBeTrue()
+        ->and($matches('203.0.113.10 - - [02/Oct/2026:15:32:49 +0000] "POST /wp-login.php HTTP/2.0" 302 0 "-" "curl/8.5.0"'))->toBeFalse()
         ->and($matches('203.0.113.9 - - [02/Oct/2026:15:32:47 +0000] "POST /xmlrpc.php HTTP/1.1" 200 400 "-" "x"'))->toBeTrue()
         ->and($matches('203.0.113.9 - - [02/Oct/2026:15:32:47 +0000] "GET /wp-login.php HTTP/1.1" 200 400 "-" "x"'))->toBeFalse();
 });
