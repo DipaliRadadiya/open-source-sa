@@ -82,7 +82,7 @@ export default async function ApplicationsPage({ searchParams }) {
         meta={result.meta}
         siteTypes={siteTypes}
         canManage={can(permissions, "application", "manage")}
-        canOpen={canOpenApplication(appPermissions)}
+        canOpen={canOpenApplication(appPermissions, { serverView: can(permissions, "application", "view") })}
         canMagicLogin={can(appPermissions, "app_magic_login", "manage", "application")}
         canRemoveSystemUser={can(permissions, "system_user", "manage")}
         canManageDocker={can(permissions, "docker", "manage")}

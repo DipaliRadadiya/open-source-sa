@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { getPermissions } from "@/lib/permissions/get-permissions";
 import { getApplication, getSiteTypes } from "@/lib/applications/get-applications";
 import { applicationIconDataUri } from "@/lib/applications/application-icon";
@@ -19,6 +20,25 @@ export default async function ApplicationLayout({ children, params }) {
     getApplication(application).catch(() => null),
     getPermissions().catch(() => []),
   ]);
+  // The overview opens with "Applications" (view), as on Central, so its menu entry shows too.
+  // A role with no per-app grant gets an empty list, so the entry is added when it is missing.
+  const tDashboard = await getTranslations("dashboard");
+  const dashboardItem = {
+    level: "application",
+    sub_level: "application",
+    name: "app_dashboard",
+    title: tDashboard("title"),
+    icon: "layout-dashboard",
+    url: "",
+    permissions: { view: true, manage: false },
+  };
+  const appItems = items && can(permissions, "application", "view")
+    ? items.some((item) => item?.name === "app_dashboard")
+      ? items.map((item) =>
+          item?.name === "app_dashboard" ? { ...item, permissions: { ...item.permissions, view: true } } : item,
+        )
+      : [dashboardItem, ...items]
+    : items;
   const name = result?.application?.name;
   const orphaned = result?.application?.system_user === null;
   const gitAccounts = result?.application?.git_account_id
@@ -31,7 +51,7 @@ export default async function ApplicationLayout({ children, params }) {
 
   return (
     <>
-      <ApplicationNav items={items} application={result?.application ?? null} gitProvider={gitProvider} iconDataUri={iconDataUri} />
+      <ApplicationNav items={appItems} application={result?.application ?? null} gitProvider={gitProvider} iconDataUri={iconDataUri} />
       {name ? <PageCrumb href={`/applications/${application}`}>{name}</PageCrumb> : null}
       {result?.application ? (
         <ApplicationStatusWatcher

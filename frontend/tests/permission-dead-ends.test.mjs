@@ -22,18 +22,25 @@ test("a role with no screen inside applications cannot open one; unknown grants 
   assert.equal(canOpenApplication([grant("app_domain", "/domains", false)]), false);
   assert.equal(canOpenApplication([grant("app_log", "/logs")]), true);
   assert.equal(canOpenApplication(null), true);
+  // 17 Dec, as on Central: "Applications" (view) opens the overview whatever the per-app grants.
+  assert.equal(canOpenApplication([], { serverView: true }), true);
 });
 
-test("the app dashboard needs its own grant, else the first allowed screen", () => {
+test("the app overview opens with Applications (view), as on Central; its health checks keep app_dashboard", () => {
   const page = read("app/(app)/applications/[application]/page.jsx");
-  assert.match(page, /if \(appPermissions && !can\(appPermissions, "app_dashboard", "view", "application"\)\)/);
-  assert.match(page, /redirect\(`\/applications\/\$\{id\}\$\{first\}`\)/);
+  assert.doesNotMatch(page, /description=\{t\("noScreens"\)\}/);
+  assert.match(page, /const canSeeChecks = can\(appPermissions, "app_dashboard", "view", "application"\);/);
   assert.match(page, /getPermissions\("application", id\)\.catch\(\(\) => null\)/);
+  // ...and its menu entry shows for that role too.
+  const layout = read("app/(app)/applications/[application]/layout.jsx");
+  assert.match(layout, /item\?\.name === "app_dashboard" \? \{ \.\.\.item, permissions: \{ \.\.\.item\.permissions, view: true \} \}/);
+  // A role with no per-app grant gets [] from the API, so the entry is added.
+  assert.match(layout, /: \[dashboardItem, \.\.\.items\]/);
 });
 
 test("the list links into an application only when the role can open something there", () => {
   const list = read("app/(app)/applications/page.jsx");
-  assert.match(list, /canOpen=\{canOpenApplication\(appPermissions\)\}/);
+  assert.match(list, /canOpen=\{canOpenApplication\(appPermissions, \{ serverView: can\(permissions, "application", "view"\) \}\)\}/);
   assert.match(read("components/applications/applications-cards.jsx"), /\{canOpen \? \(/);
   assert.match(read("components/applications/application-row-actions.jsx"), /\{canOpen \? \(/);
 });

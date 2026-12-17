@@ -7,7 +7,10 @@ export function firstAllowedScreen(catalog) {
   return item ? item.url : null;
 }
 
-export function canOpenApplication(catalog) {
+// Krishna, 17 Dec, as on Central: "Applications" (view) opens every application's overview;
+// its sections still need their own permissions.
+export function canOpenApplication(catalog, { serverView = false } = {}) {
+  if (serverView) return true;
   if (catalog === null || catalog === undefined) return true;
   return catalog.some((entry) => canView(entry) && typeof entry.url === "string");
 }

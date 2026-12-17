@@ -48,7 +48,6 @@ import { ApplicationOriginBadge } from "@/components/applications/application-or
 import { ApplicationStatusBadge } from "@/components/applications/application-status-badge";
 import { SiteTypeLogo } from "@/components/applications/site-type-logo";
 import { PermissionDenied } from "@/components/sections/permission-denied";
-import { firstAllowedScreen } from "@/lib/permissions/app-screens";
 import { firstDeployPending, isSettled } from "@/lib/applications/settled";
 import { applicationIconDataUri } from "@/lib/applications/application-icon";
 import { BreakableDomain } from "@/components/ui/breakable-domain";
@@ -76,11 +75,8 @@ export default async function ApplicationDetailPage({ params }) {
   if (result.failed || !result.application) return <LoadFailed description={t("loadFailed")} status={result.status} failure={result.failure} message={result.message} debug={result.debug} />;
 
   const application = result.application;
-  if (appPermissions && !can(appPermissions, "app_dashboard", "view", "application")) {
-    const first = firstAllowedScreen(appPermissions);
-    if (first !== null) redirect(`/applications/${id}${first}`);
-    return <PermissionDenied title={application.name} description={t("noScreens")} />;
-  }
+  // As on Central, "Applications" (view, checked above) opens the overview; each card on it
+  // still needs its own permission (the health checks need app_dashboard).
   const canManage = can(permissions, "application", "manage");
   const canDeploy = can(appPermissions, "app_deployment", "manage", "application");
   const canSeeDeployment = can(appPermissions, "app_deployment", "view", "application");
