@@ -58,7 +58,7 @@ return [
     'export_in_progress' => 'Cet export est toujours en cours. Attendez qu\'il se termine, puis supprimez-le.',
     'engine_install_in_progress' => ':engine est déjà en cours d\'installation. Attendez la fin de cette installation.',
     'panel_process_protected' => 'Il s\'agit de la connexion du panneau lui-même. L\'arrêter ferait échouer ce que le panneau est en train de faire.',
-    // MySQL/MariaDB root password (2026-10-17).
+    // MySQL/MariaDB root password.
     'root_engine_not_installed' => ':engine n\'est pas installé sur ce serveur.',
     'root_password_busy' => 'Le mot de passe root est déjà en cours de modification. Patientez un instant et réessayez.',
     'root_unreachable' => 'Le panneau n\'a pas pu se connecter à :engine en tant que root, ni en tant que compte root du serveur ni avec un mot de passe root enregistré. Saisissez le mot de passe root actuel pour le modifier.',

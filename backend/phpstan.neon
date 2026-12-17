@@ -1,6 +1,6 @@
 includes:
     - vendor/larastan/larastan/extension.neon
-    # Errors that were already there when the analysis first ran (S-14): new
+    # Errors that were already there when the analysis first ran: new
     # code is checked, old code is fixed as it is touched. Regenerate with
     # `vendor/bin/phpstan analyse --generate-baseline` only to remove entries.
     - phpstan-baseline.neon

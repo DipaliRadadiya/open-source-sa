@@ -153,7 +153,7 @@ return [
         'wrong_provider' => 'Cette destination n’utilise pas la connexion Google.',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => 'Saisissez le chemin complet d\'un dossier, par exemple /var/backups/panel.',
         'path_not_allowed' => 'Les sauvegardes ne peuvent être conservées que dans un dossier sous :roots.',
@@ -168,7 +168,7 @@ return [
         'folder_existing' => 'Dossier trouvé et prêt : :path',
         'warning' => 'Les sauvegardes sur ce serveur sont perdues si le serveur ou son disque tombe en panne. Utilisez-le avec une destination hors du serveur.',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'Ce stockage est déjà ajouté sous le nom « :name ».',
     'test_unsaved_not_available' => 'Ajoutez d\'abord ce stockage, puis testez-le. Google Drive et Ce serveur ne peuvent être testés qu\'une fois ajoutés.',
 ];

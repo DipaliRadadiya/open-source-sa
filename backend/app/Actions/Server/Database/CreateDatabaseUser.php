@@ -25,8 +25,8 @@ class CreateDatabaseUser
     ) {}
 
     /**
-     * Refuse a name the engine already has, before anything is changed (bug
-     * #36): the engine refuses a second account with the same name and host,
+     * Refuse a name the engine already has, before anything is changed (the engine
+     * refuses a second account with the same name and host,
      * and that refusal reached the user as a 500 with a reference.
      *
      * Public so a new database with a first user asks before the database is

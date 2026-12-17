@@ -13,7 +13,7 @@ return [
         'unknown' => 'रजिस्ट्री ने कनेक्शन अस्वीकार किया और कारण नहीं बताया। Docker का उत्तर सर्वर-ऑप्स लॉग में है।',
     ],
 
-    // Image discovery (DS-02): search, versions and inspect on the create form.
+    // Image discovery: search, versions and inspect on the create form.
     'image' => [
         'invalid_reference' => 'यह ऐसा इमेज नाम नहीं है जिसे Docker स्वीकार करे। nginx, usememos/memos या ghcr.io/owner/app जैसा नाम लिखें, चाहें तो उसके बाद :version। रिपॉज़िटरी नाम छोटे अक्षरों में होते हैं।',
         'not_found' => ':image नाम की कोई इमेज नहीं मिली। वर्तनी जाँचें — या, अगर यह निजी है, तो वह रजिस्ट्री क्रेडेंशियल चुनें जो इसे पढ़ सके।',
@@ -30,7 +30,7 @@ return [
         'warning_several_ports' => 'यह इमेज कई पोर्ट पर सुनती है (:ports)। वेबसाइट के लिए पोर्ट :port चुना गया है; दस्तावेज़ कुछ और कहे तो इसे बदलें।',
     ],
 
-    // Container login (RC-28): the name given to a key added from the card.
+    // Container login: the name given to a key added from the card.
     'container_login' => [
         'key_name' => 'कंटेनर लॉगिन',
     ],

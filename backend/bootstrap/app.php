@@ -204,7 +204,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // Laravel's throttle answers "Too Many Attempts." in English whatever
-        // the user's language (found on the login form, 2026-10-01), and says
+        // the user's language (seen on the login form), and says
         // nothing about when to try again. Same status, same Retry-After and
         // rate-limit headers; only the sentence is ours.
         $exceptions->render(function (ThrottleRequestsException $e, Request $request): ?JsonResponse {

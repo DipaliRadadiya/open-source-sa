@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Lang;
 use Throwable;
 
 /**
- * Moving a site between web servers (2026-12-15).
+ * Moving a site between web servers.
  *
  * Which pairs may move:
  *  - the same web server, or Apache ↔ OpenLiteSpeed (both read `.htaccess`): yes, without a
@@ -118,7 +118,7 @@ class MigrationWebServer
 
     /**
      * Whether creating the migration needs `confirm_web_server_change`: Nginx ↔ the others, and
-     * Apache → OpenLiteSpeed when the site has `.htaccess` rules of its own (Dipali, 2026-12-15).
+     * Apache → OpenLiteSpeed when the site has `.htaccess` rules of its own.
      *
      * @param  array<string, mixed>  $facts
      */
@@ -294,7 +294,7 @@ class MigrationWebServer
         $sentences = [];
 
         if ($pair === self::COMPATIBLE && $target === 'openlitespeed') {
-            // Seen live (2026-12-15): a site's `Redirect` and `RewriteRule … [R=301]` from Apache did
+            // Seen live: a site's `Redirect` and `RewriteRule … [R=301]` from Apache did
             // nothing on the panel's OpenLiteSpeed vhost, even after a restart. With rules of its own
             // the move needs the user's confirmation ({@see confirmationNeeded()}).
             $sentences[] = $htaccess === []

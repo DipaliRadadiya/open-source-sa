@@ -7,12 +7,12 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Sleep;
 
 /**
- * Bind OpenLiteSpeed's WebAdmin console to 127.0.0.1, as install.sh now does
- * (review finding S5), on a server installed before it did.
+ * Bind OpenLiteSpeed's WebAdmin console to 127.0.0.1, as install.sh now does,
+ * on a server installed before it did.
  *
  * Rewrites the console's listener and restarts OpenLiteSpeed cold: stopped,
  * every server process gone, started. A graceful restart cannot move a
- * listener to another address on the same port (finding N1, see
+ * listener to another address on the same port (see
  * OlsWebAdmin::restartCold), so this costs the sites a few seconds, once.
  * Nothing to do on a server without OpenLiteSpeed, or one already bound.
  *

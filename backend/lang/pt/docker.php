@@ -13,7 +13,7 @@ return [
         'unknown' => 'O registo recusou a ligação e não disse porquê. A resposta do Docker está no registo de operações do servidor.',
     ],
 
-    // Image discovery (DS-02): search, versions and inspect on the create form.
+    // Image discovery: search, versions and inspect on the create form.
     'image' => [
         'invalid_reference' => 'Esse não é um nome de imagem que o Docker aceite. Use um nome como nginx, usememos/memos ou ghcr.io/owner/app, opcionalmente seguido de :versão. Os nomes de repositório são em minúsculas.',
         'not_found' => 'Não foi encontrada nenhuma imagem chamada :image. Verifique a ortografia — ou, se for privada, escolha a credencial de registo que a consegue ler.',
@@ -30,7 +30,7 @@ return [
         'warning_several_ports' => 'Esta imagem escuta em várias portas (:ports). Foi escolhida a porta :port para o site; altere-a se a documentação disser outra coisa.',
     ],
 
-    // Container login (RC-28): the name given to a key added from the card.
+    // Container login: the name given to a key added from the card.
     'container_login' => [
         'key_name' => 'Login no contêiner',
     ],

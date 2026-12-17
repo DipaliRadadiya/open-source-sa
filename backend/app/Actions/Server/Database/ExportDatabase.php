@@ -66,7 +66,7 @@ class ExportDatabase
     /**
      * Every SQL export is gzipped (typically 5–10× smaller; the import takes `.sql.gz`), an
      * import's safety copy too: it sits in the same Exports list and was 5× the size of the
-     * others (support, 2026-12-04). ImportDatabase::putBack() unpacks it before loading it, since
+     * others. ImportDatabase::putBack() unpacks it before loading it, since
      * the engines' `restore()` reads plain SQL. Mongo's archive is already gzipped by mongodump.
      */
     private function compresses(DatabaseExport $export, string $extension): bool

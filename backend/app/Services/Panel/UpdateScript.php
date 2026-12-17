@@ -161,23 +161,21 @@ class UpdateScript
             {$run}{$git} checkout --force {$rollbackTo}
             # Back onto the branch too, when it still points at that commit.
             # A bare commit checkout left the box detached from `main`, and a
-            # manual `git pull` deploy then refuses to run (found on the test
-            # server, 2026-09-30).
+            # manual `git pull` deploy then refuses to run.
             if [ -n "\$ORIG_BRANCH" ] && [ "\$({$git} rev-parse --verify --quiet "\$ORIG_BRANCH" 2>/dev/null)" = "{$rollbackTo}" ]; then
                 {$run}{$git} checkout --force "\$ORIG_BRANCH" || true
             fi
             # The old code needs the old dependencies. The checkout above puts
             # the code back and leaves vendor/ as the new release's composer
             # install made it, so a failure at or after composer_install left
-            # the old code running against new packages (found in code review
-            # 2026-09-29). Best-effort: a rollback must still finish.
+            # the old code running against new packages. Best-effort: a rollback must still finish.
             if [ "\$DEPS_CHANGED" = 1 ]; then
                 {$composerOnce} || true
             fi
             # The database, only if this update changed it. A migration that
             # failed halfway left its table behind with no row in `migrations`,
             # so every later attempt at the same release failed on "table
-            # already exists" (found on the test server, 2026-09-30). The
+            # already exists". The
             # queue worker was drained above, before the checkout too. The
             # snapshot was captured AFTER the initial accepted job completed,
             # so restoring it cannot resurrect that completed reservation.
@@ -272,7 +270,7 @@ class UpdateScript
         # The previous release's cached config, gone before any artisan step
         # below reads it. `sites:resync` rewrote every vhost from it, so a
         # setting this release changed reached the vhosts only one update later
-        # (seen live 2026-11-09: OpenLiteSpeed kept 10 LSAPI workers after the
+        # (OpenLiteSpeed kept 10 LSAPI workers after the
         # default became 35). `optimize` near the end caches the new one.
         note clear_config_cache
         {$asUser}{$php} {$backend}/artisan config:clear
@@ -300,8 +298,7 @@ class UpdateScript
         # rather than one install-time snapshot older -- and before every step
         # below that uses the grant. sites:resync locks the panel directory
         # with setfacl through it, and ran first: on a server whose grant was
-        # older than that, the lock failed and the directory stayed readable
-        # (bug #19).
+        # older than that, the lock failed and the directory stayed readable.
         #
         # This flow gets it too, and not only the release flow the design doc
         # describes, because every server in the field is still this shape --
@@ -317,7 +314,7 @@ class UpdateScript
         note sync_privileges
         {$run}{$php} {$backend}/artisan panel:sudoers || echo "WARNING: sudoers not synced; run 'artisan panel:sudoers' as root"
 
-        # Container login (RC-28): a Docker app's own system user logs straight
+        # Container login: a Docker app's own system user logs straight
         # into its container. Installs the group, the root helper, its sudo rule
         # (visudo-checked) and the sshd Match block (sshd -t before any reload),
         # then rebuilds the access map from the database -- which is how apps
@@ -335,8 +332,8 @@ class UpdateScript
         # side can tell. Never fails the update: a site that could not be
         # re-rendered was rolled back and is still serving.
         # Apache's caching, HTTP/2 and Cloudflare real-IP modules, which the
-        # vhosts and panel-real-ip.conf now use the way v7 did (2026-11-08,
-        # 2026-11-11). install.sh enables them on new servers; this is the only
+        # vhosts and panel-real-ip.conf now use the way v7 did.
+        # install.sh enables them on new servers; this is the only
         # place an existing one gets them. Before the resync, so the reload it
         # does serves them; all three are used inside <IfModule>, so a server
         # where this fails keeps working. Nothing to do on nginx or OLS.
@@ -494,7 +491,7 @@ class UpdateScript
         note configure_frontend_unit
         {$run}{$php} {$backend}/artisan panel:frontend-unit || echo "WARNING: frontend unit not updated; run 'artisan panel:frontend-unit' as root"
 
-        # Review finding S5: OpenLiteSpeed's WebAdmin console answered on every
+        # OpenLiteSpeed's WebAdmin console answered on every
         # address of servers installed before install.sh bound it to the
         # loopback address. Rewrites its listener and restarts OpenLiteSpeed
         # (graceful); nothing to do on nginx or Apache. Never fatal.

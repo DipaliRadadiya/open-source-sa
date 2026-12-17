@@ -277,21 +277,21 @@ return [
         'container_port_in_use' => 'このサーバーで何かが、コンテナが公開するホストポートのいずれかをすでに使用しているため、コンテナを起動できませんでした。compose ファイルで別のホストポートを公開して、もう一度デプロイしてください。',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'コンテナが再起動を繰り返しています。',
         'container_exited' => 'コンテナが起動直後に停止しました。',
         'container_port_mismatch' => 'コンテナポート :port で何も応答しません — イメージは :image_ports で待ち受けています。コンテナポートを :image_ports にして再度デプロイしてください。',
         'container_not_answering' => 'コンテナポート :port で :seconds 秒以内に応答がありませんでした。',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'このサイトのポートで :seconds 秒以内に応答がありませんでした。',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'Docker はこのコンテナを unhealthy と報告しています。イメージ自身のヘルスチェックが失敗しています。',
         'health_check' => 'ヘルスチェックの出力: :output',
         'last_line' => 'ログの最終行: :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'このイメージは待ち受けポートを宣言していません。コンテナポート(コンテナ内でアプリケーションが待ち受けるポート)を入力してください。',
         'image_not_found' => 'このイメージが見つからないため、ポートを読み取れません。名前とタグを確認するか、コンテナポートを手動で入力してください。',
@@ -364,7 +364,7 @@ return [
         'removal_refused' => 'プッシュ時のデプロイはオフになりましたが、Git プロバイダーがパネルによる Webhook の削除を許可しませんでした。接続中のトークンに Webhook を削除する権限がない可能性があります。リポジトリの設定で Webhook を削除するまで、プッシュは送信され続け、拒否されます。',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'システムユーザー :username も削除しました。',
         'still_used' => 'システムユーザー :username は残しました。ほかのアプリケーションをまだ所有しています。',

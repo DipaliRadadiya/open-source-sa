@@ -35,8 +35,8 @@ return new class extends Migration
             $table->unsignedInteger('pm_max_requests')->nullable();
 
             // v7 stored these per site; v8 derived them from pm_max_children.
-            // Null keeps deriving them, so no existing pool changes (Dipali,
-            // 2026-10-13: keep v7's own numbers when a site has them).
+            // Null keeps deriving them, so no existing pool changes (v7's own
+            // numbers are kept when a site has them).
             $table->unsignedSmallInteger('pm_start_servers')->nullable();
             $table->unsignedSmallInteger('pm_min_spare_servers')->nullable();
             $table->unsignedSmallInteger('pm_max_spare_servers')->nullable();

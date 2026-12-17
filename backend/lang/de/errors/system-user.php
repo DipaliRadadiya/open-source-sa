@@ -26,7 +26,7 @@ return [
     'username_taken_on_server' => 'Auf dem Server gibt es bereits einen Benutzer oder eine Gruppe mit diesem Namen. Wählen Sie einen anderen Benutzernamen.',
     'has_processes' => ':username ist noch angemeldet oder führt etwas aus (zum Beispiel eine offene SSH-Sitzung oder einen laufenden Job). Melden Sie ihn ab oder warten Sie, bis es fertig ist – oder löschen Sie erneut mit aktiviertem „Sitzungen beenden“, das sie zuerst beendet.',
 
-    // Container login (RC-28).
+    // Container login.
     'container_login_failed' => 'Die Container-Anmeldung konnte für den Systembenutzer nicht aktiviert werden.',
     'container_login_unsupported' => 'Die SSH-Konfiguration dieses Servers wendet die Container-Anmeldung nicht an (seine sshd_config bindet sshd_config.d nicht ein), daher wurde sie nicht aktiviert.',
     'container_login_no_owner' => 'Diese App hat keinen Systembenutzer.',

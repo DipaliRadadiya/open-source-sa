@@ -81,7 +81,7 @@ class PermissionFixer
         // one at a time with `-exec \;`: `find` runs it on a folder BEFORE reading the folder, so
         // a closed folder inside a closed folder opens in the same walk. With `+` the chmod waits
         // for a batch, `find` fails to read the folder, exits 1, and every later step is skipped
-        // (live, 2026-12-15). Only the closed ones, so a big tree does not cost a process per folder.
+        // Only the closed ones, so a big tree does not cost a process per folder.
         $this->run($this->asUser($application, ['find', $root, '-type', 'd', '!', '-perm', '-u=rx', '-exec', 'chmod', '0755', '{}', ';']), $application, 'open_dirs', self::TREE_TIMEOUT);
         $this->run($this->asUser($application, ['find', $root, '-type', 'd', '-exec', 'chmod', '0755', '{}', '+']), $application, 'chmod_dirs', self::TREE_TIMEOUT);
         // One walk, two outcomes: owner-executable files 0755, every other file 0644. `-exec +`

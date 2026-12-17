@@ -13,7 +13,7 @@ return [
         'unknown' => 'Реестр отклонил подключение, не указав причину. Ответ Docker есть в журнале серверных операций.',
     ],
 
-    // Image discovery (DS-02): search, versions and inspect on the create form.
+    // Image discovery: search, versions and inspect on the create form.
     'image' => [
         'invalid_reference' => 'Docker не принимает такое имя образа. Укажите имя вроде nginx, usememos/memos или ghcr.io/owner/app, при необходимости с :версией. Имена репозиториев пишутся строчными буквами.',
         'not_found' => 'Образ :image не найден. Проверьте написание — или, если он приватный, выберите учётные данные реестра, которые могут его читать.',
@@ -30,7 +30,7 @@ return [
         'warning_several_ports' => 'Образ слушает несколько портов (:ports). Для сайта выбран порт :port; измените его, если в документации указано иное.',
     ],
 
-    // Container login (RC-28): the name given to a key added from the card.
+    // Container login: the name given to a key added from the card.
     'container_login' => [
         'key_name' => 'Вход в контейнер',
     ],

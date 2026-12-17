@@ -25,7 +25,7 @@ return new class extends Migration
             // `hash_equals`. Null means central management is switched off,
             // which is what a fresh install does.
             $table->string('central_token', 64)->nullable()->index();
-            // When Central last used that token (bug #49). The Central screen
+            // When Central last used that token. The Central screen
             // said "Connected" the moment a key was generated, before Central
             // had been given it. Null means "waiting for Central"; a new key
             // resets it.

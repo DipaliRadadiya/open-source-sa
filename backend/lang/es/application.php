@@ -277,21 +277,21 @@ return [
         'container_port_in_use' => 'El contenedor no pudo arrancar porque algo en este servidor ya usa uno de los puertos del host que publica. Publica otro puerto del host en el archivo compose y vuelve a desplegar.',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'El contenedor se reinicia una y otra vez.',
         'container_exited' => 'El contenedor se detuvo justo después de arrancar.',
         'container_port_mismatch' => 'Nada responde en el puerto del contenedor :port — la imagen escucha en :image_ports. Pon el puerto del contenedor en :image_ports y despliega de nuevo.',
         'container_not_answering' => 'Nada respondió en el puerto del contenedor :port en :seconds segundos.',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'Nada respondió en el puerto de este sitio en :seconds segundos.',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'Docker informa de que este contenedor no está sano: la comprobación de estado de la propia imagen falla.',
         'health_check' => 'La comprobación de estado dijo: :output',
         'last_line' => 'Última línea del registro: :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'Esta imagen no indica en qué puerto escucha. Introduce el puerto del contenedor: el puerto en el que escucha la aplicación dentro del contenedor.',
         'image_not_found' => 'No se encontró esta imagen, así que no se puede leer su puerto. Revisa el nombre y la etiqueta, o introduce tú el puerto del contenedor.',
@@ -364,7 +364,7 @@ return [
         'removal_refused' => 'El despliegue al hacer push está desactivado, pero el proveedor de Git no permitió que el panel eliminara el webhook que añadió. Probablemente el token conectado no tiene permiso para borrar webhooks. Los push se seguirán enviando y rechazando hasta que borres el webhook en la configuración del repositorio.',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'También se eliminó el usuario del sistema :username.',
         'still_used' => 'Se conservó el usuario del sistema :username: todavía es dueño de otras aplicaciones.',

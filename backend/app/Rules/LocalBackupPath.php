@@ -10,7 +10,7 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * A folder a "This server" destination may use (#14): allowed, not a link,
+ * A folder a "This server" destination may use: allowed, not a link,
  * not somebody else's, and not already another destination's. Asks the disk,
  * changes nothing — the folder is made when the destination is saved.
  */

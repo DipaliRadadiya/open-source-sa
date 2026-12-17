@@ -139,7 +139,7 @@ class BackupRunner
      *
      * Not for a restore's safety copy: the scheduler never started it, so it is no attempt at the
      * schedule's slot, and counting it showed "Last backup: 18 seconds ago" over a real backup
-     * that was minutes older (OB-3). Leaving `last_run_at` alone cannot run a scheduled backup
+     * that was minutes older. Leaving `last_run_at` alone cannot run a scheduled backup
      * twice (its own run still stamps the target when it ends, success or failure) nor never
      * (a slot the safety copy would have swallowed is simply taken on the next tick).
      */

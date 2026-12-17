@@ -49,7 +49,7 @@ class JournalTarget extends AbstractCleanupTarget
      * Only this machine's folder, `/var/log/journal/<machine-id>`: journald writes there and
      * `journalctl --vacuum-*` cleans nothing else. An image or clone that kept an older machine-id
      * folder holds files the vacuum never touches, which the estimate used to promise and the
-     * clean then freed 0 B of (OB-10).
+     * clean then could not free.
      */
     public function estimate(?int $keepDays = null): int
     {

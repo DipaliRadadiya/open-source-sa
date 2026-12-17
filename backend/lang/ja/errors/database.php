@@ -58,7 +58,7 @@ return [
     'export_in_progress' => 'このエクスポートはまだ実行中です。完了してから削除してください。',
     'engine_install_in_progress' => ':engine はすでにインストール中です。そのインストールが終わるまでお待ちください。',
     'panel_process_protected' => 'これはパネル自身の接続です。停止すると、パネルが実行中の処理が失敗します。',
-    // MySQL/MariaDB root password (2026-10-17).
+    // MySQL/MariaDB root password.
     'root_engine_not_installed' => ':engine はこのサーバーにインストールされていません。',
     'root_password_busy' => 'root パスワードはすでに変更中です。しばらく待ってから再試行してください。',
     'root_unreachable' => 'パネルは :engine に root としてサインインできませんでした（サーバーの root アカウントとしても、保存済みの root パスワードでも）。変更するには root の現在のパスワードを入力してください。',

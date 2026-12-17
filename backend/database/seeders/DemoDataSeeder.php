@@ -248,8 +248,8 @@ class DemoDataSeeder extends Seeder
 
     /**
      * Cronjobs are server-level, not per-app — `system_user_id` only, no
-     * `application_id` (that gap is still open; see the 2026-07-27 memory
-     * note). One active job, one disabled, on different demo system users.
+     * `application_id` (that gap is still open).
+     * One active job, one disabled, on different demo system users.
      */
     private function seedCronjobs(int $webUserId, int $appsUserId): void
     {

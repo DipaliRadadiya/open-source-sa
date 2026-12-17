@@ -489,7 +489,7 @@ class SqlEngine implements DatabaseEngine, ListensRemotely
             .'WHERE ID <> CONNECTION_ID() '
             // The panel's other monitoring connections too: the Health page asks for status and
             // this list at the same moment, so a `SHOW GLOBAL STATUS` from the panel's own account
-            // showed as a running query with a Stop button (round 8, 2026-12-16). Only the panel's
+            // showed as a running query with a Stop button. Only the panel's
             // own account and only its own monitoring statements, so an operator's identical
             // statement under another account stays visible.
             .'AND NOT (USER = SUBSTRING_INDEX(CURRENT_USER(), \'@\', 1) '

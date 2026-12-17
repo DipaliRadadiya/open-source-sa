@@ -158,7 +158,7 @@ abstract class AbstractDockerAppType extends AbstractSiteType
     public function features(): array
     {
         // No Web Configuration yet: a container site's vhost is only the proxy in front of it, and its
-        // recipe goldens pin the feature list (2026-12-03, first version).
+        // recipe goldens pin the feature list.
         return array_values(array_diff(parent::features(), ['app_clone', 'app_web_config']));
     }
 

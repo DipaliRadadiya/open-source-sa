@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * One-time sign-in codes Central asks for, so "Open panel" in Central lands signed in without a
- * password (2026-12-10). Only the SHA-256 of a code is kept; a row lives 60 seconds and is deleted
+ * password. Only the SHA-256 of a code is kept; a row lives 60 seconds and is deleted
  * when it is used. Expired rows are deleted whenever a new code is issued.
  */
 return new class extends Migration

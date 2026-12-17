@@ -36,7 +36,7 @@
         <env name="DB_URL" value="" force="true"/>
         <!-- force="true" sets getenv() and $_ENV only, and Laravel reads $_SERVER
              first, where a shell variable already sits. Both, so no shell can
-             point a run at a real database (S-12; tests/Support/TestDatabaseGuard). -->
+             point a run at a real database (tests/Support/TestDatabaseGuard). -->
         <server name="DB_CONNECTION" value="sqlite"/>
         <server name="DB_DATABASE" value=":memory:"/>
         <server name="DB_URL" value=""/>
@@ -49,7 +49,7 @@
         <!-- No test may call a real Central; BrandingTest sets central.url itself. -->
         <env name="CENTRAL_URL" value=""/>
         <!-- The host's own clock must never decide a test: ServerTimezone reads
-             /etc/localtime first (RC-1), so a test that sets only timezone_file
+             /etc/localtime first, so a test that sets only timezone_file
              would otherwise read this machine's zone. Tests that need a link set
              server.localtime_link themselves. -->
         <env name="SERVER_LOCALTIME_LINK" value="/nonexistent/panel-test-localtime"/>
@@ -69,11 +69,11 @@
         <!-- Never the real /etc: panel:frontend-unit writes the interface's secret file there. -->
         <env name="PANEL_FRONTEND_ENV_DIR" value="/nonexistent/panel-tests"/>
         <!-- Creating a Docker site reads its image from the registry, which is
-             ON in production (DS-03). Off here so no create test reaches a real
+             ON in production. Off here so no create test reaches a real
              registry; DockerCreateDefaultsTest turns it back on with the
              inspector mocked. -->
         <env name="DOCKER_INSPECT_ON_CREATE" value="false"/>
-        <!-- The readiness check after `compose up` (DS-03). No sleep between
+        <!-- The readiness check after `compose up`. No sleep between
              tries, and with no interval it counts tries instead of watching the
              clock, so a failing check is three instant tries. Tests about the
              deadline set an interval and fake Sleep (ContainerReadinessTest). -->

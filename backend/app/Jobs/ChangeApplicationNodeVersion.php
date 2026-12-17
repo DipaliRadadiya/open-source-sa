@@ -11,7 +11,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Switch a site's Node version in the background (junior re-test #12).
+ * Switch a site's Node version in the background.
  *
  * Queued because the switch waits for the application to answer, and a
  * failed one waits again on the way back: up to a minute, which a request

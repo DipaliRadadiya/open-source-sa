@@ -277,21 +277,21 @@ return [
         'container_port_in_use' => 'Le conteneur n\'a pas pu démarrer car un service de ce serveur utilise déjà l\'un des ports hôte qu\'il publie. Publiez un autre port hôte dans le fichier compose et redéployez.',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'Le conteneur redémarre sans cesse.',
         'container_exited' => 'Le conteneur s\'est arrêté juste après son démarrage.',
         'container_port_mismatch' => 'Rien ne répond sur le port du conteneur :port — l\'image écoute sur :image_ports. Réglez le port du conteneur sur :image_ports et redéployez.',
         'container_not_answering' => 'Rien n\'a répondu sur le port du conteneur :port en :seconds secondes.',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'Rien n\'a répondu sur le port de ce site en :seconds secondes.',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'Docker signale ce conteneur comme défaillant : le contrôle de santé de l\'image elle-même échoue.',
         'health_check' => 'Le contrôle de santé a répondu : :output',
         'last_line' => 'Dernière ligne du journal : :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'Cette image n\'indique pas sur quel port elle écoute. Saisissez le port du conteneur — le port sur lequel l\'application écoute dans le conteneur.',
         'image_not_found' => 'Cette image est introuvable, son port ne peut donc pas être lu. Vérifiez le nom et le tag, ou saisissez vous-même le port du conteneur.',
@@ -364,7 +364,7 @@ return [
         'removal_refused' => 'Le déploiement au push est désactivé, mais le fournisseur Git n\'a pas permis au panneau de supprimer le webhook qu\'il avait ajouté. Le jeton connecté n\'a probablement pas le droit de supprimer des webhooks. Les push continueront d\'être envoyés et refusés jusqu\'à ce que vous supprimiez le webhook dans les paramètres du dépôt.',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'L’utilisateur système :username a aussi été supprimé.',
         'still_used' => 'L’utilisateur système :username a été conservé : il possède encore d’autres applications.',

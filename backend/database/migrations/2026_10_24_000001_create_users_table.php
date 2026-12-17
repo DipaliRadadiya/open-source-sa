@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
-            // When and from where the user last signed in (OLD-17), so the
+            // When and from where the user last signed in, so the
             // Users screen can tell an account in daily use from one nobody
             // has opened in a year. Null until the first sign-in.
             $table->timestamp('last_login_at')->nullable();

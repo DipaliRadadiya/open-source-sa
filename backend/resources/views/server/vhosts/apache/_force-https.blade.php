@@ -4,7 +4,7 @@
      be a TLS error. Never the ACME challenge, or renewal stops working. Rewrite at translate-name,
      before Basic Auth: http is sent to https before any password is asked. Never Apache's own internal
      request for an error page either (REDIRECT_STATUS set): a paused site's 503 page was redirected to
-     https://…/index.html (RC-49). --}}
+     https://…/index.html. --}}
 {!! \App\Services\Server\WebServers\SharedConfigFile::MARKER !!}: force HTTPS.
 RewriteEngine On
 @foreach ($uncoveredNames as $name)

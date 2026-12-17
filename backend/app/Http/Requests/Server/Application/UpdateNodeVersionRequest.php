@@ -13,7 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 /**
- * Which Node version a site moves to (junior re-test #12).
+ * Which Node version a site moves to.
  *
  * The same three questions creating a site asks — installed, a version
  * string, inside the range the site type runs on — plus the ones only a

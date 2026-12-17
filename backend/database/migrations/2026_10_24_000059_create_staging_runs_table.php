@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One row per staging push or update-from-live (RC-16, 2026-10-20).
+ * One row per staging push or update-from-live.
  *
  * Both ran inside the request; nginx stops waiting after 300 s, so a large site
  * (or a push that backs up first) answered 504 while the copy carried on, and

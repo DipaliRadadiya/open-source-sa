@@ -253,16 +253,16 @@ return new class extends Migration
             // means `/app`, which is what older sites were created with; new sites
             // get `ContainerMountPath::SITE_MOUNT`.
             $table->string('site_mount_path')->nullable();
-            // What the last deploy's readiness check saw (DS-03): `running`,
+            // What the last deploy's readiness check saw: `running`,
             // `restarting`, `exited` or `not_answering`, null if none has run —
             // and `{reason, params, log, at}` for the last failure. `last_failure`
-            // is encrypted at rest (DS-08): it holds the container's own log lines,
+            // is encrypted at rest: it holds the container's own log lines,
             // which on first boot print connection strings and tokens. `text`, not
             // `json`: ciphertext is not JSON, and MySQL/MariaDB check a json column.
             $table->string('container_status', 32)->nullable();
             $table->text('last_failure')->nullable();
             // A second loopback port, for an application whose own process listens
-            // on one more than `app_port` (FS-C22 #8: n8n's task-runner broker).
+            // on one more than `app_port` (n8n's task-runner broker).
             // Allocated from the same range and unique for the same reason.
             $table->unsignedInteger('internal_port')->nullable()->unique();
 

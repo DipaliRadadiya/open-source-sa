@@ -277,21 +277,21 @@ return [
         'container_port_in_use' => 'कंटेनर शुरू नहीं हो सका क्योंकि इस सर्वर पर कोई चीज़ पहले से उन होस्ट पोर्ट में से एक का उपयोग कर रही है जिसे वह प्रकाशित करता है। compose फ़ाइल में कोई दूसरा होस्ट पोर्ट प्रकाशित करें और फिर से डिप्लॉय करें।',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'कंटेनर बार-बार रीस्टार्ट हो रहा है।',
         'container_exited' => 'कंटेनर शुरू होते ही बंद हो गया।',
         'container_port_mismatch' => 'कंटेनर पोर्ट :port पर कुछ जवाब नहीं देता — इमेज :image_ports पर सुनती है। कंटेनर पोर्ट :image_ports करें और फिर से डिप्लॉय करें।',
         'container_not_answering' => 'कंटेनर पोर्ट :port पर :seconds सेकंड में कोई जवाब नहीं आया।',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'इस साइट के पोर्ट पर :seconds सेकंड में कोई जवाब नहीं आया।',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'Docker इस कंटेनर को अस्वस्थ (unhealthy) बताता है: इमेज की अपनी हेल्थ चेक विफल हो रही है।',
         'health_check' => 'हेल्थ चेक ने कहा: :output',
         'last_line' => 'लॉग की आख़िरी पंक्ति: :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'यह इमेज नहीं बताती कि वह किस पोर्ट पर सुनती है। कंटेनर पोर्ट डालें — वह पोर्ट जिस पर ऐप्लिकेशन कंटेनर के अंदर सुनती है।',
         'image_not_found' => 'यह इमेज नहीं मिली, इसलिए उसका पोर्ट नहीं पढ़ा जा सकता। नाम और टैग जाँचें, या कंटेनर पोर्ट ख़ुद डालें।',
@@ -364,7 +364,7 @@ return [
         'removal_refused' => 'पुश पर डिप्लॉय बंद है, लेकिन Git प्रोवाइडर ने पैनल को जोड़ा गया वेबहुक हटाने नहीं दिया। शायद कनेक्ट किए गए टोकन के पास वेबहुक हटाने की अनुमति नहीं है। जब तक आप रिपॉज़िटरी की सेटिंग्स में वेबहुक नहीं हटाते, पुश भेजे जाते रहेंगे और अस्वीकार होते रहेंगे।',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'सिस्टम उपयोगकर्ता :username भी हटा दिया गया।',
         'still_used' => 'सिस्टम उपयोगकर्ता :username रखा गया: इसके पास अभी भी दूसरे एप्लिकेशन हैं।',

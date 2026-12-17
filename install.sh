@@ -3239,7 +3239,7 @@ setup_backend() {
     # A longer download limit and three tries: composer gives each file
     # max(default_socket_timeout, 300) seconds, and google/apiclient-services is a ~50 MB zip from
     # codeload.github.com. At the 77-100 KB/s GitHub sometimes gives, it needs ~10 minutes, so the
-    # install stopped with "curl error 28" (2026-12-05: 2 of 2 fresh installs, QA 3 of 3). A retry
+    # install stopped with "curl error 28". A retry
     # keeps the packages already downloaded (composer's cache) and only fetches what is missing.
     progress_start "installing the API's PHP dependencies" composer
     run_retry sudo -u "$APP_USER" -H "$PANEL_PHP_BIN" -d "default_socket_timeout=${COMPOSER_DOWNLOAD_TIMEOUT}" "${COMPOSER_BIN:-/usr/local/bin/composer}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d "$dir"
@@ -4144,7 +4144,7 @@ context /sanctum {
 # contexts again on the REWRITTEN path. /index.php is under neither context
 # above, so without this one it landed in the catch-all proxy: Next got every
 # API request, rendered its page by fetching /api through this same host, and
-# looped until the proxy timed out -- the panel never loaded (2026-10-17).
+# looped until the proxy timed out -- the panel never loaded.
 context /index.php {
   location                ${APP_DIR}/backend/public/index.php
   allowBrowse             1
@@ -4960,14 +4960,14 @@ WorkingDirectory=${APP_DIR}/frontend
 # Next's standalone output does not serve its own static assets or public files;
 # they are copied in beside the server it does run. Only public/ is optional: a
 # failed copy of the assets fails the start rather than serving pages with no
-# CSS or JS (review finding R8). Must match FrontendUnit::ASSET_COPY.
+# CSS or JS. Must match FrontendUnit::ASSET_COPY.
 ExecStartPre=/bin/sh -c 'mkdir -p .next/standalone/.next && rm -rf .next/standalone/.next/static .next/standalone/public && cp -a .next/static .next/standalone/.next/static && if [ -d public ]; then cp -a public .next/standalone/public; fi'
 ExecStart=${NODE_BIN} ${APP_DIR}/frontend/.next/standalone/server.js
 Restart=always
 RestartSec=5
 Environment=PORT=${FRONTEND_PORT}
 # Loopback only: every web server above proxies to 127.0.0.1, and Next binds
-# 0.0.0.0 unless told otherwise (bug #15).
+# 0.0.0.0 unless told otherwise.
 Environment=HOSTNAME=127.0.0.1
 # The branding secret (write_frontend_secret). Must match FrontendUnit::envFileLine.
 EnvironmentFile=-/etc/${PANEL_SLUG}-frontend.env

@@ -153,7 +153,7 @@ return [
         'wrong_provider' => 'यह गंतव्य Google साइन-इन का उपयोग नहीं करता।',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => 'फ़ोल्डर का पूरा पाथ डालें, जैसे /var/backups/panel।',
         'path_not_allowed' => 'बैकअप केवल :roots के अंदर किसी फ़ोल्डर में रखे जा सकते हैं।',
@@ -168,7 +168,7 @@ return [
         'folder_existing' => 'फ़ोल्डर मिला और तैयार है: :path',
         'warning' => 'अगर सर्वर या उसकी डिस्क खराब हो जाए, तो इस सर्वर पर रखे बैकअप खो जाते हैं। इसे सर्वर से बाहर के किसी डेस्टिनेशन के साथ इस्तेमाल करें।',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'यह स्टोरेज पहले से \':name\' नाम से जोड़ा गया है।',
     'test_unsaved_not_available' => 'पहले यह स्टोरेज जोड़ें, फिर इसे टेस्ट करें। Google Drive और यह सर्वर जोड़ने के बाद ही टेस्ट किए जा सकते हैं।',
 ];

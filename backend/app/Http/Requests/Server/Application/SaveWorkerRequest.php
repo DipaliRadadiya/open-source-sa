@@ -108,7 +108,7 @@ class SaveWorkerRequest extends FormRequest
 
     /**
      * A sentence that names the characters and the way out, rather than "The command field format
-     * is invalid." (OB-8): the regex refuses on purpose, and the user needs to know why.
+     * is invalid." The regex refuses on purpose, and the user needs to know why.
      *
      * @return array<string, string>
      */

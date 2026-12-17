@@ -1209,7 +1209,7 @@ class FileBrowser
 
     /**
      * Once nothing of a batch is left in the trash, drop the record and the empty folders it leaves
-     * behind (OB-11).
+     * behind.
      *
      * Restoring takes the files out, but `<batch>.paths` and the `<batch>/qa/` scaffolding stay until
      * the retention window sweeps them: harmless to the listing, which only shows what is still there,

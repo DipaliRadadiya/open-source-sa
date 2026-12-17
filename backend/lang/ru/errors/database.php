@@ -58,7 +58,7 @@ return [
     'export_in_progress' => 'Этот экспорт ещё выполняется. Дождитесь его завершения, затем удалите.',
     'engine_install_in_progress' => ':engine уже устанавливается. Дождитесь завершения этой установки.',
     'panel_process_protected' => 'Это собственное подключение панели. Его остановка сорвёт то, что панель сейчас выполняет.',
-    // MySQL/MariaDB root password (2026-10-17).
+    // MySQL/MariaDB root password.
     'root_engine_not_installed' => ':engine не установлен на этом сервере.',
     'root_password_busy' => 'Пароль root уже меняется. Подождите немного и повторите попытку.',
     'root_unreachable' => 'Панель не смогла войти в :engine как root — ни как учётная запись root сервера, ни с сохранённым паролем root. Введите текущий пароль root, чтобы изменить его.',

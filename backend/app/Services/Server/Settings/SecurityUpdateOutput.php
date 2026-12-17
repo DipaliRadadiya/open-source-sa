@@ -28,7 +28,7 @@ class SecurityUpdateOutput
     /**
      * unattended-upgrade's own "nothing to do", with or without the ` and no pending
      * auto-removals` that Ubuntu appends. Printed instead of the package list, so it is the
-     * run saying it upgraded nothing (OB-9), not the run saying nothing.
+     * run saying it upgraded nothing, not the run saying nothing.
      */
     private const NOTHING_TO_UPGRADE = '/No packages found that can be upgraded unattended/i';
 

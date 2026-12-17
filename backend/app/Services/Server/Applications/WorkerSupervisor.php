@@ -526,7 +526,7 @@ class WorkerSupervisor
     }
 
     /**
-     * Delete the log file supervisord wrote for this worker (OB-11).
+     * Delete the log file supervisord wrote for this worker.
      *
      * Only the file the panel names itself, `logs/<program>.log`: a worker whose Log file was set to
      * somewhere else keeps its log, which the owner chose and may want. It is kept for an adopted
@@ -631,7 +631,7 @@ class WorkerSupervisor
             'state' => match (true) {
                 $running >= $worker->processes => 'running',
                 // Right after a save, start or restart supervisor reports STARTING for a few seconds;
-                // read as "stopped", the row flashed red (RC-52). STARTING only: BACKOFF is a program
+                // read as "stopped", the row flashed red. STARTING only: BACKOFF is a program
                 // that crashed and is being retried, and calling that "starting" would hide it.
                 $starting > 0 && ($running === 0 || $running + $starting >= $worker->processes) => 'starting',
                 $running === 0 => 'stopped',

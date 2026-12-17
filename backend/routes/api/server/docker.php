@@ -82,7 +82,7 @@ Route::middleware('hosts-containers')->group(function (): void {
         ->middleware(['permission:docker,manage', 'throttle:20,1']);
 
     /*
-    | Image discovery for the create form (DS-02). Read from registry APIs and
+    | Image discovery for the create form. Read from registry APIs and
     | never pulled, so nothing lands on the box until the user deploys.
     |
     | `application` (view), not `docker`: the form these feed is the
@@ -98,7 +98,7 @@ Route::middleware('hosts-containers')->group(function (): void {
     | Tags and inspect reach a registry the user names, which can be made to
     | answer as slowly as the timeout allows: each call holds a PHP worker for
     | up to three requests of 10 s. 20 a minute is far past what the picker
-    | sends and keeps one token from occupying the workers (DS-08).
+    | sends and keeps one token from occupying the workers.
     */
     Route::get('/docker/images/search', [DockerImageController::class, 'search'])
         ->middleware(['permission:application', 'throttle:60,1']);

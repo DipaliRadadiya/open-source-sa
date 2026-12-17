@@ -8,7 +8,7 @@ namespace App\Services\Panel;
  *
  * unattended-upgrades installs one package at a time and needrestart restarts every service still
  * using an old library after each one: on a fresh server panel-fpm restarted 20 times in about five
- * minutes (TeamCompute #1311, 2026-12-10), and each restart is a moment of 502s for the panel and
+ * minutes, and each restart is a moment of 502s for the panel and
  * the sites. Now needrestart leaves PHP-FPM and the web server alone, and an apt hook starts one
  * run of the refresh script, which waits until apt has gone quiet: PHP-FPM is reloaded (USR2 starts
  * a new master on the new libraries and keeps its socket open, so nothing is refused), a web server

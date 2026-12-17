@@ -153,7 +153,7 @@ return [
         'wrong_provider' => 'Dieses Ziel verwendet keine Google-Anmeldung.',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => 'Geben Sie einen vollständigen Ordnerpfad ein, z. B. /var/backups/panel.',
         'path_not_allowed' => 'Backups können nur in einem Ordner unter :roots abgelegt werden.',
@@ -168,7 +168,7 @@ return [
         'folder_existing' => 'Ordner gefunden und bereit: :path',
         'warning' => 'Backups auf diesem Server gehen verloren, wenn der Server oder seine Festplatte ausfällt. Verwenden Sie zusätzlich ein Ziel außerhalb des Servers.',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'Dieser Speicher ist bereits als „:name“ hinzugefügt.',
     'test_unsaved_not_available' => 'Fügen Sie diesen Speicher zuerst hinzu und testen Sie ihn dann. Google Drive und Dieser Server können erst nach dem Hinzufügen getestet werden.',
 ];

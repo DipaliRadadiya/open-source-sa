@@ -14,8 +14,7 @@
  *
  * "Changed" is the schema (sqlite_master) or the list of applied migrations
  * differing from the backup taken before the update. A migration that fails
- * halfway leaves a table and no row in `migrations` (seen on the test server,
- * 2026-09-30), so the schema is compared, not only the list. `--force` is for
+ * halfway leaves a table and no row in `migrations` (seen on a test server), so the schema is compared, not only the list. `--force` is for
  * a failure inside the migrate step itself, which may have changed data only.
  *
  * Nothing is deleted: the live database is copied to <failed-copy> first.

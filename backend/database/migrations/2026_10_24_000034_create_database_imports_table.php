@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One row per import of an uploaded file into a database (2026-10-14).
+ * One row per import of an uploaded file into a database.
  *
  * An import replaces a database's contents, so the row is also the record of
  * what it replaced them with, who asked, and — through `safety_export_id` —

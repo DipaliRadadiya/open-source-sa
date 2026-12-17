@@ -112,7 +112,7 @@ return [
         'root_not_writable' => 'El directorio del panel no admite escritura; ejecuta esto como root.',
     ],
 
-    // OLD-19: preflight figures as sentences, in the viewer's language.
+    // Preflight figures as sentences, in the viewer's language.
     'preflight_detail' => [
         'free_disk' => ':free libres, se necesitan :required.',
         'free_memory' => ':available de memoria disponibles más :swap de swap, se necesitan :required.',

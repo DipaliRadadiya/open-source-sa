@@ -282,21 +282,21 @@ return [
         'container_port_in_use' => 'The container could not start because something on this server already uses one of the host ports it publishes. Publish a different host port in the compose file and deploy again.',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'The container keeps restarting.',
         'container_exited' => 'The container stopped right after starting.',
         'container_port_mismatch' => 'Nothing answers on container port :port — the image listens on :image_ports. Set the container port to :image_ports and deploy again.',
         'container_not_answering' => 'Nothing answered on container port :port within :seconds seconds.',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'Nothing answered on this site\'s port within :seconds seconds.',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'Docker reports this container as unhealthy: the image\'s own health check fails.',
         'health_check' => 'Health check said: :output',
         'last_line' => 'Last log line: :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'This image does not say which port it listens on. Enter the container port — the port the application listens on inside the container.',
         'image_not_found' => 'This image could not be found, so its port cannot be read. Check the name and tag, or enter the container port yourself.',
@@ -369,7 +369,7 @@ return [
         'removal_refused' => 'Deploy on push is off, but the Git provider did not let the panel remove the webhook it added. The connected token probably lacks permission to delete webhooks. Pushes will still be sent and refused until you delete the webhook in the repository\'s settings.',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'The system user :username was removed too.',
         'still_used' => 'The system user :username was kept: it still owns other applications.',

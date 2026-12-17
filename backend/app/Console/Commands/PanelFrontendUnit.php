@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Process;
  *
  * Two lines, each added by install.sh after servers were already installed:
  * `HOSTNAME=127.0.0.1` (without it the interface listened on every address) and
- * `NoNewPrivileges=yes` (review finding S1: the interface's processes could
- * use the panel account's root-equivalent sudo grant). This adds whichever is
+ * `NoNewPrivileges=yes` (the interface's processes could
+ * otherwise use the panel account's root-equivalent sudo grant). This adds whichever is
  * missing and reloads systemd. It does not restart the interface: the updater
  * and the deploy runbook both restart it straight after, and that restart is
  * when the change applies.

@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One row per install and per container redeploy of an application (D3/D5,
- * 2026-11-04).
+ * One row per install and per container redeploy of an application.
  *
  * Both ran with no record of their own: an install only moved the
  * application's `status`, and Pull and redeploy ran inside one HTTP request and

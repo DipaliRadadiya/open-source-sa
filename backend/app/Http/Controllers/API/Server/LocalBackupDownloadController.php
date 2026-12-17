@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
 /**
- * The file behind a "This server" backup's download link (#14).
+ * The file behind a "This server" backup's download link.
  *
  * Read where it is — never copied first, so downloading a 40 GB archive does
  * not need another 40 GB. The link is signed and expires in minutes; the

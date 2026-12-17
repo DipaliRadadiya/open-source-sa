@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('activity_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
-            // Who did it, kept after their account is deleted (FS-C22).
+            // Who did it, kept after their account is deleted.
             // `user_id` is nulled when a user is deleted, and a null user is
             // how the log says "the system did this" — so the username is
             // written here as the account goes.

@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('username')->nullable();
             $table->text('password')->nullable(); // encrypted cast
             // The MySQL/MariaDB root password, when the user has set one (v7's
-            // "change root password", 2026-10-17) or saved the one a migrated v7
+            // "change root password") or saved the one a migrated v7
             // server already had.
             //
             // Separate from `password`, which belongs to the panel's own admin

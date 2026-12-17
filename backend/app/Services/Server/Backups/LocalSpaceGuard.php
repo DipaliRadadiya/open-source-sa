@@ -6,7 +6,7 @@ use App\Exceptions\NotEnoughBackupSpace;
 use App\Services\Server\Backups\Storage\LocalBackupFolder;
 
 /**
- * Keeps a backup to this server's own disk from filling it (#14).
+ * Keeps a backup to this server's own disk from filling it.
  *
  * A full disk takes every site on the server down with it, which is worse
  * than a missed backup — so the backup is what gives way. "Too full" is less

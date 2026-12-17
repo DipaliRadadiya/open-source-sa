@@ -26,7 +26,7 @@ return [
     'username_taken_on_server' => 'Já existe no servidor um usuário ou grupo com este nome. Escolha outro nome de usuário.',
     'has_processes' => ':username ainda tem sessão iniciada ou algo em execução (por exemplo, uma sessão SSH aberta ou uma tarefa em curso). Termine a sessão ou aguarde que acabe — ou elimine novamente com «Terminar sessões» ativado, que as termina primeiro.',
 
-    // Container login (RC-28).
+    // Container login.
     'container_login_failed' => 'Não foi possível ativar o login no contêiner para o usuário do sistema.',
     'container_login_unsupported' => 'A configuração SSH deste servidor não aplica o login no contêiner (o sshd_config não inclui sshd_config.d), por isso ele não foi ativado.',
     'container_login_no_owner' => 'Este aplicativo não tem usuário do sistema.',

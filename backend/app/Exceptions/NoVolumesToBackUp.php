@@ -5,7 +5,7 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * A `volumes` backup of a site that has no volumes (S-02).
+ * A `volumes` backup of a site that has no volumes.
  *
  * Its own type, like {@see UploadStalled}, so the runner records why rather
  * than the step name. Without it the run failed one step later, at

@@ -103,8 +103,8 @@ class WebConfigHistory
 
     /**
      * After another panel screen wrote the vhost: the panel's version is live, so the site is
-     * managed again (Dipali, 2026-12-03, option A: the screen asked first; the custom version stays
-     * in History). Never throws.
+     * managed again (the screen asked first; the custom version stays in History). Never
+     * throws.
      */
     public function recordPanelWrite(Application $application): void
     {

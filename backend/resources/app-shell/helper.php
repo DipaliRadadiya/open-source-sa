@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Container login for a Docker app's own system user (RC-28).
+ * Container login for a Docker app's own system user.
  *
  * Managed by the Control panel. Rendered by `artisan containers:sync-shell-access`
  * from backend/resources/app-shell/helper.php and installed root:root 0755;

@@ -58,7 +58,7 @@ return [
     'export_in_progress' => 'This export is still running. Wait for it to finish, then delete it.',
     'engine_install_in_progress' => ':engine is already being installed. Wait for that install to finish.',
     'panel_process_protected' => 'This is the panel’s own connection. Stopping it would fail whatever the panel is doing.',
-    // MySQL/MariaDB root password (2026-10-17).
+    // MySQL/MariaDB root password.
     'root_engine_not_installed' => ':engine is not installed on this server.',
     'root_password_busy' => 'The root password is already being changed. Wait a moment and try again.',
     'root_unreachable' => 'The panel could not sign in to :engine as root — neither as the server\'s root account nor with a saved root password. Enter root\'s current password to change it.',

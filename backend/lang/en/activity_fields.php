@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Field names for the activity log's "what changed" line (2026-10-28):
+ * Field names for the activity log's "what changed" line:
  * "SSH port changed from 22 to 2222". By event type, then `common`; a field with no label
  * reads as its own name with spaces. PHP directives keep their real names.
  */

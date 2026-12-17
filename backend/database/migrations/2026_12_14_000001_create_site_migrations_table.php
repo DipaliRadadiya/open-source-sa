@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Site migrations between two servers, coordinated by Central (2026-12-14).
+ * Site migrations between two servers, coordinated by Central.
  *
  * One table for both ends: a TARGET row is the copy being built here (what it created, where it
  * pulls from, how far it got); a SOURCE row is the read-only access this server granted for one of

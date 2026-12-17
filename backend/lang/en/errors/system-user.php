@@ -26,7 +26,7 @@ return [
     'username_taken_on_server' => 'A user or group with this name already exists on the server. Choose a different username.',
     'has_processes' => ':username is still signed in or running something (for example an open SSH session or a running job). Sign them out or wait for it to finish — or delete again with “End sessions” on, which ends them first.',
 
-    // Container login (RC-28).
+    // Container login.
     'container_login_failed' => 'Container login could not be turned on for the system user.',
     'container_login_unsupported' => 'This server\'s SSH configuration does not apply container login (its sshd_config does not include sshd_config.d), so it was not turned on.',
     'container_login_no_owner' => 'This app has no system user.',

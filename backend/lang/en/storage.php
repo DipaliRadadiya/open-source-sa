@@ -160,7 +160,7 @@ return [
         'wrong_provider' => 'This destination does not use Google sign-in.',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => 'Enter a full folder path, such as /var/backups/panel.',
         'path_not_allowed' => 'Backups can only be kept in a folder under :roots.',
@@ -175,7 +175,7 @@ return [
         'folder_existing' => 'Folder found and ready: :path',
         'warning' => 'Backups on this server are lost if the server or its disk fails. Use it together with an off-server destination.',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'This storage is already added as \':name\'.',
     'test_unsaved_not_available' => 'Add this storage first, then test it. Google Drive and This server can only be tested once added.',
 ];

@@ -277,21 +277,21 @@ return [
         'container_port_in_use' => 'O contentor não conseguiu arrancar porque algo neste servidor já usa uma das portas do anfitrião que ele publica. Publique outra porta do anfitrião no ficheiro compose e implemente novamente.',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'O contêiner reinicia sem parar.',
         'container_exited' => 'O contêiner parou logo após iniciar.',
         'container_port_mismatch' => 'Nada responde na porta do contêiner :port — a imagem escuta em :image_ports. Defina a porta do contêiner como :image_ports e implante novamente.',
         'container_not_answering' => 'Nada respondeu na porta do contêiner :port em :seconds segundos.',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'Nada respondeu na porta deste site em :seconds segundos.',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'O Docker informa que este contêiner não está íntegro: a verificação de integridade da própria imagem falha.',
         'health_check' => 'A verificação de integridade disse: :output',
         'last_line' => 'Última linha do log: :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'Esta imagem não informa em qual porta escuta. Informe a porta do contêiner — a porta em que a aplicação escuta dentro do contêiner.',
         'image_not_found' => 'Esta imagem não foi encontrada, então a porta dela não pode ser lida. Verifique o nome e a tag, ou informe você mesmo a porta do contêiner.',
@@ -364,7 +364,7 @@ return [
         'removal_refused' => 'O deploy ao fazer push está desligado, mas o fornecedor Git não deixou o painel remover o webhook que adicionou. Provavelmente o token ligado não tem permissão para apagar webhooks. Os push continuarão a ser enviados e recusados até apagar o webhook nas definições do repositório.',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'O utilizador de sistema :username também foi removido.',
         'still_used' => 'O utilizador de sistema :username foi mantido: ainda é dono de outras aplicações.',

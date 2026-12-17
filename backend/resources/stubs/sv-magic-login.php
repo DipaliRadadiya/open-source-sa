@@ -58,7 +58,7 @@ function sv_magic_login_maybe_authenticate()
     //
     // A wrong value leaves the token where it is. It used to be deleted
     // before this check, so any visitor posting the field with any value
-    // cancelled the administrator's pending login (bug #97). Guessing is not
+    // cancelled the administrator's pending login. Guessing is not
     // the risk that ordering guarded against: the token is 64 random
     // characters and lives for seconds.
     if (! hash_equals((string) $stored['hash'], hash('sha256', $presented))) {

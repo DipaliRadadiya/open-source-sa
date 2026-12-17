@@ -29,7 +29,7 @@ class SystemUserResource extends JsonResource
             // Its SSH login opens its Docker app's container instead of
             // a shell here. Switched from the app's Command-line access card.
             'container_login' => (bool) $this->container_login,
-            // Plaintext, per operator decision — shown so an admin can copy it
+            // Plaintext on purpose — shown so an admin can copy it
             // for server login. Null until a password has been set.
             //
             // And null for anyone who may only view system users: it

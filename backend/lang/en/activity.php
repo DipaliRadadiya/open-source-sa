@@ -86,8 +86,8 @@ return [
     'fail2ban.ignore_ip_removed' => 'Removed :ip from the fail2ban ignore list',
     'server.process_killed' => 'Stopped process :pid (:command) with SIG:signal',
     // Nothing writes these two any more — the optimize and repair endpoints
-    // were removed on 2026-09-08. They stay because the activity log is a
-    // record of what happened, and rows written before that date still name
+    // were removed. They stay because the activity log is a
+    // record of what happened, and rows written earlier still name
     // these actions. `ActivityLogResource` translates with `__()`, which
     // returns the key itself when it is missing, so deleting them would turn
     // somebody's history into `activity.database.optimized`.

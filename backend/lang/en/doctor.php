@@ -64,7 +64,7 @@ return [
         'frontend_build_missing' => 'The interface has never been built, so the panel cannot serve it. Run `npm ci && npm run build` in the frontend directory.',
         'frontend_build_stale' => 'The interface is serving code older than what is on disk — the last build probably failed. Rebuild with `npm run build` in the frontend directory and read the output; a failed build leaves the old one in place and says nothing.',
     ],
-    // FS-C37: what each check found, in the viewer's language. Values
+    // What each check found, in the viewer's language. Values
     // (paths, names, versions, command output) are parameters, never words.
     'details' => [
         'check_errored' => 'check errored: :error',

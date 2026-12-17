@@ -14,9 +14,9 @@ return [
     'ip_your_address' => 'Это адрес, с которого вы подключены. Его блокировка лишит вас доступа к этому серверу, а в тюрьме recidive — и к этой панели, поэтому заблокировать его отсюда нельзя.',
     'operation_failed' => 'Не удалось выполнить операцию fail2ban.',
     'bantime_too_short' => 'Время блокировки должно быть не менее 60 секунд или -1 для бессрочной блокировки.',
-    // FS-C45: the application's own ban list, ban and unban.
+    // The application's own ban list, ban and unban.
     'app_jail_not_enabled' => 'Fail2ban не запускает jail для этого приложения. Сначала включите для него защиту fail2ban.',
-    // One ignore-list entry at a time (2026-10-16).
+    // One ignore-list entry at a time.
     'ignore_ip_exists' => 'Этот адрес уже есть в списке исключений.',
     'ignore_ip_missing' => 'Этого адреса нет в списке исключений. Обновите страницу, чтобы увидеть текущий список.',
     'ignore_list_full' => 'Список исключений заполнен (100 записей). Удалите одну или используйте диапазон, охватывающий несколько.',

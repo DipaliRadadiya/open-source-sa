@@ -153,7 +153,7 @@ return [
         'wrong_provider' => 'この保存先は Google ログインを使用しません。',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => '/var/backups/panel のように、フォルダーのフルパスを入力してください。',
         'path_not_allowed' => 'バックアップは :roots の下のフォルダーにのみ保存できます。',
@@ -168,7 +168,7 @@ return [
         'folder_existing' => 'フォルダーが見つかり、使用できます: :path',
         'warning' => 'このサーバー上のバックアップは、サーバーやそのディスクが故障すると失われます。サーバー外の保存先と併用してください。',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'このストレージは「:name」としてすでに追加されています。',
     'test_unsaved_not_available' => '先にこのストレージを追加してからテストしてください。Google Drive と このサーバー は追加後にのみテストできます。',
 ];

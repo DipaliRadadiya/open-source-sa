@@ -251,7 +251,7 @@ class ImportDatabase
         $plain = null;
 
         try {
-            // A gzipped SQL copy (every safety copy since 2026-12-04) is unpacked beside itself
+            // A gzipped SQL copy (every safety copy) is unpacked beside itself
             // first: the engines' restore() reads plain SQL. Unpacked before the database is
             // dropped, so a copy that cannot be read leaves the database as the import left it.
             if (str_ends_with($safety->file, '.sql.gz')) {

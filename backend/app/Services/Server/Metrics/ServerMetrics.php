@@ -162,7 +162,7 @@ class ServerMetrics
             'timezone' => $this->cmd(['timedatectl', 'show', '--property=Timezone', '--value']) ?: null,
             'reboot_required' => is_file((string) config('server.reboot_required_file', '/var/run/reboot-required')),
             'runtimes' => $this->runtimes(),
-            // What support asks first (Central's admin server page, 2026-12-01): the version bare
+            // What support asks first (Central's admin server page): the version bare
             // `php` runs on the command line (null when none is set, or not a PHP stack), not
             // `runtimes.php`, which is the panel's own interpreter; and the port SSH listens on.
             'php_cli' => $this->php->default(),

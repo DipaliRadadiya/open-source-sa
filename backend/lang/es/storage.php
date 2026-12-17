@@ -153,7 +153,7 @@ return [
         'wrong_provider' => 'Este destino no usa el acceso con Google.',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => 'Introduzca la ruta completa de una carpeta, como /var/backups/panel.',
         'path_not_allowed' => 'Las copias solo se pueden guardar en una carpeta dentro de :roots.',
@@ -168,7 +168,7 @@ return [
         'folder_existing' => 'Carpeta encontrada y lista: :path',
         'warning' => 'Las copias en este servidor se pierden si falla el servidor o su disco. Úselo junto con un destino fuera del servidor.',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'Este almacenamiento ya está añadido como «:name».',
     'test_unsaved_not_available' => 'Añada primero este almacenamiento y luego pruébelo. Google Drive y Este servidor solo se pueden probar una vez añadidos.',
 ];

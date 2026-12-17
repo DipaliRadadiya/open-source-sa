@@ -153,7 +153,7 @@ return [
         'wrong_provider' => 'Это хранилище не использует вход через Google.',
     ],
 
-    // "This server" destinations (#14): the folder checks and the warning.
+    // "This server" destinations: the folder checks and the warning.
     'local' => [
         'path_invalid' => 'Укажите полный путь к папке, например /var/backups/panel.',
         'path_not_allowed' => 'Резервные копии можно хранить только в папке внутри :roots.',
@@ -168,7 +168,7 @@ return [
         'folder_existing' => 'Папка найдена и готова: :path',
         'warning' => 'Резервные копии на этом сервере будут потеряны, если сервер или его диск выйдет из строя. Используйте вместе с хранилищем вне сервера.',
     ],
-    // Answered instead of a second destination for the same credential (2026-10-28).
+    // Answered instead of a second destination for the same credential.
     'already_added' => 'Это хранилище уже добавлено как «:name».',
     'test_unsaved_not_available' => 'Сначала добавьте это хранилище, затем проверьте его. Google Drive и Этот сервер можно проверить только после добавления.',
 ];

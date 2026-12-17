@@ -277,21 +277,21 @@ return [
         'container_port_in_use' => 'Контейнер не смог запуститься, потому что что-то на этом сервере уже использует один из публикуемых им портов хоста. Опубликуйте в compose-файле другой порт хоста и выполните развёртывание снова.',
     ],
 
-    // DS-03: why a container site's last deploy failed, with its values.
+    // Why a container site's last deploy failed, with its values.
     'container_failure' => [
         'container_restarting' => 'Контейнер постоянно перезапускается.',
         'container_exited' => 'Контейнер остановился сразу после запуска.',
         'container_port_mismatch' => 'На порту контейнера :port ничего не отвечает — образ слушает :image_ports. Укажите порт контейнера :image_ports и разверните снова.',
         'container_not_answering' => 'На порту контейнера :port ничего не ответило за :seconds секунд.',
-        // DS-09: a pasted compose file has no single container port to name.
+        // A pasted compose file has no single container port to name.
         'container_not_answering_no_port' => 'На порту этого сайта ничего не ответило за :seconds секунд.',
-        // DS-14: the image's own HEALTHCHECK failed.
+        // The image's own HEALTHCHECK failed.
         'container_unhealthy' => 'Docker сообщает, что этот контейнер неработоспособен: собственная проверка работоспособности образа не проходит.',
         'health_check' => 'Проверка работоспособности сообщила: :output',
         'last_line' => 'Последняя строка журнала: :line',
     ],
 
-    // DS-03: creating a site from a Docker image.
+    // Creating a site from a Docker image.
     'docker_create' => [
         'port_required' => 'Этот образ не сообщает, какой порт он слушает. Укажите порт контейнера — порт, который приложение слушает внутри контейнера.',
         'image_not_found' => 'Образ не найден, поэтому его порт нельзя прочитать. Проверьте имя и тег или укажите порт контейнера вручную.',
@@ -364,7 +364,7 @@ return [
         'removal_refused' => 'Деплой при push отключён, но Git-провайдер не разрешил панели удалить добавленный ею вебхук. Вероятно, у подключённого токена нет прав на удаление вебхуков. Push-события будут приходить и отклоняться, пока вы не удалите вебхук в настройках репозитория.',
     ],
 
-    // OLD-20: what became of the site's system user when asked to remove it.
+    // What became of the site's system user when asked to remove it.
     'system_user_removal' => [
         'removed' => 'Системный пользователь :username тоже удалён.',
         'still_used' => 'Системный пользователь :username сохранён: ему ещё принадлежат другие приложения.',

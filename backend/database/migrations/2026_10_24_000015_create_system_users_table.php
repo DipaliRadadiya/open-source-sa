@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         // Linux OS accounts that own/run sites. `password` is stored plaintext
-        // (operator decision) for SFTP/login; nullable when unset.
+        // on purpose, for SFTP/login; nullable when unset.
         Schema::create('system_users', function (Blueprint $table) {
             $table->id();
             $table->string('username')->unique();
@@ -23,7 +23,7 @@ return new class extends Migration
             // does. A schema that claims SSH is on by default is the wrong
             // thing to read when auditing who can reach the box.
             $table->boolean('ssh_access')->default(false);
-            // Container login (RC-28): this user is in the sv-app-shell group,
+            // Container login: this user is in the sv-app-shell group,
             // so its SSH login opens its Docker app's container rather than a
             // shell on the server. Recorded beside `ssh_access` for the same
             // reason that one is: the group membership is the server's fact,

@@ -13,7 +13,7 @@ return [
         'unknown' => 'Die Registry hat die Verbindung abgelehnt und keinen Grund genannt. Die Antwort von Docker steht im Server-Ops-Log.',
     ],
 
-    // Image discovery (DS-02): search, versions and inspect on the create form.
+    // Image discovery: search, versions and inspect on the create form.
     'image' => [
         'invalid_reference' => 'Das ist kein Image-Name, den Docker akzeptiert. Verwende einen Namen wie nginx, usememos/memos oder ghcr.io/owner/app, optional gefolgt von :version. Repository-Namen sind kleingeschrieben.',
         'not_found' => 'Kein Image namens :image gefunden. Prüfe die Schreibweise – oder wähle bei einem privaten Image die Registry-Zugangsdaten, die es lesen können.',
@@ -30,7 +30,7 @@ return [
         'warning_several_ports' => 'Dieses Image lauscht auf mehreren Ports (:ports). Für die Website wurde Port :port gewählt; ändere ihn, falls die Dokumentation etwas anderes sagt.',
     ],
 
-    // Container login (RC-28): the name given to a key added from the card.
+    // Container login: the name given to a key added from the card.
     'container_login' => [
         'key_name' => 'Container-Anmeldung',
     ],

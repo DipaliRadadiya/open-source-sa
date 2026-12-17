@@ -159,7 +159,7 @@ class GitDeployer
 
                 // The vhost must follow the port the process now listens on, or visitors get a 502.
                 // A custom vhost (Web Configuration) that already points at that port is left alone:
-                // rewriting it replaced the user's edit on every deploy, without a word (2026-12-07).
+                // rewriting it replaced the user's edit on every deploy, without a word.
                 if ($application->app_port && ! $this->customVhostServesPort($application)) {
                     $this->republishVhost($application, $documentRoot);
                 }
@@ -227,7 +227,7 @@ class GitDeployer
 
             // Below 500 is working: an API answers 404 at `/`, an app behind a login 302 or 401.
             if ($code >= 100 && $code < 500) {
-                // A bare `404` under a succeeded deploy reads like a failure; say why it is not (OB-12).
+                // A bare `404` under a succeeded deploy reads like a failure; say why it is not.
                 $note = $code >= 400 ? __('deployment.verify_counted_up', ['code' => $code]) : null;
                 $this->recorder->step('verify', $result, $note);
                 $this->progress->record('verify');

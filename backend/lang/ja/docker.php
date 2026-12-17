@@ -13,7 +13,7 @@ return [
         'unknown' => 'レジストリは理由を示さずに接続を拒否しました。Docker 自身の応答はサーバー操作ログにあります。',
     ],
 
-    // Image discovery (DS-02): search, versions and inspect on the create form.
+    // Image discovery: search, versions and inspect on the create form.
     'image' => [
         'invalid_reference' => 'Docker が受け付けるイメージ名ではありません。nginx、usememos/memos、ghcr.io/owner/app のような名前を使い、必要なら :バージョン を続けてください。リポジトリ名は小文字です。',
         'not_found' => ':image という名前のイメージは見つかりませんでした。綴りを確認するか、非公開の場合は読み取れるレジストリ認証情報を選んでください。',
@@ -30,7 +30,7 @@ return [
         'warning_several_ports' => 'このイメージは複数のポート (:ports) で待ち受けます。サイト用にポート :port を選びました。ドキュメントの指定が異なる場合は変更してください。',
     ],
 
-    // Container login (RC-28): the name given to a key added from the card.
+    // Container login: the name given to a key added from the card.
     'container_login' => [
         'key_name' => 'コンテナーログイン',
     ],

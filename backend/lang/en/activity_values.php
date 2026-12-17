@@ -22,7 +22,7 @@ return [
     // The server default PHP, where a cron job switched off plain `php`.
     'php_default' => 'default',
     // Why a deleted site's adopted config or worker was left in place
-    // (`application.adopted_config_left`, FS-C22 #14).
+    // (`application.adopted_config_left`).
     'adopted_left_unexpected_path' => 'its recorded location is not one the panel would remove',
     'adopted_left_other_site' => 'it belongs to another site or to the server',
     'adopted_left_not_this_site' => 'it no longer serves only this site',
@@ -36,7 +36,7 @@ return [
     'adopted_left_ols_shared' => 'it is registered in OpenLiteSpeed\'s shared configuration, which the panel does not edit',
     'adopted_left_worker_shared' => 'it is a worker in a shared program file the panel cannot prove it owns, so it was left running',
     'adopted_left_worker_systemd' => 'it is a systemd service the panel cannot prove it owns, so it was left running',
-    // The activity log's "what changed" line (2026-10-28).
+    // The activity log's "what changed" line.
     'on' => 'on',
     'off' => 'off',
     'with_changes' => ':sentence: :changes',

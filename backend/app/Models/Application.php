@@ -518,7 +518,7 @@ class Application extends Model
     /**
      * Why plain http is sent to https, or null when it is not: the user's own Force HTTPS, or
      * password protection, which forces it too so the password never travels in clear
-     * (junior re-test #9). Nothing is forced without a certificate to send visitors to.
+     * Nothing is forced without a certificate to send visitors to.
      *
      * One answer for the vhost and the API, so the screen cannot say "off" while the server
      * redirects.
