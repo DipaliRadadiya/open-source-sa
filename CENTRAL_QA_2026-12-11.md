@@ -44,6 +44,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: the install finishes on the box, then Central shows "This server is already connected to ServerAvatar". The user can't see or remove the old record that blocks it.
   - Where: `app/Actions/Server/CompleteServerInstall.php:166–177` — any other Ready server with the same IP blocks.
   - Note: a fix exists on the `cards` branch (older records at the same address are replaced); it is not on `main` yet.
+  - Fix: bring the `cards` fix to `main` (commits `3246f2d9`, `7410ce7a`, `3532dc97`, `29547065`). The new install has just proved it controls the box (it reported from that IP with its own one-time token), so the older Ready record at the same IP is marked replaced/disconnected instead of blocking. The old owner keeps the record in their history as "Disconnected: this address now belongs to another server".
 
 - [ ] **CB-11. 🟡 After a panel update, Central shows the old panel version for 2–3 minutes.**
   - What happens: the update card shows the new version, but the server list, admin server list and server info keep the old one until the background refresh runs.
@@ -119,13 +120,14 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - Fix: show "Expired" / "Used up"; call the button "Stop code".
 
 - [ ] **CF-41. 🟠 Managed servers out of credit: show the power-off and delete dates on screen** (wallet / server page), using the dates from CB-12.
+  - Fix: one warning banner on the Wallet page, the server list and each affected server page, e.g. "Your credits ran out. Add credits by {due date}, or these servers are powered off on {expire date} and deleted on {deletion date}." with an **Add credits** button. After power-off: "Powered off, deleted on {deletion date}. After adding credits, power the server on again." (same text as CB-14). Dates shown in the account's time zone.
 
 - [ ] **CF-42. 🟡 "Add a server" form shows even when the plan's server limit is reached.**
   - What happens: the full form is shown; the limit message comes only after submit.
   - Fix: show the limit and a "View plans" button before the form.
 
 - [ ] **CF-43. ⚪ Wallet and payment display.**
-  - The auto-recharge switch's label for screen readers always says "Turn auto-recharge on" (`auto-recharge-form.jsx:258`).
+  - The auto-recharge switch's label for screen readers always says "Turn auto-recharge on" (`auto-recharge-form.jsx:258`). Fix: the label follows the state ("Turn auto-recharge off" when it is on).
   - Invalid top-up amounts ("-5", "1e3") get the wrong error ("at most 2 decimal places"); the auto-recharge amount error is generic. Give a clear error.
   - The add-card dialog shows a Stripe error twice (`add-card-dialog.jsx:279, 372–375`). Show it once.
 
