@@ -50,6 +50,8 @@ return [
         'monthly' => 'É executado no dia 1 de cada mês no horário escolhido.',
     ],
     'errors' => [
+        'retry_not_failed' => 'Só é possível tentar novamente um backup que falhou.',
+        'retry_no_target' => 'Este backup não tem uma configuração associada, então não pode ser tentado novamente.',
         'excluded_not_kept' => 'Restaurado, mas :path, excluído deste backup, não pôde ser mantido; ele ainda está na cópia guardada para Desfazer.',
         'restore_unverified' => 'Esta cópia nunca foi verificada, por isso não pode ser restaurada.',
         'restore_no_application' => 'A aplicação desta cópia já não existe.',

@@ -50,6 +50,8 @@ return [
         'monthly' => 'Se ejecuta el día 1 de cada mes a la hora elegida.',
     ],
     'errors' => [
+        'retry_not_failed' => 'Solo se puede reintentar una copia de seguridad fallida.',
+        'retry_no_target' => 'Esta copia de seguridad no tiene una configuración asociada, así que no se puede reintentar.',
         'excluded_not_kept' => 'Restaurado, pero :path, que esta copia excluía, no se pudo conservar; sigue en la copia guardada para Deshacer.',
         'restore_unverified' => 'Esta copia nunca se verificó, así que no se puede restaurar.',
         'restore_no_application' => 'La aplicación de esta copia ya no existe.',

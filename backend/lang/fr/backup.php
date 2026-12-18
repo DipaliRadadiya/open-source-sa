@@ -50,6 +50,8 @@ return [
         'monthly' => 'S’exécute le 1er de chaque mois à l’heure choisie.',
     ],
     'errors' => [
+        'retry_not_failed' => 'Seule une sauvegarde en échec peut être relancée.',
+        'retry_no_target' => 'Cette sauvegarde n\'a pas de configuration associée, elle ne peut donc pas être relancée.',
         'excluded_not_kept' => 'Restauré, mais :path, exclu de cette sauvegarde, n\'a pas pu être conservé ; il reste dans la copie gardée pour Annuler.',
         'restore_unverified' => 'Cette sauvegarde n\'a jamais été vérifiée, elle ne peut donc pas être restaurée.',
         'restore_no_application' => 'L\'application de cette sauvegarde n\'existe plus.',

@@ -50,6 +50,8 @@ return [
         'monthly' => 'Läuft am 1. jedes Monats zur gewählten Uhrzeit.',
     ],
     'errors' => [
+        'retry_not_failed' => 'Nur eine fehlgeschlagene Sicherung kann wiederholt werden.',
+        'retry_no_target' => 'Diese Sicherung hat keine zugehörige Konfiguration und kann daher nicht wiederholt werden.',
         'excluded_not_kept' => 'Wiederhergestellt, aber :path, das diese Sicherung ausgeschlossen hat, konnte nicht behalten werden; es liegt noch in der Kopie für Rückgängig.',
         'restore_unverified' => 'Diese Sicherung wurde nie verifiziert und kann daher nicht wiederhergestellt werden.',
         'restore_no_application' => 'Die Anwendung zu dieser Sicherung existiert nicht mehr.',
