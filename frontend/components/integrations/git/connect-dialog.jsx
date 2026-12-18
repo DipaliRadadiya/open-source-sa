@@ -13,7 +13,7 @@ function focusConnectButton(event) {
   opener.focus();
 }
 
-// Mounted fresh per provider so its Zod schema never changes under a half-filled form.
+// Remount on provider changes so drafts can't carry over to a different schema.
 export function ConnectDialog({
   providers,
   open,

@@ -25,15 +25,13 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
   const t = useTranslations("storage.connect");
   const { refreshAndWait } = useRefresh();
 
-  // The preset picks the schema, and a resolver can't be rebuilt from a value it's validating.
+  // Keep the preset outside the form because it determines the validation schema.
   const startPreset = initialPreset ?? DEFAULT_PRESET;
   const [preset, setPreset] = useState(startPreset);
   const provider = providerForPreset(preset);
-  // Krishna, 16 Dec: wrong details used to save with a green "added" and fail afterwards.
-  // Now the connection is tested before the popup closes; a failure is shown here, nothing kept.
   const [phase, setPhase] = useState("idle");
   const [testError, setTestError] = useState(null);
-  // The message sits above the form while the button is at the bottom: bring it into view.
+  // The error can be above the viewport when the user submits a long form.
   const testErrorRef = useRef(null);
   useEffect(() => {
     if (testError) testErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -60,10 +58,9 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
       prefix: values.prefix?.trim() || undefined,
       config: cleanConfig(values.config),
     };
-    // "This server" and Google sign-in can only be tested once added.
+    // Local storage and Google OAuth require a saved destination before testing.
     const testFirst = provider !== "local" && provider !== "google_drive_oauth";
     try {
-      // Dipali, 16 Dec: details that fail the test are never saved, not even for a moment.
       if (testFirst) {
         setPhase("testing");
         const verdict = await probeDetails(payload, t("testFailedHere"), t("testNotRunUnsaved"));
@@ -94,8 +91,7 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
         return;
       }
 
-      // Tested above, except "This server": test it now, and take it away again if it fails.
-      // SFTP is tested once more after adding, which pins its host key (the pre-test doesn't).
+      // Only the post-save SFTP test pins the host key.
       let verdict = { ok: true, notRun: !testFirst };
       if (created?.id && (provider === "local" || provider === "sftp")) {
         setPhase("testing");
@@ -231,7 +227,7 @@ export function ConnectDestinationDialog({ open, onOpenChange, oauthRedirectUri,
   );
 }
 
-// Drop empty keys (password: "" would be stored and used) but keep booleans (dropping false re-enables TLS).
+// Empty passwords would be stored, but dropping false would re-enable TLS.
 function cleanConfig(config = {}) {
   return Object.fromEntries(
     Object.entries(config).filter(([, value]) =>

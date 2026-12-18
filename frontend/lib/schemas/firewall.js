@@ -45,7 +45,7 @@ export const firewallResponseSchema = z.object({
         port: z.number(),
         label: z.string(),
         reason: z.string().nullable().optional(),
-        // null = unknown.
+        // Null means the installation check was inconclusive.
         installed: z.boolean().nullable().optional(),
       }),
     )

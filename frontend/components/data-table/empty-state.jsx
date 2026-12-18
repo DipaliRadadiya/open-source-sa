@@ -11,7 +11,6 @@ const SEARCH_SUBJECT = new Map([
 
 export function EmptyState({ icon: Icon, subject, badge, title, description, action, compact = false }) {
   const art = subject ?? SEARCH_SUBJECT.get(Icon) ?? Icon;
-  // No + / search badge unless a caller asks for one: Central's empty states have none.
   const mark = badge !== undefined ? badge : null;
 
   return (

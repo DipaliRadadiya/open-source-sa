@@ -179,7 +179,7 @@ export function sizeNote(backup, t) {
   return t("sizeUnknown");
 }
 
-// Retry creates a NEW row, same as Back up now.
+// Retrying creates a new backup rather than updating the failed one.
 function ActionsCell({ row, table }) {
   const t = useTranslations("backups.history");
   const tr = useTranslations("backups.restore");

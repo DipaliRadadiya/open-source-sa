@@ -1,7 +1,3 @@
-/**
- * Renders real components under node:test: jsdom for the DOM, esbuild to turn
- * JSX and `@/` imports into one module node can load.
- */
 import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -25,7 +21,7 @@ export function installDom() {
     });
   }
   Object.defineProperty(globalThis, "navigator", { configurable: true, value: window.navigator });
-  // Node ships its own Event/CustomEvent; jsdom's dispatchEvent refuses those (Radix FocusScope).
+  // jsdom's dispatchEvent rejects Node's native Event and CustomEvent instances.
   for (const key of ["Event", "CustomEvent"]) {
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value: window[key] });
   }
@@ -48,11 +44,11 @@ export function installDom() {
   window.HTMLElement.prototype.hasPointerCapture = () => false;
   window.HTMLElement.prototype.releasePointerCapture = () => {};
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  // findBy*/waitFor default to 1s, which a big form misses on a busy machine.
+  // Large forms can exceed Testing Library's one-second timeout under load.
   import("@testing-library/dom").then(({ configure }) => configure({ asyncUtilTimeout: 5000 }));
 }
 
-/** Bundles `entry` (relative to the frontend root); `stubs` maps an import (`@/…` or bare) to a file. */
+// Entry and stub paths are relative to the frontend root.
 export async function loadComponent(entry, stubs = {}) {
   const outfile = join(ROOT, "node_modules/.cache/component-tests", `${entry.replace(/[^\w]+/g, "_")}.mjs`);
   mkdirSync(dirname(outfile), { recursive: true });
@@ -69,7 +65,6 @@ export async function loadComponent(entry, stubs = {}) {
       {
         name: "app-paths",
         setup(builder) {
-          // Bare specifiers (e.g. `next/navigation`) can be stubbed too, by exact name.
           for (const [specifier, file] of Object.entries(stubs)) {
             if (specifier.startsWith("@/")) continue;
             const exact = new RegExp(`^${specifier.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}$`);
@@ -79,7 +74,7 @@ export async function loadComponent(entry, stubs = {}) {
             if (stubs[args.path]) return { path: join(ROOT, stubs[args.path]) };
             return builder.resolve(`./${args.path.slice(2)}`, { resolveDir: ROOT, kind: args.kind });
           });
-          // next-intl's client hooks are use-intl's; this keeps Next itself out of the bundle.
+          // use-intl provides the same client hooks without bundling Next.js.
           builder.onResolve({ filter: /^next-intl$/ }, () => ({ path: "use-intl", external: true }));
         },
       },

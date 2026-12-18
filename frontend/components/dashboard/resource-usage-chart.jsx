@@ -29,7 +29,7 @@ export function ResourceUsageChart({ history = [], timeZone }) {
   const percentValue = (value) =>
     format.number(Number(value) / 100, { style: "percent", maximumFractionDigits: 1 });
 
-  // A collector that can't read the disk stores 0, not null, which would look like an empty disk.
+  // The collector records failed disk reads as zero, not null.
   const hasDisk = history.some((point) => Number(point.disk) > 0);
   const latest = history.at(-1);
   const series = [

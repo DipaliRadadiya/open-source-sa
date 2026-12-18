@@ -114,7 +114,7 @@ export const redisSettingsSchema = z.object({
   memory_used_human: z.string().nullable().optional(),
 });
 
-// Every group the API returns must be listed or Zod strips it (tests/settings-schema.test.mjs checks).
+// Zod strips any settings group not declared here.
 export const settingsSchema = z.object({
   general: generalSettingsSchema.optional(),
   swap: swapSettingsSchema.optional(),

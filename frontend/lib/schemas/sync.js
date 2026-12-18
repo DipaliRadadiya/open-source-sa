@@ -50,7 +50,7 @@ export const syncRunSchema = z
       })
       .passthrough()
       .default({}),
-    // A new run sends [] (PHP empty array).
+    // PHP encodes empty totals as [] rather than {}.
     totals: z
       .union([
         z.record(

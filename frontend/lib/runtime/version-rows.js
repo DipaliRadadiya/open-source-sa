@@ -11,9 +11,6 @@ export function rowGrid(runtime, withSupport) {
 
 export const SUBGRID = "@3xl/versions:col-span-full @3xl/versions:grid @3xl/versions:grid-cols-subgrid";
 
-// Below the table width each version is a Central-style card (Krishna, 17 Dec): the name and its
-// actions on one line, then the facts in framed cells, two a row from 24rem (an odd last one fills
-// its row). The name takes over half the first line, so the facts always start on a new one. Every class is @max-3xl, so the table above it is untouched.
 export const CARD_LIST = "@max-3xl/versions:space-y-3 @max-3xl/versions:divide-y-0 @max-3xl/versions:p-4";
 export const CARD_ITEM =
   "@max-3xl/versions:overflow-hidden @max-3xl/versions:rounded-2xl @max-3xl/versions:border @max-3xl/versions:bg-card @max-3xl/versions:p-0 @max-3xl/versions:shadow-sm";

@@ -1,7 +1,7 @@
 import { api } from "@/lib/api/client";
 
 const base = (appId) => `/applications/${appId}/web-config`;
-// Byte-exact: the backend keeps the final newline, so the text goes as typed.
+// Trimming the contents would drop the final newline.
 const body = (files) => ({ files: files.map(({ path, contents }) => ({ path, contents })) });
 
 export const getWebConfig = (appId, { signal } = {}) => api.get(base(appId), { signal });

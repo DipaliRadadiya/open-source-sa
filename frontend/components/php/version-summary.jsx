@@ -67,7 +67,7 @@ export function VersionSummary({
     :
       installState === "removing"
       ? t("versions.stillRemoving")
-      : // Not while apt is installing it; it would race the install.
+      : // Removing a version mid-install would race apt.
         installState === "installing"
         ? t("versions.stillInstalling")
         : version.in_use_by_panel
@@ -177,7 +177,7 @@ export function VersionSummary({
               prefetch={false}
               aria-current={selected ? "true" : undefined}
               onClick={(event) => {
-                // An unsaved php.ini below would be lost by the switch.
+                // Switching versions discards unsaved php.ini edits.
                 if (guardNavigation(href)) event.preventDefault();
                 else requestReveal(version.version);
               }}

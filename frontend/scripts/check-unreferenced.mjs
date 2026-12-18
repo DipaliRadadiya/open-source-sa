@@ -1,4 +1,3 @@
-// Fails lint when a file in components/ is imported by nothing (components/ui is exempt).
 import fs from "node:fs";
 import path from "node:path";
 

@@ -17,7 +17,7 @@ import { apiMessage } from "@/lib/api/error-message";
 import { isIpAddress } from "@/lib/validation/ip";
 import { useRefresh } from "@/hooks/use-refresh";
 
-// Old v7 jails ban on the whole server, not just this site.
+// A v7 jail bans an address across all sites.
 export function BannedAddressesCard({ appId, bans, jailName = null, canManage }) {
   const t = useTranslations("applications.fail2ban.bans");
   const { refreshAndWait } = useRefresh();

@@ -176,7 +176,7 @@ export function DestinationsCard({ destinations = [], canManage, oauthRedirectUr
                 <DestinationCard key={destination.id} {...rowProps(destination)} />
               ))}
             </div>
-            {/* A table where the list is wide, as on Central's storage list (Krishna, 17 Dec). */}
+            {/* The minimum width lets the table scroll instead of squeezing the actions. */}
             <div className="-mx-(--card-spacing) hidden border-t lg:block [&_table]:min-w-[54rem]">
               <DataTable bare roomy columns={columns} data={destinations} rowId={(destination) => String(destination.id)} meta={{ rowProps }} />
             </div>
@@ -231,8 +231,7 @@ export function DestinationsCard({ destinations = [], canManage, oauthRedirectUr
   );
 }
 
-// Stable cell renderers (a new function each render would remount the cell); the row's props come
-// through the table's meta.
+// Recreating cell renderers would remount the cells and reset their state.
 const CELLS = {};
 function cellFor(part) {
   CELLS[part] ??= function DestinationTableCell({ row, table }) {

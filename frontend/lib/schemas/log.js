@@ -20,7 +20,6 @@ export const logSourceSchema = z.object({
   size: z.number().nullable().optional(),
   modified: z.string().nullable().optional(),
   readable: z.boolean(),
-  // Must be declared or Zod strips it.
   clearable: z.boolean().optional().default(false),
   clear_sensitive: z.boolean().optional().default(false),
   follow: z.boolean().optional().default(true),

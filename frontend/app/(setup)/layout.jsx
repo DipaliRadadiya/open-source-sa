@@ -16,7 +16,6 @@ export default async function SetupLayout({ children }) {
   if (!user) redirect(await signedOutPath());
 
   const permissions = await getPermissions();
-  // A layout can't render an in-place refusal, so redirect.
   if (!can(permissions, "setting", "view")) redirect("/");
 
   return (

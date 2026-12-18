@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// An unknown ?application= makes the API refuse the whole list, so drop the filter.
+// The API rejects the entire list for an unknown application filter.
 export function redirectUnknownApplication(pathname, searchParams, applications, applicationsFailed = false) {
   const wanted = searchParams?.application;
   if (!wanted || applicationsFailed) return;

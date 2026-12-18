@@ -8,8 +8,7 @@ import { WorkerStatusBadge } from "@/components/applications/workers/worker-stat
 import { WorkerActions } from "@/components/applications/workers/worker-actions";
 import { WorkerRowActions } from "@/components/applications/workers/worker-row-actions";
 
-// Cells at module level: inline cells remount and close open menus.
-
+// Inline cell components would remount and close open menus on each poll.
 function NameCell({ row }) {
   const t = useTranslations("applications.workers");
   const worker = row.original;

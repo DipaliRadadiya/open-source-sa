@@ -28,7 +28,7 @@ import { toolsInstallable } from "@/lib/databases/tool-installable";
 import { HoverHint } from "@/components/ui/hover-hint";
 import { SizeText } from "@/components/ui/size-text";
 
-// Cells at module level: inline cells remount on every keystroke.
+// Inline cell components would remount on every search keystroke.
 
 const COMPACT = "px-3";
 
@@ -256,7 +256,7 @@ function DatabasesList({
     </ReasonTooltip>
   );
 
-  // attached has no control of its own, so count it as a filter.
+  // The URL can filter by attachment even though the toolbar has no such control.
   const onlyUnlinked = searchParams.get("attached") === "0";
   const isFiltered = Boolean(searchParams.get("search")) || onlyUnlinked;
 

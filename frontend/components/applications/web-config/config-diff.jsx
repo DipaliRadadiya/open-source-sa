@@ -5,7 +5,6 @@ import { EditorView } from "@uiw/react-codemirror";
 import { unifiedMergeView } from "@codemirror/merge";
 import { CodeEditor } from "@/components/applications/files/code-editor";
 
-// Removed lines red, added lines green, in the console palette.
 const diffTheme = EditorView.theme({
   ".cm-changedLine": { backgroundColor: "color-mix(in oklch, var(--console-success) 14%, transparent)" },
   ".cm-changedText": { backgroundColor: "color-mix(in oklch, var(--console-success) 30%, transparent)" },

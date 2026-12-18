@@ -16,7 +16,7 @@ export function deleteFirewallRule(id) {
   return api.delete(`/firewall/rules/${encodeURIComponent(id)}`);
 }
 
-// The backend adds SSH and panel allow rules first, so enabling can't lock you out.
+// The API adds SSH and panel access rules before enabling the firewall.
 export function toggleFirewall(enabled) {
   return api.put("/firewall/toggle", { enabled });
 }

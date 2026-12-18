@@ -68,7 +68,7 @@ export function ApplicationLogsPanel({
     try {
       setSources(await listApplicationLogs(appId));
     } catch {
-      // keep the old figures
+      // A failed refresh should not clear the last known log sizes.
     }
   }, [appId]);
 
@@ -331,8 +331,7 @@ export function ApplicationLogsPanel({
       onValueChange={selectSource}
       className="gap-4"
     >
-      {/* The log tabs above the card, as Central and the Domains & SSL page put the tabs that switch
-          what a page shows (Krishna, 17 Dec); the card's head then names the log with Clear and Live. */}
+      {/* The source tabs need to scroll independently of the log viewer. */}
       <ScrollFade className="min-w-0">
         <TabsList className="!h-auto w-fit gap-1 p-1">
           {sources.map((s) => (

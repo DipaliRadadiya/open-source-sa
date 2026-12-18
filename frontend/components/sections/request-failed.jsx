@@ -3,7 +3,7 @@ import { TriangleAlert } from "lucide-react";
 import { RetryButton } from "@/components/ui/retry-button";
 import { FailureScreen, FailureFooterLabel } from "@/components/sections/failure-screen";
 
-// Native <details>, no hydration needed on a failure screen.
+// Native <details> works even if hydration fails.
 export function RequestFailedCard({ kind, method, path, host, status, serverMessage = null, debug = false }) {
   const t = useTranslations("errors");
   const values = { host: host ?? "", status: status ?? "", path };

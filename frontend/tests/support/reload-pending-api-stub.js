@@ -1,5 +1,4 @@
-// Stands in for lib/api/applications, lib/api/files and lib/api/client in the
-// saved-but-not-live tests. Each test sets globalThis.__apiRespond.
+// Each test supplies its own response handler via globalThis.__apiRespond.
 function respond(name, payload) {
   (globalThis.__apiCalls ??= []).push({ name, payload });
   return globalThis.__apiRespond ? globalThis.__apiRespond(name, payload) : Promise.resolve({ status: 200, data: {} });

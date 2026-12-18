@@ -34,7 +34,7 @@ export function AppBreadcrumb({ items }) {
     applicationId ? item.level === "application" : item.level !== "application",
   );
   const current = findActiveNavItem(panelItems, pathname);
-  // Some catalog titles are renamed in the frontend; the trail must match the sidebar.
+  // The sidebar overrides some catalog titles.
   const title = current ? navTitle(current, t) : undefined;
 
   const trail = [];

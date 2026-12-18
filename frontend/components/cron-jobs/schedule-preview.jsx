@@ -55,7 +55,7 @@ export function useScheduleText(expression, timezone) {
     format.dateTime(run, { ...UTC, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
   );
 
-  // A table cell wants the short form: "4 times an hour" (Krishna, 14 Dec: "too much details").
+  // The short hourly label can't express calendar restrictions.
   const short = d.time?.kind === "hourlyAt" && !d.days && !d.weekdays && !d.months ? t("hourlyAtShort", { n: d.time.minutes.length }) : null;
 
   return { sentence, short, runs, never: runs.length === 0 };

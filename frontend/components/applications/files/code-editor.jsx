@@ -39,7 +39,7 @@ const consoleTheme = EditorView.theme(
       backgroundColor: "color-mix(in oklch, var(--console-foreground) 15%, transparent)",
     },
     "&.cm-editor.cm-focused": { outline: "none" },
-    // Mirrors .console-scroll, which can't reach CodeMirror's internal scroller.
+    // .console-scroll doesn't reach CodeMirror's internal scroller.
     ".cm-scroller": { scrollbarWidth: "thin", scrollbarColor: "var(--console-border) transparent" },
     ".cm-scroller::-webkit-scrollbar": { width: "10px", height: "10px" },
     ".cm-scroller::-webkit-scrollbar-track": { background: "transparent" },

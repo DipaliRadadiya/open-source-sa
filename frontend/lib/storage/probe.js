@@ -2,7 +2,7 @@ import { apiMessage } from "@/lib/api/error-message";
 import { testDestination, testDestinationDetails } from "@/lib/api/storage";
 import { storageTestResponseSchema } from "@/lib/schemas/storage";
 
-// The endpoint returns 200 either way; read test.success.
+// A failed storage test still returns HTTP 200.
 export async function probeDestination(id, fallbackMessage, notRunMessage = fallbackMessage) {
   try {
     const { data } = await testDestination(id);
@@ -16,7 +16,7 @@ export async function probeDestination(id, fallbackMessage, notRunMessage = fall
   }
 }
 
-// The same verdict for details not added yet. A 422 is rethrown so the form can put it on its fields.
+// Let the form map 422 errors to individual fields.
 export async function probeDetails(payload, fallbackMessage, notRunMessage = fallbackMessage) {
   try {
     const { data } = await testDestinationDetails(payload);

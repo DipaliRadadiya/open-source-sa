@@ -1,4 +1,4 @@
-// Every label in the install-home map resolves in every locale (template-literal keys check-i18n can't see).
+// check-i18n can't detect the template-literal keys used for install destinations.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

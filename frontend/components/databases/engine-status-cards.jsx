@@ -19,7 +19,7 @@ const VERDICT_TONE = {
   review: "text-destructive",
 };
 
-// Client component: icon components can't cross the server/client boundary.
+// Icon components can't be serialized as props for a client component.
 export function EngineStatusCards({ status, processes = [] }) {
   const t = useTranslations("databases.monitor");
   const format = useFormatter();

@@ -3,7 +3,7 @@ import { publicKeyField } from "./system-user.js";
 
 const userRef = z.object({ id: z.number(), username: z.string().nullish() });
 
-// GET /ssh-keys — one row per key per system user. `public_key` arrives once the backend sends it.
+// The API returns one row per key and system user.
 export const sshKeyRowSchema = z
   .object({
     id: z.number(),
@@ -45,8 +45,7 @@ export const generateResponseSchema = deployResponseSchema.extend({
 
 export const GENERATE_TYPES = ["ed25519", "rsa"];
 
-// Rows → one entry per key (fingerprint) with the users that have it. A key can carry a different
-// name on each user, so the key's name is all of them joined.
+// Different users can give the same key different names.
 export function groupSshKeys(rows) {
   const keys = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
@@ -70,12 +69,11 @@ export function groupSshKeys(rows) {
   return [...keys.values()].map((entry) => ({ ...entry, name: entry.names.join(" / ") }));
 }
 
-// Generated private keys are saved under the OpenSSH default file name for their type.
+// Use the default filenames OpenSSH looks for.
 export function privateKeyFileName(type) {
   return type === "rsa" ? "id_rsa" : "id_ed25519";
 }
 
-// "SHA256:" plus the first and last characters of the hash (they all start alike); the full one on hover.
 export function shortFingerprint(value) {
   const text = String(value ?? "");
   const [kind, hash] = text.includes(":") ? text.split(/:(.*)/s) : ["", text];
@@ -83,7 +81,6 @@ export function shortFingerprint(value) {
   return `${kind ? `${kind}:` : ""}${hash.slice(0, 6)}…${hash.slice(-6)}`;
 }
 
-// The Add a key form: paste a public key, or have the server make a pair (API generate rules).
 export const addSshKeyFormSchema = z
   .object({
     mode: z.enum(["paste", "generate"]),
@@ -91,7 +88,7 @@ export const addSshKeyFormSchema = z
     public_key: z.string().default(""),
     type: z.enum(GENERATE_TYPES).default("ed25519"),
     passphrase: z.string().max(1024, "max1024").default(""),
-    // Dipali, 7 Dec: a generated key needs a user too (one on nobody can't log in, and no copy is kept).
+    // Generated keys aren't stored for later assignment.
     system_user_ids: z.array(z.number()).min(1, "pickSystemUsers"),
   })
   .superRefine((values, ctx) => {
@@ -105,7 +102,6 @@ export const addSshKeyFormSchema = z
     }
   });
 
-// How many keys each system user has: { [userId]: count }.
 export function keyCountsByUser(rows) {
   const counts = {};
   for (const key of groupSshKeys(rows)) {

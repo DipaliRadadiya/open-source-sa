@@ -91,14 +91,14 @@ export function UpdateCard({ appId, appTitle, initial, canManage, backupsHref })
           await refreshAndWait();
         }
       } catch {
-        // retry on the next poll
+        // The next poll retries transient failures.
       }
     }, POLL_MS);
     return () => {
       stop = true;
       clearInterval(id);
     };
-    // Restarts only when a run starts or ends, not on every poll.
+    // Depending on the response would restart the timer after every poll.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, appId]);
 

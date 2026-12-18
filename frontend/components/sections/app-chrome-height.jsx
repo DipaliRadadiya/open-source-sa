@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-// Sets --app-chrome to the sticky header's height; anything else sticky must offset by it.
+// Other sticky elements use --app-chrome to stay below the header.
 export function AppChromeHeight() {
   const ref = useRef(null);
 

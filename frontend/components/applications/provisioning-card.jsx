@@ -35,7 +35,6 @@ export function ProvisioningCard({ application, canManage = false }) {
 
   const stepLabel = (step) => provisionStepLabel(step, t);
 
-  // Queued behind other work (one worker): say where it stands, so a long wait doesn't read as stuck.
   const tOps = useTranslations("operations");
   const queued = application.status === "pending";
   const [queueRow, setQueueRow] = useState(null);
@@ -56,7 +55,7 @@ export function ProvisioningCard({ application, canManage = false }) {
   usePoll(loadQueue, { enabled: queued, every: POLL_MS, resetKey: application.id });
   const queue = queued && queueRow ? queueText(tOps, queueRow) : null;
 
-  // The next refresh starts once the last one has rendered, so a slow server is never asked twice at once.
+  // Wait for the previous refresh to render before polling again to avoid overlapping requests.
   usePoll(quietRefresh, {
     enabled: working,
     every: POLL_MS,
@@ -119,7 +118,7 @@ export function ProvisioningCard({ application, canManage = false }) {
             {headline}
             {queue?.place ? <span className="ms-1 font-normal whitespace-nowrap text-muted-foreground">· {queue.place}</span> : null}
           </p>
-          {/* The queue lines say it better than the generic "Queued" sentence. */}
+          {/* The queue position already tells the user why provisioning hasn't started. */}
           {queue?.place ? null : <p className="text-sm text-muted-foreground">{body}</p>}
           {queue?.behind ? <p className="text-sm text-muted-foreground">{queue.behind}</p> : null}
         </div>

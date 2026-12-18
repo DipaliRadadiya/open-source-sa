@@ -11,7 +11,7 @@ import { ensureIgnored, settingsPayload } from "@/lib/fail2ban/settings-payload"
 import { apiMessage } from "@/lib/api/error-message";
 import { useBrowserIpSettled } from "@/components/network/browser-ip";
 
-// Ignores the user's IP first, so jails are never on while the user is bannable.
+// Exempt the user's IP before enabling jails to avoid a lockout.
 export function RecommendedSetup({ jails, settings, yourIp, ignoreIps = [], canManage }) {
   const t = useTranslations("fail2ban");
   const { refreshAndWait } = useRefresh();

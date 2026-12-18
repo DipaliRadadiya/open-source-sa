@@ -68,14 +68,13 @@ export function CallbackCard({ status, message }) {
   );
 }
 
-// The code is single-use and strict mode runs effects twice, so the ref guards a second exchange.
+// Strict Mode runs effects twice, but the OAuth code can only be exchanged once.
 export function GoogleDriveCallback({ code, state, deniedError }) {
   const t = useTranslations("storage.oauth");
   const router = useRouter();
   const [result, setResult] = useState(null);
   const started = useRef(false);
 
-  // Derived during render; setState in the effect is a cascading render.
   const blocked = deniedError
     ? deniedError === "access_denied"
       ? t("denied")

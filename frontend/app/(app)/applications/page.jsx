@@ -30,7 +30,6 @@ export default async function ApplicationsPage({ searchParams }) {
     Object.entries(sp ?? {}).filter(([, v]) => typeof v === "string"),
   ).toString();
 
-  // Fetched in parallel.
   const [permissions, appPermissions, t, result, { siteTypes }] = await Promise.all([
     getPermissions(),
     getPermissions("application").catch(() => null),

@@ -107,8 +107,7 @@ export function FileEditorDialog({ appId, file, canManage, open, onOpenChange, h
     return () => {
       active = false;
     };
-    // `t`, `onOpenChange` and setters stay out: a new translator identity would abort
-    // the in-flight request.
+    // A change in translator identity must not cancel the file request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appId, file.path, tooLarge]);
 
@@ -133,7 +132,7 @@ export function FileEditorDialog({ appId, file, canManage, open, onOpenChange, h
     }
   }
 
-  // Radix calls this for Escape, the backdrop and Cancel.
+  // Escape and outside clicks need the same unsaved-change check as Cancel.
   function handleOpenChange(next) {
     if (saving) return;
     if (!next && dirty) {
@@ -244,7 +243,7 @@ export function FileEditorDialog({ appId, file, canManage, open, onOpenChange, h
           </div>
         ) : null}
 
-        {/* OpenLiteSpeed reads .htaccess for WordPress only; elsewhere the panel's own rewrite rules apply. */}
+        {/* Only WordPress sites use .htaccess in this OpenLiteSpeed setup. */}
         {htaccessIgnored && file?.name === ".htaccess" && !loading ? (
           <Caution tone="warning">
             <p>

@@ -44,7 +44,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 
-// beforeunload doesn't see client-side navigation, so unsaved edits are guarded here.
+// Client-side navigation bypasses beforeunload.
 function MobileNavLink({ item, built, active, children, className }) {
   const { isMobile, setOpenMobile } = useSidebar()
   const t = useTranslations("common")
@@ -100,7 +100,6 @@ function PendingNavIcon({ name }) {
 
 const serverOnly = (groups) => Object.fromEntries(Object.entries(groups).filter(([key]) => key.startsWith("server:")));
 
-// A nested link has no icon to swap for the spinner, so it shows one at the end while loading.
 function PendingDot() {
   const { pending } = useLinkStatus();
 
@@ -132,8 +131,7 @@ export function AppSidebar({ items, initialGroups = {} }) {
 
   const activeItem = findActiveNavItem(visible, pathname);
 
-  // Only the server panel's groups outlive a reload (the restart screen reloads the page); an
-  // application's groups start from their defaults every time someone arrives in it.
+  // App-specific groups reset on each visit, even when other groups survive a reload.
   const [toggled, setToggled] = useState(() => serverOnly(initialGroups));
   useEffect(() => {
     document.cookie = `${SIDEBAR_GROUPS_COOKIE}=${encodeURIComponent(JSON.stringify(serverOnly(toggled)))}; path=/; max-age=31536000; samesite=lax`;
@@ -141,7 +139,6 @@ export function AppSidebar({ items, initialGroups = {} }) {
   function toggle(key, open) {
     setToggled((current) => ({ ...current, [key]: open }));
   }
-  // Moving to another application starts it from its defaults too.
   const scope = insideApplication ? `application:${applicationId}` : "server";
   const [lastScope, setLastScope] = useState(scope);
   if (lastScope !== scope) {
@@ -225,7 +222,7 @@ export function AppSidebar({ items, initialGroups = {} }) {
                   </span>
                 </ApplicationSwitcher>
               </SidebarMenuButton>
-              {/* Sibling, not child: anchors can't nest. */}
+              {/* Links must be siblings because anchors can't nest. */}
               {application.status === "active" && application.url ? (
                 <VisitSiteLink
                   href={application.url}
@@ -247,7 +244,6 @@ export function AppSidebar({ items, initialGroups = {} }) {
             iconOnly ||
             !title ||
             (toggled[`${currentPanel}:${group.key}`] ?? (OPEN_GROUP[currentPanel] === group.key || holdsActive));
-          // A titled group is a nav row of its own (icon, name, chevron) with its links indented under it.
           const nested = Boolean(title) && !iconOnly;
           const links = group.items.map((item) => {
             const built = isNavBuilt(currentPanel, item.url);

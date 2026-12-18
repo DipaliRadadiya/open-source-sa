@@ -1,4 +1,3 @@
-// Every storage access is wrapped: Safari private mode throws.
 import { useSyncExternalStore } from "react";
 
 const KEY = "sv-oss:clone-in-flight";
@@ -33,7 +32,7 @@ function write(value) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(value));
   } catch {
-    // storage blocked; ignore
+    // Safari can block localStorage in private browsing mode.
   }
   announce();
 }
@@ -54,7 +53,7 @@ export function forgetClone(applicationId) {
   write(all);
 }
 
-// useSyncExternalStore so the server snapshot is null without a setState in an effect.
+// The clone ID is only available after hydration.
 export function useRememberedClone(applicationId) {
   return useSyncExternalStore(
     subscribe,

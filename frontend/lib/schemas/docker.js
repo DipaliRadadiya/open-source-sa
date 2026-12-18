@@ -10,7 +10,6 @@ export const dockerNetworkSchema = z.object({
   internal: z.boolean().nullish(),
   built_in: z.boolean(),
   application_id: z.number().nullish(),
-  // Must be declared or Zod strips it.
   sites: z
     .array(
       z.object({
@@ -104,7 +103,7 @@ export const dockerLimitsResponseSchema = z.object({
   }),
 });
 
-// A database container (GET /docker/databases). `running` is null when Docker didn't answer.
+// A null running state means Docker didn't respond.
 export const dockerDatabaseSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -142,7 +141,7 @@ export const dockerDatabaseCredentialsSchema = z.object({
   }),
 });
 
-// The name is also its host name on the network, so Docker's own naming rule, 63 at most.
+// The container name doubles as a hostname, so it must fit in one DNS label.
 export const dockerDatabaseFormSchema = z.object({
   name: z
     .string()

@@ -167,8 +167,7 @@ export function BackupCard({
               </>
             ) : (
               container ? (
-              // A container's backup is its volumes plus compose and config; its database lives in a
-              // volume, so a "Database —" row read as "not covered".
+              // The volume backup already includes the container's database.
               <>
                 <Row icon={HardDrive} label={t("volumesRow")}>
                   {formatBytes(application?.volume_size_bytes, format) ?? "—"}

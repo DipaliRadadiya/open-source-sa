@@ -6,18 +6,16 @@ const FRAMEWORK_SERVER_ERROR = /^server error\.?$/i;
 
 export function isUnansweredWrite(error) {
   if (!error?.isAxiosError || error.response || error.code === "ERR_CANCELED") return false;
-  // Offline: it never reached the server, so it can't be "still running" there.
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   const method = String(error.config?.method ?? "get").toLowerCase();
   return !["get", "head", "options"].includes(method);
 }
 
-// 504 or no answer: the server usually finishes the work anyway.
+// A timeout doesn't cancel work already in progress.
 export function mayStillBeRunning(error) {
   return error?.response?.status === 504 || isUnansweredWrite(error);
 }
 
-// No answer because this device is offline: the request never left, so say so (as Central).
 function isOffline(error) {
   return Boolean(error?.isAxiosError) && !error.response && typeof navigator !== "undefined" && navigator.onLine === false;
 }

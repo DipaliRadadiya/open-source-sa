@@ -38,8 +38,7 @@ export function WrappedDomain({ domain, className }) {
   );
 }
 
-// A domain followed by its own buttons (copy, open): it may wrap at its dots, but its last label and
-// the buttons stay on one line, so they never end up alone on a line under it.
+// Keep the final domain label with its buttons so they never wrap onto a line alone.
 export function DomainWithActions({ domain, children, className }) {
   const parts = String(domain ?? "").split(".");
   const last = parts.pop();

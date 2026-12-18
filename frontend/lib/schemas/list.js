@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Required: a missing meta must fail instead of treating page one as the whole list.
+// Optional metadata could make the first page look like the entire list.
 export const listMetaSchema = z.object({
   current_page: z.number(),
   per_page: z.number(),

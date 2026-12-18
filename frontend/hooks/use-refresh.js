@@ -12,7 +12,7 @@ export function useRefresh() {
 
   const pending = nav ? nav.isPending : localPending;
   const refresh = nav ? nav.refresh : () => startLocal(() => router.refresh());
-  // A queue, so two callers waiting on the same hook both run.
+  // Multiple callers can share a refresh without overwriting each other's callbacks.
   const after = useRef([]);
   const wait = (fn) => {
     after.current.push(fn);

@@ -36,7 +36,7 @@ export function DeploySettingsCard({ applicationId, application, settings, canMa
   const [saving, setSaving] = useState(false);
   const [resolved, setResolved] = useState(null);
 
-  // Loaded on the client so a dead credential can't fail the whole page.
+  // Load accounts on the client so invalid credentials don't block the page.
   const accountId = application?.git_account_id;
   const repository = application?.repository;
   const linked = Boolean(accountId) && Boolean(repository) && !application?.git_account_missing;

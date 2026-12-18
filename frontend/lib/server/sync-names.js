@@ -1,6 +1,3 @@
-// Server Sync keys are built for matching ("mariadb:qa_user@localhost:qa_shop"), not for reading
-// (Krishna, 14 Dec). Split the ones people meet most into a main name and a quiet detail line;
-// anything that doesn't match its shape keeps the raw key.
 const ENGINES = { mariadb: "MariaDB", mysql: "MySQL", postgresql: "PostgreSQL", pgsql: "PostgreSQL", mongodb: "MongoDB" };
 
 export function syncItemName(item) {
@@ -15,7 +12,7 @@ export function syncItemName(item) {
   }
   if (item?.resource_type === "cronjob" || item?.resource_type === "worker") {
     const i = key.indexOf(":");
-    // OF-2: the backend now sends a cron job's own name; the key only carries a matching form.
+    // The matching key can differ from the cron job's display name.
     const name = (typeof item?.evidence?.name === "string" && item.evidence.name) || key.slice(i + 1);
     if (i > 0) return { kind: item.resource_type, name, owner: key.slice(0, i) };
   }

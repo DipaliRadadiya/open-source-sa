@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { FailurePanel } from "@/components/ui/failure-panel";
 import { RetryButton } from "@/components/ui/retry-button";
 
-// error.jsx can't catch errors from its own layout, so failed session fetches in child layouts land here.
+// A layout's session errors reach the parent boundary, not its own error.jsx.
 export default function RootError({ error, reset }) {
   const t = useTranslations("errors");
 

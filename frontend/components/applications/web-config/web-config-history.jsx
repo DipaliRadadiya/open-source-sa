@@ -23,13 +23,12 @@ const CodeEditor = dynamic(() => import("@/components/applications/files/code-ed
 export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
   const t = useTranslations("applications.webConfig.history");
   const format = useFormatter();
-  // A date, not "15 hours ago": a list of versions from the same day all read alike otherwise.
+  // Relative dates can make revisions saved minutes apart look identical.
   const savedAt = (revision) => {
     const date = parseApiWallClock(revision.created_at);
     return date ? format.dateTime(date, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) : revision.created_at_human;
   };
   const { refreshAndWait } = useRefresh();
-  // { mode: "view" | "compare", revision, files | null, failed }
   const [open, setOpen] = useState(null);
   const [tab, setTab] = useState(null);
   const [confirm, setConfirm] = useState(null);
@@ -67,7 +66,6 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
 
   const files = [...(open?.files ?? [])].sort((a, b) => (a.kind === "main" ? 0 : 1) - (b.kind === "main" ? 0 : 1));
   const differs = (file) => liveFiles.find((live) => live.path === file.path)?.contents !== file.contents;
-  // A comparison opens on a file that changed, not on one that reads "same".
   const firstTab = (open?.mode === "compare" ? files.find(differs) : null) ?? files[0];
   const activeTab = files.some((file) => file.path === tab) ? tab : firstTab?.path;
   const shown = files.find((file) => file.path === activeTab);
@@ -102,12 +100,12 @@ export function WebConfigHistory({ appId, revisions, liveFiles, canManage }) {
                   {revision.current ? <Badge variant="success" className="font-normal">{t("live")}</Badge> : null}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {/* File names only when they differ from the version in use, e.g. one from before SSL. */}
+                  {/* Revisions saved before SSL was enabled can have a different file set. */}
                   {[who(revision), savedAt(revision), sameFiles(revision) ? null : revision.file_names.join(", ")].filter(Boolean).join(" · ")}
                 </p>
                 {restoredFrom(revision) ? <p className="mt-0.5 text-xs text-muted-foreground">{restoredFrom(revision)}</p> : null}
               </div>
-              {/* As on Central: View and Compare as icons, Restore and Delete in the ⋯ menu. */}
+              {/* Only past revisions can be restored or deleted. */}
               <div className="flex shrink-0 items-center gap-1.5">
                 <RowAction icon={Eye} label={t("view")} onClick={() => show(revision, "view")} />
                 {revision.current ? null : (

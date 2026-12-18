@@ -310,7 +310,7 @@ export function CleanupPanel({ categories, keepDays, canManage, measuredAt }) {
                   <Button
                     disabled={chosen.length === 0}
                     onClick={() => {
-                      // Opening from here skips onOpenChange, so clear the old error.
+                      // Opening directly bypasses the reset in onOpenChange.
                       setError(null);
                       setConfirming(true);
                     }}
@@ -332,7 +332,7 @@ export function CleanupPanel({ categories, keepDays, canManage, measuredAt }) {
             if (open) setError(null);
             setConfirming(open);
           }}
-          // The base width is a data-attribute variant, so a plain sm:max-w-* never wins.
+          // The default size selector outranks a plain sm:max-w-* utility.
           className="data-[size=default]:max-w-[calc(100vw-2rem)] data-[size=default]:sm:max-w-xl"
           icon={Trash2}
           tone="destructive"

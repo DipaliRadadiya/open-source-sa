@@ -108,7 +108,7 @@ export function AttachApplicationDialog({
             { value: "", label: t("none") },
             ...applicationOptions(
               applications,
-              // Keep the current site selectable or the dialog opens on a value it marks as taken.
+              // The current database shouldn't make its own site appear taken.
               excludeSelf(databaseCounts, current),
               databasesKnown,
               t("taken"),

@@ -5,7 +5,7 @@ export async function failedRead(res) {
   try {
     data = await res.json();
   } catch {
-    // not JSON
+    // Error responses can be plain text or empty.
   }
   return { status: "failed", log: null, message: apiMessage({ response: { data } }, null) || null };
 }

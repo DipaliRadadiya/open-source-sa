@@ -18,7 +18,7 @@ export const getPermissions = cache(async (level, applicationId) => {
   if (applicationId) query.set("application_id", String(applicationId));
   const suffix = query.size ? `?${query}` : "";
 
-  // A failed request must never become [] (no permissions). Layouts don't re-run on client navigation, hence the redirect.
+  // An empty list means no permissions, not a failed lookup.
   const url = `${process.env.NEXT_PUBLIC_API_URL}/api/permissions${suffix}`;
 
   let res;

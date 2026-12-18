@@ -46,7 +46,7 @@ export function FolderSizesStatus({ sizes }) {
 
   if (!data) return null;
   const at = parseApiWallClock(data.measured_at);
-  // Clamp for clock skew, or it reads "in 5 seconds".
+  // Clock skew can put the measurement in the future.
   const ago = at ? format.relativeTime(Math.min(at.getTime(), now.getTime()), now) : null;
   return (
     <span className="inline-flex items-center gap-1">

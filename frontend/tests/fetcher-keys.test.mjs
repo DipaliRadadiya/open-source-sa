@@ -5,15 +5,7 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-/*
- * Every `result.data?.key` a fetcher reads must be a key its schema declares.
- *
- * Zod drops what the schema does not name, so a wrong key does not throw: it
- * reads `undefined`, falls back to `[]`, and the screen shows an empty list as
- * if that were the answer. The webhook providers fetcher read `providers` while
- * the API and the schema say `webhook_providers`, and for two days the webhook
- * card had no provider names, no setup steps and no way to switch on.
- */
+// Zod silently strips undeclared keys, so a typo can look like an empty response.
 const root = process.cwd();
 const schemaDir = path.join(root, "lib/schemas");
 const schemas = {};
@@ -21,7 +13,7 @@ for (const f of fs.readdirSync(schemaDir).filter((f) => f.endsWith(".js"))) {
   try {
     Object.assign(schemas, await import(pathToFileURL(path.join(schemaDir, f))));
   } catch {
-    // A schema module importing through "@/" cannot load under plain node.
+    // Node can't resolve the @/ alias without a bundler.
   }
 }
 

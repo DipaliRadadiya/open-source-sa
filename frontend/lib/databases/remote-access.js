@@ -1,5 +1,4 @@
-// "close": the panel opened it and no remote user is left.
-// "server": the server's own configuration opened it; shown as information only.
+// The panel can only close remote access it opened itself.
 export function remoteAccessNote(state) {
   if (!state) return null;
   if (state.can_close) return "close";

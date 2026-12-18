@@ -20,7 +20,7 @@ export function useApplicationNav() {
   );
 }
 
-// Cleared on unmount so a server page doesn't keep the last application's menu.
+// Clear the menu on unmount so it doesn't follow users out of the application.
 export function ApplicationNav({ items, application = null, gitProvider = null, iconDataUri = null }) {
   const { setState } = useApplicationNav();
 

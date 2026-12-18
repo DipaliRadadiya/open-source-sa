@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/tooltip";
 import { apiMessage } from "@/lib/api/error-message";
 
-// your_ip from the API is the panel host, not the browser, so always ask.
+// The API's your_ip identifies the panel host, not the browser.
 export function JailsCard({ jails, settings, yourIp, ignoreIps = [], canManage, asked, onAskedChange }) {
   const t = useTranslations("fail2ban");
   const { refreshAndWait } = useRefresh();
@@ -47,7 +47,7 @@ export function JailsCard({ jails, settings, yourIp, ignoreIps = [], canManage, 
 
   async function apply(jail, enabled, { addIp = null, acknowledged = false } = {}) {
     setPending(jail.name);
-    // Use the live server value; the dialog's copy can be stale.
+    // The jail may have changed while the dialog was open.
     const server = (jails.find((entry) => entry.name === jail.name) ?? jail).enabled;
     setAsked((current) => ({ ...current, [jail.name]: { value: enabled, from: server } }));
     try {
@@ -69,7 +69,7 @@ export function JailsCard({ jails, settings, yourIp, ignoreIps = [], canManage, 
         delete next[jail.name];
         return next;
       });
-      // The lockout refusal can come as a bare 422 without errors.
+      // Lockout prevention can return 422 without field errors.
       const refusedForLockout =
         Boolean(data?.errors?.["fail2ban.lockout_risk"]) ||
         (error.response?.status === 422 && enabled && jail.lockout_risk);

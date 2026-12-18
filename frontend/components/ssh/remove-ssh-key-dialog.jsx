@@ -9,14 +9,13 @@ import { useRefresh } from "@/hooks/use-refresh";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-// Remove a key from all of its users, or only some.
 export function RemoveSshKeyDialog({ sshKey: openKey, onOpenChange }) {
   const t = useTranslations("ssh");
   const { refreshAndWait } = useRefresh();
   const [picked, setPicked] = useState([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
-  // The last key opened, so the text stays put while the dialog animates closed.
+  // Keep the key visible through the closing animation.
   const [sshKey, setSshKey] = useState(null);
   const [session, setSession] = useState(null);
   if (openKey !== session) {
@@ -36,7 +35,7 @@ export function RemoveSshKeyDialog({ sshKey: openKey, onOpenChange }) {
     setPending(true);
     setError(null);
     try {
-      // Everyone: the API's own "all who have it", which also covers users added since this list loaded.
+      // Let the API include users added since this list loaded.
       const { data } = await removeSshKey({ fingerprint: sshKey.fingerprint, system_user_ids: everyone ? null : picked });
       const results = deployResponseSchema.safeParse(data).data?.results ?? [];
       const removed = results.filter((r) => r.status === "removed").length;

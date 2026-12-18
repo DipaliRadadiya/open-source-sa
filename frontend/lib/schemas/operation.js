@@ -16,7 +16,7 @@ export const operationSchema = z.object({
   started_at: z.string().nullish(),
   finished_at: z.string().nullish(),
   finished_at_human: z.string().nullish(),
-  // Only on a job waiting for the queue worker: its place in line (1 = next) and what holds the worker.
+  // Queue positions start at 1 for the next job.
   queue_position: z.number().nullish(),
   waiting_for: z
     .object({

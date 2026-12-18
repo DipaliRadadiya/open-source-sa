@@ -98,7 +98,7 @@ export function ScheduleField({ form, presets, timezone }) {
           <Select value={selected} onValueChange={onPreset}>
             <FormControl aria-invalid={selectInvalid}>
               <SelectTrigger className="w-full">
-                {/* Explicit content, or Radix reuses the whole option markup. */}
+                {/* Without explicit content, Radix copies the entire option markup. */}
                 <SelectValue placeholder={t("form.schedulePlaceholder")}>
                   {selectedPreset ? (
                     <span className="flex items-center gap-2">

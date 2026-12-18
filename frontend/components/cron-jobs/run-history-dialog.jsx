@@ -24,7 +24,6 @@ export function RunHistoryDialog({ job, open, onOpenChange, canViewLogs = false 
   const [state, setState] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // State is only set in callbacks, never synchronously in an effect.
   const request = useCallback(
     (signal) =>
       getCronjobRuns(job.id, { signal }).then(
@@ -84,7 +83,7 @@ export function RunHistoryDialog({ job, open, onOpenChange, canViewLogs = false 
           : t("descriptionNoZone", { name: job.name })
       }
       className="sm:max-w-2xl"
-      // Nothing to type here: start on the close button, not on a link or button that looks picked.
+      // Focusing a run's action on open can make that run look selected.
       initialFocus="[data-slot=dialog-close]"
       footer={
         <>

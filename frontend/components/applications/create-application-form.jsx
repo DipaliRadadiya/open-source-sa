@@ -194,7 +194,6 @@ function PortField({ field, config, placeholder }) {
     const valid =
       Boolean(raw) && Number.isInteger(port) && port >= 1024 && port <= 65535;
     let cancelled = false;
-    // State writes happen in the deferred callback, never in the effect body.
     const id = setTimeout(
       () => {
         if (cancelled) return;
@@ -282,7 +281,7 @@ function PortField({ field, config, placeholder }) {
 
 const REPOSITORY_URL_PROBLEM = { notHttps: "form.repositoryUrlNotHttps", malformed: "form.repositoryUrlMalformed" };
 
-// The start command doesn't run through a shell; the backend rejects shell syntax.
+// Start commands run without a shell.
 function startCommandProblem(value) {
   const v = String(value ?? "").trim();
   if (!v) return null;
@@ -327,7 +326,7 @@ function ConfigField({
   const t = useTranslations("applications");
   const tv = useTranslations("validation");
   const isAccount = config.source === "git_accounts";
-  // Memoised: the [] fallback is a new array every render.
+  // Keep the empty fallback stable across renders.
   const runtimeVersions = useMemo(
     () =>
       config.source === "php_versions"
@@ -381,14 +380,14 @@ function ConfigField({
   const isChoice = ["select", "enum", "dropdown"].includes(config.type);
   const [reveal, setReveal] = useState(false);
   const revealedByGenerate = useRef(false);
-  // Unique by value: duplicates make Radix's trigger show both items and collide on key.
+  // Radix shows every matching label when several options share a value.
   const options = useMemo(() => {
     const raw = config.options?.length
       ? config.options
       : runtimeVersions.map((version) => ({
           value: version.version,
           label: version.version,
-          // Needed by runtimeDefault, or the newest version gets preselected.
+          // Without this flag, runtimeDefault picks the newest version.
           is_default: version.is_default,
         }));
     const seen = new Set();
@@ -747,7 +746,7 @@ export function CreateApplicationForm({
       ...(initialType === "docker" ? { docker_mode: initialDockerSource === "compose" ? "compose" : "simple" } : {}),
       name: initialName,
       domain: "",
-      // The API refuses to generate one for users who can't create system users.
+      // Generating a system user requires the same permission as creating one manually.
       generate_system_user: canCreateSystemUser,
       system_user_id: "",
       system_user_username: suggestSystemUsername(initialName, systemUsers.map((user) => user.username)),
@@ -821,8 +820,7 @@ export function CreateApplicationForm({
     name: "system_user_id",
   });
   const branch = useWatch({ control: form.control, name: "branch" });
-  // Unused, but kept on purpose: these `useWatch` subscriptions re-render the
-  // form when the fields change. Removing them is a separate decision.
+  // These subscriptions trigger re-renders even though the form never reads their values.
   // eslint-disable-next-line no-unused-vars -- pending a decision; see above
   const phpVersion = useWatch({ control: form.control, name: "php_version" });
   // eslint-disable-next-line no-unused-vars -- pending a decision; see above
@@ -1142,7 +1140,7 @@ export function CreateApplicationForm({
       (field) => field.source === "node_versions",
     );
 
-    // Must run before the two blocks below, which only fill empty fields.
+    // Reset stale values first because defaults only fill empty fields.
     const previous = lastType.current;
     const typeChanged = previous !== null && previous.name !== selected.name;
     lastType.current = selected;
@@ -1366,7 +1364,7 @@ export function CreateApplicationForm({
             { name: "repository_url", label: t("publicRepository") },
             { name: "branch", label: t("branch") },
           ].filter((field) => !String(values[field.name] ?? "").trim());
-    // The server's own answer to a malformed URL is worded for a self-hosted GitLab address.
+    // The API's invalid URL message assumes a self-hosted GitLab instance.
     const urlProblem = isGit && gitSource !== "account" ? repositoryUrlProblem(values.repository_url) : null;
     if (urlProblem && !missingGitFields.length) {
       form.setError("repository_url", { type: "manual", message: t(REPOSITORY_URL_PROBLEM[urlProblem]) });
@@ -2148,7 +2146,7 @@ export function CreateApplicationForm({
                                     placeholder="https://github.com/owner/repository.git"
                                     {...field}
                                     onBlur={async () => {
-                                      // After the form's own blur validation, which would clear this.
+                                      // Blur validation clears custom errors, so run it first.
                                       await field.onBlur();
                                       const problem = repositoryUrlProblem(field.value);
                                       if (problem) form.setError("repository_url", { type: "manual", message: t(REPOSITORY_URL_PROBLEM[problem]) });

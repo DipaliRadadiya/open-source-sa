@@ -22,8 +22,7 @@ import {
 import { HoverHint } from "@/components/ui/hover-hint";
 import { COVERAGE_WIDTHS } from "@/components/backups/coverage-widths";
 
-// Cells at module level: inline cells remount every render.
-
+// Defining cells inside the table would remount them on each render.
 function SiteCell({ row }) {
   const t = useTranslations("backups.coverage");
   const { application } = row.original;
@@ -127,7 +126,7 @@ export function RunsCell({ row }) {
             label={lastBackup.status_title ?? lastBackup.status}
           />
         ) : null}
-        {/* Fall back to the backup's own time: a crashed run doesn't write last_run_at. */}
+        {/* A crashed run may never write last_run_at. */}
         <span className="text-sm whitespace-normal tabular-nums">
           {lastBackup?.created_at_human ?? target.last_backup_at_human ?? t("neverRunShort")}
         </span>

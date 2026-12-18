@@ -323,8 +323,7 @@ function Tally({ icon: Icon, label, value, tone, spin = false, always = false })
   const active = Number(value) > 0;
   return (
     <div className="@container/tally rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-e1">
-      {/* A narrow tile stacks the icon over the text, as the dashboard tiles do, so a label like
-          "Total backups" stays on one line instead of wrapping beside the icon. */}
+      {/* Stacking the icon gives long labels the full tile width. */}
       <div className="flex flex-col items-start gap-2 @[11rem]/tally:flex-row @[11rem]/tally:items-center @[11rem]/tally:gap-3">
         <span
           className={cn(

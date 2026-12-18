@@ -49,7 +49,7 @@ function startValues(sshKey, users, defaultUserIds = []) {
     public_key: sshKey?.publicKey ?? "",
     type: "ed25519",
     passphrase: "",
-    // A key is a way in, so users are ticked on purpose; only a single choice is pre-ticked.
+    // Don't grant access to multiple accounts without an explicit selection.
     system_user_ids: defaultUserIds.length
       ? defaultUserIds.filter((id) => candidates.includes(id))
       : candidates.length === 1
@@ -58,8 +58,7 @@ function startValues(sshKey, users, defaultUserIds = []) {
   };
 }
 
-// Add a key (sshKey null) or add an existing one to more users. Mounted fresh on each open, so a
-// generated private key lives only in this component's state and is gone once it closes.
+// Unmount on close to discard the generated private key.
 export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canOpenFirewall, login, onOpenChange }) {
   const t = useTranslations("ssh");
   const { refresh } = useRefresh();
@@ -136,7 +135,7 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
     } catch (error) {
       const status = error?.response?.status;
       const body = error?.response?.data;
-      // Generate answers 500 with per-user results when the key went on nobody.
+      // If every installation fails, the API returns per-user results with HTTP 500.
       if (status === 500 && Array.isArray(body?.results)) {
         const parsed = generateResponseSchema.safeParse(body);
         setOutcome({
@@ -234,7 +233,7 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
                 />
               )}
 
-              {/* Adding an existing key keeps its name (it's in the title), so the first thing to do is pick users. */}
+              {/* Assigning an existing key to more accounts must preserve its name. */}
               {sshKey?.names?.[0] ? null : (
                 <FormField
                   control={form.control}
@@ -394,8 +393,6 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
   );
 }
 
-// What happened first (one line per kind of answer), then, for a generated key, two numbered
-// steps: save the private key, then log in. Notes about SSH login or the firewall come last.
 function Outcome({ outcome, canOpenFirewall, login, saved, onSaved }) {
   const t = useTranslations("ssh");
 
@@ -485,7 +482,6 @@ function Outcome({ outcome, canOpenFirewall, login, saved, onSaved }) {
   );
 }
 
-// A key type's name with its own (i): what the type is and when to pick it.
 function TypeLabel({ name, info }) {
   const t = useTranslations("ssh");
   return (
@@ -510,7 +506,6 @@ function Step({ number, title, children }) {
   );
 }
 
-// Everyone it went on in one green line; users who already had it, and failures, one line each.
 function Results({ results }) {
   const t = useTranslations("ssh");
   const locale = useLocale();
@@ -546,7 +541,6 @@ function Results({ results }) {
   );
 }
 
-// Users whose SSH login is off, named once for all of them.
 function AccessOffNote({ results }) {
   const t = useTranslations("ssh");
   const locale = useLocale();

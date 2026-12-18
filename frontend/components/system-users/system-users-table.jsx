@@ -31,8 +31,7 @@ import { BulkFailure } from "@/components/system-users/bulk-failure";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BULK_FIXES } from "@/lib/system-users/bulk-delete";
 
-// Cells at module level: inline cells remount on every keystroke.
-
+// Inline cells would remount on every keystroke.
 function Head({ children }) {
   return <span className="block whitespace-nowrap">{children}</span>;
 }
@@ -189,8 +188,6 @@ function SystemUsersList({
 
   const columns = [
     ...(canManage ? [{ id: "select", header: SelectHeaderCell, meta: { className: "w-10" }, cell: SelectCell }] : []),
-    // A fixed minimum keeps the name and home folder from breaking a few letters a line; the table
-    // scrolls sideways when the columns don't fit (from 1024px screens, cards below that).
     { accessorKey: "username", header: () => <Head>{t("columns.username")}</Head>, meta: { className: "min-w-52" }, cell: UsernameCell },
     ...(canManage
       ? [{ id: "password", header: () => <Head>{t("columns.password")}</Head>, cell: PasswordCell }]
@@ -247,7 +244,7 @@ function SystemUsersList({
 
   return (
     <div className="space-y-4">
-      {/* Until Access & security is saved, sshd has no AllowGroups line. null means not checked. */}
+      {/* A null value means the AllowGroups check hasn't run. */}
       {canManage && sshEnforced === false && data.length ? (
         <Caution
           size="md"

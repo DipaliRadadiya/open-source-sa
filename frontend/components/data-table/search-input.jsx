@@ -24,7 +24,7 @@ export function SearchInput({
   const first = useRef(true);
   const input = useRef(null);
 
-  // Synced during render, not in an effect, so a stale term is never painted.
+  // An effect would briefly show the previous search term after navigation.
   const [seenUrlValue, setSeenUrlValue] = useState(urlValue);
   if (seenUrlValue !== urlValue) {
     setSeenUrlValue(urlValue);
@@ -43,8 +43,7 @@ export function SearchInput({
       );
     }, delay);
     return () => clearTimeout(id);
-    // `extraQuery` MUST stay excluded: it is a new object every render and
-    // would keep resetting the timer.
+    // Including extraQuery would restart the timer on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 

@@ -131,7 +131,7 @@ export function ContainerVolumes({
             </Link>
           </Note>
         ) : (
-          // Not a form element: a nested form is invalid HTML and broke hydration. Enter adds the mount.
+          // A nested form here would break hydration.
           <div className="flex flex-wrap items-start gap-2">
             <Select value={volume} onValueChange={setVolume} disabled={pending}>
               <SelectTrigger className="h-9 w-48">

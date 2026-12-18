@@ -32,7 +32,7 @@ export function AdoptDialog({ open, onOpenChange, items, ignoredKeys, typesPrese
   const selected = picked ?? adoptable;
   const [includeFirewall, setIncludeFirewall] = useState(false);
 
-  // Reset on close, not open, so the checkboxes don't visibly repaint.
+  // Resetting on open would briefly show the previous selection.
   function handleOpenChange(next) {
     if (!next) {
       setPicked(null);
@@ -118,7 +118,7 @@ export function AdoptDialog({ open, onOpenChange, items, ignoredKeys, typesPrese
           </div>
         </fieldset>
 
-        {/* Never ticked by default: adopting firewall rules can lock someone out. */}
+        {/* Firewall changes require opt-in because they can lock users out. */}
         {hasFirewall ? (
           <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3">
             <Checkbox

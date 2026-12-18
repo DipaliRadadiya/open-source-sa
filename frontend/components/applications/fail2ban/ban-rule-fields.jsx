@@ -69,8 +69,6 @@ export function BanRuleFields({
       ) : null}
 
       {numbers ? (
-        // The three numbers in one row where they fit, the sentence they make under them, as on
-        // Central (Krishna, 17 Dec: the third field and the sentence sat squeezed beside each other).
         <div className="@container/f2b px-5 py-5">
         <div className="grid gap-x-6 gap-y-5 @xl/f2b:grid-cols-3">
           <div className="min-w-0 space-y-2">

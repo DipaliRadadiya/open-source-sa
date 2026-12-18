@@ -51,8 +51,7 @@ export function EditCronjobDialog({
 
   useEffect(() => {
     if (open) form.reset(valuesOf(job));
-    // Depends on the job's own fields, so a reopened form holds what was saved.
-    // `next_run_at` is excluded so the due-time re-read does not reset an edit.
+    // Changes to next_run_at must not reset an edit in progress.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, job.id, job.name, job.command, job.expression, job.active, job.username, job.system_user?.id]);
 

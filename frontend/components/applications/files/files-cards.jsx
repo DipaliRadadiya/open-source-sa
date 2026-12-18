@@ -115,8 +115,6 @@ export function FilesCards({
                 {file.owner || file.mode ? (
                   <p className="flex min-w-0 flex-wrap gap-x-2 font-mono text-xs leading-relaxed text-muted-foreground">
                     {file.owner ? (
-                      // Owner only when the group has the same name (the usual case), as the table does;
-                      // a long name is cut with … and shown in full on hover.
                       <HoverHint content={file.group ? `${file.owner}:${file.group}` : file.owner}>
                         <span className="min-w-0 max-w-full truncate">
                           {file.group && file.group !== file.owner ? `${file.owner}:${file.group}` : file.owner}

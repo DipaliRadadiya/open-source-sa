@@ -12,7 +12,7 @@ export function DeleteFileDialog({ appId, file, open, onOpenChange }) {
   const t = useTranslations("applications.files");
   const { pending: refreshing, refreshThen } = useRefresh();
   const [pending, setPending] = useState(false);
-  // Reset on open: opening from a row's own menu never fires onOpenChange(false).
+  // Reset on open because the row menu can skip onOpenChange(false).
   const [permanent, setPermanent] = useState(true);
 
   async function onConfirm() {

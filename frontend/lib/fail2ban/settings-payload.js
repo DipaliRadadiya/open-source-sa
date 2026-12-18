@@ -1,6 +1,6 @@
 import { addIgnoreIp, getFail2ban } from "@/lib/api/fail2ban";
 
-// Ignore list left out so a stale page can't drop an address someone else added.
+// Sending a stale ignore list could overwrite concurrent additions.
 export function settingsPayload(settings) {
   if (!settings) return {};
   return {

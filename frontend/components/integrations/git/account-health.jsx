@@ -89,7 +89,6 @@ function StatusText({ children, tone }) {
   return <span className={`text-xs ${color}`}>{children}</span>;
 }
 
-// When the account was last checked, in its own column as on Central.
 export function LastChecked({ status, loading }) {
   const t = useTranslations("git.health");
   const format = useFormatter();
@@ -97,6 +96,6 @@ export function LastChecked({ status, loading }) {
   if (loading) return <Skeleton className="h-3 w-20" />;
   const at = status?.checked_at ? parseApiWallClock(status.checked_at) : null;
   if (!at) return <span className="text-sm text-muted-foreground">{status ? "—" : t("notChecked")}</span>;
-  // Clamp for clock skew, or it reads "in 5 seconds".
+  // Clock skew can put the last check in the future.
   return <span className="text-sm text-muted-foreground">{format.relativeTime(Math.min(at.getTime(), now.getTime()), now)}</span>;
 }

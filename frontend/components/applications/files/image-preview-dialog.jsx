@@ -12,12 +12,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// The download endpoint sends nosniff, so use the preview endpoint.
+// The download endpoint's nosniff header prevents SVG previews.
 export function ImagePreviewDialog({ appId, file, open, onOpenChange }) {
   const t = useTranslations("applications.files");
   const [state, setState] = useState({ status: "loading" });
 
-  // Reset during render so the previous image never paints for a frame.
+  // Reset before paint to avoid flashing the previous image.
   const [seenPath, setSeenPath] = useState(file?.path);
   if (seenPath !== file?.path) {
     setSeenPath(file?.path);
@@ -87,7 +87,7 @@ export function ImagePreviewDialog({ appId, file, open, onOpenChange }) {
           ) : null}
 
           {state.status === "loaded" ? (
-            // A blob URL: next/image has nothing to optimise, so a plain <img> is right.
+            // Next.js can't optimize a local blob URL.
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={state.url}

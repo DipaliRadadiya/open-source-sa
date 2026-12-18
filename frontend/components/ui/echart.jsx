@@ -20,7 +20,7 @@ import { CanvasRenderer } from "echarts/renderers";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-// Register only what the charts use. Don't switch to the bare echarts import.
+// Importing all of echarts would bundle unused chart types.
 echarts.use([
   LineChart,
   PieChart,
@@ -39,7 +39,7 @@ const NO_TOKENS = Object.freeze({});
 let probe = null;
 const SENTINEL = "#010203";
 
-// Colours resolve as lab(), which zrender can't parse, so convert by painting one pixel.
+// zrender cannot parse lab() colours, so let the canvas convert them to sRGB.
 function toSrgb(value) {
   if (!value) return value;
 
@@ -73,7 +73,7 @@ function readTokens(names) {
 
 export function useChartTokens(names) {
   const key = names.join("|");
-  // Keep the snapshot's identity while values are unchanged, or useSyncExternalStore loops.
+  // A fresh snapshot on every read would make useSyncExternalStore loop.
   const cache = useRef({ key: null, signature: null, value: NO_TOKENS });
 
   const subscribe = useCallback((notify) => {
@@ -133,7 +133,7 @@ export function EChart({
     const chart = chartRef.current;
     if (!chart || !option) return;
 
-    // notMerge so removed series don't linger.
+    // ECharts keeps removed series when it merges options.
     chart.setOption(option, { notMerge: true });
     setPainted(true);
   }, [option]);

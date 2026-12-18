@@ -14,8 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function CoverageCard({ title, subtitle, badge, children, actions }) {
-  // The buttons on the right of the name and domain (under them when they don't fit), the facts to
-  // the card's edge (Krishna, 17 Dec: no separate bar of buttons under the facts).
   return (
     <CardListItem className="gap-0 overflow-hidden p-0">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-4 pb-3">
@@ -26,7 +24,7 @@ export function CoverageCard({ title, subtitle, badge, children, actions }) {
         </div>
         {actions ? <div className="ms-auto flex shrink-0 items-center justify-end gap-1">{actions}</div> : null}
       </div>
-      {/* Same edge-to-edge fact cells as the other list cards. */}
+      {/* This card has no padding for the frame's negative margins to offset. */}
       <CardFactFrame count={Children.toArray(children).length} className="mx-0 mb-0">
         {children}
       </CardFactFrame>

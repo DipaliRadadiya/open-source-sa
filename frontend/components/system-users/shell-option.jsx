@@ -1,4 +1,3 @@
-// One shell in a picker: its name and path, then what it lets the user do.
 export function ShellOption({ shell }) {
   return (
     <span className="flex min-w-0 flex-col gap-0.5 py-0.5 whitespace-normal">

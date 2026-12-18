@@ -30,7 +30,7 @@ export function CentralSignIn() {
     setState("working");
     try {
       const { redirect } = await magicLogin(code.current);
-      // A full load so the server reads the new session; replace keeps this page out of history.
+      // Reload with the new session without adding the sign-in page to history.
       window.location.replace(safeNext(redirect) ?? "/");
     } catch (error) {
       const status = error?.response?.status;
@@ -41,11 +41,11 @@ export function CentralSignIn() {
   }, []);
 
   useEffect(() => {
-    // The code works once, so a second effect run (Strict Mode) must not send it again.
+    // Strict Mode runs effects twice, but the sign-in code works only once.
     if (started.current) return;
     started.current = true;
     code.current = new URLSearchParams(window.location.hash.slice(1)).get("code");
-    // Out of the address bar and history: a refresh or Back can't resend a spent code.
+    // Remove the code from history before a refresh can reuse it.
     window.history.replaceState(null, "", window.location.pathname);
     attempt();
   }, [attempt]);

@@ -28,20 +28,20 @@ export const certificateSchema = z.object({
   status: z.string().nullish(),
   domains: z.array(z.string()).default([]),
   missing_domains: z.array(z.string()).default([]),
-  // certbot fails the whole renewal if one of these names can't be validated.
+  // Certbot fails the entire renewal if any name fails validation.
   stale_domains: z.array(z.string()).default([]),
-  // The user's own switch. Password protection forces https too: `https_forced_by` says which one does.
+  // This is the manual setting; password protection can also force HTTPS.
   force_https: z.boolean().default(false),
   https_forced: z.boolean().nullish(),
   https_forced_by: z.string().nullish(),
   auto_renew: z.boolean().default(false),
   renewable: z.boolean().default(false),
-  // false: browsers warn visitors (self-signed). null: not known, shown as trusted.
+  // Only an explicit false triggers a trust warning; null means unknown.
   trusted: z.boolean().nullish(),
   issued_at: z.string().nullish(),
   expires_at: z.string().nullish(),
   expires_at_human: z.string().nullish(),
-  // null means no TLS handshake completed, not all good.
+  // A null value means the TLS handshake didn't complete.
   serving_stale: z.boolean().nullish(),
   served_expires_at: z.string().nullish(),
   served_checked_at: z.string().nullish(),

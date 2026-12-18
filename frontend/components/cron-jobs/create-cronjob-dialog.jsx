@@ -35,7 +35,6 @@ export function CreateCronjobDialog({
   applications = [],
   placeholder,
   timezone,
-  // Re-seeded on open so a second open with another source can't show old values.
   initialValues,
   starterKey,
 }) {
@@ -49,8 +48,7 @@ export function CreateCronjobDialog({
 
   useEffect(() => {
     if (open) form.reset({ ...DEFAULTS, ...initialValues });
-    // `initialValues` is held in state by the parent (cronjobs-panel.jsx), so
-    // its identity changes only when a different quick-start is chosen.
+    // The parent keeps initialValues stable until the selected quick-start changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialValues]);
 

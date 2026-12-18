@@ -1,4 +1,4 @@
-// The refresh never brings new props here, so a component must hold its own saved state.
+// This stub doesn't update props, so tests can detect reliance on a refresh to show saved state.
 export function useRefresh() {
   const refreshAndWait = async () => {
     globalThis.__refreshes = (globalThis.__refreshes ?? 0) + 1;

@@ -141,8 +141,7 @@ export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
               />
             }
           >
-            {/* As on Central (Krishna, 17 Dec): what the server has now in framed fact cells across
-                the card, then the size buttons under it at full width. */}
+            {/* Keep current usage separate from the unsaved size selection. */}
             <div className={cn("@container/swapfacts", FACT_FRAME)}>
               <dl className={cn(FACT_GRID, "grid-cols-1", memoryTotal?.human && "@min-[28rem]/swapfacts:grid-cols-2")}>
                 {memoryTotal?.human ? (

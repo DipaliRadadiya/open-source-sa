@@ -43,7 +43,7 @@ function valuesFrom(worker) {
     processes: worker.processes,
     directory: worker.directory ?? "",
     stop_wait_seconds: worker.stop_wait_seconds ?? 30,
-    // user, not effective_user: don't save the fallback as a choice.
+    // Saving effective_user would turn the fallback into an explicit choice.
     user: worker.user ?? "",
     log_file: worker.log_file ?? "",
     log_level: worker.log_level ?? "",
@@ -55,7 +55,6 @@ function valuesFrom(worker) {
   };
 }
 
-// Add a worker, or edit `worker` when one is given.
 export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets = [], workers = [], seed, siteUser = null }) {
   const t = useTranslations("applications.workers");
   const { pending: refreshing, refresh, refreshThen } = useRefresh();
@@ -71,7 +70,7 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
     defaultValues: emptyValues(),
   });
 
-  // Keyed on the id, not the object: the list is polled, so the object changes every tick.
+  // Polling replaces the worker object even when the ID stays the same.
   useEffect(() => {
     if (!open) return;
     if (editing) {
@@ -143,7 +142,7 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
       handleValidationError(error, form, { formError: true, unrendered: ["kind"] });
       if (error.response?.data?.reason === "worker_did_not_start") {
         form.setError("root.server", { message: apiMessage(error, t(`${mode}.failed`)) });
-        // the server put the old command back; don't let the list show the refused one
+        // A failed edit can restore the previous command.
         if (editing) refresh();
       }
       scrollToFirstError();
@@ -237,7 +236,7 @@ export function WorkerDialog({ worker = null, open, onOpenChange, appId, presets
           />
         </div>
 
-        {/* Only "Custom" to choose from (a Node app): nothing to pick, so no Type field. */}
+        {/* Node applications may support only custom workers. */}
         {workerKinds(presets, form.getValues("kind")).length > 1 ? (
           <WorkerKindField form={form} presets={presets} workers={others} />
         ) : null}

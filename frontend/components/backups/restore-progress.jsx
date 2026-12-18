@@ -45,7 +45,7 @@ export function RestoreProgress({
       format.relativeTime(Math.min(finishedAt.getTime(), now.getTime() - 1000), now)
     : restore?.finished_at_human ?? null;
   const [undoBackup, setUndoBackup] = useState(null);
-  // Otherwise the banner would offer to undo the undo.
+  // Restoring a safety copy must not offer another undo.
   const [wasUndo, setWasUndo] = useState(Boolean(restoredSafetyCopy));
   const [loadingUndo, setLoadingUndo] = useState(false);
   const [stalled, setStalled] = useState(false);
@@ -75,7 +75,7 @@ export function RestoreProgress({
         statusRef.current?.(next.status, next.id);
         if (!RESTORE_IN_FLIGHT.includes(next.status)) router.refresh();
       } catch {
-        // retry on the next poll
+        // The next poll retries transient failures.
       }
     }
 

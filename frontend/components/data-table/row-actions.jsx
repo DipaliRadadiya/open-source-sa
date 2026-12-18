@@ -5,12 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { cn } from "@/lib/utils";
 
-// Row actions, as on Central: every action in a table row or list card on a light filled tile, so
-// each reads as its own button. Icon only (named in its tooltip) where the icon says it: edit,
-// download, restore, install, unban, view, compare, open. Icon + word where no icon does (Set as
-// default, Test, Restart, Clear, Retry): ROW_TEXT. Delete / Remove on a soft red tile, last. More
-// than three actions: the rest in the ⋯ menu (on ROW_ICON), at the far right. Order: text, icons,
-// red, ⋯.
+// Show up to three actions before the overflow menu, with destructive actions last.
 export const ROW_ICON =
   "size-8 rounded-[2px] bg-muted/70 text-muted-foreground shadow-none hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-muted/70 dark:hover:bg-muted";
 export const ROW_ICON_DANGER =
@@ -20,8 +15,6 @@ export const ROW_TEXT =
 export const ROW_TEXT_DANGER =
   "bg-destructive/10 text-destructive/90 hover:bg-destructive/20 hover:text-destructive dark:bg-destructive/10 dark:hover:bg-destructive/20";
 
-// One icon action: named for screen readers, its tooltip on hover. `href` makes it a link.
-// `reason`: why it's off (shown on hover or tap); DENIED hides it. `busy`: a spinner in its place.
 export function RowAction({ icon: Icon, label, href, prefetch = false, danger = false, disabled = false, reason = null, busy = false, onClick, className, target, rel }) {
   if (reason === DENIED) return null;
   const look = cn(ROW_ICON, danger && ROW_ICON_DANGER, className);
@@ -47,7 +40,6 @@ export function RowAction({ icon: Icon, label, href, prefetch = false, danger = 
   );
 }
 
-// An icon + word action on the same tile (Set as default, Test, Restart, Retry).
 export function RowText({ icon: Icon = null, children, danger = false, disabled = false, reason = null, busy = false, onClick, className, ...props }) {
   if (reason === DENIED) return null;
   const button = (

@@ -1,4 +1,3 @@
-// Component tests only: records cron job writes; each test sets globalThis.__cronApi.
 export async function createCronjob(...args) {
   return globalThis.__cronApi.createCronjob(...args);
 }

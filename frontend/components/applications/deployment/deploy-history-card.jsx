@@ -80,7 +80,7 @@ export function DeployHistoryCard({ ref, applicationId, deployments }) {
         const parsed = deploymentResponseSchema.safeParse(data);
         if (live && parsed.success) setOpen(parsed.data.deployment);
       } catch {
-        // retry on the next poll
+        // The next poll retries the request.
       }
     }, LOG_POLL_MS);
     return () => {
@@ -163,7 +163,7 @@ export function DeployHistoryCard({ ref, applicationId, deployments }) {
                 .filter(Boolean)
                 .join(" · ")}
             </DialogDescription>
-            {/* The log ends at the last line the step printed; say which step failed and why. */}
+            {/* The log may end before the failed step reports an error. */}
             {open?.status === "failed" && (open.failed_step || open.failed_reason_title) ? (
               <p className="flex items-start gap-1.5 text-sm text-destructive">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

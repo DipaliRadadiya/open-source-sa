@@ -57,9 +57,7 @@ export function BackupsCards({
 
         return (
           <CardListItem key={backup.id}>
-            {/* The subject with its status under it, the buttons on its right (under it when they
-                don't fit), then the facts to the card's edge (Krishna, 17 Dec: no footer of buttons
-                under a gap). */}
+            {/* Let actions wrap before they squeeze the backup name. */}
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
               <div className="min-w-0 flex-1 basis-48 space-y-1.5">
                 {showSite ? (
@@ -78,7 +76,7 @@ export function BackupsCards({
                   {backup.is_safety ? <SafetyBadge /> : null}
                 </div>
               </div>
-              {/* Row actions as on Central: text, icons, then the red one. */}
+              {/* Keep Delete last so its position stays predictable across backup states. */}
               <div className="ms-auto flex flex-wrap items-center justify-end gap-1.5">
                 {["pending", "running"].includes(backup.status) ? (
                   canClear && backup.clearable ? (

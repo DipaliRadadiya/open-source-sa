@@ -13,7 +13,6 @@ const ROW = "py-0";
 const TOGGLE =
   "flex items-start justify-between gap-4 rounded-2xl border bg-muted/20 p-4 dark:bg-input/20";
 
-// `hint` is a line under the label; `info` sits behind the label's (i) icon instead.
 function RowLabel({ as: As, label, hint, info, required }) {
   return (
     <div className="min-w-0 space-y-1">
@@ -89,7 +88,7 @@ export function Section({
               <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          {/* On a narrow card the action takes its own line under the title, or it squeezes the status text. */}
+          {/* The extra padding aligns wrapped actions with the title, not the icon. */}
           {headerAction ? (
             <div className="shrink-0 self-center @max-md/section:basis-full @max-md/section:pl-12">{headerAction}</div>
           ) : null}

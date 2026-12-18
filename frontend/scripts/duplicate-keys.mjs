@@ -1,4 +1,4 @@
-// Keys defined twice in one JSON object, with their lines (JSON.parse silently drops the repeats).
+// JSON.parse silently keeps only the last value for a duplicate key.
 export function duplicateKeys(text) {
   const found = [];
   const stack = [];

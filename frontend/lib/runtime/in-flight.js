@@ -1,4 +1,4 @@
-// failed is settled; polling it would never stop.
+// Failed jobs are terminal and must not keep polling alive.
 export function isInFlight(status) {
   return status === "installing" || status === "removing";
 }

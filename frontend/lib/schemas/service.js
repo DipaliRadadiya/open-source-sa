@@ -15,7 +15,6 @@ export const serviceSchema = z.object({
   label: z.string(),
   unit: z.string(),
   status: z.string(),
-  // Must be declared; this object doesn't passthrough.
   state: z.string().default("installed"),
   install_reason: z.string().nullish(),
   install_message: z.string().nullish(),

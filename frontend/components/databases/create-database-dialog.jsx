@@ -42,7 +42,6 @@ import {
 import { CreatedCredentials } from "@/components/databases/created-credentials";
 import { UserFields } from "@/components/databases/user-fields";
 
-// Created with a user: a database without one can't be connected to. The API rejects mismatched charset/collation pairs.
 export function CreateDatabaseDialog({
   engines = [],
   open,
@@ -215,7 +214,7 @@ export function CreateDatabaseDialog({
                   value={field.value}
                   onValueChange={(next) => {
                     field.onChange(next);
-                    // Clear a host the new engine can't use, or the API refuses a value no control shows.
+                    // The API still validates the host when the new engine hides the field.
                     const chosen = usable.find((item) => item.engine === next);
                     if (chosen?.supports_remote_users === false) {
                       form.setValue("connection_preference", "localhost");

@@ -46,7 +46,7 @@ export function PrepareDownloadDialog({ backup, initial, open, onOpenChange }) {
         const { data } = await fetchBackupDownloadPreparation(backup.id, { signal: controller.signal });
         if (data?.download_preparation) setPrep(data.download_preparation);
       } catch {
-        // retry on the next poll
+        // The next poll retries the request.
       }
     }, POLL_MS);
     return () => {

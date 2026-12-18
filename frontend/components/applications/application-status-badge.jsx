@@ -9,7 +9,7 @@ import { containerState, describeWarnings, healthWarnings } from "@/lib/applicat
 import { Badge } from "@/components/ui/badge";
 import { HoverHint } from "@/components/ui/hover-hint";
 
-// Kept out of applications-table.jsx so the sidebar doesn't pull DataTable into the shell bundle.
+// Importing these from the table would bundle DataTable with the sidebar.
 export const APPLICATION_STATUSES = ["pending", "provisioning", "active", "paused", "failed"];
 
 export const STATUS_VARIANTS = {
@@ -20,7 +20,7 @@ export const STATUS_VARIANTS = {
   paused: "warning",
 };
 
-// status is setup state; a stopped or crashed process must not read Running.
+// An active application can still have a stopped process.
 export function isProcessDown(application) {
   return (
     application.status === "active" &&

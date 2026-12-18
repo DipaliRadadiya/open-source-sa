@@ -56,7 +56,7 @@ export function DatabaseRowActions({
         </Button>
       ) : null}
 
-      {/* As on Central: Open on its own tile, and first in the ⋯ menu. */}
+      {/* View-only roles can open a database even when the management menu is hidden. */}
       {menu ? (
         <RowAction icon={LayoutDashboard} href={`/databases/${database.id}`} label={t("created.open")} />
       ) : null}

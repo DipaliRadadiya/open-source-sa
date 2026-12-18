@@ -5,7 +5,6 @@ const LADDER = [
   { upTo: 5 * 1024 * 1024 * 1024, chunk: 16 * 1024 * 1024 },
 ];
 
-// Must stay under the nginx buffer.
 export const MAX_CHUNK_BYTES = 32 * 1024 * 1024;
 
 // Must stay below post_max_size (64M).

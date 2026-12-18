@@ -9,7 +9,7 @@ import { isInFlight } from "@/lib/runtime/in-flight";
 
 const VALUES = ["settings", "extensions", "ioncube", "ini"];
 
-// The API sends idle when untouched, so use isInFlight.
+// The API returns a nonempty "idle" status even before the first install.
 function ionCubeBadge(ioncube, failed, t) {
   if (failed || !ioncube) return null;
   if (!ioncube.supported && !ioncube.installed) return { label: t("ioncube.unavailableShort"), variant: "outline" };

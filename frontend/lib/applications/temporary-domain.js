@@ -42,7 +42,7 @@ export function temporaryDomain(
   return `${label}.${host}.${preferredSuffix(suffixes)}`;
 }
 
-// Without an IPv4 the toggle is hidden, so start on own or the field stays empty.
+// Without an IPv4 address, the form hides the domain switch and cannot generate a name.
 export function initialDomainMode({ serverIp } = {}) {
   return ipToLabel(serverIp) ? "temporary" : "own";
 }

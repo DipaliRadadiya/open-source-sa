@@ -1,4 +1,4 @@
-// A directory's listing size is the 4 KB entry, not its contents.
+// The listing reports the directory entry's size, not the size of its contents.
 export function measuredSize(file, folderSizes) {
   return file.type === "dir" ? (folderSizes?.sizes?.[file.name] ?? null) : null;
 }

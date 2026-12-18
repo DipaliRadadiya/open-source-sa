@@ -47,7 +47,7 @@ export function ScheduleCard({ schedule, categories, keepDays, canManage }) {
   const keepLabel = useKeepLabel();
   const { choices, recommended } = keepOptions(keepDays);
   const keepSupported = hasKeepChoice(keepDays);
-  // Never send null: with Application logs ticked it would empty every app's logs on each run.
+  // A null retention period clears all selected application logs on every run.
   const savedKeep = () => (keepSupported ? (schedule?.keep_days ?? recommended) : null);
   const legacyKeep = keepSupported && schedule?.keep_days == null && (schedule?.categories?.length ?? 0) > 0;
   const format = useFormatter();
@@ -92,7 +92,7 @@ export function ScheduleCard({ schedule, categories, keepDays, canManage }) {
         categories: [...picked],
         threshold_percent: threshold === "" ? null : Number(threshold),
         ...(keepSupported ? { keep_days: keep ?? recommended } : {}),
-        // notify isn't used; send it back unchanged.
+        // This form doesn't edit notification preferences.
         notify: schedule?.notify ?? false,
       });
       await refreshAndWait();

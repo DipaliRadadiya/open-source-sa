@@ -1,4 +1,4 @@
-// Not for German, where every noun starts with a capital.
+// German nouns stay capitalized even in the middle of a sentence.
 export function lowerFirst(text, locale = null) {
   if (typeof text !== "string" || text.length < 2) return text ?? "";
   if (typeof locale === "string" && locale.toLowerCase().startsWith("de")) return text;

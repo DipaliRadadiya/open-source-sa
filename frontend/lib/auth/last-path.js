@@ -7,11 +7,11 @@ export function rememberPath(path) {
   try {
     sessionStorage.setItem(LAST_PATH_KEY, path);
   } catch {
-    // falls back to /
+    // Navigation still works when session storage is blocked.
   }
 }
 
-// Cleared on read so a different account signing in later doesn't get it.
+// Consume the path once so another account can't inherit it.
 export function takeRememberedPath() {
   try {
     const value = sessionStorage.getItem(LAST_PATH_KEY);
@@ -34,6 +34,6 @@ export function forgetRememberedPath() {
   try {
     sessionStorage.removeItem(LAST_PATH_KEY);
   } catch {
-    // falls back to /
+    // Session storage may be blocked.
   }
 }

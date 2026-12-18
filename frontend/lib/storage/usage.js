@@ -7,7 +7,7 @@ export function usageByDestination(backups) {
   }
   for (const backup of backups.lastBackups) {
     const entry = usage[backup.storage_destination_id];
-    // DD-MM-YYYY dates don't sort as text, so compare ids.
+    // DD-MM-YYYY strings do not sort chronologically.
     if (entry && (!entry.lastBackup || backup.id > entry.lastBackup.id)) entry.lastBackup = backup;
   }
   return usage;

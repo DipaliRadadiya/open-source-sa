@@ -60,7 +60,7 @@ export function SetupChecklist({ initialSetup, versions = {}, canInstall = {}, f
         const next = await fetchSetup();
         if (active && next) setSetup(next);
       } catch {
-        // retry on the next poll
+        // The next poll retries transient failures.
       }
     }, pollMs);
     return () => {
@@ -75,7 +75,7 @@ export function SetupChecklist({ initialSetup, versions = {}, canInstall = {}, f
     setBusy((b) => ({ ...b, [component.key]: true }));
     try {
       await runSetupAction(action, body);
-      // Kept outside setup, which the poll replaces.
+      // Polling replaces setup, so track local starts separately.
       setStarted((s) => ({ ...s, [component.key]: true }));
     } catch (error) {
       toast.error(apiMessage(error, t("installFailed")));

@@ -28,7 +28,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Caution } from "@/components/ui/caution";
 import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
 
-// Don't change these: a new N8N_ENCRYPTION_KEY makes every saved n8n credential unreadable. The API only checks syntax.
+// Changing N8N_ENCRYPTION_KEY makes saved n8n credentials unreadable.
 const GUARDED_KEYS = ["N8N_ENCRYPTION_KEY", "N8N_PORT", "N8N_USER_FOLDER"];
 
 function envValues(text) {
@@ -80,7 +80,7 @@ export function EnvironmentEditor({ appId, initialEnv, canManage = false, isCont
   const [guarded, setGuarded] = useState([]);
   const [preflight, setPreflight] = useState([]);
 
-  // useState ignores later props. Track only the prop in seenRaw, never the saved text.
+  // Compare incoming props with the last prop, not with locally saved text.
   const propRaw = initialEnv.raw ?? "";
   const [seenRaw, setSeenRaw] = useState(propRaw);
 
@@ -254,8 +254,7 @@ export function EnvironmentEditor({ appId, initialEnv, canManage = false, isCont
               <span className="truncate font-mono text-xs text-console-muted">
                 {env.path ?? t("pathUnknown")}
               </span>
-              {/* A container's file is read by Docker, not a framework: the backend has none to name ("Unknown").
-                  Nor does a plain app (Git, static): an "Unknown" chip there tells the user nothing. */}
+              {/* Docker reads a container's env file directly, without a framework. */}
               {isContainer || (env.framework_title && env.framework !== "unknown") ? (
                 <Badge
                   variant="outline"

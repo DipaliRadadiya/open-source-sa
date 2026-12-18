@@ -2,8 +2,7 @@ import { parseApiDate } from "../format/api-date.js";
 
 const time = (value) => parseApiDate(value)?.getTime() ?? null;
 
-// One headline for the updates tile. The waiting count comes from the last package-list check and the
-// install results from the last runs; whichever happened last is what the server looks like now.
+// The pending count can be stale if an install ran after the last package check.
 export function updateHeadline(updates, run) {
   if (run?.status === "running") return { kind: "installing", tone: "info" };
 
@@ -32,7 +31,6 @@ export function updateHeadline(updates, run) {
   return { kind: "upToDate", tone: "success", installAt };
 }
 
-// The restart tile: a booked restart outranks everything, then an update asking for one.
 export function restartHeadline({ pendingReboot, pendingRebootFailed, rebootRequired }) {
   if (pendingReboot?.scheduled) return { kind: "booked", tone: "warning" };
   if (rebootRequired) return { kind: "needed", tone: "warning" };

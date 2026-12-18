@@ -20,7 +20,7 @@ const POLL_MS = 2000;
 
 const POLL_LIMIT_MS = 20 * 60 * 1000;
 
-// The queue can drop a duplicate clone, so give up waiting after this.
+// The queue can drop a duplicate clone without reporting a failure.
 const NOT_STARTING_MS = 2 * 60 * 1000;
 
 export function CloneProgress({ clone: initial, sourceApplication, copiesDatabase = true, onDone, onAgain, onRetry }) {
@@ -49,7 +49,7 @@ export function CloneProgress({ clone: initial, sourceApplication, copiesDatabas
           onDone?.(next);
         }
       } catch {
-        // retry on the next poll
+        // Keep the last known progress until the next poll.
       }
     }
 
@@ -111,7 +111,7 @@ export function CloneProgress({ clone: initial, sourceApplication, copiesDatabas
         {stepsMatch ? (
         <ol className="space-y-2.5">
           {STEP_KEYS.map((key, index) => ({ key, position: index + 1 }))
-            // The backend numbers steps against the full list and skips this one without a database.
+            // The API numbers steps before skipping the database copy.
             .filter(({ key }) => copiesDatabase || key !== "cloning_database")
             .filter(({ key }) => key !== "starting_process" || sourceApplication?.has_process !== false)
             .map(({ key, position }, shown) => {

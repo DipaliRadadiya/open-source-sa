@@ -14,7 +14,7 @@ import { Caution } from "@/components/ui/caution";
 import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-// Callers must pass key={backup?.id}: opening from a row skips onOpenChange, so the typed domain would carry over.
+// Key by backup ID to clear the typed domain when a row opens the dialog directly.
 export function RestoreDialog({ backup, open, onOpenChange, onStarted, subject = "application", database = null }) {
   const t = useSubjectTranslations("backups.restore", "backups.database.restore", subject);
   const format = useFormatter();

@@ -28,8 +28,7 @@ import { ProviderLogo } from "@/components/integrations/git/provider-logo";
 import { AccountHealth, LastChecked } from "@/components/integrations/git/account-health";
 import { CardFactCells } from "@/components/data-table/card-list";
 
-// The pieces of one account, shared by its phone card and its table row. The repository check's
-// state lives in the list (`repo`: { checking, result }), so the row's cells see the same check.
+// The list owns the repository check so the row and card share its result.
 function useAccountParts({
   account,
   canManage,
@@ -50,13 +49,12 @@ function useAccountParts({
 
   const identity = (
     <>
-      {/* The provider's own logo, as on Central. */}
+      {/* Reserve the logo width even when the account name is long. */}
       <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background">
         <ProviderLogo provider={account.provider} className="size-5" />
       </span>
       <div className="min-w-0 flex-1 space-y-1.5">
-        {/* The name centred on the logo; who it signs in as and where on their own line under it, so
-            a wrap on a phone never pulls the name off the logo's centre. */}
+        {/* Match the logo height so wrapping details don't shift the name. */}
         <div className="flex min-h-8 flex-wrap content-center items-center gap-x-2 gap-y-1">
           <span className="min-w-0 text-sm font-medium break-all">{account.label}</span>
           <Badge variant="secondary" className="font-normal">
@@ -102,8 +100,6 @@ function useAccountParts({
       </p>
     ) : null;
 
-  // As on Central (Krishna, 17 Dec): Check connection on the row, Check repository access in the ⋯
-  // menu with Edit, Replace token and Disconnect.
   const actions = (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
       <Button variant="ghost" className={ROW_TEXT} disabled={!canManage || testing} aria-busy={testing} onClick={onTest}>
@@ -148,7 +144,6 @@ function useAccountParts({
   return { identity, repoResult, actions };
 }
 
-// Checks whether the token can list repositories: "available", "empty" or "failed".
 export async function checkRepositoryAccess(accountId) {
   try {
     const { data } = await getRepositories(accountId, { page: 1 });
@@ -160,7 +155,6 @@ export async function checkRepositoryAccess(accountId) {
   }
 }
 
-// One cell of the table (`part`: account, status, checked or actions).
 export function AccountCell({ part, ...props }) {
   const { identity, repoResult, actions } = useAccountParts(props);
   const content =
@@ -181,8 +175,6 @@ export function AccountCell({ part, ...props }) {
   return <DisabledReasonProvider denied={!props.canManage}>{content}</DisabledReasonProvider>;
 }
 
-// Below the table width, a card as on Central (Krishna, 17 Dec): the account and its buttons in the
-// head, Status in a framed fact cell, any repository check result above it.
 export function AccountCard(props) {
   const t = useTranslations("git");
   const { identity, repoResult, actions } = useAccountParts(props);

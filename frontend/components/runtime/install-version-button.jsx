@@ -22,7 +22,7 @@ import { FormModal } from "@/components/ui/form-modal";
 import { apiMessage } from "@/lib/api/error-message";
 import { allInstalled, installOptions, resolveVersion } from "@/lib/runtime/install-options";
 
-// A Server Component can't pass a function, so pick the installer here.
+// Pass the runtime name across the client boundary because functions aren't serializable.
 const INSTALL = { php: installPhpVersion, node: installNodeVersion };
 
 export function InstallVersionButton({
@@ -39,10 +39,10 @@ export function InstallVersionButton({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
 
-  // Count it as installed until the refresh lands, so it can't be offered twice.
+  // Hide pending versions to prevent duplicate installs before the list refreshes.
   const [started, setStarted] = useState([]);
   const listed = new Set((Array.isArray(installed) ? installed : []).map((item) => String(typeof item === "string" ? item : item?.version)));
-  // Once the server lists a started version, forget it: removed later, it must be offered again.
+  // Forget confirmed installs so a later uninstall makes the version available again.
   const [seenInstalled, setSeenInstalled] = useState(installed);
   if (seenInstalled !== installed) {
     setSeenInstalled(installed);

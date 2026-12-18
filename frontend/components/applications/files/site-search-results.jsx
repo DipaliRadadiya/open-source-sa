@@ -36,8 +36,7 @@ export function SiteSearchResults({ appId, query, onAction, canManage = true }) 
       active = false;
       controller.abort();
     };
-    // `t` is excluded: it only words a failure, and re-running would abort the
-    // in-flight request via the cleanup above.
+    // Changing the error translation shouldn't abort a search in progress.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appId, query]);
 

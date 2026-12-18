@@ -84,7 +84,7 @@ export function DeploymentPanel({
         return parsed.data;
       }
     } catch {
-      // retry on the next poll
+      // The next poll retries transient failures.
     }
     return null;
   }, [application.id]);
@@ -107,7 +107,7 @@ export function DeploymentPanel({
     const startedAt = Date.now();
     gaveUpRef.current = false;
     setDeploying(true);
-    // The steps on hand are the last run's; until the first poll they would read as this one done.
+    // Until the first poll, the steps still belong to the previous deployment.
     setApplication((current) => ({ ...current, steps: [] }));
     try {
       await deployApplication(application.id);
@@ -175,7 +175,7 @@ export function DeploymentPanel({
           }
         }
       } catch {
-        // retry on the next poll
+        // The next poll retries transient failures.
       }
       if (!stopped && !document.hidden) timer = setTimeout(tick, delay);
     }

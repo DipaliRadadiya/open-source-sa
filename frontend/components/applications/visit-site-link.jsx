@@ -2,7 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HoverHint } from "@/components/ui/hover-hint";
 
-// Never assume https: no certificate means no TLS listener.
+// Sites without a certificate have no TLS listener.
 export function VisitSiteLink({ href, domain, secure = false, label, className }) {
   const url = href ?? `${secure ? "https" : "http"}://${domain}`;
 

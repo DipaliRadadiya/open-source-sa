@@ -1,5 +1,4 @@
-// fail2ban reads % as interpolation, so it has to be escaped.
-
+// Exclude % from paths because Fail2ban treats it as interpolation.
 const PATH = /^\/[A-Za-z0-9._~/-]*$/;
 
 export const LOGIN_ANSWERS = {

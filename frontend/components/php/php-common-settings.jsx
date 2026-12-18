@@ -110,7 +110,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
         payload[key] = key.startsWith("max_") ? Number(values[key]) : values[key];
       }
     }
-    // post_max_size must be at least the upload size, or those uploads still fail.
+    // PHP rejects uploads larger than post_max_size even if upload_max_filesize allows them.
     if (payload.upload_max_filesize && phpSizeToBytes(settings.post_max_size ?? "8M") < phpSizeToBytes(payload.upload_max_filesize)) {
       payload.post_max_size = payload.upload_max_filesize;
     }

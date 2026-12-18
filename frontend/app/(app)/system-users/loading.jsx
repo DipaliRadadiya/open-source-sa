@@ -4,7 +4,6 @@ import { ListCard } from "@/components/data-table/list-card";
 
 const ROWS = 6;
 
-// Search + refresh + Add user, then: ☐ · name/home · password · shell · sudo · SSH · keys · applications · ⋯.
 const TOOLBAR = (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <Skeleton className="h-9 w-full sm:w-64" />

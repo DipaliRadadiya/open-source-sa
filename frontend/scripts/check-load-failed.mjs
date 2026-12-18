@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Every LoadFailed box must get status and failure.
-
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);

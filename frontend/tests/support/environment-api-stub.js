@@ -1,4 +1,3 @@
-// Component tests only: records calls and answers from globalThis.__envApi.
 const call =
   (name) =>
   (...args) => {

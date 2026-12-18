@@ -38,7 +38,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("auth");
-  // router.push can't be awaited, so a transition keeps the button busy.
+  // router.push returns no promise, so the transition tracks pending navigation.
   const [navigating, startNavigation] = useTransition();
   const form = useForm({
     resolver: zodResolver(loginSchema),

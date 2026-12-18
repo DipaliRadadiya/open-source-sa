@@ -90,7 +90,7 @@ export function DockerResourcesPanel({
         : volume.sites.length > 0
           ? t("volumes.removeUsedBySites", { sites: volume.sites.map((site) => site.name).join(", ") })
           : null;
-  // No permission first: a view-only role gets no menu at all, not one greyed item (23 Nov rule).
+  // Check permissions first so viewers don't get a menu of disabled actions.
   const attachReason = (resource) =>
     !canManageSites ? DENIED : resource.application_id ? t("attach.ownedReason") : null;
 
@@ -304,10 +304,6 @@ export function DockerResourcesPanel({
   );
 }
 
-// A Docker list's card: icon, title and count, the one-line description, then Refresh and the
-// list's own button on the right (Krishna, 17 Dec: every tab's list gets Refresh, as the others).
-// A card with a table from 1024px; below that no outer frame, so the item cards are not boxes
-// inside a box (as every other list page does).
 export function ListSection({ title, icon = null, count, description, action, footer, children }) {
   return (
     <section className="space-y-4 lg:space-y-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border/70 lg:bg-card lg:shadow-e1">

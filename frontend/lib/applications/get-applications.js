@@ -17,7 +17,7 @@ import { applicationBansResponseSchema, applicationFail2banResponseSchema } from
 import { applicationStagingResponseSchema, stagingSafetyCopiesSchema } from "@/lib/schemas/application-staging";
 import { applicationUpdateResponseSchema } from "@/lib/schemas/application-update";
 
-// A stale filter value is a 422, not an empty list.
+// The API returns 422 for a stale filter rather than an empty list.
 export const getApplications = cache(async function getApplications(query = "") {
   const result = await read("/applications", applicationsResponseSchema, {
     searchParams: listQuery(query, { filters: { status: "status", site_type: "site_type" }, defaultPerPage: await rememberedPerPage() }),
@@ -108,7 +108,7 @@ export async function getApplicationUpdate(id) {
   return { data: result.data ?? null, failed: result.failed, status: result.status, failure: result.failure, message: result.message, debug: result.debug };
 }
 
-// Gated by app_log on the backend (it reads the access log).
+// Bot statistics require app_log permission because they come from the access log.
 export async function getBotTraffic(id, days) {
   const result = await read(`/applications/${id}/bot-traffic?days=${days}`, botTrafficResponseSchema);
   return { traffic: result.data?.bot_traffic ?? null, failed: result.failed, status: result.status, failure: result.failure, message: result.message, debug: result.debug };
@@ -121,7 +121,7 @@ export const getServerCapabilities = cache(async function getServerCapabilities(
     webServer: capabilities?.web_server ?? null,
     serverIp: capabilities?.server_ip ?? null,
     temporaryDomainSuffixes: capabilities?.temporary_domain_suffixes ?? [],
-    // null when unknown; [] would mean the server runs nothing.
+    // null means unknown; an empty list means no active profiles.
     servingProfiles: capabilities?.capabilities?.serving_profiles ?? null,
     failed: result.failed,
     status: result.status,

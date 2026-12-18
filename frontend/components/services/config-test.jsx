@@ -9,13 +9,13 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { FormModal } from "@/components/ui/form-modal";
 import { apiMessage } from "@/lib/api/error-message";
 
-// A Dialog inside DropdownMenuContent unmounts with the menu, so it's rendered as a sibling.
+// Nesting the dialog inside DropdownMenuContent would unmount it when the menu closes.
 export function useConfigTest(service) {
   const t = useTranslations("services");
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
-  // A test closed early must not reopen the dialog or overwrite a newer run.
+  // Ignore late results from dismissed or superseded tests.
   const runId = useRef(0);
 
   async function run() {

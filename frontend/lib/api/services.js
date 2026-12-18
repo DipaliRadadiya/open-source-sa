@@ -22,7 +22,7 @@ async function untilBack(key) {
       if (status === "active") return;
       if (status === "failed") break;
     } catch {
-      // still restarting
+      // The API can be unreachable during a restart.
     }
     await sleep(SCHEDULED_TIMING.everyMs);
   }

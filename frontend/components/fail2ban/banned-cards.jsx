@@ -4,8 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { BanAge } from "@/components/fail2ban/banned-card";
 
-// Central's ban card (Krishna, 17 Dec): the address with its jail and Unban on one line, then Banned
-// and Time left in the framed fact cells. Two a row where they fit. Unban is hidden without manage.
 export function BannedCards({ data, canManage, onRequestUnban, unbanning, t, renderExpiry }) {
   return (
     <CardList>

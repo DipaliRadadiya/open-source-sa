@@ -34,10 +34,8 @@ import {
 import { Form, FormControl, FormField } from "@/components/ui/form";
 import { keepInteger } from "@/lib/format/keep-integer";
 
-// Radix throws on an empty SelectItem value, so the default network needs its own value.
+// Radix reserves the empty string for no selection, so both options need sentinels.
 const DEFAULT_NETWORK = "__default__";
-
-// Radix reserves "" for no selection.
 const NO_REGISTRY = "__none__";
 
 export function ContainerCard({
@@ -75,7 +73,6 @@ export function ContainerCard({
     container_port: application.container_port ?? 80,
     memory_limit: application.memory_limit ?? "",
     cpu_limit: application.cpu_limit ?? "",
-    // Must be the same sentinel everywhere or __default__ gets sent to the API.
     docker_network: application.docker_network ?? DEFAULT_NETWORK,
   };
 
@@ -184,7 +181,7 @@ export function ContainerCard({
     put(
       {
         container_port: values.container_port,
-        // Empty must be sent as null, or a limit could never be removed.
+        // The API clears a limit only when it receives null.
         memory_limit: values.memory_limit === "" ? null : values.memory_limit,
         cpu_limit: values.cpu_limit === "" ? null : values.cpu_limit,
         docker_network:
@@ -257,7 +254,7 @@ export function ContainerCard({
             >
               <InfoRow label={t("image")}>
                 <div className="flex flex-wrap items-center gap-2">
-                  {/* The image whole on a phone (the button goes under it), not cut to a few letters. */}
+                  {/* Let the button wrap before it squeezes the image tag out of view. */}
                   <code className="min-w-0 flex-1 basis-48 rounded-lg border bg-muted/40 px-3 py-2 font-mono text-xs break-all">
                     {application.image || (ownCompose ? t("ownCompose.title") : t("noImage"))}
                   </code>

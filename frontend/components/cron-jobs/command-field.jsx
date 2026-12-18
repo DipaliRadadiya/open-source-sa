@@ -58,8 +58,7 @@ export function CommandField({
     (application) => application.path && (!templateKey || presetFits(templateKey, application)),
   );
   const selectedSite = sites.find((application) => String(application.id) === source);
-  // The PHP this server really has: /usr/bin/php does not exist on OpenLiteSpeed, and cron's PATH
-  // has no /usr/local/bin. Without a PHP site there is no binary to name, so the curl example stays.
+  // Cron omits /usr/local/bin from PATH, and OpenLiteSpeed may lack /usr/bin/php.
   const phpExample =
     selectedSite?.php_binary || applications.find((application) => application.php_binary)?.php_binary || null;
   const showPhpExample = phpPresets && Boolean(phpExample);
@@ -125,7 +124,7 @@ export function CommandField({
     linkSite(site.id);
     onPath(site.path, site);
 
-    // Run as follows the site: another site's user can't open its files.
+    // A different user may not have access to the site's files.
     if (site.system_user?.id) {
       form.setValue("run_as", String(site.system_user.id), {
         shouldValidate: true,
@@ -189,7 +188,7 @@ export function CommandField({
               />
             </FormControl>
             <p className="text-xs text-muted-foreground">
-              {/* A server that hosts no PHP sites (MERN, Docker) gets no PHP presets: no PHP example either. */}
+              {/* Docker and MERN installations may have no PHP binary for the example. */}
               {t.rich(showPhpExample ? "form.commandHint" : "form.commandHintGeneric", {
                 example: phpExample ?? "",
                 code: (chunks) => <code className="font-mono text-foreground">{chunks}</code>,
@@ -211,7 +210,7 @@ export function CommandField({
                   className="h-auto w-full py-2 text-left data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:flex! *:data-[slot=select-value]:w-full *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex-col *:data-[slot=select-value]:items-stretch! *:data-[slot=select-value]:gap-0.5"
                 >
                   <SelectValue placeholder={t("form.pathPickerPlaceholder")}>
-                    {/* items-stretch!: tailwind-merge doesn't dedupe *:data-[slot=…] variants. */}
+                    {/* tailwind-merge cannot deduplicate *:data-[slot=…] variants. */}
                     {selectedSite ? (
                       <>
                         <span className="w-full truncate text-left">{selectedSite.name}</span>

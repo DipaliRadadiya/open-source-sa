@@ -1,7 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-// The Docker lists while they load: the card head as the real one (icon, title, Refresh and the
-// add button), then rows where the list is a table and card shapes below that, as the real list.
 export function ListCardSkeleton({ rows = 3, columns = 1, test = false }) {
   return (
     <div className="space-y-4 lg:space-y-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border/70 lg:bg-card lg:shadow-e1" aria-hidden>

@@ -70,7 +70,7 @@ async function listBackups(path, searchParams) {
 }
 
 export function since(period) {
-  // A huge period goes past year 0, where toISOString() makes a date the API can't parse.
+  // Dates before year zero produce extended ISO strings the API can't parse.
   if (!BACKUP_PERIODS.includes(String(period))) return undefined;
 
   const from = new Date();

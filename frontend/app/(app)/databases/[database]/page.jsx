@@ -219,7 +219,7 @@ export default async function DatabasePage({ params, searchParams }) {
             <DatabaseUsers
               database={data}
               canManage={canManage}
-              // PostgreSQL roles have no host, so the API refuses remote and anywhere.
+              // PostgreSQL roles have no host field for remote access rules.
               remoteUsers={supportsRemoteUsers(engines, data.engine)}
             />
           }

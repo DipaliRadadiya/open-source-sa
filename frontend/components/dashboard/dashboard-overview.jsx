@@ -17,8 +17,6 @@ const FIREWALL = {
 
 const TONES = ICON_TILE_TONES;
 
-// As on Central's overview tiles (Krishna, 17 Dec): a narrow tile stacks its icon over the name so
-// "Cron Jobs" and "System Users" never break over two lines, and its chevron moves to the corner.
 function Tile({ href, icon: Icon, label, value, sub, hint, tone = "info", valueTone, control, className }) {
   const body = (
     <>
@@ -34,8 +32,6 @@ function Tile({ href, icon: Icon, label, value, sub, hint, tone = "info", valueT
       </span>
     </>
   );
-  // Every tile, the firewall's too, lays out the same way (Krishna, 17 Dec: its stacked icon stood
-  // out in the row); the firewall's switch takes the chevron's place.
   const stack = "flex flex-col items-start gap-2 @[12rem]/tile:flex-row @[12rem]/tile:items-center @[12rem]/tile:gap-3";
   return (
     <li className={cn(CELL, "@container/tile relative flex items-center gap-3 px-4 py-3", className)}>
@@ -96,13 +92,12 @@ export async function DashboardOverview({ applications, overview, canManageFirew
   }
 
   if (!tiles.length) return null;
-  // Two per row on a narrow card: only a last tile that would sit alone takes the whole row (a Docker
-  // server has no Databases tile, so there the Firewall fits beside System Users).
+  // Only an unpaired tile needs to span both columns.
   if (tiles.length % 2 === 1) tiles[tiles.length - 1].className = "col-span-2 @3xl/tiles:col-span-1";
 
   return (
     <section aria-label={t("label")} className="@container/tiles overflow-hidden rounded-xl border bg-card">
-      {/* Two per row until the card is 48rem wide, then all in one row (Central's tiles). */}
+      {/* Size the grid to the card because the sidebar can narrow it on wide screens. */}
       <ul className={cn("-mr-px -mb-px grid grid-cols-2", tiles.length === 5 ? "@3xl/tiles:grid-cols-5" : tiles.length === 4 ? "@3xl/tiles:grid-cols-4" : "@3xl/tiles:grid-cols-3")}>
         {tiles.map(({ key, ...tile }) => (
           <Tile key={key} {...tile} />

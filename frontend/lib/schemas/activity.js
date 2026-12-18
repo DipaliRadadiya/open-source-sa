@@ -31,7 +31,7 @@ export const ACTIVITY_KINDS = ["created", "changed", "removed", "failed"];
 
 export const activityFiltersSchema = z.object({
   types: z.array(z.string()).default([]),
-  // .catch so a new kind doesn't break the type filter.
+  // Unknown activity kinds shouldn't break the type filter.
   kinds: z
     .array(z.object({ value: z.string(), label: z.string() }))
     .default([])

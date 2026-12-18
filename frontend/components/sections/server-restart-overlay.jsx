@@ -38,7 +38,7 @@ export function useServerRestart() {
 // The browser can't tell a dead host from a blocked origin.
 async function probeOnce(url) {
   const controller = new AbortController();
-  // Without a timeout the connect can hang past the poll interval.
+  // A stalled connection can outlast the polling interval.
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
 
   try {
@@ -68,7 +68,7 @@ function writeStoredStart(startedAt) {
   try {
     window.sessionStorage.setItem(STORAGE_KEY, String(startedAt));
   } catch {
-    // storage blocked; ignore
+    // Polling still works without session storage.
   }
 }
 
@@ -76,7 +76,7 @@ function clearStoredStart() {
   try {
     window.sessionStorage.removeItem(STORAGE_KEY);
   } catch {
-    // storage blocked; ignore
+    // Blocked storage should not prevent closing the overlay.
   }
 }
 
@@ -98,7 +98,7 @@ export function ServerRestartProvider({ children }) {
       return;
     }
 
-    // A timeout, not rAF: frames don't fire in a restored background tab.
+    // Background tabs can suspend requestAnimationFrame.
     const timer = setTimeout(() => setState(resumeRestartState(storedAt, Date.now())), 0);
     return () => clearTimeout(timer);
   }, []);

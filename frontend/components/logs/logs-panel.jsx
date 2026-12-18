@@ -81,7 +81,7 @@ export function LogsPanel({
     try {
       document.cookie = `${FOLLOW_COOKIE}=${next ? "on" : "off"}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
     } catch {
-      // storage blocked; ignore
+      // Follow still works for this session when cookies are blocked.
     }
   }, []);
   const chooseLines = useCallback((next) => {
@@ -92,7 +92,7 @@ export function LogsPanel({
 
   const cursor = useRef(initial?.log?.cursor ?? 0);
 
-  // A new ?source= doesn't remount, so reset follow and lines during render.
+  // Changing ?source= doesn't remount the panel.
   const [renderedSource, setRenderedSource] = useState(selected);
   if (renderedSource !== selected) {
     setRenderedSource(selected);
@@ -106,7 +106,6 @@ export function LogsPanel({
     setFollow(resolveFollow(followPref, sources.find((s) => s.key === selected)));
   }
 
-  // A ref can't be written during render.
   useEffect(() => {
     cursor.current = initial?.log?.cursor ?? 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -130,7 +129,7 @@ export function LogsPanel({
         setNow(Date.now());
       }
     } catch {
-      // storage blocked; ignore
+      // Keep the last source list until the next poll.
     }
   }, []);
 
@@ -193,7 +192,7 @@ export function LogsPanel({
     load();
   }, [load]);
 
-  // The API filters the whole file, not the new slice, so following pauses while a filter is on.
+  // Filtered requests return matches from the whole file, not just new lines.
   useEffect(() => {
     if (!follow || disabled || debouncedTerm) return undefined;
     let active = true;
@@ -281,7 +280,7 @@ export function LogsPanel({
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // The server truncates in place, so the byte cursor must go back to 0.
+  // Clearing truncates the file in place, invalidating the byte cursor.
   const clearSelected = useCallback(async () => {
     if (!source) return;
 

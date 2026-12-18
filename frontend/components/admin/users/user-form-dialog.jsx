@@ -73,8 +73,7 @@ export function UserFormDialog({
         role_ids: (user.roles ?? []).map((r) => r.id),
       });
     }
-    // Keyed on the id, not `user`: router.refresh() replaces the list and
-    // would re-seed the form, discarding typing.
+    // A refresh replaces the user object, so depending on it would discard unsaved edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id]);
 
@@ -163,7 +162,7 @@ export function UserFormDialog({
                                 const len = el.value.length;
                                 el.setSelectionRange(len, len);
                               } catch {
-                                // email and number inputs reject setSelectionRange
+                                // Email and number inputs reject setSelectionRange.
                               }
                             });
                           }}

@@ -1,5 +1,4 @@
-// A linked database is only backed up when its application's backups include databases: a
-// "files only" schedule, or none at all, leaves it out, and the database can't have its own.
+// Linked databases can't have a backup schedule separate from their application.
 const WITH_DATABASE = ["full", "database"];
 
 export function appBackupCoverage(read) {

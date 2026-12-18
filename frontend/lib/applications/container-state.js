@@ -1,4 +1,4 @@
-// status alone isn't enough: a failed container update leaves the site active with last_failure set.
+// Failed updates can leave a site active with last_failure set.
 export function containerState(application) {
   if (application?.serving_profile !== "docker") return null;
   if (application.status === "pending" || application.status === "provisioning") return "starting";

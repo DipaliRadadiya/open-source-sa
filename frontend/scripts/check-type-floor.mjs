@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Nothing smaller than 12px (text-xs).
-
 const FLOOR = 12;
 
 function walk(dir, out = []) {

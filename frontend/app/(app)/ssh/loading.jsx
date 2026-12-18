@@ -4,7 +4,6 @@ import { ListCard } from "@/components/data-table/list-card";
 
 const ROWS = 3;
 
-// The keys list: user picker + Add a key, then key · fingerprint · user chips · added · ⋯.
 const TOOLBAR = (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <Skeleton className="h-9 w-full sm:w-56" />

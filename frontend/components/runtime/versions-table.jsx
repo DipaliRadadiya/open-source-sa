@@ -60,7 +60,6 @@ export function VersionCell({ label, className, children }) {
     <div
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm",
-        // Below the table width each cell is a card row: label on the left, value on the right.
         "@max-3xl/versions:order-last @max-3xl/versions:grow @max-3xl/versions:basis-full @max-3xl/versions:flex-nowrap @max-3xl/versions:justify-between @max-3xl/versions:gap-3 @max-3xl/versions:border-t @max-3xl/versions:px-4 @max-3xl/versions:py-2.5",
         className,
       )}

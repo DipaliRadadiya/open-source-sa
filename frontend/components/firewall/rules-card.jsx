@@ -167,7 +167,7 @@ export function RulesCard({
   };
 
   async function onToggle(rule) {
-    // rules only updates when router.refresh() lands, so it can be stale for a second click.
+    // A second click can see stale rules until router.refresh() completes.
     if (toggling.isPending(rule.id)) return;
     const next = !shownEnabled(rule);
     toggling.start(rule.id);

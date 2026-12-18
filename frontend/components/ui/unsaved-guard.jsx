@@ -19,7 +19,7 @@ const UnsavedContext = createContext(null);
 export function UnsavedProvider({ children }) {
   const router = useRouter();
   const t = useTranslations("common");
-  // A set: one card saving must not clear another's warning.
+  // Saving one card must not clear another card's warning.
   const [dirty, setDirty] = useState(() => new Set());
   const [pendingAction, setPendingAction] = useState(null);
 
@@ -59,7 +59,6 @@ export function UnsavedProvider({ children }) {
     [guardAction, guardNavigation, hasUnsaved, setSectionDirty],
   );
 
-  // Covers reload and closing the tab, which in-app handlers can't catch.
   useEffect(() => {
     if (!value.hasUnsaved) return;
     const onBeforeUnload = (event) => {

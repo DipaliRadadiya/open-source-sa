@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// A card's vertical padding is set once: either Card or CardContent, not both.
+// Vertical padding on both Card and CardContent doubles the inset.
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

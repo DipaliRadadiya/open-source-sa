@@ -9,7 +9,7 @@ import { IconTooltip } from "@/components/ui/icon-tooltip";
 const MAX_ITEMS = 50;
 const MAX_LENGTH = 255;
 
-// Short terms match inside normal words (.conf blocks confirm.min.js).
+// Rules match substrings, so a short term like conf can also block confirm.min.js.
 const SHORT_TERM_LENGTH = 6;
 
 const VISIBLE_ROWS = 8;

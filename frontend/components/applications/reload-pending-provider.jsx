@@ -13,7 +13,7 @@ import {
 
 const ReloadPendingContext = createContext(null);
 
-// initial comes from the cookie on the server, so a hard reload can't show a protection as live too early.
+// The cookie keeps pending changes from appearing active after a page reload.
 export function ReloadPendingProvider({ userId, canManageServices = false, initial = [], children }) {
   const [records, setRecords] = useState(initial);
   const initialKey = JSON.stringify(initial);

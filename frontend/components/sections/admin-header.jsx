@@ -13,8 +13,7 @@ import { useUnsaved } from "@/components/ui/unsaved-guard";
 import { OperationsIndicator } from "@/components/sections/operations-indicator";
 
 export function AdminHeader({ breadcrumb = null }) {
-  // `usePathname` is kept as a subscription: dropping it stops this header
-  // re-rendering on navigation.
+  // The pathname subscription re-renders the header on navigation.
   // eslint-disable-next-line no-unused-vars -- pending a decision; see above
   const pathname = usePathname();
   const t = useTranslations("admin");

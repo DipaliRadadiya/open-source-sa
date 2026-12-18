@@ -28,7 +28,6 @@ const CodeEditor = dynamic(() => import("@/components/applications/files/code-ed
   ssr: false,
   loading: EditorLoading,
 });
-// The diff add-on only loads when someone opens a comparison.
 export const ConfigDiff = dynamic(() => import("@/components/applications/web-config/config-diff").then((m) => m.ConfigDiff), {
   ssr: false,
   loading: EditorLoading,
@@ -39,12 +38,10 @@ const draftOf = (files) => Object.fromEntries(files.map((file) => [file.path, fi
 export function WebConfigEditor({ appId, config, canManage }) {
   const t = useTranslations("applications.webConfig");
   const { refreshAndWait } = useRefresh();
-  // The site's main file first, then its HTTPS one.
   const files = useMemo(() => [...config.files].sort((a, b) => (a.kind === "main" ? 0 : 1) - (b.kind === "main" ? 0 : 1)), [config.files]);
   const defaults = useMemo(() => draftOf(config.default_files), [config.default_files]);
   const baseline = useMemo(() => draftOf(files), [files]);
 
-  // A new server version (after save, reset or restore) replaces the draft.
   const [base, setBase] = useState(baseline);
   const [draft, setDraft] = useState(baseline);
   if (base !== baseline) {
@@ -59,7 +56,6 @@ export function WebConfigEditor({ appId, config, canManage }) {
   const [saving, setSaving] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
-  // { ok, output, problems: string[] } from the last Test or refused Save.
   const [result, setResult] = useState(null);
   const views = useRef({});
   const [fullOutput, setFullOutput] = useState(false);
@@ -81,7 +77,7 @@ export function WebConfigEditor({ appId, config, canManage }) {
   function goTo({ path, line }) {
     setComparing(false);
     setTab(path);
-    // The tab's editor mounts on the next frame when it was not the open one.
+    // Wait until the target editor is visible before scrolling to the line.
     requestAnimationFrame(() => {
       const view = views.current[path];
       if (!view) return;
@@ -120,7 +116,7 @@ export function WebConfigEditor({ appId, config, canManage }) {
       await refreshAndWait();
     } catch (error) {
       if (error.response?.status === 422) setResult(refusal(error));
-      // 500: the reload failed and the backend put the previous version back; it stays on screen.
+      // A failed reload rolls back the saved config, not the local draft.
       else if (error.response?.status >= 500) setResult({ ok: false, reloadFailed: true, output: "", problems: [], message: apiMessage(error, null) });
       else toast.error(apiMessage(error, t("saveFailed")));
     } finally {
@@ -148,14 +144,13 @@ export function WebConfigEditor({ appId, config, canManage }) {
     <Card
       className="gap-0 overflow-hidden py-0"
       onKeyDownCapture={(event) => {
-        // Ctrl/Cmd+S saves (tested first), as in any editor, instead of the browser's "save page".
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && canManage) {
           event.preventDefault();
           if (dirty && !busy) save();
         }
       }}
     >
-      {/* Flex with a basis, not the card grid: on a phone the buttons wrap under the text instead of squeezing it. */}
+      {/* The card grid would squeeze the description instead of wrapping the actions. */}
       <div className="flex flex-wrap items-start gap-x-4 gap-y-3 border-b px-5 py-4">
         <div className="min-w-0 flex-1 basis-72 space-y-1">
           <CardTitle as="h2" icon={FileCog} className="flex flex-wrap items-center gap-2">
@@ -214,7 +209,7 @@ export function WebConfigEditor({ appId, config, canManage }) {
             />
           ) : null}
         </div>
-        {/* Every tab stays mounted so its undo history and the line jumps survive switching. */}
+        {/* Keep hidden editors mounted to preserve undo history across tabs. */}
         {files.map((file) => (
           <div key={file.path} className={cn("min-h-0 flex-1 overflow-hidden", (file.path !== activeTab || comparing) && "hidden")} aria-label={file.name}>
             <CodeEditor

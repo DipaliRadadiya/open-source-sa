@@ -8,8 +8,6 @@ export async function UnlinkedBanner({ count = 0, filtered = false }) {
 
   if (count < 1) return null;
 
-  // Filtered to these databases: the same notice in the same place, now offering the way back.
-
   return (
     <div data-slot="notice" className="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex items-start gap-2.5">

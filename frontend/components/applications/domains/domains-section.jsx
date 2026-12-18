@@ -232,7 +232,7 @@ export function DomainsSection({
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @4xl:min-h-8">
-                        {/* Copy and Open stay with the domain's last part, even when it wraps (Krishna, 17 Dec). */}
+                        {/* Keep the actions with the domain suffix so they never wrap alone. */}
                         <DomainWithActions domain={domain.domain} className="min-w-0 font-mono text-sm">
                           <CopyButton
                             value={domain.domain}

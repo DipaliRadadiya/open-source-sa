@@ -69,7 +69,7 @@ export function DomainsCard({ application, domains = [], certificate = null, fai
             {issuing ? (
               <li className="px-(--card-spacing) py-2.5 text-xs text-muted-foreground">{t("ssl.issuingBody")}</li>
             ) : null}
-            {/* A line, not a header badge: a long translation beside the button pushed it out of the card. */}
+            {/* Long translations can push the action out of the header. */}
             {untrusted ? (
               <li className="flex items-start gap-2 px-(--card-spacing) py-2.5 text-xs text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning">
                 <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />

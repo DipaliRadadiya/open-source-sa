@@ -5,8 +5,7 @@ import {
 } from "@/components/ui/tooltip";
 import { DENIED } from "@/components/ui/reason-tooltip";
 
-// Why a menu item is disabled: a tooltip where there is hover, the sentence itself under the item
-// on touch screens, where a tooltip never opens.
+// Touch screens need the reason inline because hover tooltips aren't available.
 export function MenuItemHint({ hint, side = "left", children }) {
   if (hint === DENIED) return null;
   if (!hint) return children;

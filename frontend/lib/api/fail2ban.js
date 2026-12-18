@@ -17,7 +17,7 @@ export function addIgnoreIp(ip) {
   return api.post("/fail2ban/ignore-ips", { ip });
 }
 
-// Sent as a query param because a CIDR slash can't go in the path.
+// The slash in a CIDR would split the URL path.
 export function removeIgnoreIp(ip, { acknowledged = false } = {}) {
   return api.delete("/fail2ban/ignore-ips", {
     params: { ip, ...(acknowledged ? { acknowledged: 1 } : null) },

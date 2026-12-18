@@ -1,5 +1,4 @@
-// Stands in for lib/api/system-users in component tests; answers live on globalThis.__dockerApi
-// next to the container-access ones, so one test sets the whole conversation.
+// System user and container access tests share the same mock API.
 const call =
   (name) =>
   (...args) => {

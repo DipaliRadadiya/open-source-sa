@@ -7,8 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const VhostGuardContext = createContext(null);
 
-// A screen that rewrites the vhost replaces a custom one with the panel's version, so it asks
-// first. The backend replaces it either way; this is only the warning.
+// The API overwrites custom vhosts without prompting, so ask before submitting.
 export function VhostGuardProvider({ custom = false, children }) {
   const t = useTranslations("applications.webConfig.guard");
   const [asking, setAsking] = useState(null);

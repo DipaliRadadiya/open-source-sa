@@ -45,7 +45,7 @@ export const createStagingFormSchema = z.object({
     .refine(isValidApplicationDomain, "stagingDomainInvalid"),
 });
 
-// No default: files runs rsync --delete, database can break production, pre-push dumps can't be restored.
+// Require an explicit mode because a push can delete files or replace the live database.
 export const PUSH_MODES = ["files", "database", "full"];
 
 export const pushStagingFormSchema = z.object({

@@ -125,7 +125,7 @@ export const backupTargetSchema = z
     last_backup_at_human: z.string().nullish(),
     next_run_at: z.string().nullish(),
     next_run_at_human: z.string().nullish(),
-    // Backups use the app timezone, not the server clock like cron jobs.
+    // Backup times use the application's time zone, unlike cron jobs.
     timezone: z.string().nullish(),
     is_due: z.boolean().nullish(),
     created_at: z.string().nullish(),
@@ -175,7 +175,6 @@ export const backupTargetsResponseSchema = z.object({
     }),
 });
 
-// Must be declared or Zod strips it.
 export const databaseBackupTargetsResponseSchema = z.object({
   backup_targets: z
     .array(

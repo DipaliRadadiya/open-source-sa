@@ -24,7 +24,7 @@ function readDismissed() {
 export function SetupBanner({ remaining, names = [] }) {
   const t = useTranslations("setup");
   const format = useFormatter();
-  // A hidden server snapshot keeps hydration matching.
+  // Keep the banner hidden until hydration can read the dismissal flag.
   const stored = useSyncExternalStore(subscribeStorage, readDismissed, () => true);
   const [justDismissed, setJustDismissed] = useState(false);
   const dismissed = stored || justDismissed;
@@ -36,7 +36,7 @@ export function SetupBanner({ remaining, names = [] }) {
     try {
       window.localStorage.setItem(DISMISS_KEY, "1");
     } catch {
-      // storage blocked; ignore
+      // Dismissal still works for this page if storage is blocked.
     }
   }
 

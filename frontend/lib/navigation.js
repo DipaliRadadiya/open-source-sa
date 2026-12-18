@@ -76,8 +76,7 @@ export function isNavBuilt(panel, url) {
     : isServerNavBuilt(url);
 }
 
-// The SSH Keys page has no row in the permission list yet; it sits right after System Users and
-// shares its permission. Once the backend sends an "ssh" item, that one is used instead.
+// SSH Keys shares the System Users permission when the API omits its own entry.
 export function withSshItem(items) {
   const list = items || [];
   if (list.some((item) => item?.name === "ssh")) return list;
@@ -143,7 +142,6 @@ const GROUP_OF = {
   app_web_config: "configuration",
 };
 
-// One group opens by default per panel; the others stay closed until used (or holding the open page).
 export const OPEN_GROUP = { server: "security", application: "copies" };
 
 export const GROUP_ICONS = {
@@ -199,7 +197,7 @@ export function groupNavItems(items) {
     if (group.key === "catalog:server" || group.key === "catalog:application") {
       group.title = null;
     }
-    // A heading over one link is an extra click, and its name can promise more than is there.
+    // A single link shouldn't require expanding a group.
     if (group.named && group.items.length === 1) group.named = false;
   }
   return groups.sort((a, b) => rank(a) - rank(b));

@@ -11,8 +11,7 @@ const TABS = ["databases", "networks", "volumes"];
 const ICONS = { databases: Database, networks: Network, volumes: HardDrive };
 const TRIGGER = "!h-auto gap-2 px-4 py-2";
 
-// Three lists made one long page, so each gets a tab; ?tab= opens one directly (the Databases
-// page links to ?tab=databases). forceMount keeps a half-filled dialog across a switch.
+// forceMount preserves unfinished dialog forms when switching tabs.
 export function DockerTabs({ counts, panels }) {
   const t = useTranslations("docker.tabs");
   const searchParams = useSearchParams();

@@ -71,7 +71,7 @@ export default async function AdminDoctorPage() {
                 <ShieldAlert className="size-6 text-destructive" aria-hidden />
               )}
             </span>
-            {/* min-w-48: with min-w-0 the summary got squeezed to one word per line on phones. */}
+            {/* A minimum width keeps the summary from wrapping after every word on phones. */}
             <div className="min-w-48 flex-1">
               <p className="font-medium">
                 {!doctor.healthy

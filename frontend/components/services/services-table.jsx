@@ -10,8 +10,7 @@ import { ServiceVersion } from "@/components/services/service-version";
 import { installHome } from "@/lib/services/install-home";
 import { SizeText } from "@/components/ui/size-text";
 
-// Cells at module level: inline cells remount on every poll and lose state.
-
+// Inline cells would remount and lose state on every poll.
 function ServiceCell({ row }) {
   const t = useTranslations("services");
   const {

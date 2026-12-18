@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RefreshButton } from "@/components/data-table/refresh-button";
 
-// No "allow requests like this": one exception would skip all six checks for any matching URL.
+// A URL exception would bypass all six checks, not just the one that matched.
 export async function DetectLogCard({ rows = [], failed = false }) {
   const t = await getTranslations("applications.firewall.detect");
   const format = await getFormatter();

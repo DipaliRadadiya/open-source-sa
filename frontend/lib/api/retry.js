@@ -26,7 +26,7 @@ export async function retryOnTransportFailure(run, delayMs = TRANSPORT_RETRY_DEL
   }
 }
 
-// A GET that met a PHP restart (502/504, or a bare 503) waits 1 s, 2 s, 3 s for it to come back.
+// PHP restarts can cause temporary gateway errors.
 export async function retryOnGateway(run, res) {
   let last = res;
   let failure = null;
@@ -37,7 +37,7 @@ export async function retryOnGateway(run, res) {
       last = await run(fresh());
       failure = null;
     } catch (error) {
-      // A refused connection mid-restart is the same blip; keep waiting.
+      // A restart can also briefly refuse connections.
       last = null;
       failure = error;
     }
@@ -46,7 +46,6 @@ export async function retryOnGateway(run, res) {
   return last;
 }
 
-// For server-side GETs: a transport failure is retried once, a PHP restart is waited out.
 export async function readWithRetry(run) {
   return retryOnGateway(run, await retryOnTransportFailure(run));
 }

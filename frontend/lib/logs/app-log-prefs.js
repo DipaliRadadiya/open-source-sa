@@ -33,6 +33,6 @@ export function writeCookie(name, value) {
   try {
     document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   } catch {
-    // storage blocked; ignore
+    // Blocked cookies shouldn't interrupt log viewing.
   }
 }

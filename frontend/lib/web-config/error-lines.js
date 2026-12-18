@@ -1,10 +1,8 @@
-// Where the web server's config test points: nginx "in /path/site.conf:12", Apache
-// "Syntax error on line 12 of /path/site.conf". Matched against the files being edited by
-// full path, else by file name (the test may run on a copy in another folder).
+// Fall back to the file name because the config test may run on a temporary copy.
 const PATTERNS = [
   /(\/[^\s:"']+):(\d+)/g,
   /line (\d+) of (\/[^\s:"']+)/gi,
-  // The panel's own refusal: "shop.conf line 37: including other files is not allowed here".
+  // Panel validation reports the file name without a path.
   /([\w.-]+\.conf) line (\d+)/g,
 ];
 
@@ -28,8 +26,7 @@ export function errorLocations(output, files) {
   return found;
 }
 
-// The test prints warnings about every site on the server; the lines that refused this one are
-// the errors. With none recognised, the whole output stays.
+// Config tests also print warnings for unrelated sites.
 const ERROR_LINE = /\[(emerg|alert|crit|error)\]|syntax error|\berror\b|invalid|unknown|not allowed|test failed/i;
 
 export function errorOutput(output) {

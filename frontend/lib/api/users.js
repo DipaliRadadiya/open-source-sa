@@ -20,7 +20,7 @@ export function resetUserPassword(id, values) {
   return api.put(`/admin/users/${id}/reset-password`, values);
 }
 
-// Caller must do a full page load afterwards so SSR reads the new session.
+// Reload the page after impersonation so SSR picks up the new session.
 export function impersonateUser(id) {
   return api.post(`/admin/users/${id}/impersonate`);
 }

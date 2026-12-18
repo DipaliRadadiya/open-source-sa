@@ -47,7 +47,7 @@ function useFormField() {
   }
 }
 
-// Refs can't be written during render, so derive from the FormLabel child.
+// Reading FormLabel directly avoids writing a ref during render.
 const FormItemContext = React.createContext({ label: null })
 
 function formLabelText(children) {
@@ -77,7 +77,7 @@ function FormItem({ className, children, ...props }) {
   )
 }
 
-// No tab stop: Radix Dialog would auto-focus it and open the tooltip (radix-ui#1949).
+// A focusable mark would open its tooltip when Radix auto-focuses the dialog.
 function RequiredMark() {
   const t = useTranslations("common")
   return (

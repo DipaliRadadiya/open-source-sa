@@ -38,7 +38,7 @@ export function WorkerKindField({ form, presets = [], workers = [], disabled = f
                 const conflict = kind === field.value ? null : conflictingKind(kind, workers);
                 const disabledReason = conflict ? t(`form.conflict.${conflict}`) : null;
 
-                // A disabled SelectItem has pointer-events-none, so a tooltip on it never opens.
+                // Show the reason inline because disabled SelectItems ignore pointer events.
                 return (
                   <SelectItem key={kind} value={kind} disabled={Boolean(disabledReason)}>
                     <span className="flex flex-col items-start gap-0.5">

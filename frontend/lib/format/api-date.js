@@ -1,6 +1,6 @@
 const STAMP = /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/;
 
-// Don't pass these to new Date(), the format doesn't parse reliably.
+// Browsers parse the API's date format inconsistently.
 export function parseApiDate(value) {
   const m = String(value ?? "").match(STAMP);
   if (!m) return null;

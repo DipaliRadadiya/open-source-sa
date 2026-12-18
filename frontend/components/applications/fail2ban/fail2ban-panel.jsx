@@ -88,7 +88,7 @@ export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filte
 
   const [draft, setDraft] = useState(saved);
 
-  // Laravel's TrimStrings drops the trailing newline, so the reloaded config never matches the draft.
+  // Laravel trims trailing newlines, so the saved config can differ from the draft.
   const [savedBaseline, setSavedBaseline] = useState(null);
   const baseline = savedBaseline ?? saved;
 
@@ -206,8 +206,6 @@ export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filte
     router.refresh();
   }
 
-  // Nothing to set up until fail2ban is on the server: a MERN install leaves it off, and the
-  // form used to be filled in only for "Turn on" to answer "not installed".
   if (!config && notInstalled) {
     return (
       <Card className="gap-0 overflow-hidden py-0">
@@ -296,7 +294,7 @@ export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filte
               variant="destructive"
               className="shrink-0"
               onClick={() => setConfirmRemove(true)}
-              // Concurrent requests race on whether protection ends up on.
+              // Saving during removal can turn protection back on.
               disabled={removing || saving}
             >
               {removing ? <Loader2 className="size-4 animate-spin" /> : <ShieldOff className="size-4" />}
@@ -361,7 +359,7 @@ export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filte
 
               {FILES.map(({ key, filename }) => (
                 <TabsContent key={key} value={key} forceMount hidden={tab !== key} className="mt-0">
-                  {/* h-full on the editor with overflow-hidden, otherwise CodeMirror sizes to its content. */}
+                  {/* Without a height limit, CodeMirror grows to fit the whole file. */}
                   <div className="h-72 overflow-hidden" aria-label={filename}>
                     <CodeEditor
                       filename={filename}

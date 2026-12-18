@@ -8,13 +8,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-// The database is offered while the server is set up, so it is not a step here (Krishna, 17 Dec).
+// Initial setup already offers database installation.
 const STEPS = ["server", "app", "https"];
 const ICONS = { app: Rocket, https: Lock };
 
-// Krishna, 17 Dec: the full checklist took half the page on a new server. As on Central's server
-// Next steps: one head row (title, the steps as marks, Hide) and only the step to do now under it.
-// Hide is remembered in this browser; the card also goes once the first application exists.
 const KEY = "panel.getting-started";
 const listeners = new Set();
 const subscribe = (onChange) => {
@@ -36,7 +33,7 @@ function hide() {
   try {
     window.localStorage.setItem(KEY, "hidden");
   } catch {
-    // Storage blocked: hidden until the page is left.
+    // With storage blocked, the dismissal lasts only until navigation.
   }
   listeners.forEach((listener) => listener());
 }
@@ -48,7 +45,7 @@ export function GettingStarted({ done = 1, sslHref = null, canCreate = false, ip
   const DONE = Math.min(done, STEPS.length - 1);
   const CURRENT = STEPS[DONE];
   const Icon = ICONS[CURRENT] ?? Rocket;
-  // null on the server: render nothing there, so a hidden card never flashes in.
+  // Wait for local storage to avoid flashing a dismissed card during hydration.
   const hidden = useSyncExternalStore(subscribe, readHidden, () => null);
   if (hidden !== false) return null;
 
@@ -65,7 +62,7 @@ export function GettingStarted({ done = 1, sslHref = null, canCreate = false, ip
             </li>
           ))}
         </ol>
-        {/* Narrow: where it is in words instead of the row. */}
+        {/* Keep this breakpoint in sync with the step list so only one is visible. */}
         <span className="hidden min-w-0 flex-1 text-sm text-muted-foreground @max-[44rem]/start:inline">
           {t("stepOf", { step: DONE + 1, total: STEPS.length })}
         </span>

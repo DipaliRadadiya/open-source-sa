@@ -187,7 +187,7 @@ export function ErrorGroupRow({ group, now }) {
                   </p>
                 ) : null}
 
-                {/* An API exception's reference never reaches the client, so only link operations. */}
+                {/* API exceptions don't expose their references to the client. */}
                 {isOperation && entry.reference ? (
                   <p className="font-mono text-xs text-muted-foreground/70">
                     {t("reference", { reference: entry.reference })}

@@ -30,7 +30,7 @@ export function useHoverPopover({ openDelay = 0, focusOpens = false } = {}) {
     }, openDelay);
   }, [open, openDelay]);
 
-  // Radix focuses the content on open, which blurs the trigger and runs this.
+  // Radix blurs the trigger when it moves focus into the open popover.
   const closeOnLeave = useCallback(() => {
     if (!canHover()) return;
     clearTimeout(openTimer.current);

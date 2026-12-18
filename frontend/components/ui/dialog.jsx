@@ -125,7 +125,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      // wrap-anywhere, not break-words (which keeps min-content width).
+      // Unlike break-words, wrap-anywhere also reduces the min-content width.
       className={cn("min-w-0 font-heading text-base leading-none font-medium wrap-anywhere", className)}
       {...props} />
   );

@@ -16,7 +16,7 @@ export class RequestFailedError extends Error {
     if (this.status === 404) return "notFound";
     if (this.status === 502 || this.status === 504) return "gateway";
     if (this.status >= 500) return "server";
-    // fetch follows redirects, so 3xx never gets here.
+    // Fetch follows redirects before returning a response.
     return "rejected";
   }
 

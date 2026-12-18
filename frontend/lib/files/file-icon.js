@@ -31,7 +31,7 @@ export function fileIconFor(name) {
   return group ?? { icon: File, className: "text-muted-foreground" };
 }
 
-// Safe for SVG: an <img> can't run scripts.
+// SVG scripts can't run when the file loads through an <img>.
 export function isImageFile(name) {
   return IMAGE_EXTENSIONS.includes(extensionOf(name));
 }

@@ -46,7 +46,7 @@ export function EnvironmentHistoryCard({
   const { pending: refreshing, refreshThen } = useRefresh();
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
-  // A restore the app does not pick up until it restarts: ticked, so the old values do not keep running.
+  // Some apps read environment variables only at startup.
   const [restart, setRestart] = useState(requiresRestart);
   const [safetyCopy, setSafetyCopy] = useState(true);
   const tc = useTranslations("common");

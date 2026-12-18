@@ -20,7 +20,7 @@ function buildWorkers() {
     return parsed;
   }
 
-  // Can't read memory off Linux; leave Next's default.
+  // Use Next's default when Linux memory statistics aren't available.
   let availableMb;
 
   try {
@@ -38,7 +38,7 @@ function buildWorkers() {
 
   const cores = Math.max(1, os.cpus()?.length ?? 1);
 
-  // About one worker per spare GB, at least 1 and at most the core count. Above ~6 GB use Next's default.
+  // Limit build workers on low-memory machines to avoid running out of memory.
   if (availableMb >= 6144) {
     return undefined;
   }

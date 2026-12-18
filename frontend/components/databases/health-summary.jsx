@@ -113,7 +113,7 @@ export function HealthSummary({ engine, status, processes = [] }) {
           <span className={CHIP}>
             <Database className="size-3.5 text-muted-foreground" aria-hidden />
             <span className="font-medium">{engine?.engine ? tEngines(engine.engine) : null}</span>
-            {/* "10.11.14", not the server's "10.11.14-MariaDB-0ubuntu0.24.04.1" (Krishna, 17 Dec); the full one on hover. */}
+            {/* Version strings can include a long distribution package suffix. */}
             {engine?.version ? (
               <HoverHint content={engine.version}><span className="font-mono text-muted-foreground">{shortVersion(engine.version)}</span></HoverHint>
             ) : null}

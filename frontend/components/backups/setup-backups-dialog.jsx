@@ -91,11 +91,9 @@ export function SetupBackupsDialog({
     }
   }
 
-  // Reopening from another row must not keep the previous site.
   useEffect(() => {
     if (open) form.reset(defaults(applicationId, destinations, target, options, database));
-    // `destinations` and `target` are excluded deliberately: both change
-    // identity every parent render, and re-seeding would overwrite a half-filled form.
+    // Tracking destinations or target would reset edits on every parent render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, applicationId]);
 
@@ -118,7 +116,7 @@ export function SetupBackupsDialog({
           }));
 
       if (target && Number(values.storage_destination_id) === Number(target.storage_destination_id)) {
-        // Turned back on (or manual → automatic) with a slot missed: the server catches up within a minute.
+        // The scheduler catches up on missed backups within a minute.
         const dueNow = data?.backup_target?.is_due === true;
         if (dueNow) {
           markBackupStarted();
@@ -237,8 +235,7 @@ export function SetupBackupsDialog({
               : null;
 
   if (saved) {
-    // A due schedule (a new one that has never run, or one whose slot passed while it was off)
-    // runs on the next scheduler tick, so "Back up now" here would make a second backup.
+    // A manual backup would duplicate the one due on the next scheduler tick.
     const firstRunsSoon =
       saved.due ?? (!target && saved.enabled && saved.frequency !== "manual");
     const doneFirst = () => {

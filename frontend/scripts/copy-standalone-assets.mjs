@@ -1,4 +1,4 @@
-// Copies public/ and .next/static into .next/standalone/. Chained with && rather than postbuild, because --ignore-scripts skips lifecycle hooks.
+// Run this directly from the build command because --ignore-scripts skips postbuild.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ for (const { from, to } of copies) {
     console.log(`build: ${from} does not exist — skipped`);
     continue;
   }
-  // Replace, don't merge, or files deleted from public/ are served forever.
+  // Merging would leave deleted assets available in the standalone build.
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(from, to, { recursive: true });
 

@@ -1,4 +1,4 @@
-// Copy of config('server.site_type_detection.generic'), which the API doesn't expose.
+// Keep in sync with config('server.site_type_detection.generic'); the API omits it.
 export const GENERIC_SITE_TYPES = ["php", "static"];
 
 export function isGitSite(application) {

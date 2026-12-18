@@ -22,12 +22,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const MODE_ICONS = { files: FileText, database: Database, full: Layers };
 
-// Callers must pass a key that changes on open.
+// Use a fresh key on open so the previous database and safety copy choices don't carry over.
 export function PullStagingDialog({ appId, production, staging, open, onOpenChange }) {
   const t = useTranslations("applications.staging.pullDialog");
   const router = useRouter();
   const { refreshAndWait } = useRefresh();
-  // Same default as Push: files only, which never touches a database.
   const [mode, setMode] = useState("files");
   const [pending, setPending] = useState(false);
   const [safetyCopy, setSafetyCopy] = useState(true);

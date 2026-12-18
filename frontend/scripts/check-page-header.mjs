@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Every screen must open with PageHeader (exceptions listed below).
-
 const ALLOWED = new Map([
   [
     "app/(app)/applications/[application]/page.jsx",

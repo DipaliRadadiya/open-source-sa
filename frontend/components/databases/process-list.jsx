@@ -57,7 +57,6 @@ export function ProcessList({ engine, processes: initial = [], canManage, fill =
   const { refreshAndWait } = useRefresh();
   const [polled, setPolled] = useState(null);
   const stop = useConfirmAction();
-  // The panel's own monitoring connection; stopping it breaks this screen.
   const [expanded, setExpanded] = useState(false);
   const [openQueries, setOpenQueries] = useState(() => new Set());
   const [query, setQuery] = useState("");
@@ -92,7 +91,7 @@ export function ProcessList({ engine, processes: initial = [], canManage, fill =
         const parsed = dbProcessesResponseSchema.safeParse(data);
         if (parsed.success) setPolled(parsed.data.processes);
       } catch {
-        // retry on the next poll
+        // Keep the last process list until the next poll.
       }
     }, POLL_MS);
 

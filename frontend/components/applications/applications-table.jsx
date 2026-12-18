@@ -43,9 +43,7 @@ import { applicationIconDataUri } from "@/lib/applications/application-icon";
 import { HoverHint } from "@/components/ui/hover-hint";
 import { shownSizeBytes } from "@/lib/applications/size-measurement";
 
-// Cells live outside the component so polling doesn't remount them and close open dialogs.
-
-// `block` is needed for truncate to show the ellipsis.
+// Stable cell components keep open dialogs mounted during polling.
 function RunsOnCell({ row }) {
   const t = useTranslations("applications");
   const tDocker = useTranslations("docker");
@@ -60,7 +58,7 @@ function RunsOnCell({ row }) {
   );
 }
 
-// "Not set up" is grey (Krishna, 14 Dec): red on most rows hid the one backup that failed.
+// Reserve red for failed backups, not unconfigured ones.
 function LastBackupCell({ row, table }) {
   const t = useTranslations("applications");
   const standing = table.options.meta?.backupStanding?.[row.original.id];
@@ -127,7 +125,7 @@ function SizeCell({ row }) {
       await measureApplicationSize(row.original.id);
       router.refresh();
     } catch (error) {
-      // Rate-limited to 10/min by the API, so show its message.
+      // The API limits size checks to 10 per minute.
       toast.error(apiMessage(error, t("size.measureFailed")));
     } finally {
       setMeasuring(false);
@@ -205,10 +203,7 @@ function Filters({ statusOptions, typeOptions, t }) {
   );
 }
 
-// Column widths in %, per breakpoint. Each set must add up to 100. Every column shows: the table
-// is at least 59rem wide and scrolls sideways on a narrower screen. The Application column keeps a
-// wider gap before Status (pr-6); Status is narrow because its pill is short, and a long
-// translated pill wraps inside its cell instead of running into the next column.
+// Each set of column widths must add up to 100%.
 const COLUMN_WIDTHS = {
   withBackups: {
     name: "w-[31%] pr-6 2xl:w-[35%]",
@@ -277,17 +272,17 @@ function ApplicationsList({
 
   const columns = useMemo(
     () => [
-      // `col` must be in the API's sort whitelist, otherwise it returns 422.
+      // The API returns 422 for unsupported sort keys.
       { accessorKey: "name", header: () => <SortHeader col="name">{t("columns.name")}</SortHeader>, meta: { className: widths.name, sortKey: "name" }, cell: ({ row }) => <NameCell row={row} missingDatabase={missingDatabase.has(row.original.id)} gitProvider={gitProviderFor(row.original, gitProviders)} iconDataUri={applicationIconDataUri(row.original, siteTypes)} canOpen={canOpen} /> },
       { accessorKey: "status", header: () => <SortHeader col="status">{t("columns.status")}</SortHeader>, meta: { className: widths.status, sortKey: "status" }, cell: StatusCell },
       ...(withBackups ? [{ id: "lastBackup", header: t("columns.lastBackup"), meta: { className: `${widths.lastBackup} h-auto min-h-10 whitespace-normal` }, cell: LastBackupCell }] : []),
-      // h-auto because TableHead has a fixed 44px height and this header can wrap.
+      // Override TableHead's fixed height so translated labels can wrap.
       { id: "owner", header: t("columns.owner"), meta: { className: `${widths.owner} h-auto min-h-11 whitespace-normal` }, cell: OwnerCell },
       { id: "size", header: () => <SortHeader col="directory_size_bytes" descFirst>{t("columns.size")}</SortHeader>, meta: { className: widths.size, sortKey: "directory_size_bytes" }, cell: SizeCell },
       { id: "created", header: () => <SortHeader col="created_at" descFirst>{t("columns.created")}</SortHeader>, meta: { className: widths.created, sortKey: "created_at" }, cell: CreatedCell },
       { id: "actions", header: "", meta: { className: widths.actions }, cell: ActionsCell },
     ],
-    // Keep missingDatabase here, or the badge stays after a database is attached.
+    // Attaching a database must clear the missing-database badge.
     [t, missingDatabase, withBackups, widths, gitProviders, siteTypes, canOpen],
   );
 

@@ -13,7 +13,7 @@ export function TruncatedText({ children, tooltip, className, as: Tag = "span" }
     const measure = () => setClipped(node.scrollWidth > node.clientWidth + 1);
     measure();
 
-    // Container resizes (sidebar, zoom) don't fire window resize.
+    // Toggling the sidebar can resize the text without a window resize event.
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();

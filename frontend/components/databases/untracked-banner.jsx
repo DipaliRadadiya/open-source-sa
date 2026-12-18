@@ -83,7 +83,7 @@ export function UntrackedBanner({ untracked = [], canManage }) {
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        // ! is needed to beat the dialog's own max-width.
+        // The dialog sets its own max-width at this breakpoint.
         className="w-full sm:!max-w-lg"
         icon={PackageSearch}
         title={t("adopt.confirmTitle")}

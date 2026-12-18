@@ -150,7 +150,7 @@ export function OperationsIndicator({ canOpenApplications = false }) {
 
   const running = active.length;
   const rows = all ?? active;
-  // What runs first, then the line in order: newest-first would put the last in line on top.
+  // Newest-first sorting would reverse the queue.
   const runningRows = rows
     .filter(isActive)
     .map((row, index) => ({ row, index }))
@@ -241,7 +241,6 @@ function Row({ operation, label, href, onNavigate }) {
         : failed
           ? t("state.failed", { time: operation.finished_at_human ?? "" })
           : t("state.done", { time: operation.finished_at_human ?? "" });
-  // A clock, not a spinner: a job in line is not being worked on yet.
   const StateIcon = waiting ? Clock : isActive(operation) ? Loader2 : failed ? XCircle : CheckCircle2;
 
   const body = (

@@ -4,7 +4,7 @@ export function toggleValue(value) {
   return Boolean(value);
 }
 
-// Never "": a Select given "" reports a change.
+// Select treats an empty string as a change.
 export function declaredDefault(config) {
   if (config.default == null || config.default === "") return undefined;
   if (config.type === "toggle") return toggleValue(config.default);

@@ -41,7 +41,7 @@ export default async function CronjobsPage({ searchParams }) {
       getSystemUserOptions(),
       getSchedulePresets(),
       canManage ? getCommandPresets() : Promise.resolve({ presets: [] }),
-      // /server/facts runs shell commands, so never let it hold up the page.
+      // Fetching facts runs shell commands that can delay the page.
       withTimeout(getServerFacts(), 2000),
       canManage ? getAllApplications() : Promise.resolve({ applications: [] }),
     ]);

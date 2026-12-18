@@ -84,7 +84,7 @@ export function RedisForm({ redis, canManage, changedBy }) {
     defaultValues: defaults,
   });
 
-  // Separate request: it's destructive and shouldn't ride along with another edit.
+  // Saving unrelated settings must never remove the password.
   async function removePassword() {
     setPendingRemoval(true);
     try {
@@ -115,7 +115,7 @@ export function RedisForm({ redis, canManage, changedBy }) {
 
       const response = await updateRedisSettings(payload);
 
-      // 202: the password applies after this response, so don't refresh or say Saved.
+      // A 202 means the password change is still pending.
       if (response?.status === 202) {
         form.reset({ ...values, password: "" });
         setApplying(true);
@@ -179,8 +179,7 @@ export function RedisForm({ redis, canManage, changedBy }) {
               </div>
             ) : null}
 
-            {/* As on Central (Krishna, 17 Dec): Running in the head, what Redis uses now in a framed
-                fact, then the fields two a row, the current and new password side by side. */}
+            {/* Missing usage data doesn't mean Redis is using zero bytes. */}
             {usedLabel ? (
               <div className={FACT_FRAME}>
                 <dl className={cn(FACT_GRID, "grid-cols-1")}>

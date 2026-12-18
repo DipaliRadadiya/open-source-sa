@@ -1,5 +1,5 @@
 import { z } from "zod";
-// Relative import: the @/ alias breaks node --test.
+// Node's test runner doesn't resolve the @/ alias.
 import { fieldsFor, isRequired, providerForPreset } from "../storage/providers.js";
 import { localStorageSettings } from "../storage/local-settings.js";
 
@@ -61,7 +61,7 @@ const prefixField = z
 const bucketField = z.string().trim().max(255, "max255").regex(/^[A-Za-z0-9._-]+$/, "bucketFormat");
 const regionField = z.string().trim().max(64, "max64").regex(/^[A-Za-z0-9-]+$/, "regionFormat");
 
-// Must be https; plain http would send credentials in clear text.
+// Plain HTTP exposes storage credentials in transit.
 const endpointField = z
   .string()
   .trim()
@@ -210,7 +210,7 @@ export function replaceCredentialsSchema(destination) {
   return z
     .object(shape)
     .superRefine((values, ctx) => {
-      // At least one credential, or replace would blank them.
+      // An empty replacement would clear the saved credentials.
       const supplied = Object.entries(values).filter(([, v]) => String(v ?? "").trim() !== "");
 
       if (supplied.length === 0) {

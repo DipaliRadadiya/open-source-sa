@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { FormModal } from "@/components/ui/form-modal";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-// Radix Select can't hold null, which the API uses for keep everything.
+// Radix Select can't store the API's null value for unlimited retention.
 const NEVER = "never";
 const RECOMMENDED = 12;
 const toValue = (months) => (months == null ? NEVER : String(months));

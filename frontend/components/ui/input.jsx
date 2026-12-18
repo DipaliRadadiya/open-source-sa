@@ -9,7 +9,7 @@ function Input({
   ...props
 }) {
   const inheritedReason = useDisabledReason();
-  // 16px on iOS only: Safari zooms on focus below that.
+  // iOS Safari zooms in on focused inputs with fonts smaller than 16px.
   const control = (
     <input
       type={type}

@@ -101,7 +101,7 @@ export function FilesPanel({
   const [bulkAction, setBulkAction] = useState(null);
   const [bulkOutcome, setBulkOutcome] = useState(null);
 
-  // Adjusted during render to avoid a stale frame.
+  // An effect would briefly show the previous folder's selection.
   const [selectionPath, setSelectionPath] = useState(path);
   if (selectionPath !== path) {
     setSelectionPath(path);
@@ -257,8 +257,7 @@ export function FilesPanel({
         <FileBreadcrumb appId={appId} path={path} />
         {files.length && !siteSearch ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {/* The count first, with its own icon and a divider, so it reads as this folder's
-                contents and not as part of the size measurement beside it. */}
+            {/* The item count covers this directory only, unlike recursive folder sizes. */}
             <span className="inline-flex shrink-0 items-center gap-1.5">
               <FolderOpen className="size-3.5" aria-hidden />
               {query.trim()
@@ -292,7 +291,7 @@ export function FilesPanel({
           ) : null}
           <RefreshButton className="size-8" />
           <SizeBreakdownSheet breakdown={breakdown} />
-          {/* A link: the listing is fetched on the server, so the choice has to be in the URL. */}
+          {/* The initial directory listing reads the hidden-file preference from the URL. */}
           {files.length > 0 || hiddenCount > 0 ? (
             <Button asChild variant="outline" size="sm">
               <Link
@@ -443,7 +442,7 @@ export function FilesPanel({
         onSuccess={flashPath}
       />
 
-      {/* Mounted only while active so each dialog starts fresh from props. */}
+      {/* Remount so each dialog starts with the current selection. */}
       {bulkAction ? (
         <BulkDialogs
           appId={appId}

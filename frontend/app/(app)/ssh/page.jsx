@@ -17,7 +17,7 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
-// SSH keys and logins share the system users permission (the API checks the same one).
+// The API gates both SSH keys and logins on the system users permission.
 export default async function SshPage({ searchParams }) {
   const sp = await searchParams;
   const [permissions, t] = await Promise.all([getPermissions(), getTranslations("ssh")]);

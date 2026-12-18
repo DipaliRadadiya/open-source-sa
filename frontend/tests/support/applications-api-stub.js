@@ -1,4 +1,3 @@
-// Stands in for lib/api/applications in component tests; records what was sent.
 export const sent = [];
 
 export async function createApplication(payload) {

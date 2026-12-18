@@ -1,4 +1,4 @@
-// Stands in for next/navigation outside an App Router tree.
+// Tests render components outside the App Router tree.
 const router = { push() {}, replace() {}, refresh() {}, prefetch() {}, back() {}, forward() {} };
 
 export const useRouter = () => router;

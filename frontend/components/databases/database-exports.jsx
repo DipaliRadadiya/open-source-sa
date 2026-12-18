@@ -106,7 +106,7 @@ export function DatabaseExports({ database, exports: initial = [], canManage, re
           router.refresh();
         }
       } catch {
-        // retry on the next poll
+        // The next poll retries transient failures.
       }
     }, POLL_MS);
 
@@ -125,7 +125,7 @@ export function DatabaseExports({ database, exports: initial = [], canManage, re
       const metrics = await getLiveMetrics();
       setFreeBytes(metrics?.disk?.free ?? null);
     } catch {
-      // retry on the next poll
+      // Disk space is optional for confirmation.
     }
   }
 

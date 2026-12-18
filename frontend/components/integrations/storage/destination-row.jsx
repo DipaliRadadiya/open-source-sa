@@ -53,7 +53,6 @@ const FAILURE_KEYS = {
   local_path_invalid: "failedLocalPath",
 };
 
-// The pieces of one destination, shared by its phone card and its table row.
 function useDestinationParts({
   destination,
   canManage,
@@ -114,8 +113,7 @@ function useDestinationParts({
     <>
       <StorageLogo provider={destination.provider} service={service} />
       <div className="min-w-0 flex-1 space-y-1">
-        {/* The name centred on the icon; its kind and credentials on their own line, so a wrap never
-            pulls the name off the icon's centre. */}
+        {/* Match the logo height so wrapping badges do not shift the name. */}
         <div className="flex min-h-8 items-center">
           <span className="min-w-0 font-medium break-all">{destination.name}</span>
         </div>
@@ -208,7 +206,6 @@ function useDestinationParts({
   return { identity, backups, lastTest, added, actions };
 }
 
-// One cell of the table (`part`: identity, backups, lastTest, added or actions).
 export function DestinationCell({ part, canManage, ...props }) {
   const parts = useDestinationParts({ canManage, ...props });
   const content =
@@ -222,8 +219,6 @@ export function DestinationCell({ part, canManage, ...props }) {
   return <DisabledReasonProvider denied={!canManage}>{content}</DisabledReasonProvider>;
 }
 
-// Below the table width, a card as on Central: the destination with Test and ⋯ in the head, then
-// Backups, Last test and Added in framed fact cells.
 export function DestinationCard(props) {
   const t = useTranslations("storage");
   const { identity, backups, lastTest, added, actions } = useDestinationParts(props);
@@ -320,8 +315,6 @@ function ReplaceLink({ onClick }) {
   );
 }
 
-// The brand's logo where there is one (Wasabi, Backblaze B2, Cloudflare R2, DigitalOcean Spaces,
-// Google Drive), as on Central; AWS, other S3, FTP, SFTP and this server keep the drive icon.
 const SERVICE_LOGOS = { b2: "b2", r2: "r2", wasabi: "wasabi", spaces: "spaces" };
 const PROVIDER_LOGOS = { google_drive: "google-drive", google_drive_oauth: "google-drive" };
 

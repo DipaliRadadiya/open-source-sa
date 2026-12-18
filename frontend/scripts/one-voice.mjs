@@ -1,6 +1,4 @@
-// An English string used at several keys must be translated one way in each locale. Exceptions below need a reason.
-
-// English string → why it may be translated differently. locales omitted: the English has several meanings. Listed: only those languages need to inflect it.
+// Omit locales for ambiguous English, or list the languages that need different inflections.
 export const MANY_MEANINGS = {
   "Used by": {
     locales: ["es"],

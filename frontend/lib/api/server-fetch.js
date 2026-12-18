@@ -18,7 +18,7 @@ export async function serverFetch(path, { searchParams } = {}) {
     if (str) qs = `?${str}`;
   }
 
-  // An nginx reload mid-deploy is retried once; a PHP restart (Ubuntu updates) is waited out.
+  // Retry transient failures during nginx reloads and PHP restarts.
   return readWithRetry((signal) =>
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api${path}${qs}`, {
       headers: {

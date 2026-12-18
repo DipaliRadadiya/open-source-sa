@@ -322,7 +322,6 @@ export function SyncResults({
   );
 }
 
-// The readable main line and quiet detail line, or null when the key has no known shape.
 export function syncItemLines(item, t) {
   const name = syncItemName(item);
   if (!name) return null;
@@ -334,7 +333,6 @@ export function syncItemLines(item, t) {
   }[name.kind];
 }
 
-// Also used by the Dismissed sheet, so an item reads the same in both places.
 export function SyncItemName({ item, ignored }) {
   const t = useTranslations("sync.results.names");
   const lines = syncItemLines(item, t);

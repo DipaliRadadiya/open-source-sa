@@ -35,7 +35,7 @@ export default async function Fail2banPage() {
   const canManage = can(permissions, "fail2ban", "manage");
   const logHref = can(permissions, "logs", "view") ? "/logs?source=fail2ban" : null;
 
-  // Banning the server's own address would lock out the panel, so it's refused.
+  // Banning the panel's own IP would lock it out.
   const [{ data, failed, status, failure, message }, { serverIp }] = await Promise.all([
     getFail2ban(),
     getServerCapabilities(),

@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// The token is a full admin credential. Calling enable again rotates it.
-
 export const centralStatusSchema = z
   .object({
     enabled: z.boolean().default(false),
@@ -15,7 +13,7 @@ export const centralStatusResponseSchema = z
   .object({ central: centralStatusSchema })
   .passthrough();
 
-// Raw secret: never log it, store it or put it in a URL.
+// central_token grants full admin access. Keep it out of logs, storage and URLs.
 export const centralEnableResponseSchema = z
   .object({
     central_token: z.string(),

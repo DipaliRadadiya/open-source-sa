@@ -4,15 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 
 import { duplicateKeys } from "../scripts/duplicate-keys.mjs";
 
-/**
- * `validation.max500` was defined twice in the same object in all three locale
- * files. `JSON.parse` keeps the last one, so one of the two messages was dead
- * — and nothing caught it: the key set was identical across locales, the key
- * resolved, the build was green, the i18n check passed.
- *
- * The scanner reads the raw text because the parsed object no longer knows.
- * These cases are the ones that would fool a naive `grep '"key":'`.
- */
+// JSON.parse keeps only the last duplicate, so the scanner needs the raw text.
 const CASES = [
   ["a plain duplicate", '{"a":"1","a":"2"}', 1],
   ["distinct names", '{"a":"1","b":"2"}', 0],
@@ -30,7 +22,7 @@ const CASES = [
 
 for (const [name, json, expected] of CASES) {
   test(name, () => {
-    JSON.parse(json); // the fixture has to be valid JSON itself
+    JSON.parse(json);
     assert.equal(duplicateKeys(json).length, expected);
   });
 }

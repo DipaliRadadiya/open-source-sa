@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-// Alias or redirect, plus the redirect's target and status. Shared by Add and Edit domain.
 export function DomainTypeFields({ form }) {
   const t = useTranslations("applications.domains");
   const type = useWatch({ control: form.control, name: "type" });

@@ -64,7 +64,6 @@ export function RoleForm({ mode = "create", role, catalog }) {
   });
 
   const permissions = catalog.permissions ?? [];
-  // Krishna, 16 Dec: like Central, a role must grant at least one permission.
   const [noAccessError, setNoAccessError] = useState(false);
   const counts = countAccess(permissions.map((item) => matrix[permKey(item.level, item.name)]));
 

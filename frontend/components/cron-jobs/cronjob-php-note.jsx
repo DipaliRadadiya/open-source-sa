@@ -14,7 +14,7 @@ export function CronjobPhpNote({ job, applications, className }) {
       ? t("fromDefault", { target })
       : t("fromVersion", { current: current ?? "?", target });
   return (
-    // Table cells don't wrap by default.
+    // Override the table cell's inherited nowrap.
     <p className={cn("flex items-start gap-1 text-xs whitespace-normal text-warning", className)}>
       <TriangleAlert className="mt-0.5 size-3 shrink-0" aria-hidden />
       <span>{text}</span>

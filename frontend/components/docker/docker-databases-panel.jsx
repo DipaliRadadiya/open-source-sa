@@ -49,11 +49,9 @@ import {
 } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-// A Select can't hold an empty value; "no network" is this.
+// Radix reserves the empty string for clearing a selection.
 const NO_NETWORK = "__none";
 
-// Database containers on a Docker server (GET /docker/databases), matching Central's Docker page.
-// Create, Show passwords and Delete need Docker manage; without it they are hidden, not greyed.
 export function DockerDatabasesPanel({ databases, engines, networks, limits, canManage }) {
   const t = useTranslations("docker.databases");
   const [adding, setAdding] = useState(false);
@@ -197,8 +195,6 @@ function RowMenu({ database, onPasswords, onRemove }) {
   );
 }
 
-// On a card the engine sits under the name with the image ("PostgreSQL 18 · postgres:18-alpine"),
-// instead of a row of its own; the table keeps its Engine column.
 function DatabaseName({ database, withEngine = false }) {
   const t = useTranslations("docker.databases");
   const engine = [database.engine_label || database.engine, database.version].filter(Boolean).join(" ");
@@ -229,7 +225,7 @@ function EngineBadge({ database }) {
   );
 }
 
-// From a container on the same network: host:port, then the network.
+// Only containers on the same network can resolve the internal host.
 function InternalAddress({ database }) {
   const t = useTranslations("docker.databases");
   if (!database.internal_host) return <span className="text-muted-foreground">—</span>;
@@ -249,7 +245,6 @@ function InternalAddress({ database }) {
   );
 }
 
-// From the server itself only: its published port on loopback.
 function HostAddress({ database }) {
   const t = useTranslations("docker.databases");
   if (!database.host_port) return <span className="text-muted-foreground">—</span>;
@@ -281,7 +276,7 @@ function CreateDatabaseDialog({ engines, networks, limits, onClose }) {
   const busy = form.formState.isSubmitting;
   const engineName = useWatch({ control: form.control, name: "engine" });
   const versions = engines.find((engine) => engine.name === engineName)?.versions ?? [];
-  // An application's private network belongs to that application; the API refuses them too.
+  // The API rejects joins to private application networks.
   const joinable = networks.filter((network) => !network.built_in && !network.application_id);
 
   async function onSubmit(values) {
@@ -313,7 +308,7 @@ function CreateDatabaseDialog({ engines, networks, limits, onClose }) {
           <Select
             value={field.value}
             onValueChange={(value) => {
-              // The Select sends "" while its options change (a new engine's versions).
+              // Radix emits an empty value while replacing the version options.
               if (!value || value === field.value) return;
               field.onChange(value);
               onPick?.(value);
@@ -400,7 +395,6 @@ function CreateDatabaseDialog({ engines, networks, limits, onClose }) {
             t("engine"),
             engines.map((engine) => ({ value: engine.name, label: engine.label || engine.name })),
             {
-              // A version of the old engine means nothing for the new one.
               onPick: (value) =>
                 form.setValue("version", engines.find((engine) => engine.name === value)?.versions[0] ?? ""),
             },
@@ -439,7 +433,7 @@ function CreateDatabaseDialog({ engines, networks, limits, onClose }) {
   );
 }
 
-// Read from the server each time it opens (the server logs each read), hidden until the eye.
+// Fetch credentials on each open so the API can audit every read.
 function PasswordsDialog({ database, onClose }) {
   const t = useTranslations("docker.databases");
   const [state, setState] = useState({ status: "loading" });
@@ -516,7 +510,6 @@ function PasswordsDialog({ database, onClose }) {
   );
 }
 
-// The container goes; its data (volume) and image stay unless ticked. Type the name to confirm.
 function RemoveDatabaseDialog({ database, onClose }) {
   const t = useTranslations("docker.databases");
   const { refreshAndWait } = useRefresh();
@@ -547,7 +540,6 @@ function RemoveDatabaseDialog({ database, onClose }) {
             ? t("removedWithImage", { name, image: data.image.name })
             : t("removed", { name }),
         );
-      // The image was kept: the API says why, in the reader's language.
       if (data?.warning) toast.warning(data.warning, { duration: 15000 });
       setPending(false);
       close();

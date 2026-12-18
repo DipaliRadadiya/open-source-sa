@@ -30,7 +30,6 @@ function groupSources(sources) {
     .filter((g) => g.items.length > 0);
 }
 
-// A filter over the list once it is long (Krishna, 17 Dec; Central shows one from 8 logs).
 const FILTER_FROM = 8;
 
 export function LogSourceList({ sources, selected, onSelect, now }) {
@@ -171,7 +170,7 @@ export function LogSourceList({ sources, selected, onSelect, now }) {
               ? t("railSummaryLocked", { total: sources.length, locked: lockedCount })
               : t("railSummary", { total: sources.length })}
           </span>
-          {/* The dot is only explained when one is on screen. */}
+          {/* Unreadable sources don't display activity dots, so they don't need a legend. */}
           {sources.some((source) => source.readable && isRecentlyActive(source.modified, now)) ? (
             <span className="inline-flex items-center gap-1.5">
               <span className="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />

@@ -9,7 +9,7 @@ export async function SystemNodeNote({ system, versions = [] }) {
   return (
     <p className="flex items-start gap-2 rounded-lg border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
       <Info className="mt-0.5 size-4 shrink-0" />
-      {/* break-all: the path is one long token and would overflow on a phone. */}
+      {/* Long paths need to wrap even when they contain no spaces. */}
       <span className="min-w-0">
         {t("system.note", { version: system.version })}
         {system.path ? (

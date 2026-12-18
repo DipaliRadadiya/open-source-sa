@@ -32,7 +32,7 @@ export function WebConfigTabs({ appId, config, revisions, historyFailed, canMana
           <span className="text-xs text-muted-foreground tabular-nums">{revisions.length}</span>
         </TabsTrigger>
       </TabsList>
-      {/* forceMount keeps an unsaved draft when switching to History and back. */}
+      {/* Unmounting the editor would discard unsaved changes. */}
       <TabsContent value="editor" forceMount hidden={tab !== "editor"} className="mt-0">
         <WebConfigEditor appId={appId} config={config} canManage={canManage} />
       </TabsContent>

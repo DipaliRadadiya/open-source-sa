@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useModeSentence } from "@/components/applications/files/use-mode-sentence";
 import { useRefresh } from "@/hooks/use-refresh";
 
-// Node and container files include programs that must stay executable (the API returns 422).
+// Resetting permissions would strip execute bits from Node and container programs.
 const RESETTABLE_PROFILES = ["php", "static"];
 
 export function FixPermissionsButton({ appId, canManage, servingProfile = null }) {

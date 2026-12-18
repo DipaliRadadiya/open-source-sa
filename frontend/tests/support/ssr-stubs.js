@@ -1,4 +1,4 @@
-// Server-only modules the SSR fetchers import, for node:test.
+// Node tests run without a Next.js request context.
 export async function cookies() {
   return { toString: () => "session=fixture" };
 }

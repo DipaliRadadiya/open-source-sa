@@ -123,7 +123,7 @@ export function BackupSettingsFields({
 
   const chosenDestination =
     onlyDestination ?? destinations.find((d) => String(d.id) === String(destinationId)) ?? null;
-  // A never-connected Google Drive isn't tested on create, so check config.connected.
+  // Creating a Google Drive destination doesn't test its connection.
   const notConnected =
     chosenDestination?.provider === "google_drive_oauth" &&
     chosenDestination?.config?.connected === false;
@@ -143,8 +143,7 @@ export function BackupSettingsFields({
     siteType ?? (applications ?? []).find((application) => String(application.id) === String(applicationId))?.site_type;
   const knownType = Boolean(chosenType) && (siteTypes ?? []).some((entry) => entry.name === chosenType);
   const chosenApplication = (applications ?? []).find((application) => String(application.id) === String(applicationId));
-  // Before an application is picked, the server decides: a Docker server hosts only containers and
-  // the other stacks none (the site types it offers say which). Only a mix waits for the pick.
+  // A mixed set of profiles needs an application choice before we can infer the backup type.
   const serverProfiles = new Set((siteTypes ?? []).map((entry) => entry.serving_profile === "docker"));
   const serverFamily = serverProfiles.size === 1 ? (serverProfiles.has(true) ? "container" : "hosted") : null;
   const awaitingApplication = Boolean(applications?.length) && !applicationId && !serverFamily;
@@ -325,7 +324,7 @@ export function BackupSettingsFields({
               name="schedule_time"
               render={({ field }) => (
                 <FormItem>
-                  {/* Hourly only reads the minute. */}
+                  {/* Hourly schedules ignore the hour in schedule_time. */}
                   {usage === "minute" ? (
                     <>
                       <FormLabel required hint={t("scheduleMinuteHint")}>{t("scheduleMinute")}</FormLabel>

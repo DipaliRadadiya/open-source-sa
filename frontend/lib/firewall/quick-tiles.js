@@ -1,4 +1,4 @@
-// Ignores enabled on purpose: re-enabling needs the rule's id.
+// Include disabled rules so they can be re-enabled by ID.
 export function matchRule(preset, rules = []) {
   const wanted = preset.protocol || "tcp";
   return rules.find(

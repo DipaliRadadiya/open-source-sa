@@ -16,7 +16,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-// Radix only mounts the content on open, so the chart library loads then.
+// Radix defers mounting the chart until the sheet opens.
 const SizeBreakdownDonut = dynamic(
   () => import("@/components/applications/files/size-breakdown-donut").then((m) => m.SizeBreakdownDonut),
   { ssr: false, loading: () => <SkeletonCard className="h-56 w-full" /> },

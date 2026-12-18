@@ -82,7 +82,6 @@ export function MaintenanceCard({
   pendingReboot,
   pendingRebootFailed,
 }) {
-  // One card per topic: what it looks like now and its action in the header, its settings below.
   return (
     <DisabledReasonProvider denied={!canManage}>
       <div className="space-y-4">
@@ -132,7 +131,7 @@ function useSecurityUpdateRun(run) {
   const [synced, setSynced] = useState(run ?? null);
   const [reconnecting, setReconnecting] = useState(false);
 
-  // During render, not in an effect, or the stale run renders first.
+  // Waiting for an effect would briefly show the previous run.
   if (run !== synced) {
     setSynced(run);
     setCurrent(run ?? null);
@@ -282,7 +281,6 @@ function UpdatesSection({ updates, canManage }) {
     </ReasonTooltip>
   ) : null;
 
-  // The log that explains the status: the manual run's output, or the automatic run's log.
   const showManualOutput = Boolean(run.current?.output) && (run.running || head.source === "manual");
   const showAutoLog = !showManualOutput && head.source === "auto" && Boolean(updates?.unattended_last_log);
 
@@ -445,7 +443,7 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
   const [pending, setPending] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const head = restartHeadline({ pendingReboot, pendingRebootFailed, rebootRequired });
-  // The API sends DD-MM-YYYY; show it the way the rest of the panel shows a time.
+  // The API sends dates in DD-MM-YYYY order.
   const bookedAt = parseApiDate(pendingReboot?.at);
   const bookedAtText = bookedAt ? format.dateTime(bookedAt, { dateStyle: "medium", timeStyle: "short" }) : pendingReboot?.at;
 
@@ -515,8 +513,6 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
     }
   }
 
-  // The badge stays short so it fits beside the button on a phone; the reason goes in the line below,
-  // and otherwise that line says what the button costs.
   const detail =
     head.kind === "needed"
       ? t("tiles.restartNeeded")
@@ -558,7 +554,7 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
             />
           }
         >
-          {/* Read from systemd, so a restart booked from a shell shows too. */}
+          {/* systemd includes restarts scheduled outside the panel. */}
           {pendingReboot?.scheduled ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
               <span className="flex items-start gap-2">
@@ -611,7 +607,7 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
             )}
           />
 
-          {/* Beside the switch, so the first row is two equal tiles like the updates card. */}
+          {/* The next run reflects the saved schedule, not unsaved changes to the switch. */}
           <div data-setting-row="" className="flex items-start gap-3 rounded-xl border bg-muted/20 p-4 dark:bg-input/20">
             <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0 space-y-1">
@@ -623,7 +619,6 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
           </div>
 
           {enabled && !presetsFailed ? (
-            // One row that always fills the width: two fields daily, three weekly or monthly.
             <div className={cn("grid gap-x-6 gap-y-5", frequency === "daily" ? "@3xl/section:grid-cols-2" : "@3xl/section:grid-cols-3")}>
               <FormField
                 control={form.control}

@@ -28,8 +28,6 @@ export function RulesCards({
   labels,
 }) {
   return (
-    // The name with its menu on one line, then Action, Port, Source and its on/off switch (or
-    // Protected) in the framed fact cells, as on Central.
     <CardList className="sm:grid-cols-1">
       {rules.map((rule) => (
         <CardListItem key={rule.id}>

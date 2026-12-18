@@ -14,7 +14,7 @@ export function useDisabledReason() {
   return useContext(DisabledReasonContext);
 }
 
-// A control's own disabledReason wins. denied: buttons are hidden, other controls show their value.
+// A denied button is hidden, but read-only controls still show their values.
 export function DisabledReasonProvider({ reason, denied = false, children }) {
   return (
     <DisabledReasonContext.Provider
@@ -25,7 +25,7 @@ export function DisabledReasonProvider({ reason, denied = false, children }) {
   );
 }
 
-// Disabled buttons don't fire pointer events, so the span carries them. Popover on touch.
+// The wrapper handles pointer events because disabled buttons can't.
 export function ReasonTooltip({ reason, children, className = "inline-flex" }) {
   const coarse = useCoarsePointer();
   const [open, setOpen] = useState(false);
@@ -35,9 +35,7 @@ export function ReasonTooltip({ reason, children, className = "inline-flex" }) {
 
   const content = coarse ? (
     <Popover open={open} onOpenChange={setOpen}>
-      {/* The span is the popover's anchor, opened by a tap (or Enter / Space), not a trigger: a
-          trigger puts aria-expanded / aria-haspopup on a plain span, which it may not carry, as
-          Central fixed. */}
+      {/* A Radix trigger would add invalid ARIA attributes to the plain span. */}
       <PopoverAnchor asChild>
         <span
           tabIndex={0}

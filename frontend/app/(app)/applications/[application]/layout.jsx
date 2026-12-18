@@ -20,8 +20,7 @@ export default async function ApplicationLayout({ children, params }) {
     getApplication(application).catch(() => null),
     getPermissions().catch(() => []),
   ]);
-  // The overview opens with "Applications" (view), as on Central, so its menu entry shows too.
-  // A role with no per-app grant gets an empty list, so the entry is added when it is missing.
+  // Viewers can open the overview even when the per-app menu is empty.
   const tDashboard = await getTranslations("dashboard");
   const dashboardItem = {
     level: "application",

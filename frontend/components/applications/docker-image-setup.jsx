@@ -108,7 +108,7 @@ export function DockerImageSetup({ form, registryOptions = [], mode = "search", 
   const initial = splitImageRef(image);
   const [repository, setRepository] = useState(initial.repository);
   const [query, setQuery] = useState(initial.repository || initialQuery);
-  // Tagged with its query so an older answer is never shown for a newer search.
+  // Keep the query with the results to ignore late responses.
   const [search, setSearch] = useState({ query: "", state: "idle", results: [] });
   const [active, setActive] = useState(-1);
   const [tags, setTags] = useState({ state: "idle", list: [], recommended: "" });
@@ -229,7 +229,7 @@ export function DockerImageSetup({ form, registryOptions = [], mode = "search", 
           form.setValue("docker_volumes", volumeRowsFrom(result), { shouldDirty: true });
           const rows = envRowsFrom(result);
           form.setValue("docker_env", rows, { shouldDirty: true });
-          // Mark dirty like docker_env, or a reset drops the required keys and the gate opens.
+          // A form reset drops unmarked keys and bypasses required variable checks.
           form.setValue(
             "docker_required_env",
             rows.filter((row) => row.required).map((row) => row.key),
@@ -772,7 +772,7 @@ export function DockerImageSetup({ form, registryOptions = [], mode = "search", 
                         const locked = row.fromImage && row.required;
                         return (
                           <li key={row.id} className="space-y-1">
-                            {/* Placed with order, not row/col starts, which leak across breakpoints. */}
+                            {/* Fixed grid positions would carry over to the wider layout. */}
                             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
                               <Input
                                 aria-label={t("envKey")}

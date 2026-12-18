@@ -18,8 +18,7 @@ import { UsersCards } from "@/components/admin/users/users-cards";
 
 const MAX_ROLE_BADGES = 2;
 
-// Cells at module level: inline cells remount and lose dialog state.
-
+// Inline cells would remount and lose dialog state on every render.
 function NameCell({ row, table }) {
   const t = useTranslations("users");
   return (

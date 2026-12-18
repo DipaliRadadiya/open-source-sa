@@ -21,7 +21,7 @@ export const getEngines = cache(async function getEngines() {
 
 export const getDatabases = cache(async function getDatabases(query = "") {
   const { data, failed, status, failure, message, debug } = await read("/databases", databasesResponseSchema, {
-    // Must be 0/1: Laravel's boolean rule rejects "true"/"false".
+    // Laravel accepts 0 and 1 for attached, not the strings "true" and "false".
     searchParams: listQuery(query, { filters: { engine: "engine", attached: "attached" }, defaultPerPage: await rememberedPerPage() }),
   });
   return { databases: data?.databases ?? [], meta: data?.meta ?? EMPTY_LIST_META, failed, status, failure, message, debug };
@@ -29,7 +29,7 @@ export const getDatabases = cache(async function getDatabases(query = "") {
 
 export const getUnlinkedCount = cache(async function getUnlinkedCount() {
   const { data, failed } = await read("/databases", databasesResponseSchema, {
-    // per_page must be 10/20/30/50/100, anything else is a 422.
+    // The smallest page the API accepts is 10, even for a count.
     searchParams: { "filter[attached]": 0, per_page: 10 },
   });
 
@@ -54,7 +54,6 @@ export const getUnattachedDatabases = cache(async function getUnattachedDatabase
 
 export const getDatabaseCounts = cache(async function getDatabaseCounts() {
   const { data, failed } = await read("/databases", databasesResponseSchema, {
-    // 1, not "true": Laravel's boolean rule rejects the strings.
     searchParams: { "filter[attached]": 1, per_page: 100 },
   });
 
@@ -94,7 +93,7 @@ export const getConnections = cache(async function getConnections() {
 
 export const REMOTE_ACCESS_ENGINES = ["mysql", "mariadb", "postgresql"];
 
-// A failed read is left out: no note beats a guessed one.
+// A failed lookup doesn't mean remote access is disabled.
 export async function getRemoteAccess(engines = []) {
   const names = engines
     .filter((engine) => engine.running && REMOTE_ACCESS_ENGINES.includes(engine.engine))

@@ -29,7 +29,7 @@ function panelApiAddress() {
   }
 }
 
-// Pressing it again while connected rotates the token and breaks the old one.
+// Enabling an existing connection invalidates its current token.
 export function CentralPanel({ status }) {
   const t = useTranslations("central");
   const { name: brand } = useBranding();
@@ -47,7 +47,7 @@ export function CentralPanel({ status }) {
   const connected = Boolean(status?.enabled);
   const linked = connected && Boolean(status?.connected);
   const lastUsed = linked && status?.last_used_at ? new Date(status.last_used_at) : null;
-  // Clamp for clock skew, or it reads "in 5 seconds".
+  // Clock skew can put the last use in the future.
   const lastUsedAgo =
     lastUsed && !Number.isNaN(lastUsed.getTime())
       ? format.relativeTime(Math.min(lastUsed.getTime(), now.getTime()), now)
@@ -60,7 +60,7 @@ export function CentralPanel({ status }) {
       const parsed = centralEnableResponseSchema.safeParse(data);
       if (!parsed.success) throw new Error("shape");
 
-      // Kept only in state: never in a URL, storage or logs.
+      // Keep the admin token out of URLs, persistent storage and logs.
       setToken(parsed.data.central_token);
       setAcknowledged(false);
       setConfirming(null);

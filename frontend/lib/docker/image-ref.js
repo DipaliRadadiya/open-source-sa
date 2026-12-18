@@ -15,7 +15,7 @@ export function joinImageRef(repository, tag) {
   return tag ? `${repository}:${tag}` : repository;
 }
 
-// Same rule as the backend: whitespace and shell characters end up on a command line.
+// Image references go on the command line, so exclude whitespace and shell metacharacters.
 export const IMAGE_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/:@-]*$/;
 
 export function looksLikeImageRef(value) {

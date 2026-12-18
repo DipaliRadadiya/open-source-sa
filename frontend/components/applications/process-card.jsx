@@ -79,7 +79,7 @@ export function ProcessCard({ application, canManage = false, deploying = false,
         const next = await getApplicationProcess(application.id, { signal: ctrl.signal });
         if (active && next) setLive(next);
       } catch {
-        // retry on the next poll
+        // Keep the last reading until the next poll.
       }
     }
     const first = window.setTimeout(read, FIRST_READ_MS);

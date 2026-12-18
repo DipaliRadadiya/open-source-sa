@@ -31,7 +31,6 @@ export function ApplicationsCards({
   const format = useFormatter();
 
   return (
-    // One per row, as on Central: two side by side squeezed the domain and the facts.
     <CardList className="sm:grid-cols-1">
       {applications.map((application) => (
         <CardListItem key={application.id}>
@@ -90,7 +89,7 @@ export function ApplicationsCards({
 
           <ApplicationStatusNotes application={application} className="-mt-1" />
 
-          {/* Central's card facts (Krishna, 17 Dec): every card has the same facts in the same places. */}
+          {/* Keep missing values in place so the same fields line up across cards. */}
           <CardFactCells
             items={[
               {

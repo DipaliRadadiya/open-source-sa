@@ -13,7 +13,6 @@ export function AutoRefresh({ intervalMs = 10000, stopAfterMs = null, quiet = fa
   const [stopped, setStopped] = useState(false);
 
   useEffect(() => {
-    // No setState in the effect body.
     const tick = () => {
       if (!document.hidden) router.refresh();
     };

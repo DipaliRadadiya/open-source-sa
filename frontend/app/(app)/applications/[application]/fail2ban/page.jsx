@@ -46,7 +46,7 @@ export default async function ApplicationFail2banPage({ params }) {
   const [status, server] = settled
     ? await Promise.all([getApplicationFail2ban(id), getFail2ban()])
     : [null, null];
-  // Only a confirmed "not installed" counts: an unanswered read keeps the setup form.
+  // Keep the setup form available if the installation check fails.
   const notInstalled = server?.data?.installed === false;
   const bans = status?.config ? await getApplicationBans(id) : null;
 

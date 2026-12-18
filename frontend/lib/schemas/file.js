@@ -40,7 +40,7 @@ export const breakdownResponseSchema = z.object({
 
 const measuredSize = z.object({ size: z.number(), size_human: z.string() });
 
-// PHP sends an empty sizes as [] instead of {}.
+// PHP serializes an empty sizes map as [] instead of {}.
 export const folderSizesResponseSchema = z.object({
   path: z.string().default(""),
   sizes: z.preprocess((v) => (Array.isArray(v) ? {} : v), z.record(z.string(), measuredSize)).default({}),

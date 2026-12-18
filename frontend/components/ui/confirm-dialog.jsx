@@ -33,7 +33,6 @@ export function ConfirmDialog({
   confirmLabel,
   confirmVariant,
   confirmDisabled = false,
-  // Why the confirm button is disabled, shown on hover or tap.
   confirmReason = null,
   pending = false,
   onConfirm,
@@ -54,12 +53,9 @@ export function ConfirmDialog({
     if (open) openedAt.current = Date.now();
   }, [open]);
 
-  // A list of points (what happens, what's at risk) is the body of the popup, not a subtitle.
   const points = isPointText(description);
   const hasBody = points || Boolean(children) || Boolean(error);
 
-  // Same frame as FormModal: icon tile beside title and description in a bordered header, then the
-  // body, then the buttons on a muted bar. One look for every popup in the panel.
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent

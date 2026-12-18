@@ -8,7 +8,7 @@ export function requestReveal(version) {
   try {
     sessionStorage.setItem(KEY, version);
   } catch {
-    // storage blocked; ignore
+    // Blocked session storage only disables automatic scrolling.
   }
 }
 

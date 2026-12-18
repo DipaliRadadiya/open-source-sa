@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 
 const BAR_WIDTHS = ["w-32", "w-24", "w-16", "w-28", "w-20"];
 
-// `cards`: the real list turns into cards on screens below 1024px, so the placeholder does too.
 export function TableSkeleton({
   rows = 6,
   columns = 5,
@@ -13,7 +12,7 @@ export function TableSkeleton({
 }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-e1">
-      {/* Toolbars wrap on a phone instead of running past the card's edge. */}
+      {/* Supplied toolbars can contain fixed-width controls that overflow on narrow screens. */}
       {toolbar ? (
         <div className="overflow-hidden border-b p-3 [&_*]:max-w-full [&_.flex]:flex-wrap">
           {toolbar}

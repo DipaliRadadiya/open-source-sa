@@ -1,4 +1,4 @@
-// The built-in Administrator role is seeded in English and can't be edited, so translate it here.
+// The built-in role has a fixed English name, unlike user-defined roles.
 const isBuiltInAdministrator = (role) => Boolean(role?.is_system) && role?.slug === "administrator";
 
 export function roleName(role, t) {

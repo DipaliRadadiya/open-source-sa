@@ -1,4 +1,4 @@
-// Stands in for lib/api/applications, lib/api/deployment and lib/api/git in the deploy-failure tests.
+// Deployment tests route the applications, deployment and Git APIs through this stub.
 export async function deployApplication() {
   return { data: {} };
 }

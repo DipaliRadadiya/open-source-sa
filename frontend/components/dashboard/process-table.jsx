@@ -168,7 +168,7 @@ export function ProcessTable({
       id: "actions",
       header: () => <span className="sr-only">{t("processes.actions")}</span>,
       enableSorting: false,
-      // Phones: the three visible columns must fit a 237px card (320px screen) without scrolling.
+      // On a 320px screen, the three visible columns share 237px.
       meta: { className: "w-10 text-right @sm/procs:w-16" },
       cell: ActionsCell,
     },

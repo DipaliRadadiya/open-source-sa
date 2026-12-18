@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 
 const MIN_GAP_MS = 60_000;
 
-// A tab left open re-checks the branding when the user comes back to it, at most once a minute,
-// and re-renders quietly when it changed.
 export function BrandingWatcher({ stamp }) {
   const router = useRouter();
   const current = useRef(stamp);
@@ -33,7 +31,7 @@ export function BrandingWatcher({ stamp }) {
           router.refresh();
         }
       } catch {
-        // Offline or the panel is restarting: try again on the next visit.
+        // Retry when the tab becomes visible again.
       } finally {
         busy.current = false;
       }

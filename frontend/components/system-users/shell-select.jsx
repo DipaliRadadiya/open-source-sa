@@ -21,7 +21,7 @@ export function ShellSelect({ user, shells = [], canManage = true, className }) 
   const t = useTranslations("systemUsers");
   const { refresh, refreshThen } = useRefresh();
   const [busy, setBusy] = useState(false);
-  // Keep the requested shell until router.refresh() lands, or the trigger snaps back.
+  // Keep the selection visible until the refreshed props include the new shell.
   const [asked, setAsked] = useState(null);
 
   const shown = asked !== null && asked !== user.shell ? asked : user.shell;
@@ -63,7 +63,7 @@ export function ShellSelect({ user, shells = [], canManage = true, className }) 
   return (
     <Select value={shown} disabled={busy} onValueChange={onChange}>
       <SelectTrigger aria-label={t("access.shell")} className={cn("h-8 w-auto max-w-72 text-xs", className)}>
-        {/* Radix copies the item's children into the trigger, which would add a second line. */}
+        {/* Radix would also copy the item's description into the trigger. */}
         <span className="flex min-w-0 items-center gap-1.5">
           <SelectValue>{label}</SelectValue>
           {busy ? <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : null}

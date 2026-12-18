@@ -81,7 +81,7 @@ export function CloneApplicationPanel({
 
   const form = useForm({
     resolver: zodResolver(cloneFormSchema),
-    // onTouched: submit stays disabled until valid, so an onSubmit message would never show.
+    // Submit stays disabled until validation passes, so errors must appear before submit.
     mode: "onTouched",
     reValidateMode: "onChange",
     defaultValues: { name: "", domain: canManage ? suggestion : "" },
@@ -164,7 +164,7 @@ export function CloneApplicationPanel({
     forgetClone(application.id);
   }
 
-  // Never show the form while a remembered clone is loading; it would invite a duplicate.
+  // Hide the form while resuming a clone to prevent duplicate submissions.
   if (remembered && !clone) return <Resuming />;
 
   if (clone) {
@@ -225,8 +225,7 @@ export function CloneApplicationPanel({
   return (
     <DisabledReasonProvider denied={!canManage}>
       <div className="space-y-6">
-        {/* As Central's clone page (Krishna, 17 Dec): the form and "What gets copied" side by side on
-            a wide page, one under the other below that. */}
+        {/* Use the page width because the sidebar can leave too little room for both cards. */}
         <div className="grid gap-6 @5xl/page:grid-cols-12 @5xl/page:items-stretch">
           <div className="grid min-w-0 @5xl/page:col-span-7">
             <PanelCard>
@@ -356,8 +355,7 @@ export function CloneApplicationPanel({
           pending={starting}
           onConfirm={start}
         >
-          {/* The panel's framed facts, label over value: the new domain gets a full row and breaks at
-              its dots instead of mid-word (Krishna, 17 Dec). */}
+          {/* Give long domains the full row so they can wrap at dots instead of mid-label. */}
           <div className={FACT_FRAME}>
             <dl className={cn(FACT_GRID, "grid-cols-2")}>
               <div className={cn(FACT_CELL, "grid content-start gap-1")}>

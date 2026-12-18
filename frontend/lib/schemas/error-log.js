@@ -17,7 +17,6 @@ export const errorLogEntrySchema = z
     exit_code: z.number().int().nullish(),
     error: z.string().nullish(),
     file: z.string().nullish(),
-    // PHP sends an empty array as [].
     trace: z.array(z.string()).nullish().catch(null),
     command: z.string().nullish(),
     duration_ms: z.number().nullish(),

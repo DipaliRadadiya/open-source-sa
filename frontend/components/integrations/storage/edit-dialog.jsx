@@ -55,7 +55,7 @@ export function EditDestinationDialog({ destination, open, onOpenChange, oauthRe
     try {
       const { data } = await updateDestination(destination.id, {
         name: formValues.name.trim(),
-        // An empty string, because the backend treats a missing key as keep.
+        // An omitted prefix keeps the old value; an empty string clears it.
         ...(provider === "local" ? {} : { prefix: formValues.prefix?.trim() ?? "" }),
         config: submittableConfig(provider, formValues.config),
       });
@@ -123,7 +123,7 @@ export function EditDestinationDialog({ destination, open, onOpenChange, oauthRe
   );
 }
 
-// Never include credential keys: an empty password would clear a working one.
+// Sending an empty password would clear the stored credential.
 function submittableConfig(provider, config = {}) {
   const entries = fieldsFor(provider)
     .filter((f) => f.kind !== "secret" && f.kind !== "textarea")

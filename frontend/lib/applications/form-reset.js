@@ -1,5 +1,4 @@
-// One form serves every site type, so the previous type's fields must be cleared.
-
+// Switching site types reuses the form, including values from fields that disappear.
 export function orphanFieldNames(previousFields, nextFields, common = new Set()) {
   const next = new Set(fieldNames(nextFields));
   return fieldNames(previousFields).filter((name) => !next.has(name) && !common.has(name));

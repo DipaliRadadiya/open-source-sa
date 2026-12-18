@@ -20,8 +20,7 @@ import { RolesCards } from "@/components/admin/roles/roles-cards";
 import { accessCounts } from "@/lib/roles/granted-count";
 import { roleName, roleDescription } from "@/lib/roles/role-label";
 
-// Cells at module level: inline cells remount and lose dialog state.
-
+// Defining cells inside the table would reset open dialogs on every render.
 function NameCell({ row }) {
   const t = useTranslations("roles");
   return (

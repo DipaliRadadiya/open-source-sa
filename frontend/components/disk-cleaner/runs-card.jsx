@@ -28,8 +28,7 @@ export async function RunsCard({ runs, meta, categories, keepSupported = true })
     !keepSupported ? null : run.keep_days == null ? t("keep.defaultAsBefore") : run.keep_days === 0 ? t("keep.deleteAll") : t("keep.days", { count: run.keep_days });
   const when = (at) => format.dateTime(at, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
-  // freed is [] from PHP when empty. A size per item only when there are several: with one item it
-  // is the run's total again, shown twice in the same row (Krishna, 17 Dec).
+  // PHP encodes an empty freed map as [].
   function Cleaned({ run, className }) {
     const freed = run.freed && !Array.isArray(run.freed) ? run.freed : {};
     const several = (run.categories ?? []).length > 1;
@@ -57,8 +56,7 @@ export async function RunsCard({ runs, meta, categories, keepSupported = true })
       </CardHeader>
 
       <div className="@container">
-      {/* Below the table width, the panel's cards: when and how much on top, then what, how and the
-          disk after in the framed fact cells. */}
+      {/* Match the table's breakpoint so each run appears only once. */}
       <CardList className="border-t p-4 sm:grid-cols-1 lg:hidden">
         {runs.map((run) => {
           const at = parseApiWallClock(run.created_at);

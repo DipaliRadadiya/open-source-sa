@@ -31,7 +31,7 @@ export function ComposeEditor({
   const [acknowledged, setAcknowledged] = useState(false);
   const [errors, setErrors] = useState([]);
 
-  // Once a save succeeds the site has a stored file, so hold this value.
+  // The first save replaces the generated configuration with a stored file.
   const [generated, setGenerated] = useState(initialGenerated);
 
   const dirty = contents !== initialCompose;

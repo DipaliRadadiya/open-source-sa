@@ -24,7 +24,7 @@ export function clearsReloadPending(key, action) {
   return WEB_SERVERS.includes(key) && APPLYING_ACTIONS.includes(action);
 }
 
-// Only ids, reference and a token; never settings or credentials.
+// Keep settings and credentials out of the browser-readable cookie.
 export function parseReloadPending(raw) {
   if (typeof raw !== "string" || !raw || raw.length > MAX_BYTES) return [];
   let value;

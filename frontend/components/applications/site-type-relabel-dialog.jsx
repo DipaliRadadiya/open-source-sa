@@ -61,7 +61,7 @@ export function SiteTypeRelabelDialog({
   const [error, setError] = useState(null);
 
   function handleOpenChange(next) {
-    // Opening via target skips onOpenChange, so clear the old error here.
+    // Opening via target skips onOpenChange, so clear errors on close.
     if (!next) setError(null);
     onOpenChange(next);
   }

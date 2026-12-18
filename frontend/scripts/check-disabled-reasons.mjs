@@ -1,4 +1,3 @@
-// Fails lint when a control is disabled without saying why.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -32,7 +31,7 @@ for (const root of ROOTS) {
       if (!match) return;
       const expr = match[1].trim();
       if (!expr) return;
-      // Exempt only when every operand is in-flight; isSubmitting || !isDirty is a real precondition.
+      // A pending flag doesn't excuse other conditions such as !isDirty.
       const operands = expr.split("||").map((part) => part.trim()).filter(Boolean);
       if (operands.length && operands.every((part) => IN_FLIGHT.test(part))) return;
       if (/^disabled$/.test(expr) || /^disabled\s*\|\|/.test(expr)) return;

@@ -48,7 +48,7 @@ export default async function DockerPage() {
           application.status === "active",
       )
     : [];
-  // The API would accept a mount for a site running its own compose file, but the container never gets it.
+  // The API accepts mounts for custom Compose files but doesn't apply them.
   const composes = await Promise.all(serving.map((application) => getApplicationCompose(application.id)));
   const sites = serving.filter((_, index) => !(composes[index].failed === false && composes[index].generated === false));
 

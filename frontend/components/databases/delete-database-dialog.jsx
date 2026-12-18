@@ -21,7 +21,7 @@ export function DeleteDatabaseDialog({ database, application = null, open, onOpe
   const attached = database?.application_id !== null && database?.application_id !== undefined;
 
   function handleOpenChange(next) {
-    // A dialog reopened by its own trigger never fires onOpenChange, so clear here too.
+    // Clear on close because the trigger can reopen the dialog without calling onOpenChange.
     if (!next) setConfirm("");
     onOpenChange?.(next);
   }

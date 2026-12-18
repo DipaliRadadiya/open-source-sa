@@ -35,6 +35,6 @@ export default async function AdminPanelUpdatePage() {
     );
   }
 
-  // Not keyed by locale: a remount would stop the polling of a running update.
+  // A locale key would remount the panel and stop polling an active update.
   return <PanelUpdatePanel initialState={state} title={t("title")} subtitle={subtitle} />;
 }

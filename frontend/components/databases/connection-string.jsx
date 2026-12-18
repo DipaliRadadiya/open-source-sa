@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { connectionStringParts } from "@/lib/databases/connection-parts";
 import { CopyButton } from "@/components/ui/copy-button";
 
-// The password is never on screen, only in what Copy puts on the clipboard.
+// Only the clipboard copy may include the password.
 const PART = {
   user: "text-primary",
   host: "text-success",

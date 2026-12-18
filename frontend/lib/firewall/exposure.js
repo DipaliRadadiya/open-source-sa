@@ -9,7 +9,7 @@ export function riskyExposure({ port, portTo, action = "allow", source, riskyPor
   const low = Math.min(a, b);
   const high = Math.max(a, b);
 
-  // The matching entries: each carries its own reason (a database is not an SMTP server).
+  // Keep each matching port's warning, since a range can expose several services.
   const hit = riskyPorts.filter((entry) => entry.port >= low && entry.port <= high);
 
   return hit.length ? hit : null;

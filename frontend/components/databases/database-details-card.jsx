@@ -31,7 +31,7 @@ export function DatabaseDetailsCard({
   const [open, setOpen] = useState(false);
 
   const application = applicationById(applications, database.application_id);
-  // "unknown" (an unanswered read) keeps the old sentence rather than guess either way.
+  // A failed coverage check doesn't mean the database is unprotected.
   const notBackedUp = Boolean(application) && (appCoverage === "filesOnly" || appCoverage === "none");
   const attachedButUnknown = database.application_id !== null
     && database.application_id !== undefined

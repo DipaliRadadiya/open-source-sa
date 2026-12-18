@@ -21,6 +21,5 @@ export function RecipeSummaryHarness({ messages, type }) {
   return <IntlProvider locale="en" messages={messages} timeZone="UTC"><RecipeSummary type={type} /></IntlProvider>;
 }
 
-// Own bundle entry: concurrent suites must not overwrite the Docker suite's
-// create-form-harness output while Node is importing it.
+// Separate entry points prevent parallel suites from overwriting each other's bundles.
 export { CreateFormHarness, sent } from "./create-form-harness.jsx";

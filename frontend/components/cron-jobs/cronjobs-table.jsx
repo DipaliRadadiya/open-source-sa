@@ -41,7 +41,6 @@ export function CronjobSchedule({ job, presets = [], compact = false }) {
   const preset = scheduleLabel(job.expression, presets);
   const label = preset ?? (compact ? custom?.short : null) ?? custom?.sentence ?? null;
   if (compact) {
-    // One line in the table; the exact cron code is on hover (Krishna, 14 Dec).
     return (
       <HoverHint content={<span className="font-mono">{job.expression}</span>}>
         <span className={cn("block max-w-44 whitespace-normal", !label && "font-mono text-xs")}>{label ?? job.expression}</span>
@@ -66,8 +65,7 @@ export function CronjobNextRun({ job, compact = false }) {
 
   const epoch = serverTimeToEpoch(at, job.timezone);
   const human = epoch === null ? job.next_run_at_human : format.relativeTime(Math.max(epoch, now.getTime()), now);
-  // The panel's own date style, not the API's "14-12-2026 06:48:00" (Krishna, 14 Dec). The
-  // column header already names the server's timezone, so the time is shown in it.
+  // The column header names the job's time zone, not the browser's.
   const exact = epoch === null
     ? at
     : format.dateTime(new Date(epoch), { timeZone: job.timezone || "UTC", dateStyle: "medium", timeStyle: "short" });
@@ -130,15 +128,12 @@ function LastRunCell({ row }) {
   return <CronjobLastRun job={row.original} />;
 }
 
-// The end of a command says what it does ("… console mautic:webhooks:process"); the start is
-// nearly always the same PHP binary, which is all a cut-off cell showed (Krishna, 14 Dec).
+// Jobs often share the same executable, so keep the arguments that distinguish them.
 export function shortCommand(command, max = 36) {
   const text = String(command ?? "").trim();
   if (text.length <= max) return text;
   const tokens = text.split(/\s+/);
   const program = tokens[0].split("/").pop();
-  // The program always leads (Krishna, 15 Dec: a row without "php8.4" looked broken), then
-  // whole words from the end, as many as fit.
   const room = max - program.length - 3;
   let tail = "";
   for (let i = tokens.length - 1; i > 0; i--) {
@@ -146,7 +141,7 @@ export function shortCommand(command, max = 36) {
     if (next.length > room) break;
     tail = next;
   }
-  // The last word alone is too long: keep its end from a ":" or "/" so no word is cut in half.
+  // Long paths and namespaced commands can still fit at a segment boundary.
   const last = tokens.at(-1);
   if (!tail && tokens.length > 1) {
     for (let k = 0; k < last.length; k++) {

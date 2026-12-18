@@ -1,4 +1,4 @@
-// Never guess a mode; saving a wrong one can break the site.
+// A default mode could overwrite different permissions in a bulk edit.
 export function sharedMode(files = []) {
   const modes = new Set();
   for (const file of files) {

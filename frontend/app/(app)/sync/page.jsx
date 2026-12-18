@@ -43,7 +43,7 @@ export default async function SyncPage() {
     <div className="space-y-6">
       <Header t={t} />
       {handover.data?.needed ? <HandoverCard status={handover.data} canManage={canManage} /> : null}
-      {/* Keyed on the data: the panel seeds state from props once. */}
+      {/* Remount on new data because the panel reads its initial state only once. */}
       <SyncPanel
         key={serverSnapshot(run, items, ignores)}
         run={run}

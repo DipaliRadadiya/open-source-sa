@@ -17,9 +17,7 @@ export function SiteTypeLogo({ name, provider, iconDataUri, className, size = "h
       {provider && !iconDataUri ? (
         <ProviderLogo provider={provider} className="size-5" mono />
       ) : logo ? (
-        // Catalog data URIs and small local SVGs need no optimisation.
-        // next/image cannot optimise SVG without
-        // `dangerouslyAllowSVG`, and there is nothing to optimise.
+        // Render local SVGs directly rather than enabling dangerouslyAllowSVG.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo} alt="" aria-hidden className="max-h-full max-w-full object-contain" />
       ) : (

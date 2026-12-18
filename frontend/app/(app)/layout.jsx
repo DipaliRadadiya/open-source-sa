@@ -68,7 +68,7 @@ export default async function AppLayout({ children }) {
       <ErrorCopy />
       <RememberPath />
         <UnsavedProvider>
-        {/* Above the shell so the restart overlay covers the sidebar and header too. */}
+        {/* The restart overlay must also cover the sidebar and header. */}
         <ServerRestartProvider>
         <PanelFocus />
         <PageCrumbProvider>
@@ -76,7 +76,7 @@ export default async function AppLayout({ children }) {
             <SidebarProvider style={{ "--sidebar-width-icon": "3.5rem" }}>
               <SidebarAutoCollapse />
               <AppSidebar items={permissions} initialGroups={parseSidebarGroups((await cookies()).get(SIDEBAR_GROUPS_COOKIE)?.value)} />
-              {/* min-w-0 stops wide tables and charts from overflowing the page. */}
+              {/* Without min-w-0, wide tables and charts stretch the page. */}
               <SidebarInset className="min-w-0">
                 <div className="sticky top-0 z-20">
                   <AppChromeHeight />

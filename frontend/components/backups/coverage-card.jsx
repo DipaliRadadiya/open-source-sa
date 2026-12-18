@@ -47,7 +47,7 @@ export function CoverageCard({
   const t = useTranslations("backups.coverage");
   const th = useTranslations("backups.history");
   const { refreshAndWait } = useRefresh();
-  // Blocked during a restore: a copy taken mid-restore would be saved as complete.
+  // A backup taken mid-restore would count as complete despite missing data.
   const { active } = useRestoreWatch();
   const restoringId = RESTORE_IN_FLIGHT.includes(active?.status) ? active.application_id : null;
   const [setupFor, setSetupFor] = useState(null);
@@ -93,7 +93,7 @@ export function CoverageCard({
 
   const listProps = { rows, options: backupOptions, canManage, onSetUp: openSetup, onBackUpNow: backUpNow, busyIds: starting.pendingKeys, restoringId, scheduleTimezone };
 
-  // Right after starting, the row still shows the previous backup.
+  // Keep polling until the new backup replaces the previous one in the row.
   const inFlight = coverage.rows.some((row) => BACKUP_IN_FLIGHT.includes(row.lastBackup?.status));
   const watching = inFlight || justStarted;
 

@@ -4,22 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { MANY_MEANINGS, oneVoiceProblems } from "../scripts/one-voice.mjs";
 
-/*
- * The defect that survives every other check.
- *
- * German was translated in 22 parallel batches. Each batch was correct on its
- * own: complete key set, intact placeholders, good sentences. Together they
- * said "Saving…" two ways across nineteen buttons, and called RAM by the word
- * a German reader uses for disk — on a panel that shows both on one page. Key
- * parity, ICU shape, eslint and the build were all green throughout.
- *
- * These cases are mostly about the line between an inconsistency and a
- * language doing its job. "Custom" has to inflect for gender in German,
- * Spanish, Portuguese and Russian, so demanding one rendering would be
- * demanding every language have English's grammar — the same mistake the ICU
- * check makes if it insists on English's plural categories.
- */
-
 const flatten = (value, prefix = "", out = {}) => {
   for (const [key, child] of Object.entries(value)) {
     const full = prefix ? `${prefix}.${key}` : key;
@@ -63,8 +47,7 @@ test("a string used once cannot be inconsistent with itself", () => {
 });
 
 test("a string with a reason to differ is exempt", () => {
-  // "Right now" is the current value in one place and the soonest option in
-  // another. One rendering would be wrong in one of them.
+  // “Right now” can describe a current value or the earliest available time.
   const problems = oneVoiceProblems(
     { "swap.current": "Right now", "reboot.now": "Right now" },
     { "swap.current": "Aktuell", "reboot.now": "Sofort" },
@@ -81,8 +64,6 @@ test("every exemption states why", () => {
 });
 
 test("an exemption names real locales, or none at all", () => {
-  // A typo'd tag would silently grant nobody the pass and report the locale
-  // that needs it, which reads as the translation being wrong.
   const shipped = new Set(
     fs
       .readdirSync("messages")
@@ -99,8 +80,7 @@ test("an exemption names real locales, or none at all", () => {
 });
 
 test("a scoped exemption lets the language that inflects split the string", () => {
-  // Spanish agrees the participle with the noun: a database is feminine, a
-  // system user masculine.
+  // In Spanish, the participle agrees with the gender of the noun.
   const problems = oneVoiceProblems(
     { "databases.created": "Created", "systemUsers.created": "Created" },
     { "databases.created": "Creada", "systemUsers.created": "Creado" },
@@ -110,7 +90,6 @@ test("a scoped exemption lets the language that inflects split the string", () =
 });
 
 test("a scoped exemption does not cover a language with no need of it", () => {
-  // The whole point of the scope. German has one word for this and must use it.
   const [problem] = oneVoiceProblems(
     { "databases.created": "Created", "systemUsers.created": "Created" },
     { "databases.created": "Erstellt", "systemUsers.created": "Angelegt" },
@@ -126,8 +105,6 @@ test("a caller that does not name its locale gets only the unscoped exemptions",
 });
 
 test("an untranslated key is skipped rather than counted as a rendering", () => {
-  // A locale mid-edit can be missing a key. That is check 2's job to report;
-  // this one must not also claim the string is inconsistent.
   const problems = oneVoiceProblems(
     { "a.save": "Saving…", "b.save": "Saving…" },
     { "a.save": "Wird gespeichert…" },
@@ -136,14 +113,10 @@ test("an untranslated key is skipped rather than counted as a rendering", () => 
 });
 
 test("German says each English string one way", () => {
-  // The locale this check was written for. Not a sample — the whole file.
   assert.deepEqual(oneVoiceProblems(read("en"), read("de"), "de"), []);
 });
 
 test("every shipped locale says each English string one way", () => {
-  // Spanish and Hindi were pinned at 60 and 108 when this check was written,
-  // because they predate it. Nothing is pinned now — a pin has to be lowered by
-  // hand, and one nobody lowers reads as a clean bill of health.
   const locales = fs
     .readdirSync("messages")
     .filter((file) => file.endsWith(".json"))

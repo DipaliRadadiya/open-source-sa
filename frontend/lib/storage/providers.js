@@ -84,7 +84,7 @@ export const FIELDS = {
     { name: "passive", kind: TOGGLE, default: true },
   ],
   google_drive_oauth: [
-    // drive.file only sees files this app created, so the panel makes its own folder.
+    // The drive.file scope limits access, so the panel creates its own folder.
     { name: "client_id", kind: TEXT, required: true, mono: true },
     { name: "client_secret", kind: SECRET, required: true, mono: true },
   ],

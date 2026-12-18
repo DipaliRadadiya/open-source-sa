@@ -99,7 +99,7 @@ export function updateApplicationBotBlocker(id, { policy, blocked, allowed }) {
   return api.put(`/applications/${id}/bot-blocker`, { policy, blocked, allowed });
 }
 
-// An empty categories array means ALL categories on the backend.
+// The API treats an empty array as all categories.
 export function updateApplicationWaf(id, payload) {
   return api.put(`/applications/${id}/waf`, payload);
 }

@@ -38,8 +38,7 @@ export function SystemUserAppsDialog({ user, open, onOpenChange }) {
     return () => {
       active = false;
     };
-    // `minimal` is excluded: it is only the failure fallback, derived from the same
-    // user prop, and would refetch on every parent render.
+    // Depending on the fallback list would refetch on every parent render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id]);
 

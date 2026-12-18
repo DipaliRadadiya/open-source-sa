@@ -55,7 +55,7 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
   const t = useTranslations("systemUsers");
   const { refreshThen } = useRefresh();
   const [moreOpen, setMoreOpen] = useState(false);
-  // A pasted key only works with SSH login on, so the switch follows the key until someone flips it.
+  // Adding a key enables SSH unless the user has already set the switch.
   const [sshTouched, setSshTouched] = useState(false);
 
   const form = useForm({
@@ -70,11 +70,11 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
     },
   });
 
-  // Not in defaultValues: the form resets to those, so every new user would get the same password.
+  // Putting the password in defaultValues would reuse it after every reset.
   useEffect(() => {
     if (!open) return;
     form.setValue("password", generatePassword());
-    // Re-running on anything else would replace a password the user typed.
+    // Rerunning while open would overwrite a typed password.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -101,7 +101,7 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
       await new Promise((resolve) => refreshThen(resolve));
       toast.success(t("toast.created"));
       onCreated?.(data?.system_user ?? data?.user ?? null);
-      // Our own close skips Radix's callback.
+      // Closing programmatically skips Radix's onOpenChange.
       handleOpenChange(false);
     } catch (error) {
       handleValidationError(error, form, { fallback: t("toast.createFailed") });
@@ -229,7 +229,7 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
                 <Textarea
                   rows={3}
                   placeholder={t("create.publicKeyPlaceholder")}
-                  // No text-xs: under 16px iOS zooms on focus.
+                  // iOS zooms on focus when the font is smaller than 16px.
                   className="font-mono"
                   {...field}
                   onChange={(event) => {

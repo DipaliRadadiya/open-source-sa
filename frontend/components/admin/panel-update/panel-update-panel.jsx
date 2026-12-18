@@ -45,7 +45,7 @@ export function PanelUpdatePanel({ initialState, title, subtitle }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [slow, setSlow] = useState(false);
-  // A finished update may already have reloaded; wait for sessionStorage before showing it.
+  // Check sessionStorage first to avoid showing the same success message after reload.
   const [successReady, setSuccessReady] = useState(
     initialState.latest_run?.status !== "succeeded",
   );
@@ -138,7 +138,7 @@ export function PanelUpdatePanel({ initialState, title, subtitle }) {
           recovered = true;
         }
       } catch {
-        // keep the original error unless the probe finds a run
+        // A failed probe shouldn't mask the original error.
       }
 
       if (!recovered) toast.error(apiMessage(error, t("startFailed")));

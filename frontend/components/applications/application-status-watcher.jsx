@@ -17,7 +17,6 @@ export function ApplicationStatusWatcher({ id, status, redeploy = null }) {
   const inFlight = status === "pending" || status === "provisioning";
   const redeployId = redeploy?.in_flight ? redeploy.id : null;
 
-  // Polls the status alone and refreshes once, on a change — not every tick.
   usePoll(
     async () => {
       const next = await getApplicationStatus(id);

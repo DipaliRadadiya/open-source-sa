@@ -20,7 +20,7 @@ export function useEngineInstallPolling(initialEngines = []) {
   const [slowEngine, setSlowEngine] = useState(null);
   const [pollIssueEngine, setPollIssueEngine] = useState(null);
 
-  // Adjusted during render, not in an effect, to avoid a frame of stale rows.
+  // Waiting for an effect would briefly show stale rows.
   if (snapshot.initial !== initialEngines) {
     setSnapshot({ initial: initialEngines, polled: null });
   }

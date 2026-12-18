@@ -145,7 +145,7 @@ export default async function ApplicationFilesPage({ params, searchParams }) {
       ) : filesResult.failed ? (
         <LoadFailed description={t("loadFailed")} status={filesResult.status} failure={filesResult.failure} message={filesResult.message} debug={filesResult.debug} />
       ) : (
-        // Keyed on path so changing folder resets the selection and dialogs.
+        // The path key resets selection and dialogs when the folder changes.
         <FilesRootProvider value={filesRoot(application)}>
           <FilesPanel
             key={filesResult.path}
@@ -159,7 +159,7 @@ export default async function ApplicationFilesPage({ params, searchParams }) {
             breakdown={breakdown}
             siteType={application.site_type}
             servingProfile={application.serving_profile}
-            /* OpenLiteSpeed reads .htaccess for WordPress only (OlsDriver readsHtaccess). */
+            /* The OpenLiteSpeed driver only enables .htaccess for WordPress. */
             htaccessIgnored={capabilities?.webServer === "openlitespeed" && application.site_type !== "wordpress" && application.serving_profile !== "docker"}
             webConfigHref={can(appPermissions, "app_web_config", "view", "application") ? `/applications/${id}/web-config` : null}
             openName={openName}

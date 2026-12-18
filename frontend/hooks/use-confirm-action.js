@@ -16,7 +16,6 @@ export function useConfirmAction() {
     setError(null);
   }, []);
 
-  // Can't close while the request is still running.
   const setOpen = useCallback(
     (next) => {
       if (pending) return;

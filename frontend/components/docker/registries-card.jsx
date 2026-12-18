@@ -161,8 +161,7 @@ export function RegistriesCard({ initialRegistries, canManage }) {
             </div>
           ) : (
             <>
-              {/* As Central's registries (Krishna, 17 Dec): cards below the table width, a table
-                  with Registry, Status and Used by above it. */}
+              {/* Keep both breakpoints in sync so only one set of registry actions is visible. */}
               <div className="space-y-3 py-4 lg:hidden">
                 {initialRegistries.map((registry) => (
                   <RegistryCard key={registry.id} {...rowProps(registry)} />
@@ -191,7 +190,7 @@ export function RegistriesCard({ initialRegistries, canManage }) {
         icon={Trash2}
         tone="destructive"
         title={t("confirm.title", { name: confirm?.name ?? "" })}
-        // Deleting doesn't touch the apps; a credential that couldn't be revoked while in use couldn't be revoked at all.
+        // Revoking a registry credential leaves running apps intact.
         description={
           confirm?.applications_count
             ? t("confirm.bodyInUse", { count: confirm.applications_count })
@@ -225,7 +224,6 @@ function RegistryStatus({ registry }) {
         ? "text-destructive"
         : "text-muted-foreground";
   const Icon = registry.status === "connected" ? CheckCircle2 : registry.status === "failed" ? XCircle : Clock;
-  // One wrapping sentence beside its icon, so a long failure reason never splits word by word.
   return (
     <p className={`flex items-start gap-1.5 text-start text-xs whitespace-normal ${tone}`}>
       <Icon className="mt-px size-3.5 shrink-0" aria-hidden />
@@ -305,8 +303,6 @@ function useRegistryParts({ registry, canManage, testing, onTest, onEdit, onDele
 function RegistryCard(props) {
   const t = useTranslations("docker.registries");
   const { identity, status, usedBy, actions } = useRegistryParts(props);
-  // As the backup cards: Test and ⋯ on the right of the name (under it, on the right, when there is
-  // no room), then the facts running to the card's bottom edge.
   return (
     <DisabledReasonProvider denied={!props.canManage}>
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
@@ -330,7 +326,6 @@ function RegistryCell({ part, ...props }) {
   return <DisabledReasonProvider denied={!props.canManage}>{parts[part]}</DisabledReasonProvider>;
 }
 
-// Stable cell renderers; the row's props come through the table's meta.
 const CELLS = {};
 function registryCell(part) {
   CELLS[part] ??= function RegistryTableCell({ row, table }) {
@@ -428,7 +423,7 @@ function RegistryForm({ registry, provider, onBack, onOpenChange, onSaved, tc })
       name: registry?.name ?? (provider === "other" ? "" : t(`providers.${provider}.label`)),
       registry: registry?.registry ?? preset.address,
       username: registry?.username ?? "",
-      // Always empty, never a mask.
+      // A masked placeholder could be submitted as a replacement token.
       token: "",
     },
   });

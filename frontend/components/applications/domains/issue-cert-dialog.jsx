@@ -62,7 +62,7 @@ export function IssueCertDialog({
   const [pem, setPem] = useState({ certificate: "", private_key: "", chain: "" });
   const [pemErrors, setPemErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  // Per-domain refusals unlock the force path; never offered up front.
+  // Domain refusals can allow forced issuance even after a successful dry run.
   const [refusals, setRefusals] = useState([]);
   const [dryRun, setDryRun] = useState(null);
   const [starting, setStarting] = useState(false);
@@ -102,7 +102,7 @@ export function IssueCertDialog({
         const next = await fetchCertificateDryRun(appId);
         if (live) setDryRun(next);
       } catch {
-        // retry on the next poll
+        // A missed poll doesn't mean the dry run failed.
       }
     }, DRY_RUN_POLL_MS);
     return () => {
@@ -328,7 +328,7 @@ export function IssueCertDialog({
                 </p>
               ) : null}
 
-              {/* A NAT'd server can't reach its own public address, but the real challenge may still pass. */}
+              {/* NAT can block the local check without blocking the public challenge. */}
               {dryRunBlockedOnReach ? (
                 <p className="text-xs text-muted-foreground">{t("ssl.forceHint")}</p>
               ) : null}

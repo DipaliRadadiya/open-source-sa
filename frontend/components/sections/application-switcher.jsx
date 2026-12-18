@@ -83,8 +83,7 @@ export function ApplicationSwitcher({ application, children, ...triggerProps }) 
   const searching = open && (state.status === "loading" || state.query !== query.trim());
 
   return (
-    // Modal on a phone: the sidebar is a sheet that locks scrolling outside itself, and the list
-    // opens in a portal outside the sheet, so without its own scroll lock it would not scroll.
+    // The mobile sheet blocks scrolling in the popover's portal unless it's modal.
     <Popover modal={isMobile} open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <PopoverTrigger asChild>
         <button type="button" {...triggerProps}>

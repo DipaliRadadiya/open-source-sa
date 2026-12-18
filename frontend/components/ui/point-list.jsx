@@ -1,8 +1,7 @@
 import { Check, CircleAlert, Dot } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Dialog copy written one point per line: "+ " kept/safe, "! " risk, "- " (or nothing) what happens.
-// One translation string per message; the prefixes are the same in every language.
+// All locales use the same line prefixes: "+ " for safe, "! " for risk, "- " for neutral.
 const KINDS = {
   "+": { icon: Check, className: "text-success" },
   "!": { icon: CircleAlert, className: "text-destructive" },

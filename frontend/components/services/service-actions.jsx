@@ -124,7 +124,7 @@ export function ServiceActions({ service, canManage, phpVersion, onBusyChange })
 
   return (
     <div className="flex items-center justify-end gap-1.5">
-      {/* As on Central: the main action as an icon tile with its name in the tooltip. */}
+      {/* Include the service name so screen readers can distinguish identical actions. */}
       {primary ? (
         <RowAction
           icon={ACTION_META[primary].icon}

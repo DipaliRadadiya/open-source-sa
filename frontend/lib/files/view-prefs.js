@@ -26,6 +26,6 @@ export function writePref(name, value) {
       ? `${name}=${value}; path=/; max-age=${YEAR}; samesite=lax`
       : `${name}=; path=/; max-age=0; samesite=lax`;
   } catch {
-    // storage blocked; ignore
+    // Browsing still works when the browser blocks preference cookies.
   }
 }

@@ -128,7 +128,7 @@ function EngineCard({
 
   const clickable = !installing && !useless && !blocked;
 
-  // The same engine the Setup page pre-selects (the backend's choice).
+  // Keep the recommendation in sync with the default engine in Setup.
   const recommended =
     !anyPresent &&
     engine.engine === "mariadb" &&

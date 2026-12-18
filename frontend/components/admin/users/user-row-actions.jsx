@@ -32,7 +32,7 @@ export function UserRowActions({ user, roles = [], rolesFailed = false, currentU
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [impersonateOpen, setImpersonateOpen] = useState(false);
   const [impersonating, setImpersonating] = useState(false);
-  // Return focus to ⋯ unless a dialog took it.
+  // Let the dialog take focus instead of restoring it to the menu trigger.
   const openingDialog = useRef(false);
   const open = (setter) => () => {
     openingDialog.current = true;

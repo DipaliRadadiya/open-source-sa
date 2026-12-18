@@ -63,7 +63,7 @@ export default async function ApplicationDetailPage({ params }) {
   const { application: id } = await params;
   const [permissions, appPermissions, t, result] = await Promise.all([
     getPermissions(),
-    // null on a failed read, never []: an empty catalog would mean no access at all.
+    // An empty list means no access; null means the permission lookup failed.
     getPermissions("application", id).catch(() => null),
     getTranslations("applications"),
     getApplication(id),
@@ -74,8 +74,7 @@ export default async function ApplicationDetailPage({ params }) {
   if (result.failed || !result.application) return <LoadFailed description={t("loadFailed")} status={result.status} failure={result.failure} message={result.message} debug={result.debug} />;
 
   const application = result.application;
-  // As on Central, "Applications" (view, checked above) opens the overview; each card on it
-  // still needs its own permission (the health checks need app_dashboard).
+  // Viewing the overview doesn't grant access to individual cards.
   const canManage = can(permissions, "application", "manage");
   const canDeploy = can(appPermissions, "app_deployment", "manage", "application");
   const canSeeDeployment = can(appPermissions, "app_deployment", "view", "application");
@@ -311,9 +310,7 @@ export default async function ApplicationDetailPage({ params }) {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_140%_at_100%_0%,color-mix(in_oklch,var(--primary)_8%,transparent),transparent_60%)]"
         />
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-5 py-4 @3xl/masthead:flex @3xl/masthead:items-center @3xl/masthead:justify-between">
-          {/* As Central's masthead (Krishna, 17 Dec): the logo centred on the name and domain, the
-              domain on one line (cut off with its full text on hover), the buttons under the name on a
-              phone. */}
+          {/* Without min-w-0, a long domain can push the actions off screen. */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-card">
               <SiteTypeLogo
@@ -359,8 +356,7 @@ export default async function ApplicationDetailPage({ params }) {
           </div>
 
           <div className="contents @3xl/masthead:flex @3xl/masthead:shrink-0 @3xl/masthead:items-center @3xl/masthead:gap-2">
-            {/* No Visit button: the domain above already opens the site in a new tab.
-                A paused site answers 503 to everyone, so a sign-in link would land on that page. */}
+            {/* Paused sites return 503 even for sign-in links. */}
             {application.status === "active" && canMagicLogin && !application.is_disabled ? (
               <div className="col-span-2 flex flex-wrap gap-2 pl-13 @3xl/masthead:pl-0">
                 <MagicLoginLauncher appId={id} variant="default" size="default" />

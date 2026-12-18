@@ -32,14 +32,14 @@ export default async function ApplicationWebConfigPage({ params, searchParams })
   if (result.status === 404) redirect("/applications?gone=1");
   if (result.failed || !result.application) return <LoadFailed description={t("loadFailed")} status={result.status} failure={result.failure} message={result.message} debug={result.debug} />;
   if (!can(appPermissions, "app_web_config", "view", "application")) {
-    // Not offered on Docker sites: the backend answers 404 there.
+    // The web config API returns 404 for Docker sites.
     if ((await getWebConfig(id)).status === 404) return <PermissionDenied title={t("pageTitle")} notForType />;
     return <PermissionDenied title={t("pageTitle")} />;
   }
 
   const application = result.application;
   const canManage = can(appPermissions, "app_web_config", "manage", "application");
-  // Opening the page records an edit made over SSH as a version, so history is read after it.
+  // Fetch config before history because the read records any SSH edits as a new version.
   const config = isSettled(application) ? await getWebConfig(id) : null;
   const history = config && !config.failed ? await getWebConfigRevisions(id) : null;
 

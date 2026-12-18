@@ -1,5 +1,3 @@
-// Stands in for lib/api/docker in component tests; each test sets the answers.
-// A call the test did not answer rejects, like a request that never got through.
 const call =
   (name) =>
   (...args) => {

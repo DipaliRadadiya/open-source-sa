@@ -6,7 +6,7 @@ export function acknowledgePanelUpdate(storage, runId) {
   try {
     storage.setItem(STORAGE_KEY, String(runId));
   } catch {
-    // storage disabled; the card just comes back
+    // With storage disabled, the update card can reappear on reload.
   }
 }
 

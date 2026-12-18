@@ -23,7 +23,7 @@ export async function getMyActivity(searchParams = {}, scope) {
   const result = await read("/activity-log", myActivityResponseSchema, {
     searchParams: {
       search: searchParams.search?.trim() || undefined,
-      // Set by the page, not the URL, so the query string can't widen it.
+      // Taking scope from the URL would let the query string widen access.
       "filter[scope]": scope || undefined,
       "filter[type]": searchParams.type || undefined,
       "filter[action]": searchParams.action || undefined,

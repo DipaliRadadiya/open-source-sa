@@ -23,7 +23,7 @@ export function FailurePanel({
       <div className="space-y-1">
         <p className="font-medium">{title}</p>
         <p className="max-w-md text-sm text-muted-foreground">{description}</p>
-        {/* The digest, not error.message, which can leak server details. */}
+        {/* Use the digest because error.message can expose sensitive details. */}
         {detail ? (
           <p className="pt-1 font-mono text-xs text-muted-foreground">{detail}</p>
         ) : null}

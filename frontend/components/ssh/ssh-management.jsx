@@ -33,23 +33,18 @@ import { MenuItemHint } from "@/components/data-table/menu-item-hint";
 import { AddSshKeyDialog } from "@/components/ssh/add-ssh-key-dialog";
 import { RemoveSshKeyDialog } from "@/components/ssh/remove-ssh-key-dialog";
 
-// How many names a chip list shows before "+N".
 const SHOWN = 2;
 const ALL = "all";
 
-// Every key on the server, one row per key with the users that have it. Keys are added, given to
-// more users and removed only here; System Users links in with ?user=<id> (that user's keys) and
-// &add=1 (Add a key with them ticked). The SSH login switch stays on System Users.
 export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter = null, openAdd = false, canManage, canOpenFirewall, login }) {
   const t = useTranslations("ssh");
   const keys = useMemo(() => groupSshKeys(keyRows), [keyRows]);
   const known = users.some((u) => u.id === userFilter);
   const [filter, setFilter] = useState(known ? userFilter : null);
-  // { kind: "add" | "remove", key }; key null = a new key.
+  // A null key means creating a key rather than sharing an existing one.
   const [dialog, setDialog] = useState(() => (openAdd && canManage && users.length ? { kind: "add", key: null } : null));
 
-  // The URL follows the picker (shareable, survives a reload) without refetching the page; the
-  // one-off add=1 is dropped once used.
+  // Keep the user filter on reload without reopening the add dialog.
   useEffect(() => {
     const url = new URL(window.location.href);
     if (filter) url.searchParams.set("user", String(filter));
@@ -262,8 +257,7 @@ function Added({ sshKey }) {
   );
 }
 
-// A user whose SSH login is off can't use the key: their chip is dimmed, says why on hover and
-// leads to System Users, where the switch is.
+// Assigning a key doesn't enable SSH login for that user.
 function UserChips({ sshKey, loginOff }) {
   const t = useTranslations("ssh");
   return (
@@ -279,7 +273,6 @@ function UserChips({ sshKey, loginOff }) {
   );
 }
 
-// A few names as chips, the rest behind "+N" (a pop-over with all of them), so a row stays one line.
 function ChipList({ items, label }) {
   const t = useTranslations("ssh");
   const chip = (item) =>

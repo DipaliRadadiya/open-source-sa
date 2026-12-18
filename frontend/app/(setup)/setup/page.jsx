@@ -63,7 +63,7 @@ export default async function SetupPage() {
         </div>
       </div>
 
-      {/* Keyed by locale: the checklist seeds state from the localised data once. */}
+      {/* The checklist reads its initial translations only on mount. */}
       {result.failed || !result.setup ? (
         <LoadFailed
           description={t("loadFailed")}

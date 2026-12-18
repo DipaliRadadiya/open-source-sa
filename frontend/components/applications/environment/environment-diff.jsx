@@ -75,7 +75,7 @@ export function EnvironmentDiff({ state }) {
                   <td className="px-3 py-2 align-top">
                     <KeyName change={change} />
                   </td>
-                  {/* Secrets never carry values; null here doesn't mean not set. */}
+                  {/* A null secret value means redacted, not unset. */}
                   {change.secret ? (
                     <td colSpan={2} className="px-3 py-2 align-top">
                       <Hidden status={change.status} />

@@ -28,7 +28,7 @@ export function updateRebootSchedule(payload) {
   return api.put("/settings/reboot-schedule", payload);
 }
 
-// A password change returns 202 and applies afterwards; don't re-read straight away.
+// A 202 response means the Redis password change is still pending.
 export function updateRedisSettings(payload) {
   return api.put("/settings/redis", payload);
 }
@@ -37,7 +37,7 @@ export function rebootServer(delayMinutes = 0) {
   return api.post("/settings/reboot", { delay_minutes: delayMinutes });
 }
 
-// 500 means the panel couldn't check, not that nothing is scheduled.
+// A 500 leaves the reboot schedule unknown, not empty.
 export function getRebootStatus() {
   return api.get("/settings/reboot");
 }

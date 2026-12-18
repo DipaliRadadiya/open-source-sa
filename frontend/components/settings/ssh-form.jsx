@@ -153,7 +153,7 @@ export function SshForm({
                         value: "key",
                         label: t("signIn.option.key.label"),
                         hint: t("signIn.option.key.hint"),
-                        // The API refuses this without a key. Key on the saved value or the option disables itself.
+                        // Checking the draft would disable this option on selection.
                         disabledReason:
                           security?.has_ssh_key === false &&
                           defaults.password_authentication

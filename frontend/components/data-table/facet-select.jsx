@@ -6,7 +6,7 @@ export function FacetSelect({ paramKey, allLabel, options, className, label }) {
   const searchParams = useSearchParams();
   const setQuery = useSetQuery();
 
-  // Radix shows a blank trigger for an unknown value like ?active=bogus.
+  // Radix leaves the trigger blank for values outside the option list.
   const raw = searchParams.get(paramKey);
   const value = options.some((option) => option.value === raw) ? raw : "all";
 

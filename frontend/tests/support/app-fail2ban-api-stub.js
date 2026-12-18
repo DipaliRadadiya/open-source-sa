@@ -1,5 +1,4 @@
-// Stands in for lib/api/applications in the app Fail2ban tests. The component bundle has
-// its own copy of this module, so the record lives on globalThis.
+// The test and component bundle load separate copies of this stub, so they share globalThis.
 globalThis.__fail2banSaved = globalThis.__fail2banSaved ?? [];
 
 export async function saveApplicationFail2ban(id, draft, options) {

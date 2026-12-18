@@ -30,7 +30,7 @@ export async function generateMetadata() {
     title: { default: branding.name, template: `%s · ${branding.name}` },
     description: `${branding.name} panel`,
     icons: {
-      // PNG fallback: older Safari doesn't show SVG favicons.
+      // Older Safari versions need a PNG favicon.
       icon:
         branding.favicon === DEFAULT_BRANDING.favicon
           ? [

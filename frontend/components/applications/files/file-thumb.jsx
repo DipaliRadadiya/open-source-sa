@@ -11,7 +11,7 @@ export function FileThumb({ file, appId, className, canPreview = true }) {
   const { icon: Icon, className: iconClassName } = fileIconFor(file.name);
   const thumbnail = canPreview && isImageFile(file.name) && !NO_THUMBNAIL.test(file.name);
 
-  // An image that failed before hydration never fires onError.
+  // React misses image errors that fire before hydration.
   useEffect(() => {
     const img = imgRef.current;
     if (img?.complete && img.naturalWidth === 0) setFailed(true);

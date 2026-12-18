@@ -392,7 +392,7 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
         subject === "database" ? null : { label: t("summary.what"), value: target.type_title ?? target.type },
         {
           label: t("summary.howOften"),
-          // The schedule is in the app's timezone; converting would show an hour it never runs at.
+          // Backup schedules use the app's time zone, not the browser's.
           value: schedule,
         },
         {
@@ -427,8 +427,7 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      {/* The panel's card head (Krishna, 17 Dec): the title centred on its icon, the buttons on the
-          right, under the title when they don't fit beside it; never full-width bars. */}
+      {/* Let actions wrap before they squeeze the status text. */}
       <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-3 px-5 py-4", target && "border-b")}>
         <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset", tone)}>
           <Icon className="size-[18px]" />

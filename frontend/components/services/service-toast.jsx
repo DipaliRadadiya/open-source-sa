@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Check, RotateCw } from "lucide-react";
 
-// Sonner's action slot doesn't shrink on two-line messages.
-
+// Sonner's action slot doesn't shrink when the message wraps.
 const COPIED_RESET_MS = 2000;
 
 function ToastBody({ message, reference, copyLabel, copiedLabel, actionLabel, onAction }) {
@@ -20,7 +19,7 @@ function ToastBody({ message, reference, copyLabel, copiedLabel, actionLabel, on
       await navigator.clipboard.writeText(reference);
       setCopied(true);
     } catch {
-      // clipboard refused; the code is still on screen
+      // The reference stays visible for manual copying if clipboard access is denied.
     }
   }
 

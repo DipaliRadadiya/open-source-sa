@@ -2,8 +2,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 
-// The spinner sits on the switch while it saves, so the switch takes only its own width and lines up
-// with the rows around it. `aside` (e.g. a locked marker) takes room only when there is one.
+// Overlay the spinner so the switch doesn't shift while saving.
 export function PendingSwitch({ pending = false, disabled = false, aside = null, className, onCheckedChange, readOnly = false, ...props }) {
   if (readOnly) return <Switch {...props} readOnly />;
 

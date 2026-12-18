@@ -25,8 +25,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Shared by the phpMyAdmin and Adminer buttons. tool = { name, namespace, type, Icon, sso, stateOf }.
-// The SSO token lasts 60s and works once, so navigate straight there.
+// SSO tokens expire after 60 seconds and can only be used once.
 export function DbToolButton({
   tool,
   database,
@@ -35,9 +34,9 @@ export function DbToolButton({
   menuItem = false,
   variant = "outline",
   size = "sm",
-  // null means the lookup failed, not none.
+  // null means the lookup failed; an empty list means no sites.
   sites = null,
-  // false: this server cannot install the tool (no PHP), so no Install button.
+  // Installation requires PHP.
   installable = null,
 }) {
   const t = useTranslations(tool.namespace);
@@ -56,7 +55,6 @@ export function DbToolButton({
   if (state === "hidden" || !canManage) return null;
 
   const Action = menuItem ? DropdownMenuItem : Button;
-  // In a table row or card (compact) the button is the light row tile, as every row action.
   const tile = compact && !menuItem ? ROW_TEXT : undefined;
   if (tile) variant = "ghost";
   const actionProps = menuItem ? {} : { variant, size, className: tile };

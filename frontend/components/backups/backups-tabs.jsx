@@ -27,8 +27,6 @@ export function BackupsTabs() {
     <ScrollFade className="-mx-1 px-1 pb-1">
       <nav
         aria-label={t("tabs.label")}
-        // One row that scrolls sideways on a phone, as every tab bar (Central's too); the 2×2 grid
-        // read as a set of buttons (Krishna, 17 Dec).
         className="inline-flex w-fit items-center gap-1 rounded-lg bg-muted p-1"
       >
         {SECTIONS.map(({ key, href, icon: Icon }) => {

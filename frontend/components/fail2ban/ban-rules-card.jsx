@@ -59,7 +59,7 @@ export function BanRulesCard({ settings, presets, canManage }) {
         bantime: Number(bantime),
         findtime: Number(findtime),
         maxretry: Number(maxretry),
-        // No ignore_ips, so the server keeps its list and a stale page can't drop an address.
+        // Omit ignore_ips to avoid overwriting newer entries with a stale list.
       });
       await refreshAndWait();
       toast.success(t("settings.saved"));

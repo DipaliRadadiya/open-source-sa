@@ -16,8 +16,6 @@ export function SyncSummary({ run, loaded, addable = null, running, actions = nu
   const Icon = { running: Loader2, failed: CircleAlert, preview: Eye, done: CircleCheck }[tone];
 
   return (
-    // The panel's icon tile (as on every other card head) and, on a phone, the buttons on their own
-    // row under the text instead of full-width bars (Krishna, 17 Dec).
     <div
       className={cn(
         "flex flex-wrap items-start gap-x-3 gap-y-3 rounded-2xl border p-4 shadow-e1",
@@ -43,7 +41,7 @@ export function SyncSummary({ run, loaded, addable = null, running, actions = nu
             </p>
             <p className="text-sm text-muted-foreground">
               {preview
-                ? // Same count as the finished "Found N to add": a skipped row (the panel itself) is not a find.
+                ? // Skipped rows don't count toward the final total.
                   t("summary.foundSoFar", { count: addable ?? loaded })
                 : t("summary.handledSoFar", { count: loaded })}
             </p>

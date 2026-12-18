@@ -25,7 +25,7 @@ import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
 import { TypeToConfirm } from "@/components/ui/type-to-confirm";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-// rsync --delete overwrites production, so the domain must be typed. Callers must pass a key that changes on open.
+// Use a fresh key on each open so a previous confirmation cannot authorize another push.
 export function PushStagingDialog({ appId, production, staging, open, onOpenChange, canBackUp = false }) {
   const t = useTranslations("applications.staging.pushDialog");
   const router = useRouter();

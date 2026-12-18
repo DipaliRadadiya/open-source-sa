@@ -19,7 +19,6 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
-  // 16px from the screen's edges and never wider than the screen less that gap, as menus.
   collisionPadding = 16,
   ...props
 }) {

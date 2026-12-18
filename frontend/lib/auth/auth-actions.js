@@ -20,7 +20,7 @@ export async function login(values) {
   return res.data?.user ?? res.data?.data;
 }
 
-// The one-time code from the link Central opens (/magic-login#code=…); answers the page Central asked for, if any.
+// The one-time code comes from the URL fragment, not the query string.
 export async function magicLogin(code) {
   await ensureCsrfCookie();
   const res = await api.post("/auth/magic", { code });
@@ -40,7 +40,7 @@ export async function changePassword(values) {
   await api.put("/auth/password", values);
 }
 
-// Caller must do a full page load afterwards so SSR reads the new session.
+// Reload the page after impersonation ends so SSR reads the new session.
 export async function stopImpersonating() {
   await api.post("/auth/stop-impersonating");
 }

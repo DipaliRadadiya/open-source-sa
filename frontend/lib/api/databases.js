@@ -150,7 +150,7 @@ export async function uploadAndStartImport(databaseId, file, { onProgress, onBeg
       onProgress?.(file.size ? offset / file.size : 1);
     }
   } catch (error) {
-    // The server only cleans up abandoned uploads after a day.
+    // Automatic cleanup leaves abandoned uploads in place for a day.
     api.delete(base).catch(() => {});
     throw error;
   }

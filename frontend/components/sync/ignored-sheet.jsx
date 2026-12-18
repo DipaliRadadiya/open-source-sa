@@ -8,7 +8,6 @@ import { FormModal } from "@/components/ui/form-modal";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SyncItemName, syncItemLines } from "@/components/sync/sync-results";
 
-// The dismissed list, in a popup as on Central (Krishna, 17 Dec: a side panel for a short list).
 export function IgnoredSheet({ ignores, canManage, pendingKeys = [], onUnignore }) {
   const t = useTranslations("sync");
   const tNames = useTranslations("sync.results.names");

@@ -12,7 +12,7 @@ export function countByApplication(databases = []) {
 }
 
 export function hasNoDatabase(counts, known, applicationId) {
-  // "" is the form's "nothing picked yet": no application, so nothing to say about its databases.
+  // The form uses an empty string until an application is selected.
   if (!known || applicationId === null || applicationId === undefined || applicationId === "") return null;
 
   return (counts?.[applicationId] ?? 0) === 0;

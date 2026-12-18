@@ -62,7 +62,7 @@ export function ApplicationRowActions({
     application.status === "active" &&
     !application.is_disabled;
 
-  // Synced during render: an effect would paint the stale menu once first.
+  // An effect would show the old menu for one frame after a status change.
   const [seenStatus, setSeenStatus] = useState(application.status);
   if (seenStatus !== application.status) {
     setSeenStatus(application.status);
@@ -149,7 +149,7 @@ export function ApplicationRowActions({
                 </DropdownMenuItem>
               ) : null}
 
-              {/* Use url, not domain: the API serves http:// until the site has a certificate. */}
+              {/* The API URL uses HTTP until the site has a certificate. */}
               <MenuItemHint hint={canVisit ? null : t("actions.visitHint")}>
                 <DropdownMenuItem asChild={canVisit} disabled={!canVisit}>
                   {canVisit ? (
@@ -194,7 +194,7 @@ export function ApplicationRowActions({
             <DropdownMenuItem
               disabled={retrying}
               onSelect={(event) => {
-                // Radix closes the menu on select; hold it open so the item can show Retrying.
+                // Keep Radix from closing the menu while the retry is in progress.
                 event.preventDefault();
                 retry();
               }}

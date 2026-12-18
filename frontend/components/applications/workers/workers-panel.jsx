@@ -19,7 +19,7 @@ import { WorkerSiteProvider } from "@/components/applications/workers/worker-sit
 import { workerStarters } from "@/lib/applications/worker-kind";
 
 const POLL_MS = 15000;
-// Supervisor takes a few seconds to bring processes up; check again soon.
+// Supervisor needs a few seconds to start each process.
 const STARTING_POLL_MS = 3000;
 
 const STATE_DOT = {
@@ -48,7 +48,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
 
   const setRowBusy = (id, action) => setBusy((prev) => ({ ...prev, [id]: action }));
 
-  // Replace, don't merge, or a stale state_title stays beside the new state.
+  // Merging would keep a stale state_title when the response omits it.
   const applyWorker = (next) =>
     setWorkers((prev) => prev.map((w) => (w.id === next.id ? next : w)));
 
@@ -57,7 +57,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
     setCreateOpen(true);
   }
 
-  // Paused while an action runs so a poll can't overwrite its newer response.
+  // A late poll could overwrite the action's newer result.
   const anyBusy = Object.values(busy).some(Boolean);
   const anyStarting = workers.some((w) => w.state === "starting");
 
@@ -75,7 +75,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
         setPresets(parsed.data.presets);
         setChecks(parsed.data.checks);
       } catch {
-        // retry on the next poll
+        // The next poll retries automatically.
       }
     }
 

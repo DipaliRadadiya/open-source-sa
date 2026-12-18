@@ -279,7 +279,7 @@ function SharedPhpState({ php, phpRange = null, siteTypeTitle = "", canManage, c
               </SelectContent>
             </Select>
             {unsupportedVersion ? (
-              // The API only checks the version is installed, so an unsupported one saves and breaks the site.
+              // The API checks installation, not compatibility with the site.
               <p className="flex items-start gap-1.5 text-xs text-warning">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                 {t("versionUnsupported", {
@@ -348,7 +348,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
   const settings = php.settings;
   const locked = !canManage || saving;
   const [resetKey, setResetKey] = useState(0);
-  // OpenLiteSpeed has no PHP-FPM pools: the pm.* worker settings save but nothing applies them.
+  // The API accepts pm.* settings even though OpenLiteSpeed has no PHP-FPM pools.
   const pools = php.isolation_supported;
 
   const defaults = {
@@ -509,8 +509,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
           <Tabs key={resetKey} value={tab} onValueChange={setTab} className="gap-0">
             <div className="border-b px-5 py-3">
               <ScrollFade>
-                {/* All three tabs across the card on a phone, equal widths, no icons; their natural
-                    width from sm up. One row that scrolls only if a language is still too long. */}
+                {/* Long translations need horizontal scrolling even when the tabs share the width. */}
                 <TabsList className="!h-auto w-full min-w-max gap-1 p-1 sm:w-fit">
                   {TABS.map(({ key, icon: Icon }) => (
                     <TabsTrigger
@@ -959,7 +958,7 @@ function ValueSelect({
   const [customPicked, setCustomPicked] = useState(false);
   const custom = !inList || customPicked;
 
-  // Not FormMessage: this branch is outside a FormField.
+  // FormMessage needs a FormField ancestor, which this branch doesn't have.
   const raw = form.formState.errors?.[name]?.message;
   const error = raw
     ? raw === "requiredField"
@@ -1425,7 +1424,7 @@ function OpenBasedir({ form, php, disabled }) {
 
       {enabled ? (
         <div className="space-y-3">
-          {/* Only a pool file can be read back; OpenLiteSpeed has none, so there is nothing missing to report. */}
+          {/* OpenLiteSpeed has no pool file to read back. */}
           {unknown && php.isolation_supported ? (
             <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
               {tb("unknown")}

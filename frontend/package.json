@@ -47,7 +47,6 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
-    "jsdom": "^30.1.2",
-    "playwright": "^1.62.0"
+    "jsdom": "^30.1.2"
   }
 }

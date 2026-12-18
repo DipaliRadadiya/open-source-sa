@@ -59,7 +59,7 @@ export default async function ApplicationDomainsPage({ params }) {
   const serverIp = capabilities?.serverIp ?? null;
 
   const cert = certificate.certificate;
-  // A failed certificate read is not "no certificate"; a 500 would show Not secured on a live HTTPS site.
+  // A failed lookup doesn't mean the site lacks a certificate.
   const sslStatus = certificate.failed
     ? "unknown"
     : !cert

@@ -27,7 +27,6 @@ export function SystemUsersCards({
   const t = useTranslations("systemUsers");
 
   return (
-    // One per row: name and ⋯ on top, then every setting as a row of the framed fact cells.
     <CardList className="sm:grid-cols-1">
       {users.map((user) => (
         <CardListItem key={user.id}>

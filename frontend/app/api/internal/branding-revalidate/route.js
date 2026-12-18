@@ -5,11 +5,10 @@ export const dynamic = "force-dynamic";
 
 const notFound = () => new Response(null, { status: 404 });
 
-// Called by the panel backend on the same server after it stores new branding from Central.
 export function POST(request) {
   if (!isAuthorizedRevalidate(request.headers, process.env.BRANDING_REVALIDATE_SECRET)) return notFound();
 
-  // expire 0: the next page load fetches the new branding instead of being served the old copy once more.
+  // Expire immediately so the next page load won't serve stale branding.
   revalidateTag("branding", { expire: 0 });
   return new Response(null, { status: 204 });
 }

@@ -37,7 +37,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
   const ignoring = usePendingKeys();
   const [stalled, setStalled] = useState(false);
 
-  // A ref: the poll loop reads it between renders, and a stale closure would refetch forever.
+  // A captured cursor would make the poll loop fetch the same items forever.
   const cursor = useRef(initialItems?.length ? initialItems[initialItems.length - 1].id : 0);
 
   const runId = run?.id ?? null;
@@ -54,7 +54,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
       });
 
     (async () => {
-      // A run whose worker died never finishes, and a deleted run 404s forever.
+      // Bound the wait in case the worker dies or the run is deleted.
       const startedAt = Date.now();
 
       while (!cancelled) {
@@ -84,7 +84,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
             if (next.finished && batch.length < PAGE_SIZE) return;
           }
         } catch {
-          // retry on the next poll
+          // The next poll retries the request.
         }
 
         if (batchLength !== PAGE_SIZE) await wait(POLL_MS);
@@ -101,7 +101,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
     setStarting(true);
     try {
       const { data } = await startSync({
-        // A scan always reads the firewall; only adopting it is opt-in.
+        // Scans always read firewall rules, but adopting them requires consent.
         includeFirewall: mode === "preview",
         mode,
         ...options,
@@ -193,8 +193,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
       />
 
       {run?.finished ? (
-        // The same icon button as every other list: next to "Scan again", a worded "Refresh" read
-        // as a second way to scan (Krishna, 14 Dec). It only re-reads the last scan's results.
+        // Refresh reloads results without starting a new scan.
         <RefreshButton />
       ) : null}
     </div>

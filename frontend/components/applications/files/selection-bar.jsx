@@ -12,14 +12,12 @@ import {
 import { BULK_PATH_LIMIT } from "@/lib/api/files";
 import { dirname } from "@/lib/files/path-helpers";
 
-// One quiet bar: the two everyday actions, the rest under More, and Delete set apart. Every
-// button the same weight read as a wall of choices.
 export function SelectionBar({ selected, onClear, onAction, canManage }) {
   const t = useTranslations("applications.files");
   if (selected.length === 0) return null;
 
   const overLimit = selected.length > BULK_PATH_LIMIT;
-  // zip runs from the sources' folder, so files from several folders can't be compressed.
+  // zip runs from a single source folder.
   const spansFolders = new Set(selected.map((path) => dirname(path))).size > 1;
 
   const blocked = !canManage

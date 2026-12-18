@@ -16,7 +16,7 @@ export function DataTablePagination({ meta }) {
 
   const showPager = lastPage == null || lastPage > 1;
 
-  // Decided by total, otherwise picking a bigger size hides the selector.
+  // Using the page count would hide the selector after choosing a larger page size.
   const showPerPage = total == null || total > PER_PAGE_OPTIONS[0];
 
   if (!showPager && !showPerPage) return null;

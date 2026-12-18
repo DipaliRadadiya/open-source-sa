@@ -31,7 +31,6 @@ export function SystemUserRowActions({
     setter(true);
   };
   const ownsApps = (user.applications?.length ?? 0) > 0;
-  // Every item needs manage, so viewers get no menu at all.
   if (!canManage) return null;
 
   return (

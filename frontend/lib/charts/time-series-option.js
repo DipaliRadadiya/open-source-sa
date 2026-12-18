@@ -36,7 +36,7 @@ export function timeSeriesOption({
       yAxisIndex: s.axis ?? 0,
       showSymbol: false,
       smooth: true,
-      // Don't join across a missing sample, it would draw an outage as data.
+      // Connecting missing samples would hide outages.
       connectNulls: false,
       lineStyle: { width: s.width ?? 2, color: colour },
       itemStyle: { color: colour },

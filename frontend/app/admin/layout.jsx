@@ -21,7 +21,7 @@ import { ErrorCopy } from "@/components/sections/error-copy";
 
 export const dynamic = "force-dynamic";
 
-// UI guard only; the real check is in Laravel policies.
+// Laravel policies enforce access independently of this UI check.
 export default async function AdminLayout({ children }) {
   let user;
   try {

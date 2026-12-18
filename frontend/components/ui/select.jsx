@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { ReasonTooltip, readOnlyReason, useDisabledReason } from "@/components/ui/reason-tooltip"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-// Radix keeps disabled on the root; the trigger needs it to show why.
+// The trigger needs the root's disabled state to explain why the select is unavailable.
 const SelectDisabledContext = React.createContext(false);
 
 function Select({
@@ -73,7 +73,7 @@ function SelectTrigger({
   );
 }
 
-// popper, because item-aligned covers the trigger.
+// Radix's item-aligned mode covers the trigger.
 function SelectContent({
   className,
   children,
@@ -100,7 +100,7 @@ function SelectContent({
         <SelectPrimitive.Viewport
           data-position={position}
           className={cn(
-            // Not h-(--radix-select-trigger-height), which pins the list to the trigger's height.
+            // Matching the trigger height would limit the list to one row.
             "data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)"
           )}>
           {children}

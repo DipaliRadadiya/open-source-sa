@@ -14,7 +14,6 @@ import { ScrollFade } from "@/components/ui/scroll-fade";
 import { useUnsaved } from "@/components/ui/unsaved-guard";
 import { HoverHint } from "@/components/ui/hover-hint";
 
-// Why a tab carries a dot; shown on hover, and read out instead of the dot.
 const BADGE_HINTS = { security: "tabs.rootLoginHint", maintenance: "maintenance.tiles.restartNeeded" };
 
 const SECTIONS = [

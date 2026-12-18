@@ -6,7 +6,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-// Never prefilled: typing it is the safeguard.
+// Prefilling the value would bypass the confirmation step.
 export function TypeToConfirm({
   id,
   value,

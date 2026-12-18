@@ -4,7 +4,7 @@ import { useSetQuery } from "@/hooks/use-set-query";
 import { sortDirection } from "@/lib/data-table/sort-direction";
 import { cn } from "@/lib/utils";
 
-// col must be one of the API's sort keys, otherwise 422.
+// The API rejects unknown sort keys with a 422.
 export function SortHeader({ col, children, descFirst = false, className }) {
   const setQuery = useSetQuery();
   const params = useSearchParams();

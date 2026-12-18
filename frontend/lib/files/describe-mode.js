@@ -7,7 +7,7 @@ function digitPermissions(digit) {
   return tokens;
 }
 
-// find -printf %m prints 4 digits when setuid/setgid/sticky is set.
+// find -printf %m adds a leading digit for setuid, setgid or sticky bits.
 export function modeParts(mode) {
   const match = /^([0-7]?)([0-7]{3})$/.exec(String(mode ?? ""));
   return match ? { special: match[1], permissions: match[2] } : null;

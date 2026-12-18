@@ -111,7 +111,7 @@ export function FirewallSection({ appId, application, categories: catalog, modes
   async function save() {
     if (!(await confirmVhost())) return;
     setSaving(true);
-    // Never send []: the backend reads it as all six.
+    // The API treats an empty list as all six categories.
     const categories = active.length > 0 ? active : catalog.map((item) => item.value);
     const sent = { enabled, mode, categories, exceptions, blocks };
     try {

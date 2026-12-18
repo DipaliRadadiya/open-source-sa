@@ -5,7 +5,7 @@ import { systemUsersResponseSchema } from "@/lib/schemas/application";
 import { firewallResponseSchema } from "@/lib/schemas/firewall";
 import { firewallState } from "@/lib/firewall/state";
 
-// 1 is refused by the API, so ask for the smallest allowed page; only meta.total is used.
+// The minimum page size is 10, even when only meta.total is needed.
 async function total(path, schema) {
   const result = await read(path, schema, { searchParams: { per_page: 10 } });
   return result.failed ? null : (result.data?.meta?.total ?? null);

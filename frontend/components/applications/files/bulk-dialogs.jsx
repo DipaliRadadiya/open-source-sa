@@ -37,7 +37,7 @@ import { PermanentDeleteField } from "@/components/applications/files/permanent-
 import { useRefresh } from "@/hooks/use-refresh";
 
 export function BulkDialogs({ appId, action, paths: selectedPaths, files = [], path, onOpenChange, onResult }) {
-  // Fixed at open: after a move the live selection is empty and dirname(paths[0]) would crash.
+  // A move clears the live selection before the dialog finishes using paths[0].
   const [paths] = useState(selectedPaths);
   const t = useTranslations("applications.files");
   const tc = useTranslations("common");
@@ -53,7 +53,7 @@ export function BulkDialogs({ appId, action, paths: selectedPaths, files = [], p
   const sharedType = chosen.every((file) => file.type === chosen[0]?.type)
     ? chosen[0]?.type
     : null;
-  // Never a hardcoded default when the files don't share a mode.
+  // A default would overwrite mixed permissions.
   const [mode, setMode] = useState(() => currentMode ?? "");
   const [error, setError] = useState(null);
   const archiveFormat = useArchiveFormat();

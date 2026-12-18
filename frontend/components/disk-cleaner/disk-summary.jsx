@@ -8,7 +8,7 @@ import { Tile } from "@/components/applications/app-status-tiles";
 import { reclaimableFor } from "@/lib/disk-cleaner/keep-days";
 import { useKeepChoice } from "@/components/disk-cleaner/keep-context";
 
-// Client side: icon components can't be passed from the server.
+// Icon components aren't serializable across the client boundary.
 const TONE = { normal: "info", watch: "warning", high: "destructive" };
 
 export function DiskSummary({ disk, categories }) {

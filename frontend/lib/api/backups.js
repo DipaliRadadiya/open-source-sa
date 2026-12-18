@@ -26,7 +26,7 @@ export function fetchRestore(restoreId) {
   return api.get(`/restores/${restoreId}`);
 }
 
-// Open the url directly; axios headers would break the presigned signature.
+// Extra Axios headers can invalidate the presigned URL.
 export function fetchBackupDownload(backupId) {
   return api.get(`/backups/${backupId}/download`);
 }

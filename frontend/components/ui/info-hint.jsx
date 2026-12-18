@@ -20,7 +20,7 @@ export function InfoHint({ label, children, className }) {
           "flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
           className,
         )}
-        // stopPropagation so a row-wide <label> doesn't toggle; not preventDefault, or Radix skips its handler.
+        // Stop the parent label from toggling without cancelling the Radix handler.
         onClick={(event) => event.stopPropagation()}
         {...triggerProps}
       >
@@ -28,12 +28,11 @@ export function InfoHint({ label, children, className }) {
       </PopoverTrigger>
       <PopoverContent
         className={TOOLTIP_SKIN}
-        // Keep a gap from the screen edge on phones.
         collisionPadding={8}
         {...contentProps}
         // Hover-opened content must not steal focus.
         onOpenAutoFocus={(event) => event.preventDefault()}
-        // Radix refocuses the trigger on close, and its onFocus would reopen this.
+        // Restoring focus to the trigger would reopen the popover.
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         {children}

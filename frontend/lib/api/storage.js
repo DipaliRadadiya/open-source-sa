@@ -10,7 +10,7 @@ export function createDestination(payload) {
   return api.post(BASE, payload);
 }
 
-// Tests details before anything is saved (nothing is stored or logged). 200 either way: read test.success.
+// Failed connection tests also return HTTP 200. Check test.success.
 export function testDestinationDetails(payload) {
   return api.post(`${BASE}/test`, payload);
 }

@@ -1,6 +1,6 @@
 import { api } from "@/lib/api/client";
 
-// mode is always sent so a mistake can't start a writing run.
+// Default to a read-only preview so an omitted mode can't apply changes.
 export function startSync({ mode = "preview", only = [], includeFirewall = false, includeIgnored = false } = {}) {
   return api.post("/server/sync", {
     mode,

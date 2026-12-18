@@ -1,4 +1,4 @@
-// The ICU skeleton of a message: argument names/types and tags must match English. Plural categories may differ; only other is required.
+// ICU plural categories vary by locale, but every plural needs an other branch.
 
 const NAME = /[A-Za-z0-9_]/;
 const BRANCHED = new Set(["plural", "select", "selectordinal"]);

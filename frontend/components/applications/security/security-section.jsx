@@ -40,7 +40,7 @@ export function SecuritySection({ appId, application, domain, canManage }) {
   const { refreshAndWait } = useRefresh();
   const pending = useReloadPending(appId);
   const { mark, stillPending } = useReloadPendingActions();
-  // Shown once: the API never returns the password on reads.
+  // The API never returns the password on reads.
   const [justSaved, setJustSaved] = useState(null);
 
   const defaults = {
@@ -106,7 +106,7 @@ export function SecuritySection({ appId, application, domain, canManage }) {
   const isDirty = form.formState.isDirty;
   useWatchUnsaved("app-security", isDirty);
 
-  // Apps that use the Authorization header can't take Basic Auth; the API refuses it.
+  // Basic Auth would overwrite the application's Authorization header.
   const conflicts = application.basic_auth_supported === false;
   const serverProtected = application.basic_auth_enabled ?? false;
   const unencrypted =
@@ -358,7 +358,7 @@ function SavedValue({ label, value, secret = false }) {
         <code
           className={cn(
             "min-w-0 flex-1 truncate font-mono text-xs",
-            // select-none so the mask dots can't be copied as the password.
+            // Don't let users copy the mask dots as a password.
             hidden && "select-none tracking-[0.2em] text-muted-foreground",
           )}
         >

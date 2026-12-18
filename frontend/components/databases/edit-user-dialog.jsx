@@ -35,7 +35,7 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
     username: user?.username ?? "",
     password: "",
     connection_preference: user?.connection_preference ?? "localhost",
-    // A local user's host is "localhost", not an address to reach it from: start the field empty.
+    // A local account's host is a placeholder, not a remote address.
     host: user?.connection_preference === "remote" ? (user?.host ?? "") : "",
   };
 
@@ -82,8 +82,7 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
 
   const isSubmitting = form.formState.isSubmitting;
   const renaming = values.username !== defaults.username;
-  // MySQL/MariaDB keep a local account beside the remote one, both with the same password, and a
-  // user found on the server has no password the panel knows: that move needs a new one (422).
+  // MySQL and MariaDB need the same password for the local and remote accounts.
   const remoteNeedsPassword =
     database?.driver === "sql" &&
     user?.password_known === false &&
@@ -142,7 +141,7 @@ export function EditUserDialog({ database, user, open, onOpenChange, remoteUsers
               {t(remoteNeedsPassword ? "remotePasswordWarning" : "mongoRenameWarning")}
             </p>
 
-            {/* Mongo recreates the user on rename, so a password is required (422 otherwise). */}
+            {/* MongoDB recreates the user on rename, so it needs a password. */}
             <FormField
               control={form.control}
               name="password"

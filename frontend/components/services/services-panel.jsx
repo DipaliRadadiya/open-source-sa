@@ -16,7 +16,7 @@ import { Tile } from "@/components/applications/app-status-tiles";
 
 const POLL_MS = 3000;
 
-// Polls because cpu_percent is a delta between samples.
+// Computing cpu_percent requires two samples.
 export function ServicesPanel({ initialServices, initialCheckedAt, phpVersions, canManage }) {
   const t = useTranslations("services");
   const format = useFormatter();
@@ -45,7 +45,7 @@ export function ServicesPanel({ initialServices, initialCheckedAt, phpVersions, 
         setServices(parsed.data.services);
         setCheckedAt(format.dateTime(new Date(), { timeStyle: "short" }));
       } catch {
-        // retry on the next poll
+        // Keep the last readings and their timestamp until the next poll.
       }
     }
 

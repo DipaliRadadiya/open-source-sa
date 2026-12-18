@@ -38,7 +38,7 @@ export function WorkerActions({ worker, appId, canManage, onBusyChange, onUpdate
   const actions = BY_STATE[worker.state] ?? ["start"];
   const busy = pending !== null;
 
-  // A start can still come back stopped (e.g. a typo in the command).
+  // A successful start request can still leave the worker stopped.
   function reportOutcome(id, action, next) {
     const name = worker.name;
     if (!next?.state) {

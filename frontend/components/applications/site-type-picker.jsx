@@ -214,9 +214,6 @@ export function SiteTypePicker({ types = [], value, onChange, searchPlaceholder,
 
   if (selectedType) {
     return (
-      // Krishna, 17 Dec: on a phone the button squeezed the name to "From Git …" and the line
-      // under it to two words a row. The name and Change share the top row; the line below
-      // gets the whole width, and the name wraps instead of being cut.
       <div className="flex items-start gap-3 rounded-xl border bg-muted/30 p-3">
         <TypeTile type={selectedType} size="h-8 w-10 shrink-0" />
         <div className="min-w-0 flex-1">
@@ -338,7 +335,6 @@ export function SiteTypePicker({ types = [], value, onChange, searchPlaceholder,
                       </TruncatedText>
                     </span>
                   ) : type.tagline ? (
-                    // Two lines: one cut every tagline mid-word ("fair-code li…") at every width.
                     <span className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground">
                       {type.tagline}
                     </span>

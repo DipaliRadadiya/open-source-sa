@@ -83,7 +83,7 @@ export function DatabaseImport({ database, imports: initial = [], exports = [], 
           router.refresh();
         }
       } catch {
-        // retry on the next poll
+        // A missed poll doesn't mean the import failed.
       }
     }, POLL_MS);
     return () => {

@@ -36,14 +36,14 @@ export function fileThumbnailUrl(appId, path) {
   return `${base}/api/applications/${appId}/files/preview?path=${encodeURIComponent(path)}`;
 }
 
-// The caller must URL.revokeObjectURL() the returned url.
+// The caller must revoke the object URL when the preview closes.
 export async function fetchFilePreview(appId, path, { signal } = {}) {
   const base = process.env.NEXT_PUBLIC_API_URL;
   const url = `${base}/api/applications/${appId}/files/preview?path=${encodeURIComponent(path)}`;
 
   const response = await fetch(url, {
     credentials: "include",
-    headers: { Accept: "image/*, application/json" },
+    headers: { Accept: "image/*, application/json" }, /* Request JSON for API errors. */
     signal,
   });
 
@@ -54,7 +54,7 @@ export async function fetchFilePreview(appId, path, { signal } = {}) {
     const body = await response.json();
     if (typeof body?.message === "string" && body.message.trim()) message = body.message.trim();
   } catch {
-    // not JSON
+    // An error response may not be JSON.
   }
   return { error: { status: response.status, message } };
 }
@@ -120,7 +120,7 @@ export async function uploadFileChunked(appId, path, file, { onProgress, signal 
 
     return await api.post(`${base}/finalize`, { path }, { signal });
   } catch (error) {
-    // The server only cleans up abandoned part files after a day.
+    // Abandoned chunks otherwise stay on disk for a day.
     api.delete(base).catch(() => {});
     throw error;
   }
@@ -186,7 +186,7 @@ export function setFilesPermissions(appId, paths, mode) {
   return api.put(`/applications/${appId}/files/permissions`, { paths, mode });
 }
 
-// count must match paths.length or the server refuses.
+// The API rejects a count that doesn't match the number of paths.
 export function deleteFiles(appId, paths, { permanent = false } = {}) {
   return api.delete(`/applications/${appId}/files`, {
     data: {

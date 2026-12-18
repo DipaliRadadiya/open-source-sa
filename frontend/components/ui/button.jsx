@@ -30,7 +30,7 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-[color-mix(in_oklch,var(--destructive)_10%,var(--background))] text-destructive hover:bg-[color-mix(in_oklch,var(--destructive)_18%,var(--background))] focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:text-[color-mix(in_oklch,var(--destructive)_80%,var(--foreground))] dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        // A bigger, invisible tap area on phones (as Central); looks the same.
+        // The pseudo-element expands the tap target without changing the layout.
         link: "relative text-primary underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:underline",
       },
       size: {
@@ -71,8 +71,7 @@ function Button({
   const inheritedReason = useDisabledReason();
   if (denied || disabledReason === DENIED || (disabled && inheritedReason?.denied)) return null;
   const Comp = asChild ? Slot.Root : "button";
-  // Pressing Save would blur the field first; its blur validation shows or hides an error,
-  // the layout shifts, and the click lands beside the moved button. Keep focus where it is.
+  // Blur validation can move the submit button between mousedown and click.
   const onMouseDown =
     !asChild && props.type === "submit"
       ? (event) => {

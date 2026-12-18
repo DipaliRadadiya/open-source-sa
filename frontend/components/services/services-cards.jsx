@@ -30,9 +30,7 @@ export function ServicesCards({ data, phpVersions = [], canManage, busy, setRowB
                 "border-destructive/30 bg-destructive/5",
             )}
           >
-            {/* Central's service card (Krishna, 17 Dec): the name and its actions in the head, then
-                Status, Memory, CPU and Start on boot in the framed fact cells (the status beside
-                the buttons read as one of them). */}
+            {/* Keep status separate from actions so the badge doesn't look clickable. */}
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
               <div className="min-w-0 flex-1 basis-40">
                 <p className="font-medium break-words">{service.label}</p>

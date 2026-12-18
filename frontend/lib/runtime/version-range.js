@@ -17,7 +17,7 @@ export function rangeUnsatisfied(versions, range) {
 export function rangeLabel(range, { upTo } = {}) {
   const min = range?.min ?? null;
   const max = range?.max ?? null;
-  // n8n's range comes as 24.0.0 – 24: one whole major line, which reads as just "24".
+  // A range like 24.0.0 – 24 covers the entire major version.
   if (min !== null && max !== null && wholeLine(min, max)) return max;
   if (min !== null && max !== null) return `${min} – ${max}`;
   if (min !== null) return `${min}+`;

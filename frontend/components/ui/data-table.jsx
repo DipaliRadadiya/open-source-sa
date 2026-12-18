@@ -54,7 +54,7 @@ export function DataTable({
   contextMenu,
   spanCells,
   bare = false,
-  // Use meta instead of closures: a new cell function each render remounts the cell.
+  // Passing data through meta avoids remounting cells when a closure changes.
   meta,
   rowSelection,
   onRowSelectionChange,

@@ -39,7 +39,7 @@ export const databaseInstallProgressSchema = z.object({
   retryable: z.boolean().optional(),
 });
 
-// Mongo sends [] instead of {}, which z.record rejects.
+// MongoDB returns [] for an empty map, which z.record rejects.
 const charsetsSchema = z
   .union([z.record(z.string(), z.array(z.string())), z.array(z.unknown())])
   .nullable()

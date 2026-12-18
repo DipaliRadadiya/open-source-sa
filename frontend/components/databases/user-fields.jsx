@@ -52,7 +52,7 @@ export function UserFields({ form, access, lockUsername = false, remoteUsers = t
                     label: t("access.localhost.label"),
                     hint: t("access.localhost.hint"),
                   },
-                  // The API refuses remote/anywhere on PostgreSQL.
+                  // The API only allows local PostgreSQL users.
                   ...(remoteUsers
                     ? [
                         {

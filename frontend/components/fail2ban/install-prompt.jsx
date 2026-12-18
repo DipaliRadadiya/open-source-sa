@@ -26,7 +26,6 @@ export function InstallPrompt({ canManage, install = null }) {
 
   useEffect(() => {
     const startedAt = parseApiDate(startedAtRaw);
-    // One callback: a bare setState in the effect cascades.
     const tick = () =>
       setSlow(
         Boolean(installing && startedAt && Date.now() - startedAt.getTime() > SLOW_AFTER_MS),

@@ -35,7 +35,7 @@ export function DatabasesCards({
 
         return (
           <CardListItem key={database.id}>
-            {/* Name and ⋯ on top, then the same facts on every card, as on Central. */}
+            {/* The database name already opens the detail page, so omit the Manage button. */}
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <Link

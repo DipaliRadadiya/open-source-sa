@@ -31,7 +31,7 @@ export function actionBadgeVariant(action) {
   return "muted";
 }
 
-// Full class names: Tailwind can't see classes built with template strings.
+// Tailwind needs complete class names to detect them at build time.
 const PEOPLE = "border-transparent bg-chart-5/12 text-[color-mix(in_oklch,var(--chart-5)_55%,var(--foreground))]";
 const SECURITY = "border-transparent bg-chart-4/12 text-[color-mix(in_oklch,var(--chart-4)_55%,var(--foreground))]";
 const RUNTIME = "border-transparent bg-chart-1/12 text-[color-mix(in_oklch,var(--chart-1)_55%,var(--foreground))]";

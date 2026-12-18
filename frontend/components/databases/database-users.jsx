@@ -35,11 +35,7 @@ export const ACCESS_TONE = {
   anywhere: "destructive",
 };
 
-// One database's users, laid out as on Central: a table on screens from 1024px
-// (username, where it may connect from, password, host and port, created, ⋯) and one card per user
-// below it. The password is never on screen: dots with Copy beside them, and only for a role that
-// may manage databases (the API sends it to no one else). Without manage there is no Add user, no
-// Password column and no ⋯ menu: hidden, not greyed (23 Nov rule).
+// The API returns passwords only to users with database management permission.
 export function DatabaseUsers({ database, canManage, remoteUsers = true }) {
   const t = useTranslations("databases.users");
   const tCreate = useTranslations("databases.create");
@@ -169,7 +165,6 @@ export function DatabaseUsers({ database, canManage, remoteUsers = true }) {
 function UserName({ user }) {
   const t = useTranslations("databases.users");
   return (
-    // Copy stays beside the name; a long name wraps within its own column.
     <div className="min-w-0 space-y-1">
       <div className="flex min-w-0 items-start gap-1">
         <span className="min-w-0 pt-0.5 font-mono text-sm font-medium break-all">{user.username}</span>
@@ -197,7 +192,6 @@ function Access({ user }) {
   );
 }
 
-// Dots and Copy when the reply carries the password; otherwise "Set" or "Not known".
 function Password({ user }) {
   const t = useTranslations("databases.users");
   if (user.password) {

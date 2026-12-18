@@ -43,7 +43,7 @@ export function TrashPanel({
   const { pending: refreshing, refresh, refreshThen } = useRefresh();
   const [pending, setPending] = useState(null);
   const restoring = usePendingKeys();
-  // Removed as soon as the API confirms, or Restore can be pressed again before the refresh.
+  // Hide restored items immediately to prevent a second restore before refresh.
   const [restored, setRestored] = useState(() => new Set());
   const [confirming, setConfirming] = useState(null);
 

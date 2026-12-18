@@ -36,7 +36,7 @@ export default async function SystemUsersPage({ searchParams }) {
   const sshPasswordOff = settings?.data?.security?.password_authentication === false;
   const canManage = can(permissions, "system_user", "manage");
 
-  // SECURITY: the API returns cleartext passwords, so viewers get a placeholder. Keep it truthy, the No password badge checks !password.
+  // A truthy placeholder hides plaintext passwords without triggering the missing-password badge.
   const users = canManage
     ? usersPage.users
     : usersPage.users.map((user) => ({

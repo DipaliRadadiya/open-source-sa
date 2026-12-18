@@ -14,7 +14,7 @@ const POLL_IDLE_MS = 15000;
 export function ArchiveJobsBanner({ appId }) {
   const t = useTranslations("applications.files.archiveJobs");
   const tFiles = useTranslations("applications.files");
-  // "" is the application folder itself: name it, never show empty quotes.
+  // An empty path denotes the application root.
   const router = useRouter();
   const format = useFormatter();
   const [jobs, setJobs] = useState([]);
@@ -62,7 +62,7 @@ export function ArchiveJobsBanner({ appId }) {
 
         if (landed) router.refresh();
       } catch {
-        // retry on the next poll
+        // A missed poll doesn't mean the archive job failed.
       }
     }
 

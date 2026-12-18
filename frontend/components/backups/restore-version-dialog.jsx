@@ -12,8 +12,6 @@ import { Caution } from "@/components/ui/caution";
 import { HoverHint } from "@/components/ui/hover-hint";
 import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
 
-// Pick one saved copy (.env backup, file version) and put it back.
-// `restore` gets { backup, restart, safetyCopy } and returns the API answer for onRestored.
 export function RestoreVersionDialog({
   namespace,
   backups = [],
@@ -24,9 +22,8 @@ export function RestoreVersionDialog({
   safetyCopyId,
   nameOnHover = false,
   restartOption = false,
-  // Ticked when not restarting would leave the old values running (a container keeps them until recreated).
+  // Containers keep their old environment until recreated.
   restartByDefault = false,
-  // How many copies are kept: said under the list, so nobody looks for an older one that is gone.
   keptCount = null,
 }) {
   const tx = useTranslations(namespace);
@@ -77,7 +74,7 @@ export function RestoreVersionDialog({
       className="sm:!max-w-lg"
     >
       <div className="space-y-1.5">
-      {/* No negative bottom margin: it would cancel the gap above the note below. */}
+      {/* A negative bottom margin would cancel the gap above the retention note. */}
       <div
         role="radiogroup"
         aria-label={tx("restore.title")}
@@ -101,7 +98,7 @@ export function RestoreVersionDialog({
                 active ? "border-primary bg-primary/5" : "hover:border-input hover:bg-muted/40",
               )}
             >
-              {/* Drawn like the panel's radio (ChoiceField), so the rows read as a choice. */}
+              {/* The whole row acts as the radio, so the indicator is decorative. */}
               <span
                 aria-hidden
                 className={cn(

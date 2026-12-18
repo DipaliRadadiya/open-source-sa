@@ -62,7 +62,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
     const controller = new AbortController();
     getDatabasesForApplication(application.id, { signal: controller.signal })
       .then(({ data }) => {
-        // Parse the rows, not the envelope, so a meta change can't hide the checkbox.
+        // Changes to response metadata shouldn't hide the database checkbox.
         const parsed = z.array(databaseSchema).safeParse(data?.databases);
         setDatabases(parsed.success ? parsed.data : []);
       })
@@ -71,8 +71,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
     return () => controller.abort();
   }, [open, application?.id]);
 
-  // The backend deletes every cron job linked to the site; name them so nothing goes unannounced.
-  // No permission to list cron jobs means no line, not an error.
+  // Deleting a site also deletes its cron jobs, even if the user can't list them.
   useEffect(() => {
     if (!open || !application?.id) return undefined;
 

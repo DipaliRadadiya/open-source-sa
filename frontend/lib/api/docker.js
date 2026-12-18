@@ -24,7 +24,7 @@ export function createDockerDatabase(payload) {
   return api.post("/docker/databases", payload);
 }
 
-// Read from the server each time; the server logs every read.
+// Fetch credentials on each reveal so every access is logged.
 export function getDockerDatabaseCredentials(id) {
   return api.get(`/docker/databases/${id}/credentials`);
 }
@@ -39,7 +39,7 @@ export function createRegistry(payload) {
   return api.post("/integrations/registries", payload);
 }
 
-// Leave token out to keep the saved one; an empty string would wipe it.
+// Omitting the token preserves it; an empty string clears it.
 export function updateRegistry(id, payload) {
   return api.patch(`/integrations/registries/${id}`, payload);
 }

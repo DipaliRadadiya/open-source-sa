@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-// Soft gradient of the tone with a thin ring, rounded like the cards (Central's tile, 15 Dec).
 export const ICON_TILE = "rounded-xl bg-gradient-to-br ring-1 ring-inset";
 export const ICON_TILE_TONES = {
   info: "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary",

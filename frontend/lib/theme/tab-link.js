@@ -1,4 +1,3 @@
-// One row, scrolled sideways inside a ScrollFade on a phone, as every tab bar (never wrapped).
 export const TAB_LINK_GROUP = "inline-flex w-fit items-center gap-1 rounded-lg bg-muted p-1";
 
 export function tabLinkClass(active) {

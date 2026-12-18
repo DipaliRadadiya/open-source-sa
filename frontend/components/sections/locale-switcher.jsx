@@ -45,7 +45,7 @@ export function LocaleSwitcher({ align = "end" }) {
             {localeNames[active] ?? active}
           </span>
           <span className="font-medium uppercase max-[359px]:sr-only sm:hidden">{active}</span>
-          {/* Narrowest phones: icon only, so the user menu stays on screen. */}
+          {/* Below 360px the user menu needs the space normally used by the label and chevron. */}
           <ChevronDown className="size-3.5 shrink-0 opacity-60 max-[359px]:hidden" />
         </Button>
       </DropdownMenuTrigger>

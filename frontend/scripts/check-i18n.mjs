@@ -1,10 +1,4 @@
-// Fails lint when translations drift:
-// 1. every literal t("…") resolves in the file's namespaces
-// 2. every locale has English's key set
-// 3. no key is defined twice in one object
-// 4. every string has English's ICU shape (arguments, types, tags)
-// 5. an English string used at several keys is translated one way (one-voice.mjs)
-// Dynamic keys are skipped.
+// Static analysis can only check literal translation keys at call sites.
 import fs from "node:fs";
 import path from "node:path";
 

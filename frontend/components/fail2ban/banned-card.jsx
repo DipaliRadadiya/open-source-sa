@@ -44,8 +44,7 @@ import { HoverHint } from "@/components/ui/hover-hint";
 const PAGE_SIZE = 10;
 const TOOLS_FROM = 8;
 
-// Cells at module level: inline cells remount every render.
-
+// Inline cell components would remount on every render.
 function IpCell({ row }) {
   return (
     <Tooltip>
@@ -142,7 +141,6 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
   const [query, setQuery] = useState("");
   const [jailFilter, setJailFilter] = useState("all");
   const [rawPage, setRawPage] = useState(0);
-  // The panel's usual pager and rows-per-page.
   const [perPage, setPerPage] = useState(PAGE_SIZE);
 
   const needsTools = banned.length > TOOLS_FROM;
@@ -168,7 +166,7 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
       toast.success(t("banned.unbanned", { ip: ban.ip }));
       setUnbanConfirm(null);
     } catch (error) {
-      // 404 = no longer banned, the list is stale.
+      // A 404 means the ban has already expired or been lifted.
       if (error.response?.status === 404) {
         toast.info(t("banned.alreadyGone"));
         setUnbanConfirm(null);
@@ -215,7 +213,6 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
   ];
 
   return (
-    // No card gap between the head and the list (Krishna, 17 Dec: an empty band sat above the table).
     <Card className="gap-0">
       <CardHeader className="flex flex-col gap-3 space-y-0 border-b xl:flex-row xl:items-center xl:justify-between">
         <CardTitle icon={Ban} className="min-w-0 font-semibold">{t("banned.title")}</CardTitle>

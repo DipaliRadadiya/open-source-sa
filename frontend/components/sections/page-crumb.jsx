@@ -21,7 +21,7 @@ export function PageCrumb({ children, href, mono = false, root = false }) {
   const { setCrumb } = usePageCrumb();
 
   useEffect(() => {
-    // Built inside the effect so a new object each render doesn't re-trigger it.
+    // An object dependency would trigger the effect on every render.
     setCrumb({ label: children, href, mono, root });
     return () => setCrumb(null);
   }, [children, href, mono, root, setCrumb]);

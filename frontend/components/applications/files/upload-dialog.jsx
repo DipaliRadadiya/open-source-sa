@@ -132,7 +132,7 @@ export function UploadDialog({ appId, path, open, onOpenChange, initialFiles = n
     setUploading(true);
     let stopped = false;
     let anySucceeded = false;
-    // The items closure is older than this run.
+    // The captured items array won't reflect uploads completed during this run.
     const succeededNames = [];
     let failedCount = 0;
     let skippedCount = 0;

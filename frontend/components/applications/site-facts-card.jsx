@@ -33,7 +33,7 @@ import { NodeVersionDialog } from "@/components/applications/node-version-dialog
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { HoverHint } from "@/components/ui/hover-hint";
 
-// Full class names for Tailwind.
+// Tailwind can't detect interpolated class names.
 const FACT_COLUMNS = { 3: "xl:grid-cols-3", 4: "xl:grid-cols-4" };
 
 function factColumns(count) {
@@ -143,9 +143,7 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
         <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
         <dd className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <HoverHint content={typeof value === "string" ? value : undefined}><span
-            // A touch screen can't open the hint, so the value wraps there instead of being cut. It
-            // never shrinks below its longest word: the always-visible buttons drop under it instead
-            // of splitting "WordPress" into "WordPres s" (Krishna, 17 Dec).
+            // Touch users can't hover to read a truncated value.
             className={`min-w-0 truncate text-sm font-medium pointer-coarse:max-w-full pointer-coarse:min-w-auto pointer-coarse:overflow-visible pointer-coarse:whitespace-normal pointer-coarse:break-words ${mono ? "font-mono text-[13px] tabular-nums" : ""}`}
           >
             {value}
@@ -178,7 +176,7 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
   }
 
   return (
-    // min-w-0: a grid item defaults to min-width:auto, so truncate never fires.
+    // Grid items need min-w-0 for truncation to work.
     <div className="flex min-w-0 items-center gap-2.5 rounded-lg border bg-muted/30 px-3 py-2.5">
       <Icon className="size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
@@ -223,7 +221,7 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
   const router = useRouter();
   const { refreshAndWait } = useRefresh();
 
-  // On click only: files often arrive later, so an automatic probe records nothing found too early.
+  // An automatic check can run before the site files arrive.
   async function detect() {
     setDetecting(true);
     try {
@@ -267,8 +265,6 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
             type: detection.detected_title ?? suggestion,
           });
     }
-    // Nothing to act on: under "Mautic", "Last check found Blank PHP application — index.php
-    // present" only confused (Krishna, 14 Dec). Pressing Check still says what it found.
     if (detectionState === "recognised") return null;
     if (detectionState === "found") return t("siteTypeDetection.nothingFound");
     return null;
@@ -331,13 +327,13 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
         await measureApplicationSize(application.id);
         await refreshAndWait();
       } catch {
-        // the nightly sweep measures it anyway
+        // The nightly scan retries failed measurements.
       } finally {
         setMeasuring(false);
       }
     }, wait);
     return () => clearTimeout(timer);
-    // Once per stored measurement.
+    // Use the stored timestamp to avoid measuring again on unrelated refreshes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [application.id, application.directory_size_measured_at, application.status, canManage]);
 

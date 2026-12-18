@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// null means unknown.
+// A null allows_login means the shell's login policy is unknown.
 export const shellSchema = z.object({
   value: z.string(),
   title: z.string(),

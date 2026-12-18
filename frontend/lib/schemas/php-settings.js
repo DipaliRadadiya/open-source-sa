@@ -5,7 +5,7 @@ export const PHP_SIZE_PATTERN = /^(-1|\d+[KMG]?)$/i;
 
 export { keepInteger } from "../format/keep-integer.js";
 
-// Size boxes: digits and one K/M/G unit at the end; with `unlimited`, also -1.
+// PHP sizes accept a K, M or G suffix; -1 means unlimited where supported.
 export function keepPhpSize(value, { unlimited = false } = {}) {
   const text = String(value ?? "").trimStart();
   if (unlimited && minusOne(text)) return minusOne(text);
@@ -167,7 +167,7 @@ export const phpSettingsFormSchema = z.object({
   pm_process_idle_timeout: optionalCount(86400, "rangeIdleTimeout"),
   pm_max_spawn_rate: optionalCount(1024, "rangeSpawnRate"),
   open_basedir_enabled: z.boolean().default(false),
-  // No bare / (would allow everything) and no ..
+  // Allowing the root path would disable the directory restriction.
   open_basedir_paths: z
     .string()
     .trim()

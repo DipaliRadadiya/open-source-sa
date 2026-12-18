@@ -1,7 +1,6 @@
 import { Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Central's size (Krishna, 17 Dec: the 80px box with a + or search badge read too big and busy).
 const SIZES = {
   default: { box: "size-14", icon: "size-6", bracket: "size-2", badge: "-top-1.5 -right-1.5 size-5", glyph: "size-3" },
   compact: { box: "size-11", icon: "size-5", bracket: "size-1.5", badge: "-top-1 -right-1 size-4", glyph: "size-2.5" },

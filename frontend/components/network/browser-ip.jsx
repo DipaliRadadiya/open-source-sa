@@ -30,7 +30,7 @@ export function useBrowserIp() {
   return useContext(BrowserIpContext)?.ip ?? null;
 }
 
-// Wait for the address, or the request sends none and the API refuses with a lockout warning.
+// Sending the request before the IP lookup finishes can trigger the API's lockout check.
 export function useBrowserIpSettled() {
   return useContext(BrowserIpContext)?.settled ?? true;
 }

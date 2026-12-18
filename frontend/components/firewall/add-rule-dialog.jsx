@@ -464,7 +464,7 @@ function protocolWord(t, protocol) {
   return protocol === "all" ? t("add.protocolAllShort") : String(protocol).toUpperCase();
 }
 
-// Zod gives a key, the server a finished sentence; t() on a sentence returns it unchanged.
+// Zod returns translation keys, but API errors are already translated.
 function message(t, text) {
   const KEYS = [
     "required",

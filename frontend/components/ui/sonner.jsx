@@ -12,7 +12,7 @@ const Toaster = ({
   return (
     <Sonner
       theme={theme}
-      // Radix sets pointer-events: none on body while a dialog is open; keep toasts clickable.
+      // Radix disables body pointer events while a dialog is open.
       className="toaster group !pointer-events-auto"
       icons={{
         success: (
@@ -43,7 +43,7 @@ const Toaster = ({
       toastOptions={{
         classNames: {
           toast: "cn-toast !pr-10",
-          // Always visible (no hover on touch), level with the title like the icon.
+          // Touch users can't hover to reveal the close button.
           closeButton:
             "!left-auto !right-2.5 !top-3 !bottom-auto !size-7 !transform-none !rounded-md !border-0 !bg-transparent !text-foreground/60 hover:!bg-foreground/10 hover:!text-foreground !transition-colors",
           success:

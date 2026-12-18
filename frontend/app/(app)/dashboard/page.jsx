@@ -41,7 +41,7 @@ export default async function DashboardPage() {
 
   const canViewSetup = can(permissions, "setting", "view");
 
-  // No redirect without view permission: this is the landing route, so it would loop.
+  // Redirecting from the landing route would cause a loop.
   const allowed = can(permissions, "dashboard", "view");
   const canManage = can(permissions, "dashboard", "manage");
   const canViewApplications = can(permissions, "application", "view");
@@ -68,12 +68,10 @@ export default async function DashboardPage() {
 
   const known = Boolean(appResult && !appResult.failed);
   const applications = known ? appResult.applications : [];
-  // Get started (Krishna, 17 Dec): connect ✓ → first application → HTTPS on it. It stays after the
-  // first application until that one is served over HTTPS, then goes.
   const startApp = known && applications.length === 1 && !isServedOverTls(applications[0]) ? applications[0] : null;
   const firstRun = known && (applications.length === 0 || startApp !== null);
   const appCatalog = await getPermissions("application").catch(() => null);
-  // The card's step 3 already says "no HTTPS yet" for this application.
+  // The setup card already warns about missing HTTPS on the first application.
   const attention = attentionFindings(applications, appCatalog).filter((finding) => !(startApp && finding.id === `insecure:${startApp.id}`));
   const canViewServices = can(permissions, "service", "view");
   const showAttention = canViewApplications || Boolean(health);

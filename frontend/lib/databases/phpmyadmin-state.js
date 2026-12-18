@@ -1,5 +1,4 @@
-// installed: null means the lookup failed; don't offer a second install.
-// installable: false when this server cannot install it (no PHP); null when unknown.
+// A null installation status means the lookup failed, not that a new install is safe.
 export function phpmyadminState({ engine, driver = null, installed = null, users = null, installable = null } = {}) {
   if (driver ? driver !== "sql" : engine === "mongodb") return "hidden";
   if (installed === false) return installable === false ? "hidden" : "install";

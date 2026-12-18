@@ -6,7 +6,6 @@ import { ScheduleField } from "@/components/cron-jobs/schedule-field";
 import { CommandField } from "@/components/cron-jobs/command-field";
 import { RunAsField } from "@/components/cron-jobs/run-as-field";
 
-// The fields of the Add and Edit cron job dialogs; each dialog keeps its own save.
 export function CronjobFormFields({
   form,
   systemUsers,

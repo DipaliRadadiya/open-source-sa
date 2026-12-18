@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ChevronRight, ShieldCheck, ShieldOff, Shield } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-// No toggles: the firewall PUT needs mode and categories, so a toggle could wipe settings.
+// A toggle could erase settings because the firewall PUT requires both mode and categories.
 export async function ProtectionCard({ application, items, totals = null }) {
   const t = await getTranslations("applications.protection");
 

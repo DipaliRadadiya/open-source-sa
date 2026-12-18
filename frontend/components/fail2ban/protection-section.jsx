@@ -7,7 +7,7 @@ import { RecommendedSetup } from "@/components/fail2ban/recommended-setup";
 import { JailsCard } from "@/components/fail2ban/jails-card";
 import { BannedCard } from "@/components/fail2ban/banned-card";
 
-// fail2ban still reports bans for a while after a jail is turned off.
+// Fail2ban can still report bans after a jail is disabled.
 export function ProtectionSection({ jails, settings, banned, ignoreIps, canManage, logHref, serverIp = null }) {
   const yourIp = useBrowserIp();
   const [asked, setAsked] = useState({});

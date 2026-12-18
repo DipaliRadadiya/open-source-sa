@@ -4,12 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* iOS Safari — and every iOS browser, since they are all WebKit — zooms the
-   whole page when you focus a field whose font-size is under 16px, and does not
-   zoom back out. No other engine does this: Android Chrome and Firefox do not,
-   desktop does not. `-webkit-touch-callout` exists only on iOS, so this is the
-   narrowest way to pay the 16px tax exactly where it is owed instead of on
-   every phone. */
+/* iOS Safari zooms in when a focused field uses text smaller than 16px. */
 @custom-variant ios (@supports (-webkit-touch-callout: none));
 
 @theme inline {
@@ -66,18 +61,7 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
-    /*
-     * Elevation. Two layers at low alpha with a cool tint, because that is what
-     * reads as soft — one hard rgba drop is what makes a card look stamped onto
-     * the page rather than resting on it.
-     *
-     * Deliberately NOT paired with a tinted page background. Lifting cards by
-     * darkening everything behind them was tried and rejected: it made every
-     * other screen look worse, and a shadow that only works against a grey page
-     * is not a shadow, it is a cutout.
-     */
-    /* Steel UI: edges come from hairline borders. Cards add a barely-there shadow, --card-shadow
-       per theme (Krishna, 15 Dec, matching Central). e3 stays for floating layers. */
+    /* Reserve e3 for floating layers. */
     --shadow-e1: var(--card-shadow);
     --shadow-e2: none;
     --shadow-e3: 0 8px 24px -8px rgb(0 0 0 / 0.35);
@@ -85,16 +69,7 @@
 
 :root {
     --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    /*
-     * White cards on a faintly cool page, with a soft shadow. Chosen with
-     * Krishna on 6 Oct 2026 from the redesign prototype: the all-white page
-     * read as flat and "generated". Earlier tinted attempts failed because the
-     * tint was strong enough to dull the content; this one sits at 98% so it
-     * only separates the surfaces.
-     */
     --card: oklch(1 0 0);
-    /* A hint lighter than the page (0.975), or card headers merge into it. Darker
-       greys read as too heavy (Krishna, 12 Dec). */
     --card-head: oklch(0.988 0.002 135);
     --card-foreground: oklch(0.2 0.006 135);
     --popover: oklch(1 0 0);
@@ -104,36 +79,18 @@
     --secondary: oklch(0.955 0.004 135);
     --secondary-foreground: oklch(0.25 0.008 135);
     --muted: oklch(0.955 0.004 135);
-    /* 0.53: at 0.552 hints and table headers read 4.38:1 on bg-muted. */
+    /* Hints and table headers need 4.5:1 contrast on bg-muted. */
     --muted-foreground: oklch(0.5 0.01 135);
     --accent: oklch(0.945 0.004 135);
     --accent-foreground: oklch(0.2 0.008 135);
-    /* 0.54: at 0.577 red text read 3.7–4.0:1 on its own tint. */
+    /* Status text needs 4.5:1 contrast against its own badge tint. */
     --destructive: oklch(0.54 0.22 27.3);
-    /* 0.52, like --warning: 0.62 read 3.0:1 on its own badge tint (WCAG AA needs 4.5). */
     --success: oklch(0.52 0.14 150);
-    /* Soft fills for icon tiles and notes (the redesign's palette): the status
-       colour at full strength reads as an alarm on a tile this size. */
     --success-soft: oklch(0.96 0.04 155);
     --warning-soft: oklch(0.97 0.05 85);
     --destructive-soft: oklch(0.96 0.03 25);
-    /* Dark enough to read on its own tint. At 0.68 the amber badges and
-       banners sat at 2.96:1 on a card and 2.56:1 on `bg-warning/15` — the
-       colour was bright enough to read AS amber and not bright enough to read
-       AS text. 0.52 is the first step that clears 4.5:1 on all three
-       backgrounds this token is used over (card, /10 tint, /15 tint).
-
-       The dark theme keeps 0.78 and is untouched: it measures 8.78:1, because
-       there the same hue is light text on a dark card rather than the reverse.
-
-       Nothing loses by this. The eight solid `bg-warning` uses are dots and
-       progress bars with no text on them, so a darker amber only makes them
-       easier to see against a light card. */
     --warning: oklch(0.52 0.14 70);
-    /* Console surface — a log is machine output, not page content, so it keeps
-       its terminal identity in BOTH themes. Deliberately not pure black
-       (crushes elevation) and hue-matched to the app's 264 neutral. Severity
-       colors are lifted for contrast on this dark surface. */
+    /* Log severity colors assume a dark console in both themes. */
     --console: oklch(0.19 0.012 135);
     --console-foreground: oklch(0.92 0.008 135);
     --console-muted: oklch(0.62 0.012 135);
@@ -143,17 +100,12 @@
     --console-success: oklch(0.78 0.15 155);
     --border: oklch(0.9 0.006 135);
     --input: oklch(0.87 0.008 135);
-    /* Focus ring follows the brand primary (set at runtime by the theme). */
     --ring: var(--primary);
-    /* Categorical series colors — distinct hues so overlaid lines/areas stay
-       tellable apart (the shadcn defaults are greyscale). */
-    /* Steel UI (prototype): steel blue-grey, the brand green, amber; red and slate spare. */
     --chart-1: oklch(0.6 0.06 235);
     --chart-2: oklch(0.62 0.145 158);
     --chart-3: oklch(0.72 0.16 70);
     --chart-4: oklch(0.62 0.2 15);
     --chart-5: oklch(0.62 0.05 250);
-    /* Steel UI (14 Oct): firm, near-square corners. Every rounded-* scales from this. */
     --radius: 0.1875rem;
     --sidebar: oklch(0.985 0.002 135);
     --sidebar-foreground: oklch(0.3 0.008 135);
@@ -164,8 +116,6 @@
     --sidebar-border: oklch(0.9 0.006 135);
     --sidebar-ring: var(--primary);
     --background: oklch(0.975 0.003 135);
-    /* Soft dark grey rather than near-black — pure black on white reads harsh
-       and causes halation. Still ~11:1 on the background, well past WCAG AA. */
     --foreground: oklch(0.2 0.006 135);
 }
 
@@ -192,14 +142,11 @@
     --success-soft: oklch(0.3 0.06 155);
     --warning-soft: oklch(0.32 0.06 75);
     --destructive-soft: oklch(0.3 0.07 22);
-    /* Same console surface in dark mode: it is already terminal-dark, only the
-       border needs to sit against a dark card rather than a white one. */
     --console: oklch(0.17 0.012 255);
     --console-border: oklch(0.26 0.012 255);
     --border: oklch(0.29 0.006 255);
     --input: oklch(0.33 0.006 255);
     --ring: var(--primary);
-    /* Lifted lightness so the same hues stay readable on dark surfaces. */
     --chart-1: oklch(0.74 0.06 225);
     --chart-2: oklch(0.72 0.145 158);
     --chart-3: oklch(0.78 0.15 70);
@@ -216,11 +163,6 @@
 }
 
 @layer components {
-  /*
-   * Console scrollbars. The OS default renders light-grey on the dark canvas
-   * and instantly reads as an unstyled div. Thin, console-tinted, and only
-   * visible enough to locate yourself in the file.
-   */
   .console-scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--console-border) transparent;
@@ -250,20 +192,7 @@
   * {
     @apply border-border outline-ring/50;
     }
-  /* An element only carries tabindex="-1" to be focusable by SCRIPT — that is
-     what the attribute means, and it is unreachable by Tab by definition. So a
-     focus ring on one is never telling a keyboard user where they are; it is
-     drawn because something called .focus() on it.
-
-     PanelFocus does exactly that to the page h1 on every route change, so a
-     screen reader announces the new page. Chrome and Firefox suppress the ring
-     for programmatic focus through :focus-visible heuristics; WebKit paints
-     it, so Safari showed a blue box around the heading of every page after the
-     first navigation — full width, and reading as a text input. The rule above
-     is what made it brand blue.
-
-     Removing the outline here costs no keyboard affordance and leaves the
-     announcement intact. Anything genuinely tabbable keeps its own ring. */
+  /* Safari outlines the heading when PanelFocus focuses it for screen readers. */
   [tabindex="-1"]:focus {
     outline: none;
     }
@@ -273,11 +202,7 @@
   html {
     @apply font-sans;
     }
-  /*
-   * Tailwind v4's Preflight resets <button> cursor to `default`, so shadcn
-   * buttons, triggers, switches, etc. lose the pointer. Restore it for every
-   * interactive element — skipping anything disabled.
-   */
+  /* Tailwind Preflight resets the button cursor to default. */
   button:not(:disabled):not([disabled]):not([aria-disabled="true"]),
   [role="button"]:not([aria-disabled="true"]),
   [role="menuitem"]:not([data-disabled]),
@@ -296,41 +221,23 @@
     cursor: pointer;
     }
 }
-/*
- * Indeterminate progress: a stripe sweeping across the track, for work whose
- * length the API does not report (the site clone is one long request with no
- * steps to poll). Respects reduced-motion by falling back to a still bar —
- * an endlessly moving element is exactly what that preference is about.
- */
 @keyframes progress-sweep {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(350%); }
 }
 
-/*
- * The page-change bar: creeps towards 90% and stops there, because it cannot
- * know how long the server will take. It disappears when the page arrives.
- */
+/* Leave the last 10% for navigation to finish. */
 @keyframes nav-progress {
   from { transform: scaleX(0); }
   to   { transform: scaleX(0.9); }
 }
 
 @layer utilities {
-  /* The brand banner. Built from the runtime brand shades, so a white-label
-     colour carries through; the fallbacks cover a palette that failed to parse.
-     Fixed shades rather than --primary, which turns pale in dark mode and would
-     wash out the white text. Darkest at the left, where the text sits. */
-  /* Steel UI: the banner is a graphite plate in both themes (white text stays
-     readable), with a faint glow of the brand colour instead of a full gradient. */
-  /* Banner surface (dashboard hero, sidebar server card). Light: brushed steel with
-     dark text; dark: graphite with white text. Children read the --hero-* colours. */
   .bg-hero {
     --hero-fg: oklch(0.2 0.008 135);
     --hero-muted: oklch(0.42 0.01 135);
     --hero-line: oklch(0.2 0.01 135 / 0.14);
     --hero-wash: oklch(0.2 0.01 135 / 0.05);
-    /* Half its first strength (Krishna, 17 Oct): the grid read louder than the text. */
     --hero-grid: rgb(15 23 42 / 0.018);
     --iso-top: rgba(30, 41, 59, 0.1);
     --iso-right: rgba(30, 41, 59, 0.2);
@@ -342,7 +249,6 @@
     --iso-face: oklch(1 0 0);
     --iso-side: oklch(0.955 0.004 135);
     color: var(--hero-fg);
-    /* Flat with an even grid, as in the prototype; no glow. */
     background: var(--card);
     box-shadow: inset 0 0 0 1px var(--border);
   }
@@ -402,9 +308,7 @@
   50% { transform: translateY(-6px); }
 }
 
-/* Loading placeholders: a bar a shade darker than the card it sits on, with a light
-   sweep across it, so a loading page reads as "coming" rather than as an empty one. */
-/* In a layer, so a bg-* utility on one placeholder (a tinted note) still wins. */
+/* Keep placeholders in the components layer so bg-* utilities can override them. */
 @layer components {
   .skeleton-shimmer {
     background-color: color-mix(in oklch, var(--foreground) 6%, transparent);
@@ -418,7 +322,6 @@
     background-repeat: no-repeat;
     animation: skeleton-sweep 1.4s ease-in-out infinite;
   }
-  /* The wave in a chart placeholder. */
   .skeleton-shimmer-fill {
     fill: color-mix(in oklch, var(--primary) 7%, transparent);
   }
@@ -440,35 +343,24 @@
   .skeleton-shimmer { animation: none; }
 }
 
-/* A field the create form's checklist jumped to: the input focus ring, held briefly. */
 [data-attention="true"] {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 }
 
-/*
- * Steel UI (feat/steel-ui, Krishna 14 Oct): the type and chip treatment from the
- * reference (sv-docs / sv-oss-site) and his prototype. Unlayered on purpose: these
- * beat the utility classes on shared slots, so the whole look lives in this one
- * block and the branch can be judged, or dropped, without touching components.
- */
-/* Table headings: 14px medium in normal case, as on Central. */
+/* Unlayered slot styles take precedence over Tailwind utilities. */
 [data-slot="table-head"] {
   font-size: 14px;
   font-weight: 500;
 }
 [data-slot="breadcrumb-list"] { font-size: 14px; font-weight: 500; }
 [data-slot="breadcrumb-page"] { color: var(--foreground); }
-/* Chips, not pills: square-ish, normal case, 12px (as on Central). */
 [data-slot="badge"] {
   border-radius: 2px;
-  /* Edgeless: with a border and fill a badge read as a button sitting next to real ones. */
   font-size: 12px;
-  /* A floor, not a fixed height: a badge allowed to wrap ("Long-term support (Krypton)" on
-     Node.js) was cut to one line's height and its text clipped (Krishna, 15 Oct). */
+  /* A fixed height clips wrapped badge text. */
   height: auto;
   min-height: 1.375rem;
-  /* One padding for all, so a `py-1` badge stays the height every badge was when fixed. */
   padding-block: 0.125rem;
   padding-inline: 0.4375rem;
   border-color: transparent;
@@ -476,12 +368,8 @@
 [data-slot="badge"][data-variant="success"] { background: color-mix(in oklch, var(--success) 12%, transparent); }
 [data-slot="badge"][data-variant="warning"] { background: color-mix(in oklch, var(--warning) 12%, transparent); }
 [data-slot="badge"][data-variant="destructive"] { background: color-mix(in oklch, var(--destructive) 10%, transparent); }
-/* Cards: hairline edge and a barely-there shadow (Krishna, 15 Dec, matching Central). */
 [data-slot="card"] { box-shadow: var(--card-shadow); }
-/* Every hand-built bordered box (notes, inner panels, option rows, chips) takes the card's corner,
-   and a hand-built card frame its shadow too. Unlayered, so it beats the rounded-* utility;
-   shadcn parts (data-slot) keep their own corners, except the ones used as bordered boxes
-   (form rows, collapsible sections, the sidebar's application card). */
+/* Leave shadcn corners alone unless the slot doubles as a card frame. */
 :where(.border:is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-\[2px\]):not([data-slot]:not([data-slot="notice"], [data-slot="caution"], [data-slot="alert"], [data-slot="skeleton-card"], [data-slot="table-container"], [data-slot="form-item"], [data-slot="collapsible"], [data-slot="sidebar-menu-button"]), input, textarea, select, kbd)) {
   border-radius: var(--radius-2xl);
 }
@@ -489,17 +377,7 @@
   box-shadow: var(--card-shadow);
 }
 
-/*
- * Steel buttons, every screen (Krishna 14 Oct: "buttons look a little flat"; tried on the
- * application dashboard first, then approved for all pages). Grey covers outline,
- * neutral and secondary (all three read as "the other button"); the page header keeps
- * its flat controls. `-trigger`: a button wrapped in a tooltip/menu/popover trigger
- * carries that slot name instead of "button". Taken from the
- * reference's `.btn-steel`: a top-lit gradient, a 1px highlight along the top edge,
- * a dark outline drawn as a ring, a soft shadow underneath, and a green bar on hover.
- * The ring is a box-shadow, so the border goes transparent and the fill runs under it.
- * Focus keeps its ring: these shadows would otherwise replace Tailwind's.
- */
+/* A wrapped button inherits the trigger's slot name instead of "button". */
 :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="default"],
 :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="outline"], [data-variant="neutral"], [data-variant="secondary"]):not(header *) {
   border-color: transparent;
@@ -533,7 +411,6 @@
     0 8px 20px -8px color-mix(in oklch, var(--primary) 85%, transparent),
     var(--steel-ring);
 }
-/* Light theme: a quieter edge and a tighter shadow (Krishna: "a little much" on white). */
 :root:not(.dark) :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="default"] {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
@@ -548,7 +425,6 @@
     0 2px 6px -2px color-mix(in oklch, var(--primary) 40%, transparent),
     var(--steel-ring);
 }
-/* Secondary: brushed steel. Light: white to cool grey; dark: graphite. */
 :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="outline"], [data-variant="neutral"], [data-variant="secondary"]):not(header *) {
   background-image: linear-gradient(oklch(1 0 0) 0%, oklch(0.975 0.003 135) 55%, oklch(0.945 0.005 135) 100%);
   box-shadow:
@@ -566,9 +442,7 @@
     0 6px 14px -6px rgb(0 0 0 / 0.75),
     var(--steel-ring);
 }
-/* Hover: the reference's green bar on the left edge (labelled buttons only). A fill
-   layer, not an inset shadow: an inset shadow stops at the 1px transparent border, so
-   the fill showed above and below the bar (Krishna, light theme). */
+/* The hover stripe must cover the transparent border, where an inset shadow stops. */
 :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="outline"], [data-variant="neutral"], [data-variant="secondary"]):not(header *)[data-size]:not([data-size^="icon"]):hover {
   background-image:
     linear-gradient(var(--primary), var(--primary)),
@@ -576,7 +450,6 @@
   background-size: 3px 100%, auto;
   background-repeat: no-repeat;
   background-origin: border-box;
-  /* No top highlight here: an inset shadow paints over the bar's top pixel. */
   box-shadow:
     0 0 0 1px oklch(0.84 0.008 135),
     0 2px 4px -1px rgb(15 23 42 / 0.08),
@@ -589,7 +462,6 @@
   background-size: 3px 100%, auto;
   background-repeat: no-repeat;
   background-origin: border-box;
-  /* No top highlight here: an inset shadow paints over the bar's top pixel. */
   box-shadow:
     0 0 0 1px oklch(0.11 0.003 255),
     0 6px 20px -6px color-mix(in oklch, var(--primary) 45%, transparent),
@@ -601,7 +473,6 @@
 .dark :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="outline"], [data-variant="neutral"], [data-variant="secondary"]):not(header *)[data-size^="icon"]:hover {
   filter: brightness(1.15);
 }
-/* Pressed: the light flips to the bottom edge. */
 :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="default"]:active,
 :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="outline"], [data-variant="neutral"], [data-variant="secondary"]):not(header *):active {
   background-image: none;
@@ -611,15 +482,9 @@
   --steel-ring: 0 0 0 4px color-mix(in oklab, var(--ring) 50%, transparent);
 }
 
-/* Light theme: the brand green (#35B87A) is a fill colour; as text on white it is
-   2.6:1, so green text and links take the 700 shade (Krishna's prototype is dark). */
+/* The primary fill lacks contrast as text on white. */
 :root:not(.dark) .text-primary { color: var(--primary-700, var(--primary)); }
 
-/* Card headers over a hairline get their own lighter band, as in the prototype
-   (#151918 in dark). The band runs to the card's top edge, so the card drops its
-   top padding and the header takes it. */
-/* Every card that opens with a header and has a body below it gets the same head (Krishna,
-   14 Oct: "make all card headers the same"), not only those that asked for border-b. */
 [data-slot="card"]:has(> [data-slot="card-header"]:first-child:not(:only-child)) { padding-top: 0; }
 [data-slot="card"] > [data-slot="card-header"]:first-child:not(:only-child),
 [data-slot="card-header"].border-b {
@@ -629,17 +494,11 @@
   background: var(--card-head);
 }
 
-/* Space between a name-and-badge row and the line under it ("qa-wp ■ RUNNING" over
-   its domain), which looked joined (Krishna, 14 Oct, "on other pages too"). Badge size
-   unchanged. Padding rather than margin so it adds to the next line's own gap instead
-   of collapsing into it. */
+/* Padding won't collapse into the next row's margin. */
 :is(div, p):has(> [data-slot="badge"], > span > [data-slot="badge"]):not(:last-child):not([data-slot]) {
   padding-bottom: 0.5rem;
 }
 
-/* One status marker (Krishna's prototype): inside a badge, the round check/alert/x
-   icons and round dots become the small square ■. Icons that carry meaning of their
-   own (shield, lock, clock…) are left alone. */
 [data-slot="badge"] > :is(.lucide-circle-check, .lucide-circle-check-big, .lucide-circle-alert, .lucide-circle-x, .lucide-circle-dot) {
   display: none;
 }
@@ -652,12 +511,8 @@
 }
 [data-slot="badge"] span.rounded-full,
 [data-slot="badge"] span.rounded-full * { border-radius: 0; }
-/* Dialogs: the header gets the same lighter band as card headers. */
 [data-slot="dialog-header"].border-b { background: var(--card-head); }
 
-/* Steel red (Krishna, 14 Oct: "every button type matches"): the destructive button gets
-   the same raised build as the others — top-lit fill, top highlight, a ring in its own
-   colour, a soft shadow — and the red bar on hover. Text colour is unchanged. */
 :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="destructive"] {
   border-color: transparent;
   background-clip: border-box;
@@ -686,21 +541,15 @@
 }
 :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="destructive"]:active { background-image: none; }
 
-/* Small status dots outside badges (● MariaDB, ● Running…) become the square ■ too.
-   Matched by size and STATUS colour only, so a radio's dot, avatars and bars stay round. */
+/* Match status colors as well as size to avoid changing radio buttons and avatars. */
 :is(.size-1\.5, .size-2, .size-2\.5).rounded-full:is([class*="bg-success"], [class*="bg-warning"], [class*="bg-destructive"], [class*="bg-muted-foreground"], [class*="bg-emerald"], [class*="bg-amber"], [class*="bg-red"]) {
   border-radius: 1px;
 }
 
-/* Notifications (Sonner): a bar in the type's colour on the left edge and the icon in a
-   square edged in that colour, like the badges and tiles. Sonner injects its own unlayered
-   rules with more specific selectors, hence the toaster prefix and the few !important. */
+/* Sonner injects unlayered rules, so these selectors need the toaster prefix. */
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] { border-radius: 2px !important; align-items: flex-start !important; }
-/* Icon at the top beside the title, never centred on a wrapped message (as Central); the 2px puts
-   the first text line on the 24px icon's middle. */
+/* Align the first line with the center of the 24px icon. */
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-content] { padding-top: 2px; }
-/* A notification with an action button: the message takes the full width and the button goes
-   under it, lined up with the text, as the panel's small outline button (Central, 13 Dec). */
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) { flex-wrap: wrap; row-gap: 10px; }
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) [data-content] { flex: 1 1 calc(100% - 40px); min-width: 0; }
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
@@ -734,21 +583,16 @@
 [data-sonner-toaster] [data-sonner-toast][data-type="error"] [data-icon] { border-color: color-mix(in oklch, var(--destructive) 45%, transparent); background: color-mix(in oklch, var(--destructive) 10%, transparent); }
 [data-sonner-toaster] [data-sonner-toast][data-type="warning"] [data-icon] { border-color: color-mix(in oklch, var(--warning) 45%, transparent); background: color-mix(in oklch, var(--warning) 10%, transparent); }
 [data-sonner-toaster] [data-sonner-toast][data-type="info"] [data-icon] { border-color: color-mix(in oklch, var(--primary) 45%, transparent); background: color-mix(in oklch, var(--primary) 10%, transparent); }
-/* Sonner sets its own system font stack; notifications use the panel's. */
 [data-sonner-toaster] { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif !important; }
 
-/* An edge-to-edge list that opens a card's body sits right under the header band:
-   the band already draws the line, so the list drops its own and the gap between
-   (Krishna, 14 Oct: Domains looked "unaligned and messy" with two lines). */
+/* The header already draws the border above a full-width list. */
 [data-slot="card"] > [data-slot="card-header"]:first-child + [data-slot="card-content"] > [class*="-mx-(--card-spacing)"].border-t:first-child,
 [data-slot="card"] > [data-slot="card-header"]:first-child + [data-slot="card-content"] > :first-child:not([class*="-mx-"]) > [class*="-mx-(--card-spacing)"].border-t:first-child {
   margin-top: calc(-1 * var(--card-spacing));
   border-top-width: 0;
 }
 
-/* A narrow card header (a phone) puts a text button under the title instead of beside it:
-   beside, it squeezed "Configurer les sauvegardes" onto two lines and "Mettre à jour vers
-   5.2.3" onto three (steel audit, 15 Oct). Icon-only actions still fit and stay put. */
+/* Long translated actions need their own row in narrow headers. */
 @container card-header (width < 24rem) {
   [data-slot="card-action"]:has([data-slot="button"]:not([data-size^="icon"])) {
     grid-column: 1;
@@ -759,14 +603,11 @@
   }
 }
 
-/* The panel's server drawing (components/illustrations/steel): the landing sites' machined
-   material, our own subject. Green comes from the brand colour; only amber lights move. */
 .sv-contact { fill: rgb(0 0 0 / 0.62); }
 :root:not(.dark) .sv-contact { fill: rgb(15 23 42 / 0.35); }
 .sv-glass { stroke: rgb(255 255 255 / 0.07); stroke-width: 1; }
 .sv-glow { fill: var(--primary); filter: drop-shadow(0 0 4px var(--primary)); }
 .sv-glow.is-warn { fill: var(--warning); filter: drop-shadow(0 0 4px var(--warning)); }
-/* Status lights: steady green; amber pulses slowly (something wants a look); grey is unlit. */
 .sv-led { fill: var(--primary); filter: drop-shadow(0 0 3px var(--primary)); }
 .sv-led.is-warn {
   fill: var(--warning);
@@ -774,11 +615,8 @@
   animation: sv-led-blink 2.2s var(--d, 0s) ease-in-out infinite both;
 }
 .sv-led.is-off { fill: rgb(214 222 230 / 0.35); filter: none; }
-/* An empty application bay on the server's top. */
 .sv-bay { fill: rgb(0 0 0 / 0.25); stroke: rgb(214 222 230 / 0.45); stroke-width: 1; stroke-dasharray: 3 3; }
 .sv-etched { fill: rgb(214 222 230 / 0.8); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 20px; font-weight: 700; }
-/* Light theme: the same machine in brushed aluminium, so it sits in a white banner instead of
-   standing on it as a dark block (Krishna, 15 Oct). The display window stays dark glass. */
 :root:not(.dark) .sv-m-side0 { stop-color: #8f98a2; }
 :root:not(.dark) .sv-m-side1 { stop-color: #a9b1ba; }
 :root:not(.dark) .sv-m-side2 { stop-color: #c6ccd3; }
@@ -796,7 +634,6 @@
 :root:not(.dark) .sv-led.is-off { fill: rgb(71 85 105 / 0.45); }
 :root:not(.dark) .sv-bay { fill: rgb(15 23 42 / 0.05); stroke: rgb(71 85 105 / 0.6); }
 :root:not(.dark) .sv-etched { fill: rgb(30 41 59 / 0.85); }
-/* Once, on first paint: each module drops into its bay back to front, then its light comes on. */
 .sv-drop { animation: sv-drop 420ms calc(150ms + var(--i, 0) * 90ms) cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 .sv-power { animation: sv-power 240ms calc(450ms + var(--i, 0) * 90ms) ease-out both; }
 @keyframes sv-drop { from { opacity: 0; transform: translateY(-26px); } }

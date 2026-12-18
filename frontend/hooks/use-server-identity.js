@@ -16,17 +16,17 @@ function cached() {
   }
 }
 
-// After a rename the cached name would show for up to 10 minutes, reloads included.
+// Invalidate on rename because the cached name survives reloads.
 export function forgetServerIdentity() {
   try {
     sessionStorage.removeItem(KEY);
   } catch {
-    // storage blocked; nothing cached
+    // Blocked storage leaves nothing to clear.
   }
   window.dispatchEvent(new Event(CHANGED));
 }
 
-// /server/facts runs commands on the server, so ask once per tab every 10 minutes.
+// Cache per tab because each facts request runs system commands.
 export function useServerIdentity() {
   const [identity, setIdentity] = useState(null);
 
@@ -42,7 +42,7 @@ export function useServerIdentity() {
           try {
             sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), value }));
           } catch {
-            // storage blocked; ignore
+            // The current tab can still use the result without storage.
           }
         })
         .catch(() => {});

@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/ui/copy-button";
 
-// Dots with the copy button inside the same field, as in the password inputs.
 export function PasswordReveal({ password, className }) {
   const t = useTranslations("systemUsers.detail");
 

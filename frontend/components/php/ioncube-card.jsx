@@ -91,7 +91,6 @@ export function IonCubeCard({ version, ioncube, canManage, failed = false }) {
     </ReasonTooltip>
   ) : null;
 
-  // Same heading as the Extensions and Settings tabs: icon and title, the description, the action.
   return (
     <Card className="@container">
       <CardHeader>

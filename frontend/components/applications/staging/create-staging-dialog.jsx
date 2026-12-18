@@ -22,7 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-// Synchronous request with no job to poll. Callers must pass a key that changes on open.
+// Callers must change the key on open to reset the form.
 export function CreateStagingDialog({ appId, production, open, onOpenChange }) {
   const t = useTranslations("applications.staging.createDialog");
   const router = useRouter();

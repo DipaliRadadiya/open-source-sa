@@ -50,7 +50,7 @@ function SelectCell({ row, table }) {
       checked={selected.includes(file.path)}
       onCheckedChange={() => onToggle(file.path)}
       aria-label={t("bulk.selectOne", { name: file.name })}
-      // Folder rows are links; a tick must not follow the link.
+      // Selecting a folder must not open it.
       onClick={(event) => event.stopPropagation()}
     />
   );

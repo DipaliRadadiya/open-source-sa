@@ -58,7 +58,7 @@ export function CronjobsCards({
             </div>
           </div>
 
-          {/* Central's card facts; `wide` keeps the long schedule two a row until a 56rem card. */}
+          {/* Wide cells leave room for translated schedules and time zones. */}
           <CardFactCells
             wide
             items={[

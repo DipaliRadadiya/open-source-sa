@@ -1,4 +1,3 @@
-// Fails lint on a "use client" that isn't a real server/client boundary.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -29,7 +28,7 @@ const withExtension = (base) => {
   return null;
 };
 
-// Match both import forms (and import()), or a real boundary looks redundant.
+// Missing an alias or dynamic import can make a real client boundary look redundant.
 const resolve = (spec, from) => {
   if (spec.startsWith("@/")) return withExtension(spec.slice(2));
   if (spec.startsWith(".")) {

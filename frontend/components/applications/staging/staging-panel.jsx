@@ -201,7 +201,7 @@ export function StagingPanel({ appId, production, staging, latestRun = null, can
         onOpenChange={setPulling}
       />
 
-      {/* Remounted on open: the typed domain is the safeguard and must never be prefilled. */}
+      {/* Remount so each push requires a fresh domain confirmation. */}
       <PushStagingDialog
         key={String(pushing)}
         appId={appId}

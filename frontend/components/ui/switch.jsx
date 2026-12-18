@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { DENIED, ReasonTooltip, readOnlyReason, useDisabledReason } from "@/components/ui/reason-tooltip";
 import { cn } from "@/lib/utils"
 
-// readOnly shows an On/Off pill instead of a locked switch.
 function Switch({
   className,
   size = "default",

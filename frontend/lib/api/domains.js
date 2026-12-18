@@ -1,6 +1,5 @@
 import { api } from "@/lib/api/client";
 
-// Encode it, the hostname goes in the URL path.
 const seg = (domain) => encodeURIComponent(domain);
 
 export async function addDomain(appId, body) {
@@ -18,7 +17,7 @@ export async function makePrimaryDomain(appId, domain) {
   return res.data?.domains;
 }
 
-// Renaming a domain breaks certbot renewal, so rename is delete + add.
+// Renaming in place breaks Certbot renewal. Delete and re-add the domain instead.
 export async function updateDomain(appId, domain, body) {
   const res = await api.put(`/applications/${appId}/domains/${seg(domain)}`, body);
   return res.data?.domain;

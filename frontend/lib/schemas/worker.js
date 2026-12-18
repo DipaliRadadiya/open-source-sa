@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-// supervisord doesn't use a shell, so pipes and $(...) would be passed as literal arguments.
+// supervisord passes shell syntax as literal arguments.
 const SHELL_METACHARACTERS = /[|;&`$<>()]/;
 
-// Runs as root: no climbing out of the site, and no newline that adds a second directive.
+// A root process reads this config, so reject path traversal and injected directives.
 const noTraversal = (v) => !v.includes("..");
 const singleLine = (v) => !/[\r\n]/.test(v);
 

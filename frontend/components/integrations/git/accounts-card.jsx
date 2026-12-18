@@ -24,7 +24,7 @@ import { EditDialog } from "@/components/integrations/git/edit-dialog";
 import { ReplaceTokenDialog } from "@/components/integrations/git/replace-token-dialog";
 import { DisconnectDialog } from "@/components/integrations/git/disconnect-dialog";
 
-// Fetched in the browser: it calls providers live and a slow one mustn't block the page.
+// Check provider status in the browser so a slow provider can't delay the page.
 export function AccountsCard({ accounts = [], providers = [], canManage, providersFailed }) {
   const t = useTranslations("git");
   const { name: brand } = useBranding();
@@ -39,14 +39,13 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
   const [disconnecting, setDisconnecting] = useState(null);
   const testing = usePendingKeys();
 
-  // No setState before the first await: it's called from an effect.
   const load = useCallback(async (signal) => {
     try {
       const { data } = await getAccountStatuses({ signal });
       const parsed = gitStatusesResponseSchema.safeParse(data);
       if (parsed.success) setStatuses(parsed.data.statuses);
     } catch {
-      // background check, stay quiet
+      // A failed status check doesn't mean the account is disconnected.
     }
   }, []);
 
@@ -83,7 +82,6 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
 
   const statusFor = (id) => statuses?.find((row) => row.id === id);
 
-  // The repository check per account: { checking, result }.
   const [repos, setRepos] = useState({});
   async function testRepositories(account) {
     setRepos((current) => ({ ...current, [account.id]: { checking: true, result: null } }));
@@ -255,7 +253,7 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
                   <AccountCard key={account.id} {...rowProps(account)} />
                 ))}
               </div>
-              {/* A table where the list is wide, as on Central's Git accounts (Krishna, 17 Dec). */}
+              {/* The minimum width lets the table scroll rather than squeeze the actions. */}
               <div className="-mx-(--card-spacing) hidden border-t lg:block [&_table]:min-w-[54rem]">
                 <DataTable bare roomy columns={columns} data={accounts} rowId={(account) => String(account.id)} meta={{ rowProps }} />
               </div>
@@ -303,7 +301,7 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
   );
 }
 
-// Stable cell renderers; the row's props come through the table's meta.
+// Cache cell components so a status update doesn't remount the rows.
 const CELLS = {};
 function cellFor(part) {
   CELLS[part] ??= function AccountTableCell({ row, table }) {

@@ -24,7 +24,7 @@ export function ActiveRestore({ restore, applicationDomain, scrollIntoView = fal
     <div ref={box} className="scroll-mt-[calc(var(--app-chrome,7rem)_+_1rem)]">
     <RestoreProgress
       restore={restore}
-      // Without the domain the undo's typed check could never pass.
+      // Undo requires the domain for typed confirmation.
       applicationDomain={applicationDomain ?? restore?.application_domain}
       restoredSafetyCopy={restoredSafetyCopy}
       subject={subject}

@@ -16,7 +16,7 @@ export const panelUpdateRunSchema = z
     to_commit: z.string().nullish(),
     reason: z.string().nullish(),
     reason_title: z.string().nullish(),
-    // Must stay nullish: the API sends null until the run finishes.
+    // The API sends null until the run finishes.
     rolled_back: z.boolean().nullish().transform((value) => value ?? false),
     reference: z.string().nullish(),
     output: z.string().catch(""),

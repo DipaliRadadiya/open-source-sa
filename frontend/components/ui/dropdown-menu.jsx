@@ -26,8 +26,7 @@ function DropdownMenuContent({
   className,
   align = "start",
   sideOffset = 4,
-  // Every menu keeps 16px from the screen's edges, as on Central; with the max width below, long
-  // items wrap on a phone.
+  // Match the menu's max width, which reserves 16px on each side.
   collisionPadding = 16,
   ...props
 }) {

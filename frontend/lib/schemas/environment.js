@@ -39,7 +39,7 @@ export const environmentResponseSchema = z.object({
   environment: environmentSchema,
 });
 
-// Don't add values from the file here, they are secrets.
+// Keep environment values out of history metadata because they can contain secrets.
 export const envHistoryEntrySchema = z
   .object({
     id: z.number(),

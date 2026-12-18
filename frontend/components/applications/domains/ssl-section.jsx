@@ -43,7 +43,7 @@ const POLL_MS = 3000;
 const POLL_LIMIT = (10 * 60 * 1000) / POLL_MS;
 const isPending = (c) =>
   c && (c.status === "pending" || c.status === "issuing");
-// Don't retry a rate limit: the wait is a week.
+// The rate limit can last a week.
 const NO_RETRY = new Set(["rate_limited"]);
 
 const TONES = {
@@ -135,7 +135,7 @@ export function SslSection({
           if (!isPending(next)) router.refresh();
         }
       } catch {
-        // retry on the next poll
+        // A missed poll doesn't mean issuance failed.
       }
     }, POLL_MS);
     return () => {
@@ -273,7 +273,7 @@ export function SslSection({
       ...(cert.missing_domains ?? []).map((domain) => ({ domain, state: "missing" })),
       ...(cert.stale_domains ?? []).map((domain) => ({ domain, state: "stale" })),
     ];
-    // certbot fails the whole renewal if one name can't be validated.
+    // Certbot requires every name to validate for renewal.
     const hasCoverageGap = Boolean(cert.missing_domains?.length || cert.stale_domains?.length);
     const secured = names.filter((n) => n.state === "covered").length;
     const expiresOn = asDate(cert.expires_at);
@@ -299,7 +299,7 @@ export function SslSection({
               <p className="text-sm text-muted-foreground tabular-nums">
                 {expired
                   ? t("ssl.expired")
-                  : // A name the certificate can't validate fails the whole renewal, so don't promise one.
+                  :
                     t(cert.renewable && !hasCoverageGap ? "ssl.expiresRenew" : "ssl.expiresManual", {
                       when: expiresOn ?? cert.expires_at_human,
                       days: cert.days_remaining ?? 0,
@@ -454,7 +454,7 @@ export function SslSection({
 
   return (
     <Card className="@container/ssl gap-0 py-0" aria-label={t("ssl.sectionTitle")}>
-      {/* Narrow: the buttons get their own row, main action first, from the card's left edge. */}
+      {/* Reverse wrapping keeps the primary action first when buttons span rows. */}
       <div className="flex flex-col gap-4 p-5 @xl/ssl:flex-row @xl/ssl:items-start @xl/ssl:justify-between">
         {head}
         {actions ? (

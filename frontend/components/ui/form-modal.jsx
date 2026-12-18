@@ -36,14 +36,13 @@ export function FormModal({
   initialFocus,
   onCloseAutoFocus,
 }) {
-  // A list of points belongs in the body, under the heading, not beside the icon.
   const points = isPointText(description);
   const hasBody = points || Children.toArray(children).length > 0;
 
   const inner = (
     <>
       <DialogHeader className="shrink-0 space-y-0 border-b py-4 pe-10 ps-6 text-left">
-        {/* Icon at the top beside a description that wraps; centred on a title alone. */}
+        {/* Lists render in the body, so only the title needs to align with the icon. */}
         <div className={cn("flex gap-3", points || !description ? "items-center" : "items-start")}>
           {Icon ? (
             <span
@@ -89,7 +88,7 @@ export function FormModal({
           className,
         )}
         onCloseAutoFocus={onCloseAutoFocus}
-        // Don't focus a label's ? hint, Radix would open it.
+        // Radix opens the label hint if it receives initial focus.
         onOpenAutoFocus={(event) => {
           const chosen = initialFocus ? event.currentTarget.querySelector(initialFocus) : null;
           if (chosen) {

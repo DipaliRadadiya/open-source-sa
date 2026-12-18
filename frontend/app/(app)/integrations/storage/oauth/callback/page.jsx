@@ -11,7 +11,7 @@ export async function generateMetadata() {
   return { title: t("callbackTitle") };
 }
 
-// This path is registered with Google as the OAuth redirect. Don't move it.
+// This path must match the OAuth redirect URI registered with Google.
 export default async function StorageOauthCallbackPage({ searchParams }) {
   const [permissions, params] = await Promise.all([getPermissions(), searchParams]);
 

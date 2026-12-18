@@ -49,7 +49,6 @@ export const siteTypeSchema = z.object({
   php_version_range: versionRange,
   node_version_range: versionRange,
   fields: z.array(textField).default([]),
-  // Must be declared or Zod strips it.
   recipe: z.object({
     slug: z.string(),
     version: z.number(),
@@ -135,11 +134,11 @@ export const applicationSchema = z.object({
   id: z.number(),
   name: z.string(),
   domain: z.string().nullish(),
-  // Comes from the server (http until SSL works). Don't build https://{domain} yourself.
+  // The API keeps the URL on HTTP until TLS works for this domain.
   url: z.string().nullish(),
-  // false: served over HTTPS but browsers warn (self-signed). null: not HTTPS or not known.
+  // false means untrusted HTTPS; null means HTTP or unknown trust.
   certificate_trusted: z.boolean().nullish(),
-  // custom: the vhost was edited on Web Configuration; screens that rewrite it ask first.
+  // Replacing a custom vhost requires confirmation.
   web_config_mode: z.enum(["managed", "custom"]).catch("managed").nullish(),
   site_type: z.string(),
   site_type_title: z.string().nullish(),
@@ -164,7 +163,7 @@ export const applicationSchema = z.object({
     })
     .nullish(),
   serving_profile: z.string().nullish(),
-  // The Docker attach dialog reads these from the list, so they must be declared here too.
+  // The Docker attach dialog uses the list response without fetching details.
   docker_network: z.string().nullish(),
   volume_mounts: z
     .array(z.object({ volume: z.string(), path: z.string() }))
@@ -174,7 +173,7 @@ export const applicationSchema = z.object({
     .array(z.string())
     .nullish()
     .transform((keys) => keys ?? []),
-  // Defaults to true so an old site never shows the first-run password card.
+  // Sites without this flag must not show first-run credentials.
   credentials_acknowledged: z
     .boolean()
     .nullish()
@@ -208,12 +207,11 @@ export const applicationSchema = z.object({
   repository: z.string().nullish(),
   repository_url: z.string().nullish(),
   branch: z.string().nullish(),
-  // PHP sends an empty map as [], which would fail the whole list.
+  // PHP encodes an empty settings map as [].
   settings: z.preprocess(
     (value) => (Array.isArray(value) ? {} : value),
     z.record(z.string(), z.unknown()).default({}),
   ),
-  // Must be declared; this object doesn't passthrough.
   has_process: z.boolean().default(false),
   process: processSchema.nullish(),
   webhook: webhookSchema.nullish(),
@@ -277,7 +275,6 @@ export const applicationSchema = z.object({
     })
     .nullish()
     .catch(null),
-  // Must be declared or Zod strips it.
   directory_size_bytes: z.number().nullish(),
   volume_size_bytes: z.number().nullish(),
   directory_size_measured_at: z.string().nullish(),
@@ -320,7 +317,7 @@ export const aiBotPoliciesResponseSchema = z.object({
     .nullish(),
 });
 
-// unavailable (log unreadable) is not the same as empty.
+// An unreadable log doesn't imply zero traffic.
 export const botTrafficBotSchema = z.object({
   bot: z.string(),
   hits: z.number().default(0),
@@ -390,7 +387,7 @@ export const securityFormSchema = z
     } else if (username.length > 255) {
       ctx.addIssue({ path: ["username"], code: "custom", message: "max255" });
     } else if (!/^[A-Za-z0-9._@-]+$/.test(username)) {
-      // Browsers encode non-ASCII names differently, so the login could never work.
+      // Browsers disagree on how to encode non-ASCII Basic Auth usernames.
       ctx.addIssue({ path: ["username"], code: "custom", message: "securityUsernameAscii" });
     }
     if (!data.password) {
@@ -482,7 +479,7 @@ export const createApplicationSchema = z.object({
   }
 });
 
-// unknown means couldn't check, not unlocked.
+// An unknown lock status must not be treated as unlocked.
 export const rootLockResponseSchema = z.object({
   root_lock: z.object({
     status: z.enum(["locked", "unlocked", "unknown"]).catch("unknown"),

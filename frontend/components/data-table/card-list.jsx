@@ -31,11 +31,6 @@ export function CardFact({ label, value, children, className }) {
   );
 }
 
-// A resource card's facts as on Central (Krishna, 17 Dec): framed hairline cells across the card's
-// full width under its header. Under a 24rem card one fact per row (label left, value right); two
-// columns of label-above-value from 24rem; one row of all of them from 34rem (56rem with `wide`, for
-// long values such as a cron schedule). An odd last fact takes the whole last row in two columns.
-// `items`: [{ key, label, children, className }]; falsy items are skipped.
 const FACT_COLUMNS = {
   2: "@min-[34rem]/facts:grid-cols-2",
   3: "@min-[34rem]/facts:grid-cols-3",
@@ -64,9 +59,7 @@ export function CardFactCells({ items, className, wide = false }) {
   );
 }
 
-// The frame and cells on their own, for cards that pass facts as children. `count` is how many cells
-// it holds (the frame picks its one-row column count from it). Edge-to-edge under a `p-4` card; give
-// `className="mx-0 mb-0"` on a card without padding.
+// The frame offsets p-4 card padding. Use mx-0 mb-0 on unpadded cards.
 export function CardFactFrame({ count, wide = false, className, children }) {
   return (
     <div className={cn("@container/facts -mx-4 -mb-4 overflow-hidden border-t", className)}>
@@ -95,8 +88,7 @@ export function CardFactCell({ label, className, children }) {
       )}
     >
       <dt className={cn("max-w-[45%] shrink-0 @min-[24rem]/facts:max-w-none", FACT_LABEL)}>{label}</dt>
-      {/* Values wrap inside their own cell: a long system user or app name overlapped the label
-          on a phone and ran into the next cell at tablet width (Krishna, 17 Dec). */}
+      {/* Long names must wrap without pushing into the next cell. */}
       <dd className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] justify-items-end text-right text-sm [overflow-wrap:anywhere] *:max-w-full @min-[24rem]/facts:justify-items-start @min-[24rem]/facts:text-left">{children}</dd>
     </div>
   );

@@ -31,7 +31,7 @@ export function AccessSwitch({ user, field, canManage = true, sshEnforced = null
         message = v ? t("toast.sudoOn") : t("toast.sudoOff");
       } else {
         await setSystemUserSsh(user.id, v);
-        // Without an sshd AllowGroups line, SSH login disabled isn't true.
+        // Without AllowGroups, sshd doesn't enforce the panel's SSH restriction.
         message = !v && sshEnforced === false ? t("toast.sshOffNotEnforced") : v ? t("toast.sshOn") : t("toast.sshOff");
       }
       refreshThen(() => {
@@ -58,7 +58,7 @@ export function AccessSwitch({ user, field, canManage = true, sshEnforced = null
     apply(v);
   }
 
-  // null is an unrecognised shell, so don't block on a guess.
+  // A null value means the shell is unknown, not that it blocks login.
   const sshBlocked =
     field === "ssh" && !checked && user.shell_allows_login === false;
   const viaSudo = field === "ssh" && user.sudo && user.shell_allows_login !== false;

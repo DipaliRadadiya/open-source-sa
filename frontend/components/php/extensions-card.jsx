@@ -154,7 +154,7 @@ export function ExtensionsCard({ version, extensions, panelRequired = [], toggle
                 {shown.map((extension) => {
                   const required = panelRequired.includes(extension.name);
                   const installing = extension.status === "installing";
-                  // One at a time: each switch runs apt, and a second run fails on the lock.
+                  // Each switch runs apt, which holds an exclusive lock.
                   const reason = !canManage
                     ? DENIED
                     : required

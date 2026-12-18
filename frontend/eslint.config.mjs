@@ -2,11 +2,10 @@ import js from "@eslint/js";
 import globals from "globals";
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 
-// no-undef: Next's preset leaves it off, so a missing variable only failed at render.
 const eslintConfig = [
   ...nextCoreWebVitals,
   {
-    files: ["**/*.{js,jsx,mjs}"],
+    files: ["**/*.{js,jsx,mjs}"], /* The Next.js preset leaves no-undef off for these files. */
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
     },

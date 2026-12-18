@@ -4,7 +4,7 @@ export function markBackupStarted() {
   try {
     sessionStorage.setItem(KEY, String(Date.now()));
   } catch {
-    // storage blocked; ignore
+    // Blocked storage shouldn't interrupt the backup.
   }
 }
 

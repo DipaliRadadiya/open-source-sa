@@ -1,4 +1,4 @@
-// A bare 503 while nginx/PHP-FPM restarts after an install never reached the panel, so one retry is safe.
+// A bare 503 during restart means the request didn't reach the panel.
 const FRAMEWORK_UNAVAILABLE = /^service unavailable\.?$/i;
 
 export const RESTART_RETRY_MS = 3000;
@@ -12,8 +12,7 @@ export function isRestartBlip(error) {
   return !trimmed || FRAMEWORK_UNAVAILABLE.test(trimmed);
 }
 
-// Ubuntu's automatic updates restart PHP for about a second at a time, and nginx answers 502 (or
-// 504) meanwhile. Reads are safe to repeat, so they wait it out instead of showing an error.
+// PHP restarts can briefly cause nginx to return 502 or 504 on reads.
 export const GATEWAY_BACKOFFS_MS = [1000, 2000, 3000];
 
 const GATEWAY_STATUSES = new Set([502, 504]);
@@ -22,7 +21,7 @@ export function isGatewayBlip(error) {
   return GATEWAY_STATUSES.has(error?.response?.status) || isRestartBlip(error);
 }
 
-// The same test for a fetch() Response, whose body has to be read from a clone.
+// Read a clone so the caller can still consume the response body.
 export async function isGatewayResponse(res) {
   if (GATEWAY_STATUSES.has(res.status)) return true;
   if (res.status !== 503) return false;
@@ -30,7 +29,7 @@ export async function isGatewayResponse(res) {
   try {
     message = (await res.clone().json())?.message ?? "";
   } catch {
-    // not JSON: nginx's own page
+    // nginx may return an HTML error page.
   }
   return isRestartBlip({ response: { status: 503, data: { message } } });
 }

@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 export function PauseApplicationDialog({ application, open, onOpenChange }) {
   const t = useTranslations("applications.pause");
   const tg = useTranslations("applications.webConfig.guard");
-  // Pausing and resuming both write the panel's own config over a custom one.
+  // Both pause and resume overwrite custom web configuration.
   const custom = application?.web_config_mode === "custom";
   const { refreshThen } = useRefresh();
   const [pending, setPending] = useState(false);

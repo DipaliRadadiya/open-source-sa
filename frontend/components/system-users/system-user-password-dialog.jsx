@@ -42,7 +42,7 @@ export function SystemUserPasswordDialog({
   async function onSubmit(values) {
     try {
       await setSystemUserPassword(user.id, values);
-      // Wait for the list to have the new value so reopening doesn't show the old one.
+      // Reopening before the list refreshes would show the old password.
       await new Promise((resolve) => refreshThen(resolve));
       toast.success(t("toast.passwordSet"));
       handleOpenChange(false);

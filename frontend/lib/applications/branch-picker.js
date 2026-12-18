@@ -1,5 +1,3 @@
-// Never render an empty disabled picker; fall back to a text field.
-
 export function branchFieldMode({ application, state, branches = [] } = {}) {
   const linked =
     Boolean(application?.git_account_id) &&

@@ -1,7 +1,6 @@
 import { phpVersionShown } from "./php-version-shown.js";
 
-// {php} and the {PHP84}-style aliases name a PHP binary: offering them on a Node or static app
-// (a MERN server has no PHP sites at all) suggests a command that cannot be what the user wants.
+// These placeholders require a PHP binary, which Node and static sites may not have.
 const PHP_TOKEN = /^\{(php|PHP\d+)\}$/;
 
 export function deployTokens(placeholders, application) {

@@ -20,7 +20,7 @@ export const BRANDING_ASSET_FIELDS = [
 
 const toOklch = converter("oklch");
 
-// Only http(s) URLs or paths starting with "/" (blocks data:, javascript: and //host).
+// Reject script URLs and protocol-relative hosts in branding assets.
 export function usableAsset(value) {
   const trimmed = typeof value === "string" ? value.trim() : "";
   if (!trimmed) return false;

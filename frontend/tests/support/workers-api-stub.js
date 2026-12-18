@@ -1,4 +1,3 @@
-// Component tests only: records worker writes; each test sets globalThis.__workersApi.
 export async function createWorker(...args) {
   return globalThis.__workersApi.createWorker(...args);
 }

@@ -1,4 +1,3 @@
-// Stands in for lib/api/setup in component tests; answers live on globalThis.__setupApi.
 const call =
   (name) =>
   (...args) => {

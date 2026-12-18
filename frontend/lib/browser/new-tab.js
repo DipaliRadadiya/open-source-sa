@@ -1,12 +1,11 @@
-// Browsers block popups opened more than ~5 s after the click.
-
+// Open the tab promptly after the click or the browser may block it.
 export function openUrlInNewTab(url) {
   const tab = window.open(url, "_blank");
   if (!tab) return false;
   try {
     tab.opener = null;
   } catch {
-    // already cross-origin
+    // Cross-origin navigation can prevent access to opener.
   }
   return true;
 }

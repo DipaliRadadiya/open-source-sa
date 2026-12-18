@@ -6,7 +6,7 @@ export function isServedOverTls(application) {
   return String(application?.url ?? "").startsWith("https://");
 }
 
-// Served over HTTPS with a certificate browsers warn about (self-signed). null = not known, shown as secured.
+// A null trust value means unknown, not untrusted.
 export function browsersWarn(application) {
   return isServedOverTls(application) && application?.certificate_trusted === false;
 }

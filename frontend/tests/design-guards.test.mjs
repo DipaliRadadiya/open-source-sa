@@ -3,8 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-// Panel-wide design checks, as Central's design-guards: each one names the file and line that
-// breaks it, so a fixed look can't quietly come back.
 const root = path.join(import.meta.dirname, "..");
 
 function files(dir) {
@@ -39,7 +37,7 @@ test("colours come from the theme: no palette classes (text-blue-600, bg-zinc-95
 });
 
 test("no hex, rgb() or hsl() colours in class names", () => {
-  // The avatar's two-tone fallback mixes the brand with a fixed violet on purpose.
+  // The avatar fallback mixes the brand colour with a fixed violet.
   const allow = ["components/account/account-identity.jsx", "components/sections/user-menu.jsx"];
   assert.deepEqual(offenders(/className=.*(?:\[#[0-9a-fA-F]{3,8}\]|\[(?:rgb|hsl)a?\(|,#[0-9a-fA-F]{3,8}_)/, allow), []);
 });
@@ -53,7 +51,7 @@ test("a selected option has one thin border, never a ring on top of it", () => {
 });
 
 test("every row ⋯ menu sits on the light row tile (ROW_ICON), as every row action", () => {
-  // The breadcrumb's collapsed-trail dots and the overview's inline Type menu are not row actions.
+  // Breadcrumb overflow and the Type menu are not row actions.
   const allow = ["components/ui/breadcrumb.jsx", "components/applications/site-facts-card.jsx"];
   const missing = SOURCES.filter(
     ({ file, lines }) =>
