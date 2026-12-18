@@ -7,7 +7,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27, CB-28, CB-29, CB-30 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
@@ -239,3 +239,25 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 - [ ] **CF-59. ⚪ Two frontend texts are still English in every language.**
   - `admin.servers.providerReboot.yourProvider` ("your cloud provider") and `admin.servers.providerReboot.sent` ("The reboot was sent to the cloud provider.") are identical to English in all 7 languages (`frontend/messages/*.json`). The other English-looking ones are product names, commands or Cloudflare setting names, which is fine.
+
+- [ ] **CF-60. 🟠 Create application → "View servers" opens "Page not found".**
+  - What happens: when the organization has servers but none is Ready (e.g. a failed install), the create-application screen offers "View servers", which links to `/organizations/{id}/servers` — no such page exists (the servers list is `/servers`). Confirmed live.
+  - Where: `components/applications/create-application-entry.jsx:323`.
+  - Fix: link to `/servers` (or the organization-filtered servers list).
+
+- [ ] **CF-61. 🟠 One-click application updates have an API but no screen.**
+  - What happens: Central has `GET/POST …/applications/{application}/update` (version, history, start an update, follow it) backed by the panel, but no page or button uses it, so users can't update WordPress/apps from Central.
+  - Where: backend `routes/v1/application-panel.php:144–153`, `app/Services/Server/Oss/ApplicationUpdateApi.php`; no caller in `frontend/`.
+  - Fix: add an "Update" card on the application overview (current/new version, Update button, progress, history), or remove the routes if not wanted for launch.
+
+- [ ] **CF-62. 🟠 Application Logs → Download saves only the lines on screen, not the whole log.**
+  - What happens: the backend has `POST …/applications/{application}/logs/{log}/link` (signed link to the whole file) but the Download button saves only the displayed lines; a code comment saying the API can't download a whole log is out of date.
+  - Where: `components/applications/logs/log-viewer.jsx:215, 231–247, 412`, `log-toolbar.jsx:93–96, 257–266`; backend `routes/v1/application-panel.php:399–404`.
+  - Fix: make Download request the link and download the full file (keep "copy visible lines" if wanted).
+
+- [ ] **CF-63. 🟡 Column headings cut off on Server → Applications in es/de/fr/pt/ru.**
+  - What happens: at desktop width "Usuario del sistema", "Laufzeitumgebung", "Systembenutzer", "Environnement", "Utilisateur système", "Usuário do sistema", "Среда выполнения", "Системный пользователь" end in "…". Nothing hidden, only truncated.
+  - Fix: allow the heading to wrap or widen those columns (with a `title` on truncated text).
+
+- [ ] **CF-64. 🟡 Unused code (cleanup).**
+  - `lib/applications/worker-actions.js:108–109` `installSupervisor` (route `POST …/workers/install-supervisor`) has no caller; admin Magic Login actions (`lib/applications/magic-login-actions.js:104,109`, admin routes #74–75) and admin stats helpers (`lib/admin/users.js:50`, `lib/admin/referrals.js:36`; `GET /admin/users/stats`, `/admin/users/referred/stats`) are not mounted. Remove or wire up.
