@@ -6,7 +6,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27, CB-28, CB-29, CB-30, CB-31 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27, CB-28, CB-29, CB-30 |
 | Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59 |
 | OSS panel | Dipali / Krishna | — none |
 
@@ -120,10 +120,6 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - Where: frontend `components/admin/users/user-action-dialog.jsx:50–72, 165–186`, `lib/admin/user-actions.js:70–84`; backend `app/Http/Requests/Admin/User/UpdateUserStatusRequest.php:24–27` (accepts `action` only), `AdminUserController.php:100–102`, `app/Actions/Admin/User/ChangeUserStatus.php:38, 73–79`.
   - Fix: either remove the reason field (send `{action}` only), or accept `reason` and store it in the ban activity entry for admins.
 
-- [ ] **CB-31. 🟠 About 370 backend texts per language are missing, so e-mails and messages fall back to English.**
-  - What happens: `backend/lang/en` has 3,258 keys; each other language is missing 368–375 of them, so a user who chose Hindi, German, etc. gets those e-mails/messages in English. Missing per file (same in every language): `billing` 79, `mail` 74, `account` 72, `servers` 63, `premium-hosting-care` 30, `members` 17, `referral` 13, `server-shares` 8, `auth` 7, `notifications` 5, `whitelabel` 5, `log-monitoring` 2 (e.g. `server-shares.email.fields.server`).
-  - Where: `backend/lang/{de,es,fr,hi,ja,pt,ru}/*.php` vs `backend/lang/en/*.php`.
-  - Fix: translate the missing keys in all 7 languages, and add a test that every English key exists in every locale (OSS has one: `tests/Feature/LangKeyParityTest.php`).
 
 ---
 
