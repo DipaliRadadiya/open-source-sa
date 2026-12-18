@@ -119,7 +119,8 @@ class InsightsAddonController extends Controller
     {
         abort_unless($application->status === ApplicationStatus::Active, 404);
 
-        $answer = $toolkit->register($application);
+        // Turning monitoring (back) on for one site collects from now on, as the screen says.
+        $answer = $toolkit->register($application, fromNow: true);
 
         $log->log('application.addon_command', $application, ['domain' => $application->domain, 'addon' => $toolkit->label(), 'command' => 'register']);
 

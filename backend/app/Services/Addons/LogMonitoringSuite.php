@@ -278,23 +278,37 @@ class LogMonitoringSuite extends AddonCli
      * Register the site (or adopt the record already carrying its key) and
      * remember the addon's id for it.
      *
+     * $fromNow: collect only requests made from now on. Used when monitoring is turned back on
+     * for a site ("starts from zero"): without it the addon reads the log files from their
+     * start, and the requests from before it was turned off come back.
+     *
      * @return array<string, mixed> the addon's answer
      */
-    public function register(Application $application): array
+    public function register(Application $application, bool $fromNow = false): array
     {
         $timeout = (int) config('server.addons.sync_timeout');
+        $command = [
+            'applications:add',
+            '--name='.$application->slug,
+            '--system-user='.$application->systemUser?->username,
+            '--domain='.$application->domain,
+            '--key='.$this->key($application),
+            '--web-server='.$this->webServers->driver()->name(),
+            '--ssl='.($application->certificate?->servable() ? 'true' : 'false'),
+            '--monitoring=true',
+        ];
 
         try {
-            $answer = $this->run([
-                'applications:add',
-                '--name='.$application->slug,
-                '--system-user='.$application->systemUser?->username,
-                '--domain='.$application->domain,
-                '--key='.$this->key($application),
-                '--web-server='.$this->webServers->driver()->name(),
-                '--ssl='.($application->certificate?->servable() ? 'true' : 'false'),
-                '--monitoring=true',
-            ], $timeout, ['application' => $application->id]);
+            try {
+                $answer = $this->run($fromNow ? [...$command, '--from-now=true'] : $command, $timeout, ['application' => $application->id]);
+            } catch (AddonException $e) {
+                // An addon build older than --from-now stops on the unknown flag without a JSON
+                // answer: register the site the old way rather than not at all.
+                if (! $fromNow || $e->errorCode !== 'addon_bad_output') {
+                    throw $e;
+                }
+                $answer = $this->run($command, $timeout, ['application' => $application->id]);
+            }
         } catch (AddonException $e) {
             // Already registered under this site's key (a retry after a lost answer); any other
             // conflict on name or domain is real.

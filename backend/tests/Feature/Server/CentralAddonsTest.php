@@ -317,6 +317,29 @@ it('registers a site under the panel key, from its own working directory', funct
         ->and($call['command'])->toContain('applications:add', '--name=blog', '--system-user=siteowner', "--key=v8-{$this->site->id}");
 });
 
+it('turns a site (back) on from now, so old requests are not re-imported', function () {
+    fakeAddon(fn () => ['{"status":"success","application":{"id":7}}']);
+
+    $this->withHeaders(addonHeaders($this->token))
+        ->postJson("/api/central/addons/applications/{$this->site->id}/log-monitoring/register")
+        ->assertOk();
+
+    expect(lastAddonCommand())->toContain('applications:add', '--from-now=true');
+});
+
+it('registers the old way when the addon build does not know --from-now', function () {
+    fakeAddon(fn (array $command) => in_array('--from-now=true', $command, true)
+        ? ['Incorrect Usage: flag provided but not defined: -from-now', 'panic: flag provided but not defined', 2]
+        : ['{"status":"success","application":{"id":8}}']);
+
+    $this->withHeaders(addonHeaders($this->token))
+        ->postJson("/api/central/addons/applications/{$this->site->id}/log-monitoring/register")
+        ->assertOk();
+
+    expect($this->site->fresh()->log_monitoring_suite_id)->toBe(8)
+        ->and(lastAddonCommand())->not->toContain('--from-now=true');
+});
+
 it('adopts its own earlier registration instead of failing on a retry', function () {
     fakeAddon(fn () => ['', '{"status":"error","code":"conflict","field":"key","application_id":9,"message":"taken"}', 1]);
 

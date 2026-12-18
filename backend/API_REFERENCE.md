@@ -7970,7 +7970,7 @@ Binary `/usr/local/bin/log-monitoring-suite` (addon `name`: `log-monitoring-suit
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/central/addons/log-monitoring/applications` | Every site Log Monitoring Suite knows |
-| POST | `/central/addons/applications/{application}/log-monitoring/register` | Registers the site (key `v8-<id>`) and stores its id. Safe to repeat: an earlier registration of the same site is adopted. A name/domain held by another site → `422 addon_command_failed`, `addon.field` says which. |
+| POST | `/central/addons/applications/{application}/log-monitoring/register` | Registers the site (key `v8-<id>`) and stores its id. Collects only requests made from now on (`--from-now`), so turning monitoring back on does not re-import the requests still in the log; an addon build without that option registers the site the old way. Safe to repeat: an earlier registration of the same site is adopted. A name/domain held by another site → `422 addon_command_failed`, `addon.field` says which. |
 | DELETE | `/central/addons/applications/{application}/log-monitoring/register` | Unregisters it. Deleting the site does this too. |
 | GET | `/central/addons/applications/{application}/log-monitoring/{group}/{report}` | Every report insighthub-agent had, on its own paths (below). `?limit=1..1000` on lists. Cached 5 minutes; errors are not cached. |
 
