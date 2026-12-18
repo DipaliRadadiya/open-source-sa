@@ -273,6 +273,8 @@ return [
         'container_port_mismatch' => 'Rien ne répond sur le port du conteneur vers lequel ce site redirige, et l\'image écoute sur un autre. Réglez le port du conteneur sur celui que déclare l\'image et redéployez.',
         'container_not_answering' => 'Le conteneur tourne mais rien n\'a répondu sur son port. Vérifiez son journal, et que le port du conteneur est bien celui sur lequel l\'application écoute.',
         'container_unhealthy' => 'Le conteneur tourne, mais le contrôle de santé de l\'image elle-même indique qu\'il ne fonctionne pas. Son journal et la sortie du contrôle affichée ici expliquent pourquoi.',
+        'compose_port_missing' => 'Ce fichier compose ne publie aucun port : le serveur web n\'a nulle part où envoyer les visiteurs. Ajoutez une entrée ports au service qui sert le site, par exemple 127.0.0.1:8080:80, puis redéployez.',
+        'compose_port_ambiguous' => 'Ce fichier compose publie plusieurs ports : le panneau ne peut pas savoir lequel sert le site. Indiquez dans Port du conteneur le port interne qui doit recevoir les visiteurs, puis redéployez.',
         'compose_port_taken' => 'Ce fichier compose publie un port hôte qu\'une autre application de ce serveur utilise déjà : il ne peut donc pas démarrer ici. Publiez un autre port hôte dans le fichier compose, puis redéployez.',
         'container_port_in_use' => 'Le conteneur n\'a pas pu démarrer car un service de ce serveur utilise déjà l\'un des ports hôte qu\'il publie. Publiez un autre port hôte dans le fichier compose et redéployez.',
     ],

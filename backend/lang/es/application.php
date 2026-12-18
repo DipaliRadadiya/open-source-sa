@@ -273,6 +273,8 @@ return [
         'container_port_mismatch' => 'Nada responde en el puerto del contenedor al que este sitio redirige, y la imagen escucha en otro. Cambia el puerto del contenedor al que declara la imagen y despliega de nuevo.',
         'container_not_answering' => 'El contenedor está en marcha pero nada respondió en su puerto. Revisa su registro y que el puerto del contenedor sea en el que escucha la aplicación.',
         'container_unhealthy' => 'El contenedor está en marcha, pero la comprobación de estado de la propia imagen dice que no funciona. Su registro y la salida de la comprobación que se muestra aquí indican por qué.',
+        'compose_port_missing' => 'Este archivo compose no publica ningún puerto, así que el servidor web no tiene adónde enviar a los visitantes. Añade una entrada ports al servicio que sirve el sitio, por ejemplo 127.0.0.1:8080:80, y vuelve a desplegar.',
+        'compose_port_ambiguous' => 'Este archivo compose publica más de un puerto, así que el panel no puede saber cuál sirve el sitio. Indica en Puerto del contenedor el puerto interno que debe recibir a los visitantes y vuelve a desplegar.',
         'compose_port_taken' => 'Este archivo compose publica un puerto del host que ya usa otra aplicación de este servidor, así que no puede arrancar aquí. Publique otro puerto del host en el archivo compose y vuelva a desplegar.',
         'container_port_in_use' => 'El contenedor no pudo arrancar porque algo en este servidor ya usa uno de los puertos del host que publica. Publica otro puerto del host en el archivo compose y vuelve a desplegar.',
     ],

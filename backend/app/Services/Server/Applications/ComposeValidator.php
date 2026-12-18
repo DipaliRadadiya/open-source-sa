@@ -164,6 +164,26 @@ class ComposeValidator
     }
 
     /**
+     * How many ports the resolved file publishes to the host, across all services.
+     *
+     * @param  array<string, mixed>  $resolved
+     */
+    public function publishedPorts(array $resolved): int
+    {
+        $count = 0;
+
+        foreach (($resolved['services'] ?? []) as $service) {
+            foreach ((array) ($service['ports'] ?? []) as $port) {
+                if (is_array($port) && isset($port['published'])) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * The host port nginx should proxy to, from a resolved compose document.
      *
      * The panel cannot allocate this one: with a pasted file the container listens where

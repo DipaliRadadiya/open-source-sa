@@ -278,6 +278,8 @@ return [
         'container_port_mismatch' => 'Nothing answers on the container port this site proxies to, and the image listens on a different one. Change the container port to the one the image declares and deploy again.',
         'container_not_answering' => 'The container is running but nothing answered on its port. Check its log, and that the container port is the one the application listens on.',
         'container_unhealthy' => 'The container is running, but the image\'s own health check says it is not working. Its log, and the health check output shown here, say why.',
+        'compose_port_missing' => 'This compose file publishes no port, so the web server has nothing to send visitors to. Add a ports entry to the service that serves the site, for example 127.0.0.1:8080:80, and deploy again.',
+        'compose_port_ambiguous' => 'This compose file publishes more than one port, so the panel cannot tell which one serves the site. Set Container port to the port inside the container that should receive visitors, and deploy again.',
         'compose_port_taken' => 'This compose file publishes a host port that another application on this server already uses, so it cannot start here. Publish a different host port in the compose file and deploy again.',
         'container_port_in_use' => 'The container could not start because something on this server already uses one of the host ports it publishes. Publish a different host port in the compose file and deploy again.',
     ],

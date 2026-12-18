@@ -305,3 +305,56 @@ describe('editing the file of a site that is already running', function () {
             ->assertJsonValidationErrors('compose');
     });
 });
+
+/** A compose site written directly (no form), provisioned with the job. */
+function composeNoPortJob(string $compose, ?int $containerPort = null): Application
+{
+    $app = Application::forceCreate([
+        'system_user_id' => test()->systemUser->id,
+        'name' => 'cmp3-docker', 'slug' => 'cmp3-docker', 'domain' => 'cmp3.test',
+        'site_type' => 'docker', 'serving_profile' => 'docker', 'web_root' => 'public_html',
+        'app_port' => 20002, 'status' => 'pending', 'container_port' => $containerPort,
+        'compose' => $compose,
+    ]);
+
+    (new ProvisionApplication($app->id))->handle(app(ApplicationProvisioner::class), app(ActivityLogger::class));
+
+    return $app->refresh();
+}
+
+it('says a compose file publishes no port, not that it publishes several', function () {
+    composePortBox([], running: true);
+
+    $app = composeNoPortJob("services:\n  web:\n    image: nginx:alpine\n", 80);
+
+    expect($app->status->value)->toBe('failed')
+        ->and($app->failed_step)->toBe('compose_no_port')
+        ->and($app->failed_reason)->toBe('compose_port_missing');
+
+    // A reason code titled in the viewer's language, never `application.failure_reason.<sentence>`.
+    $this->actingAs($this->admin)
+        ->getJson('/api/applications/'.$app->id)
+        ->assertOk()
+        ->assertJsonPath('application.failed_reason_title', __('application.failure_reason.compose_port_missing'));
+});
+
+it('says several published ports need a Container port to pick one', function () {
+    composePortBox([[18090, 80], [18091, 9090]], running: true);
+
+    $app = composeNoPortJob("services:\n  web:\n    image: nginx:alpine\n");
+
+    expect($app->failed_reason)->toBe('compose_port_ambiguous');
+
+    $this->actingAs($this->admin)
+        ->getJson('/api/applications/'.$app->id)
+        ->assertOk()
+        ->assertJsonPath('application.failed_reason_title', __('application.failure_reason.compose_port_ambiguous'));
+});
+
+it('has both port reasons in every locale', function () {
+    foreach (['en', 'de', 'es', 'fr', 'hi', 'ja', 'pt', 'ru'] as $locale) {
+        foreach (['compose_port_missing', 'compose_port_ambiguous'] as $key) {
+            expect(__('application.failure_reason.'.$key, [], $locale))->not->toBe('application.failure_reason.'.$key);
+        }
+    }
+});

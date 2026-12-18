@@ -273,6 +273,8 @@ return [
         'container_port_mismatch' => 'Auf dem Container-Port, an den diese Website weiterleitet, antwortet nichts, und das Image lauscht auf einem anderen. Stelle den Container-Port auf den vom Image angegebenen und deploye erneut.',
         'container_not_answering' => 'Der Container läuft, aber auf seinem Port hat nichts geantwortet. Prüfe sein Log und ob der Container-Port der ist, auf dem die Anwendung lauscht.',
         'container_unhealthy' => 'Der Container läuft, aber die eigene Integritätsprüfung des Images meldet, dass er nicht funktioniert. Sein Log und die hier gezeigte Ausgabe der Prüfung nennen den Grund.',
+        'compose_port_missing' => 'Diese Compose-Datei veröffentlicht keinen Port, daher kann der Webserver keine Besucher weiterleiten. Fügen Sie dem Dienst, der die Website ausliefert, einen ports-Eintrag hinzu, zum Beispiel 127.0.0.1:8080:80, und stellen Sie erneut bereit.',
+        'compose_port_ambiguous' => 'Diese Compose-Datei veröffentlicht mehr als einen Port, daher kann das Panel nicht erkennen, welcher die Website ausliefert. Setzen Sie den Container-Port auf den Port im Container, der die Besucher erhalten soll, und stellen Sie erneut bereit.',
         'compose_port_taken' => 'Diese Compose-Datei veröffentlicht einen Host-Port, den bereits eine andere Anwendung auf diesem Server verwendet, daher kann sie hier nicht starten. Veröffentlichen Sie in der Compose-Datei einen anderen Host-Port und deployen Sie erneut.',
         'container_port_in_use' => 'Der Container konnte nicht starten, weil etwas auf diesem Server bereits einen der Host-Ports verwendet, die er veröffentlicht. Veröffentlichen Sie in der Compose-Datei einen anderen Host-Port und deployen Sie erneut.',
     ],

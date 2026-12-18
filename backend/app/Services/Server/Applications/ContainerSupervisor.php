@@ -501,10 +501,12 @@ class ContainerSupervisor
             );
 
             if ($port === null) {
+                // A reason code, titled per viewer (ApplicationResource): none published is a
+                // different fix from several published with no Container port to pick one.
                 throw new ProvisioningFailedException(
                     'compose_no_port',
                     '',
-                    __('errors/application.compose_port_ambiguous'),
+                    $this->validator->publishedPorts($verdict['resolved'] ?? []) === 0 ? 'compose_port_missing' : 'compose_port_ambiguous',
                 );
             }
 

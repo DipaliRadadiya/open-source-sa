@@ -273,6 +273,8 @@ return [
         'container_port_mismatch' => 'Nada responde na porta do contêiner para a qual este site encaminha, e a imagem escuta em outra. Altere a porta do contêiner para a que a imagem declara e implante novamente.',
         'container_not_answering' => 'O contêiner está rodando, mas nada respondeu na porta dele. Verifique o log e se a porta do contêiner é aquela em que a aplicação escuta.',
         'container_unhealthy' => 'O contêiner está em execução, mas a verificação de integridade da própria imagem diz que ele não está funcionando. O log dele e a saída da verificação mostrada aqui dizem o porquê.',
+        'compose_port_missing' => 'Este arquivo compose não publica nenhuma porta, então o servidor web não tem para onde enviar os visitantes. Adicione uma entrada ports ao serviço que serve o site, por exemplo 127.0.0.1:8080:80, e implante novamente.',
+        'compose_port_ambiguous' => 'Este arquivo compose publica mais de uma porta, então o painel não consegue saber qual serve o site. Defina em Porta do contêiner a porta interna que deve receber os visitantes e implante novamente.',
         'compose_port_taken' => 'Este ficheiro compose publica uma porta do anfitrião que outra aplicação deste servidor já usa, por isso não pode arrancar aqui. Publique outra porta do anfitrião no ficheiro compose e implante novamente.',
         'container_port_in_use' => 'O contentor não conseguiu arrancar porque algo neste servidor já usa uma das portas do anfitrião que ele publica. Publique outra porta do anfitrião no ficheiro compose e implemente novamente.',
     ],
