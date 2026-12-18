@@ -8,6 +8,7 @@ use App\Enums\RestoreStatus;
 use App\Jobs\RunStagingSync;
 use App\Models\ActivityLog;
 use App\Models\Application;
+use App\Models\ApplicationPhpSettings;
 use App\Models\Backup;
 use App\Models\BackupTarget;
 use App\Models\Database;
@@ -146,6 +147,32 @@ it('creates a staging site with its own database, linked back to production', fu
         ->and($stagingDatabase->users->first()->username)->toBe($stagingDatabase->name);
 
     Process::assertRan(fn ($p) => ($p->command[0] ?? '') === 'rsync');
+});
+
+it('carries production\'s PHP settings onto the staging copy, as a clone does', function () {
+    fakeStagingServer();
+    ApplicationPhpSettings::create([
+        'application_id' => $this->production->id,
+        'memory_limit' => '1024M', 'upload_max_filesize' => '512M', 'post_max_size' => '512M',
+        'max_execution_time' => 120, 'php_timezone' => 'Asia/Kolkata',
+    ]);
+
+    $stagingId = $this->withHeaders(stagingHeaders())
+        ->postJson(stagingUrl(), ['domain' => 'staging.shop.test'])
+        ->assertCreated()
+        ->json('staging.id');
+
+    $staging = Application::find($stagingId)->fresh(['phpSettings']);
+    $production = $this->production->fresh(['phpSettings']);
+
+    expect($staging->phpSettings)->not->toBeNull()
+        ->and($staging->phpSettings->memory_limit)->toBe('1024M')
+        ->and($staging->phpSettings->upload_max_filesize)->toBe('512M')
+        ->and($staging->phpSettings->max_execution_time)->toBe(120)
+        ->and($staging->phpSettings->php_timezone)->toBe('Asia/Kolkata')
+        // Its own row; production keeps its own.
+        ->and($staging->phpSettings->id)->not->toBe($production->phpSettings->id)
+        ->and($production->phpSettings)->not->toBeNull();
 });
 
 it('refuses a second staging site for the same application', function () {

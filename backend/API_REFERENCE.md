@@ -3113,7 +3113,7 @@ A staging site is **just another application row** — the full application obje
 ### POST `/applications/{application}/staging`
 **Permission:** `app_staging` (manage) | **Throttle:** 5/min
 
-Create a staging clone.
+Create a staging clone. Production's files, database and **PHP settings** (memory and upload limits, open_basedir, disable_functions, timezone) are copied; staging gets its own `wp-config.php`, a mail trap and noindex. SSL, extra domains, cron jobs, workers, backup setup and security settings are not copied.
 
 **Request:** `{"domain": "staging.example.com"}`
 

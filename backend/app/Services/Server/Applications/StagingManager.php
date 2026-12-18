@@ -85,6 +85,17 @@ class StagingManager
             'is_test' => ApplicationDomain::looksTemporary((string) $staging->domain),
         ]);
 
+        // Production's PHP settings (memory and upload limits, open_basedir, disable_functions,
+        // timezone), as a clone gets them: a staging copy on the defaults behaves differently
+        // from the site it is a copy of. Before provision(): harden_php fills disable_functions
+        // only when it is null, so a later copy would be overwritten by the strict default.
+        if ($production->phpSettings !== null) {
+            $settings = $production->phpSettings->replicate(['id', 'application_id']);
+            $settings->application_id = $staging->id;
+            $settings->save();
+            $staging->unsetRelation('phpSettings');
+        }
+
         $staging->load('systemUser');
 
         // Everything from here can fail on the server and the row already exists; left behind it
