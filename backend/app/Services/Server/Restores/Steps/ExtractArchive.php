@@ -78,12 +78,21 @@ class ExtractArchive implements RestoreStep
         // `.env`) takes the whole archive; anything else unpacks only the members it reads, to
         // save the disk the restore itself needs.
         if (! $context->wantsFiles() && ! $context->wantsConfig()) {
-            $command[] = '--wildcards';
-            $command[] = 'db-*.sql';
+            // Only the members this restore reads: tar exits 2 on a pattern the archive does not
+            // hold, so asking a volumes-only backup for `db-*.sql` failed every such restore.
+            $members = [];
+
+            if ($context->wantsDatabase()) {
+                $members[] = 'db-*.sql';
+            }
 
             if ($context->wantsVolumes()) {
                 // Written by `ArchiveVolumes` as `volumes/<name>.tar`.
-                $command[] = 'volumes/*';
+                $members[] = 'volumes/*';
+            }
+
+            if ($members !== []) {
+                array_push($command, '--wildcards', ...$members);
             }
         }
 
