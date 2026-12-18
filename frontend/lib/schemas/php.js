@@ -126,3 +126,14 @@ export const phpCommonSettingsFormSchema = z.object({
   max_input_time: optionalInt(-1, 3600, "rangeInputTime"),
   max_input_vars: optionalInt(100, 100000, "rangeInputVars"),
 });
+
+export function phpCommonSettingsFormSchemaFor(defaults) {
+  return phpCommonSettingsFormSchema.superRefine((values, ctx) => {
+    // The API can leave an unset directive alone, but cannot remove a saved one.
+    for (const [key, value] of Object.entries(values)) {
+      if (value === "" && defaults[key] !== "") {
+        ctx.addIssue({ code: "custom", path: [key], message: "requiredField" });
+      }
+    }
+  });
+}

@@ -36,6 +36,10 @@ export function StagingPanel({ appId, production, staging, latestRun = null, can
     setPulling(false);
   }
 
+  const safetyCard = canManage && safetyCopies.length ? (
+    <SafetyCopiesCard appId={appId} copies={safetyCopies} ns={production?.is_staging ? "stagingSafetyCopies" : "safetyCopies"} />
+  ) : null;
+
   if (production?.is_staging) {
     return (
       <div className="space-y-4">
@@ -54,16 +58,14 @@ export function StagingPanel({ appId, production, staging, latestRun = null, can
             ) : null}
           </CardContent>
         </Card>
-        {canManage && safetyCopies.length ? (
-          <SafetyCopiesCard appId={appId} copies={safetyCopies} ns="stagingSafetyCopies" />
-        ) : null}
+        {safetyCard}
       </div>
     );
   }
 
   if (!staging) {
     return (
-      <div >
+      <div className="space-y-4">
         <Card className="gap-0 overflow-hidden py-0">
           <CardContent className="flex flex-col items-center gap-3 px-6 py-10 text-center">
             <span className="flex size-11 items-center justify-center rounded-lg bg-muted">
@@ -80,6 +82,8 @@ export function StagingPanel({ appId, production, staging, latestRun = null, can
             ) : null}
           </CardContent>
         </Card>
+
+        {safetyCard}
 
         <CreateStagingDialog
           key={String(creating)}
@@ -168,7 +172,7 @@ export function StagingPanel({ appId, production, staging, latestRun = null, can
         ) : null}
       </Card>
 
-      {canManage && safetyCopies.length ? <SafetyCopiesCard appId={appId} copies={safetyCopies} /> : null}
+      {safetyCard}
 
       {canDelete ? (
       <Card className="gap-0 overflow-hidden py-0">

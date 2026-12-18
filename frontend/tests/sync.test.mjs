@@ -201,6 +201,21 @@ test("viewers can inspect completed scans and dismissed items without editing th
   assert.equal(screen.queryByRole("button", { name: /Undo dismissing/ }), null);
 });
 
+test("a queued scan only says it is scanning after the worker starts", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  await showPanel({ run: FRESH_RUN.sync, items: [] });
+  assert.ok(screen.getByText("Scan waiting in the queue"));
+  assert.equal(screen.queryByText(dictionaries.en.sync.summary.scanning), null);
+  assert.equal(screen.queryByText("Nothing found yet"), null);
+  assert.equal(screen.getByRole("button", { name: "Scan again" }).disabled, true);
+  api.get.mock.mockImplementationOnce(async () => ({ data: {
+    sync: { ...FRESH_RUN.sync, status: "running", started_at: "18-12-2026 20:46:17" },
+  } }));
+  await act(async () => t.mock.timers.tick(2000));
+  assert.ok(screen.getByText(dictionaries.en.sync.summary.scanning));
+  assert.equal(screen.queryByText("Scan waiting in the queue"), null);
+});
+
 test("everyone sees the stalled scan warning but only managers can scan again", async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
   async function stall(canManage) {

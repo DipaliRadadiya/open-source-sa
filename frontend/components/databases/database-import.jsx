@@ -29,6 +29,14 @@ import { localizeSizeText } from "@/lib/format/bytes";
 const POLL_MS = 2500;
 const HISTORY_SHOWN = 3;
 
+function pollDelay(error) {
+  if (error?.response?.status !== 429) return POLL_MS;
+  const { headers } = error.response;
+  const retry = headers?.get?.("retry-after") ?? headers?.["retry-after"] ?? headers?.["Retry-After"];
+  const delay = /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
+  return Number.isFinite(delay) && delay > 0 ? Math.max(POLL_MS, delay) : 30000;
+}
+
 const UNTOUCHED = ["wrong_format", "client_command", "truncated", "unreadable", "backup_failed", "no_account", "database_missing", "abandoned"];
 
 const FAMILY_NAME = { sql: "MySQL / MariaDB", pgsql: "PostgreSQL", mongo: "MongoDB" };
@@ -68,11 +76,13 @@ export function DatabaseImport({ database, imports: initial = [], exports = [], 
   useEffect(() => {
     if (runningId === null) return;
     const controller = new AbortController();
-    const id = setInterval(async () => {
+    let id = setTimeout(poll, POLL_MS);
+    async function poll() {
+      let delay = POLL_MS;
       try {
         const { data } = await getImports(database.id, { signal: controller.signal });
         const parsed = importsResponseSchema.safeParse(data);
-        if (!parsed.success) return;
+        if (controller.signal.aborted || !parsed.success) return;
         setPolled(parsed.data.imports);
 
         const row = parsed.data.imports.find((r) => r.id === watchingRef.current);
@@ -82,13 +92,15 @@ export function DatabaseImport({ database, imports: initial = [], exports = [], 
           else toast.error(row.message ?? t("failedFallback"));
           router.refresh();
         }
-      } catch {
-        // A missed poll doesn't mean the import failed.
+      } catch (error) {
+        delay = pollDelay(error);
+      } finally {
+        if (!controller.signal.aborted) id = setTimeout(poll, delay);
       }
-    }, POLL_MS);
+    }
     return () => {
       controller.abort();
-      clearInterval(id);
+      clearTimeout(id);
     };
   }, [runningId, database.id, database.name, router, t]);
 

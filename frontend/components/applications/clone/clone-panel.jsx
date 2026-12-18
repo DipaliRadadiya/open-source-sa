@@ -15,6 +15,8 @@ import {
   CLONE_IN_FLIGHT,
   cloneBlockedReason,
   cloneCarries,
+  cloneCopiesDatabase,
+  cloneDatabaseScope,
   cloneDrops,
   cloneFormSchema,
   defaultCloneName,
@@ -64,7 +66,7 @@ export function CloneApplicationPanel({
   takenDomains = [],
   takenNames = [],
   canManage,
-  copiesDatabase = true,
+  linkedDatabases = null,
 }) {
   const t = useTranslations("applications.clone");
   const router = useRouter();
@@ -192,7 +194,7 @@ export function CloneApplicationPanel({
         >
           <CloneProgress
             clone={clone}
-            copiesDatabase={copiesDatabase}
+            copiesDatabase={cloneCopiesDatabase(siteType, application, linkedDatabases)}
             sourceApplication={application}
             onDone={settled}
             onAgain={reset}
@@ -336,6 +338,7 @@ export function CloneApplicationPanel({
             <ImpactCard
               siteType={siteType}
               application={application}
+              databaseScope={cloneDatabaseScope(siteType, application, linkedDatabases)}
               sourceProtected={application.basic_auth_enabled}
             />
           </div>
@@ -406,7 +409,7 @@ function Resuming() {
   );
 }
 
-function ImpactCard({ siteType, application, sourceProtected }) {
+function ImpactCard({ siteType, application, databaseScope, sourceProtected }) {
   const t = useTranslations("applications.clone.what");
 
   return (
@@ -418,11 +421,12 @@ function ImpactCard({ siteType, application, sourceProtected }) {
         <ImpactList
           ok
           title={t("carries")}
-          items={cloneCarries(siteType, application).map((key) => ({
+          items={cloneCarries(siteType, application, databaseScope).map((key) => ({
             key,
             label: t(`carriesItems.${key}`),
           }))}
         />
+        {databaseScope === null ? <p className="text-sm text-warning">{t("databaseUnknown")}</p> : null}
         <ImpactList
           title={t("drops")}
           items={cloneDrops(application).map((key) => ({

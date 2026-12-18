@@ -231,6 +231,7 @@ export function IssueCertDialog({
           {t("ssl.replacesCurrent", {
             current: current.type_title ?? t(`ssl.method_${current.type}`),
           })}
+          {current.type === "custom" ? ` ${t("ssl.uploadedCannotReissue")}` : null}
         </Caution>
       ) : null}
 

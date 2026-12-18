@@ -947,6 +947,11 @@ export function CreateApplicationForm({
         invalid: breaksRule,
       };
     });
+  const validation = createApplicationSchema.safeParse(values);
+  const invalidFields = new Set(validation.success ? [] : validation.error.issues.map((issue) => issue.path[0]));
+  const userProblem = (generateSystemUser ? ["system_user_username", "system_user_password"] : ["system_user_id"])
+    .find((field) => invalidFields.has(field));
+  const invalidRepository = isGit && gitSource !== "account" && Boolean(repositoryUrlProblem(repositoryUrl));
   const missingGitTarget = !isGit
     ? null
     : gitSource === "account"
@@ -957,7 +962,7 @@ export function CreateApplicationForm({
           : !branch
             ? "branch"
             : null
-      : !repositoryUrl?.trim()
+      : !repositoryUrl?.trim() || invalidRepository
         ? "repository_url"
         : !branch?.trim()
           ? "branch"
@@ -976,18 +981,20 @@ export function CreateApplicationForm({
       target: "name",
       label: t("name"),
       value: name || "—",
-      ready: Boolean(name?.trim()),
+      ready: !invalidFields.has("name"),
+      invalid: Boolean(name?.trim()) && invalidFields.has("name"),
     },
     {
       key: "domain",
       target: "domain",
       label: t("domain"),
       value: domain || "—",
-      ready: isValidApplicationDomain(domain),
+      ready: !invalidFields.has("domain"),
+      invalid: Boolean(domain?.trim()) && invalidFields.has("domain"),
     },
     {
       key: "user",
-      target: generateSystemUser ? "system_user_username" : "system_user_id",
+      target: userProblem ?? (generateSystemUser ? "system_user_username" : "system_user_id"),
       label: t("systemUser"),
       value: generateSystemUser
         ? newUsername
@@ -996,7 +1003,8 @@ export function CreateApplicationForm({
         : (availableSystemUsers.find(
             (user) => String(user.id) === String(systemUserId),
           )?.username ?? "—"),
-      ready: generateSystemUser ? Boolean(newUsername) : Boolean(systemUserId),
+      ready: !userProblem,
+      invalid: Boolean(userProblem && values[userProblem]),
     },
     ...(isGit
       ? [
@@ -1024,6 +1032,7 @@ export function CreateApplicationForm({
                     .join(" · ") || "—"
                 : [repositoryUrl, branch].filter(Boolean).join(" · ") || "—",
             ready: !missingGitTarget,
+            invalid: invalidRepository,
           },
         ]
       : []),
@@ -1067,7 +1076,7 @@ export function CreateApplicationForm({
   ];
   const missingReadinessItems = readinessItems.filter((item) => !item.ready);
 
-  const DETAIL_TARGETS = ["name", "domain", "system_user_id", "system_user_username"];
+  const DETAIL_TARGETS = ["name", "domain", "system_user_id", "system_user_username", "system_user_password"];
   const sectionDone = {
     1: Boolean(selected),
     2: !missingReadinessItems.some((item) => DETAIL_TARGETS.includes(item.target)),

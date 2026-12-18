@@ -201,6 +201,7 @@ export default async function DatabasePage({ params, searchParams }) {
                 databaseCounts={dbCounts.counts}
                 databasesKnown={dbCounts.known}
                 siteTypes={catalogue.siteTypes}
+                hasStandaloneBackup={backupList.meta.counts?.completed > 0 || backupList.backups.some((backup) => backup.status === "verified")}
                 appCoverage={appCoverage}
               />
               <DeleteDatabaseCard

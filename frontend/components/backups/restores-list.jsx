@@ -115,11 +115,15 @@ export function RestoresList({ restores, applications = [], databases = [], hasF
   );
 }
 
+function restoreName(restore, subject, t) {
+  return subject.name || subject.domain || t(restore.type === "database" ? "unknownDatabase" : "unknownApplication");
+}
+
 function SiteCell({ row }) {
   const t = useTranslations("backups.restores");
   const th = useTranslations("backups.history");
   const subject = backupSubject(row.original);
-  const name = subject.name ?? t("unknownApplication");
+  const name = restoreName(row.original, subject, t);
 
   return (
     <div className="min-w-0">
@@ -218,7 +222,7 @@ function RestoreCards({ restores, canRestore = false }) {
           <CardListItem key={restore.id}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-medium break-words">{subject.name ?? t("unknownApplication")}</p>
+                <p className="font-medium break-words">{restoreName(restore, subject, t)}</p>
                 <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{subjectLine(subject, th)}</p>
               </div>
               <Badge variant={meta.variant} className="shrink-0 gap-1.5 font-normal">

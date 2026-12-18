@@ -36,6 +36,7 @@ export function PushStagingDialog({ appId, production, staging, open, onOpenChan
   const [backup, setBackup] = useState(canBackUp);
   const [safetyCopy, setSafetyCopy] = useState(true);
   const replacesDatabase = mode === "database" || mode === "full";
+  const savesDatabase = replacesDatabase && safetyCopy;
 
   const domain = production?.domain ?? "";
   const matches = confirm.trim() === domain && domain !== "";
@@ -97,14 +98,16 @@ export function PushStagingDialog({ appId, production, staging, open, onOpenChan
           />
           <div className="space-y-1">
             <Label htmlFor="staging-push-backup" className="text-sm font-medium">{t("backupToggle")}</Label>
-            <p className="text-xs leading-5 text-muted-foreground">{backup ? t("backupOn") : t("backupOff")}</p>
+            <p className="text-xs leading-5 text-muted-foreground">
+              {t(backup ? "backupOn" : savesDatabase ? "backupOffWithCopy" : "backupOff")}
+            </p>
           </div>
         </div>
       ) : (
         <p className="flex items-start gap-2.5 text-sm">
           <Archive className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
-            {t.rich("backupFirst", {
+            {t.rich(savesDatabase ? "backupFirstWithCopy" : "backupFirst", {
               link: (chunks) => (
                 <a
                   href={`/applications/${appId}/backups`}

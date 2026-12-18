@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { SIDEBAR_GROUPS_COOKIE, parseSidebarGroups } from "@/lib/navigation";
+import { readSidebarOpen } from "@/lib/navigation/sidebar-cookie";
 import { getCurrentUser, getImpersonator } from "@/lib/auth/get-current-user";
 import { signedOutPath } from "@/lib/auth/signed-out-path";
 import { RememberPath } from "@/components/remember-path";
@@ -42,7 +43,7 @@ export default async function AppLayout({ children }) {
   try {
     user = await getCurrentUser();
   } catch (error) {
-    if (isRateLimited(error)) return <RateLimited />;
+    if (isRateLimited(error)) return <RateLimited error={error} />;
     if (isPanelUnavailable(error)) return <PanelUnavailable />;
     if (isRequestFailed(error)) return <RequestFailed {...requestFailureProps(error)} />;
     throw error;
@@ -53,13 +54,14 @@ export default async function AppLayout({ children }) {
   try {
     [permissions, impersonatedBy] = await Promise.all([getPermissions(), getImpersonator()]);
   } catch (error) {
-    if (isRateLimited(error)) return <RateLimited />;
+    if (isRateLimited(error)) return <RateLimited error={error} />;
     if (isPanelUnavailable(error)) return <PanelUnavailable />;
     if (isRequestFailed(error)) return <RequestFailed {...requestFailureProps(error)} />;
     throw error;
   }
 
-  const reloadPending = recordsForUser(parseReloadPending((await cookies()).get(RELOAD_PENDING_COOKIE)?.value), user.id);
+  const cookieStore = await cookies();
+  const reloadPending = recordsForUser(parseReloadPending(cookieStore.get(RELOAD_PENDING_COOKIE)?.value), user.id);
 
   return (
     <AuthProvider user={user}>
@@ -73,9 +75,9 @@ export default async function AppLayout({ children }) {
         <PanelFocus />
         <PageCrumbProvider>
           <ApplicationNavProvider>
-            <SidebarProvider style={{ "--sidebar-width-icon": "3.5rem" }}>
+            <SidebarProvider defaultOpen={readSidebarOpen(cookieStore)} style={{ "--sidebar-width-icon": "3.5rem" }}>
               <SidebarAutoCollapse />
-              <AppSidebar items={permissions} initialGroups={parseSidebarGroups((await cookies()).get(SIDEBAR_GROUPS_COOKIE)?.value)} />
+              <AppSidebar items={permissions} initialGroups={parseSidebarGroups(cookieStore.get(SIDEBAR_GROUPS_COOKIE)?.value)} />
               {/* Without min-w-0, wide tables and charts stretch the page. */}
               <SidebarInset className="min-w-0">
                 <div className="sticky top-0 z-20">

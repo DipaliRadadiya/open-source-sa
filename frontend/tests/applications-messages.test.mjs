@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { locales } from "../i18n/routing.js";
 import { UPDATABLE_SITE_TYPES } from "../lib/applications/app-update.js";
@@ -185,6 +185,12 @@ describe("Site type detection", () => {
   });
 });
 
+test("the staging badge uses the same word as the staging page", () => {
+  checkTranslations(({ stagingBadge, staging }, locale) => {
+    assert.ok(staging.pageTitle.toLowerCase().includes(stagingBadge.toLowerCase()), `${locale}: ${stagingBadge} vs ${staging.pageTitle}`);
+  });
+});
+
 describe("Provisioning labels", () => {
   // The server publishes its translation catalogue as a PHP array.
   const catalogue = readFileSync(new URL("../../backend/lang/en/application.php", import.meta.url), "utf8");
@@ -198,6 +204,26 @@ describe("Provisioning labels", () => {
 
   test("the panel recognises every step in the server catalogue", () => {
     for (const step of steps) assert.ok(PROVISION_STEPS.has(step), step);
+  });
+
+  test("every step the server can fail at has a translated label", () => {
+    // Steps thrown in code but missing from the catalogue showed as English words in every language.
+    const root = new URL("../../backend/app/", import.meta.url);
+    const source = readdirSync(root, { recursive: true })
+      .filter((file) => file.endsWith(".php"))
+      .map((file) => readFileSync(new URL(file, root), "utf8"))
+      .join("\n");
+    const failed = new Set([
+      ...[...source.matchAll(/ProvisioningFailedException\(\s*'([a-z_]+)'/g)].map((match) => match[1]),
+      ...[...source.matchAll(/'failed_step' => '([a-z_]+)'/g)].map((match) => match[1]),
+    ]);
+    assert.ok(failed.has("compose_no_port") && failed.has("container_exited"));
+    checkTranslations(({ details }, locale) => {
+      for (const step of failed) {
+        assert.ok(details.steps[step], `${locale} missing ${step}`);
+        if (locale !== "en") assert.notEqual(details.steps[step], en.details.steps[step], `${locale} left ${step} in English`);
+      }
+    });
   });
 
   test("every provisioning step has a label in every locale", () => {

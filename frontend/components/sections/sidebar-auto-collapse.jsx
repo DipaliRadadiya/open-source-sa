@@ -6,14 +6,16 @@ import { useSidebar } from "@/components/ui/sidebar";
 
 export function SidebarAutoCollapse() {
   const isTablet = useIsTablet();
-  const { setOpen } = useSidebar();
-  const previous = useRef(null);
+  const { open, setOpen } = useSidebar();
+  const previous = useRef(false);
+  const desktopOpen = useRef(open);
 
   useEffect(() => {
     if (previous.current === isTablet) return;
     previous.current = isTablet;
-    setOpen(!isTablet);
-  }, [isTablet, setOpen]);
+    if (isTablet) desktopOpen.current = open;
+    setOpen(isTablet ? false : desktopOpen.current, { persist: false });
+  }, [isTablet, open, setOpen]);
 
   return null;
 }

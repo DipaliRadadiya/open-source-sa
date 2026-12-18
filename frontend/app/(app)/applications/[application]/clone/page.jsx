@@ -6,7 +6,6 @@ import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { can } from "@/lib/permissions/can";
 import { getApplication, getAllApplications, getSiteTypes } from "@/lib/applications/get-applications";
 import { getApplicationDatabases } from "@/lib/databases/get-databases";
-import { cloneCopiesDatabase } from "@/lib/schemas/clone";
 import { CloneApplicationPanel, CloneTypeNotSupported } from "@/components/applications/clone/clone-panel";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { PermissionDenied } from "@/components/sections/permission-denied";
@@ -49,7 +48,6 @@ export default async function CloneApplicationPage({ params }) {
     getApplicationDatabases(id),
   ]);
   const siteType = siteTypes.find((type) => type.name === application.site_type) ?? null;
-  const copiesDatabase = cloneCopiesDatabase(siteType, application, linked.failed ? null : linked.databases.length);
 
   const copies = applications.filter(
     (candidate) => Number(candidate.cloned_from_application_id) === Number(id),
@@ -66,7 +64,7 @@ export default async function CloneApplicationPage({ params }) {
         takenDomains={applications.map((a) => a.domain).filter(Boolean)}
         takenNames={applications.map((a) => a.name).filter(Boolean)}
         canManage={canManage}
-        copiesDatabase={copiesDatabase}
+        linkedDatabases={linked.failed ? null : linked.databases.length}
       />
     </div>
   );

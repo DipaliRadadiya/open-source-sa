@@ -130,6 +130,13 @@ describe("server overview", () => {
     assert.equal(screen.queryByRole("region", { name: "Server overview" }), null);
   });
 
+  test("a long tile label wraps instead of being cut off", async () => {
+    show(await ui.DashboardOverview({ overview: { systemUsers: 3 } }));
+    const label = within(screen.getByRole("link", { name: /System Users/ })).getByText("System Users");
+    assert.ok(label.className.includes("line-clamp-2"));
+    assert.ok(!label.className.split(/\s+/).includes("truncate"));
+  });
+
   test("an unreadable firewall state disables the switch and explains why", async () => {
     const overview = { firewall: { state: "unknown", enabled: null, rules: null } };
     show(await ui.DashboardOverview({ overview, canManageFirewall: true }));
@@ -245,6 +252,10 @@ describe("needs attention", () => {
     assert.equal(screen.queryByRole("link"), null);
     const permissions = [{ level: "application", name: "app_domain", permissions: { view: true } }];
     view.rerender(await ui.AttentionPanel({ findings: attentionFindings([site], permissions) }));
+    assert.equal(screen.getByRole("link", { name: "View domains" }).getAttribute("href"), "/applications/7/domains");
+    assert.equal(screen.queryByRole("link", { name: "Set up SSL" }), null);
+    const managers = [{ level: "application", name: "app_domain", permissions: { view: true, manage: true } }];
+    view.rerender(await ui.AttentionPanel({ findings: attentionFindings([site], managers) }));
     assert.equal(screen.getByRole("link", { name: "Set up SSL" }).getAttribute("href"), "/applications/7/domains");
   });
 

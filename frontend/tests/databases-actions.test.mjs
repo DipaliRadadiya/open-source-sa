@@ -57,6 +57,41 @@ function show(Component, props) {
   return { ...view, rerender: (changes) => view.rerender(tree(changes)) };
 }
 
+const { DatabaseDetailsCard } = await loadComponent("components/databases/database-details-card.jsx", {
+  "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+  "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+  "next/navigation": "tests/support/next-navigation-stub.js",
+});
+const { DatabaseTables } = await loadComponent("components/databases/database-tables.jsx", {
+  "next/navigation": "tests/support/next-navigation-stub.js",
+});
+
+test("an unlinked database with a verified standalone backup is not labeled unprotected", () => {
+  const view = show(DatabaseDetailsCard, { database: mysql, engineName: "MySQL", hasStandaloneBackup: true });
+  assert.ok(screen.getByText("This database has a separate backup."));
+  view.rerender({ hasStandaloneBackup: false });
+  assert.ok(screen.getByText(db.usedBy.noneWarning));
+  assert.doesNotMatch(db.usedBy.noneWarning, /no backup includes/i);
+  assert.doesNotMatch(db.unlinked.description, /in no backup|backups only include/i);
+});
+
+test("table totals pluralize the numeric row count in English and Russian", async () => {
+  const { IntlProvider } = await import("use-intl");
+  for (const [locale, rows, expected, driver = "sql"] of [
+    ["en", 1, "about 1 row"], ["en", 1000, "about 1,000 rows"], ["en", 1, "about 1 document", "mongo"],
+    ["ru", 2, "примерно 2 строки"], ["ru", 5, "примерно 5 строк"], ["ru", 21, "примерно 21 строка"],
+  ]) {
+    const dictionary = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
+    const view = render(createElement(DatabaseHarness, { messages: dictionary },
+      createElement(IntlProvider, { locale, messages: dictionary, timeZone: "UTC" },
+        createElement(DatabaseTables, { database: { ...mysql, driver }, tables: [{ name: "orders", rows }] }),
+      ),
+    ));
+    assert.ok(view.getByText((value) => value.endsWith(` · ${expected}`)));
+    view.unmount();
+  }
+});
+
 async function confirm(label) {
   const dialog = await screen.findByRole("alertdialog");
   // ConfirmDialog ignores accidental clicks for the first 400 ms.
@@ -863,6 +898,23 @@ describe("Database imports and exports", () => {
     fireEvent.change(document.querySelector('input[type="file"]'), { target: { files: [file] } });
     return file;
   }
+
+  test("import polling waits for Retry-After on a 429 before checking progress again", async (t) => {
+    t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+    api.getImports = t.mock.fn(async () => ({ data: { imports: [imported] } }));
+    api.getImports.mock.mockImplementationOnce(async () => {
+      throw { response: { status: 429, headers: { "retry-after": "21" } } };
+    });
+    showImport({ imports: [{ ...imported, status: "queued" }] });
+    await act(async () => t.mock.timers.tick(2500));
+    assert.equal(api.getImports.mock.callCount(), 1);
+    await act(async () => t.mock.timers.tick(20999));
+    assert.equal(api.getImports.mock.callCount(), 1);
+    await act(async () => t.mock.timers.tick(1));
+    assert.equal(api.getImports.mock.callCount(), 2);
+    await act(async () => t.mock.timers.tick(5000));
+    assert.equal(api.getImports.mock.callCount(), 2);
+  });
 
   test("an import without a usable local account points to Users and blocks file selection", () => {
     const database = { ...mysql, users: [{ connection_preference: "remote", password_known: true }] };

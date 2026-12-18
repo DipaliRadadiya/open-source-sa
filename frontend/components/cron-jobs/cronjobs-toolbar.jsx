@@ -15,14 +15,11 @@ export function CronjobsToolbar({
   const t = useTranslations("cronJobs");
 
   const managed = new Set(systemUsers.map((u) => u.username));
-  const unmanaged = (
-    usernames
-      ? usernames.filter((name) => !managed.has(name))
-      : [...new Set(cronjobs.filter((j) => !j.system_user).map((j) => j.username))]
-  ).sort();
+  const names = usernames ?? [...new Set(cronjobs.filter((job) => !job.system_user).map((job) => job.username))];
+  const unmanaged = names.filter((name) => !managed.has(name)).sort();
 
   const userOptions = [
-    ...systemUsers.map((u) => ({ value: String(u.id), label: u.username })),
+    ...systemUsers.map((u) => ({ value: u.username, label: u.username })),
     ...unmanaged.map((name) => ({
       value: name,
       label: `${name} · ${t("unmanaged")}`,

@@ -45,6 +45,11 @@ const KINDS = [
   },
 ];
 
+function mayManage(catalog, screen) {
+  if (catalog === null || catalog === undefined || screen === null) return true;
+  return catalog.some((entry) => entry?.level === "application" && entry.name === screen && Boolean(entry.permissions?.manage));
+}
+
 function mayOpen(catalog, screen) {
   if (catalog === null || catalog === undefined) return true;
   if (screen === null) return canOpenApplication(catalog);
@@ -62,6 +67,7 @@ export function attentionFindings(applications = [], appCatalog = null) {
         kind: kind.key,
         site: application.name,
         href: mayOpen(appCatalog, kind.screen) ? kind.href(application) : null,
+        canManage: mayManage(appCatalog, kind.screen),
         detail: kind.key === "failed" ? (application.failed_reason_title ?? null) : null,
       });
     }

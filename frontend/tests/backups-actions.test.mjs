@@ -12,7 +12,7 @@ const { common, backups } = messages;
 let ui, requests, reply;
 
 before(async () => {
-  ui = await loadComponent("tests/support/backups-harness.jsx", {
+  ui = await loadComponent("tests/support/application-backups-harness.jsx", {
     "@/lib/api/client": "tests/support/backups-api-stub.js",
     "@/lib/api/environment": "tests/support/restore-api-stub.js",
     "@/lib/api/files": "tests/support/restore-api-stub.js",
@@ -656,6 +656,76 @@ describe("Restoring a backup", () => {
     assert.equal(screen.queryByText(backups.progress.succeeded), null);
     assert.match(document.cookie, /sv_dismissed_restores=35/);
   });
+});
+
+describe("Queued application backups", () => {
+  const labels = backups.application;
+  const props = { application, target, backups: [], destinations: [destination], canManage: true, canTurnOff: true };
+  afterEach(() => window.sessionStorage.clear());
+
+  test("the queue survives a reload for this application only, and a deleted new backup stays cleared", async () => {
+    const first = show(ui.BackupsPanel, props);
+    await act(async () => fireEvent.click(button(labels.backUpNow)));
+    assert.ok(screen.getByText(labels.queuedNote));
+    first.unmount();
+    const other = show(ui.BackupsPanel, { ...props, application: { ...application, id: 9 } });
+    assert.equal(screen.queryByText(labels.queuedNote), null);
+    other.unmount();
+    const reloaded = show(ui.BackupsPanel, props);
+    assert.ok(await screen.findByText(labels.queuedNote));
+    assert.equal(button(labels.backUpNow).disabled, true);
+    assert.equal(button(labels.turnOff.action).disabled, true);
+    reloaded.rerender({ backups: [archive] });
+    assert.equal(screen.queryByText(labels.queuedNote), null);
+    reloaded.rerender({ backups: [] });
+    assert.equal(screen.queryByText(labels.queuedNote), null);
+    reloaded.unmount();
+    await act(async () => { show(ui.BackupsPanel, props); });
+    assert.equal(screen.queryByText(labels.queuedNote), null);
+    assert.equal(button(labels.backUpNow).disabled, false);
+  });
+
+  test("a stalled queue expires from the original click rather than restarting its timer on reload", async (t) => {
+    t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
+    const first = show(ui.BackupsPanel, props);
+    await act(async () => fireEvent.click(button(labels.backUpNow)));
+    await act(async () => t.mock.timers.tick(2 * 60 * 1000));
+    first.unmount();
+    await act(async () => { show(ui.BackupsPanel, props); });
+    await act(async () => t.mock.timers.tick(60 * 1000));
+    assert.ok(screen.getByText(labels.queuedStalled));
+    await act(async () => t.mock.timers.tick(12 * 60 * 1000));
+    assert.equal(screen.queryByText(labels.queuedStalled), null);
+    assert.equal(button(labels.backUpNow).disabled, false);
+  });
+});
+
+test("global restore notices identify the actual target while queued and alongside Undo", () => {
+  const queued = {
+    id: 51, status: "pending", type: "database", application_id: application.id,
+    application_name: application.name, application_domain: application.domain,
+  };
+  const view = show(ui.RestoreWatch, { initial: queued });
+  assert.ok(screen.getByText(backups.progress.queued));
+  assert.ok(screen.getByText(application.domain));
+  view.rerender({ initial: { ...queued, id: 52, status: "succeeded", safety_backup_id: 29 } });
+  assert.ok(screen.getByText(backups.progress.succeeded));
+  assert.ok(screen.getByText(application.domain));
+  assert.ok(button(backups.progress.undo));
+  view.rerender({ initial: { ...queued, id: 54, application_domain: null } });
+  assert.ok(screen.getByText(application.name));
+  view.rerender({ initial: { id: 53, type: "database", status: "succeeded", database_id: 5, database_name: "orders" } });
+  assert.ok(screen.getByText("orders"));
+  assert.ok(screen.getByText(backups.database.progress.succeeded));
+});
+
+test("restore history distinguishes deleted databases from deleted applications on cards and in the table", () => {
+  show(ui.RestoresList, { restores: [
+    { id: 31, status: "succeeded", type: "database", database_id: null, application_id: null, backup_id: null },
+    { id: 32, status: "succeeded", type: "full", application_id: null, backup_id: null },
+  ] });
+  assert.equal(screen.queryAllByText("Deleted database").length, 2);
+  assert.equal(screen.queryAllByText(backups.restores.unknownApplication).length, 2);
 });
 
 describe("Turning off backups", () => {

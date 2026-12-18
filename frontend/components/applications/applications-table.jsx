@@ -275,9 +275,8 @@ function ApplicationsList({
       // The API returns 422 for unsupported sort keys.
       { accessorKey: "name", header: () => <SortHeader col="name">{t("columns.name")}</SortHeader>, meta: { className: widths.name, sortKey: "name" }, cell: ({ row }) => <NameCell row={row} missingDatabase={missingDatabase.has(row.original.id)} gitProvider={gitProviderFor(row.original, gitProviders)} iconDataUri={applicationIconDataUri(row.original, siteTypes)} canOpen={canOpen} /> },
       { accessorKey: "status", header: () => <SortHeader col="status">{t("columns.status")}</SortHeader>, meta: { className: widths.status, sortKey: "status" }, cell: StatusCell },
-      ...(withBackups ? [{ id: "lastBackup", header: t("columns.lastBackup"), meta: { className: `${widths.lastBackup} h-auto min-h-10 whitespace-normal` }, cell: LastBackupCell }] : []),
-      // Override TableHead's fixed height so translated labels can wrap.
-      { id: "owner", header: t("columns.owner"), meta: { className: `${widths.owner} h-auto min-h-11 whitespace-normal` }, cell: OwnerCell },
+      ...(withBackups ? [{ id: "lastBackup", header: t("columns.lastBackup"), meta: { className: widths.lastBackup, headClassName: "h-auto whitespace-normal! wrap-anywhere" }, cell: LastBackupCell }] : []),
+      { id: "owner", header: t("columns.owner"), meta: { className: widths.owner, headClassName: "h-auto whitespace-normal! wrap-anywhere" }, cell: OwnerCell },
       { id: "size", header: () => <SortHeader col="directory_size_bytes" descFirst>{t("columns.size")}</SortHeader>, meta: { className: widths.size, sortKey: "directory_size_bytes" }, cell: SizeCell },
       { id: "created", header: () => <SortHeader col="created_at" descFirst>{t("columns.created")}</SortHeader>, meta: { className: widths.created, sortKey: "created_at" }, cell: CreatedCell },
       { id: "actions", header: "", meta: { className: widths.actions }, cell: ActionsCell },

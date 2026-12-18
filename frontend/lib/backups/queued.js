@@ -10,6 +10,27 @@ export function isBackupQueued(backups, queuedAfter) {
   return newestBackupId(backups) <= queuedAfter;
 }
 
+export function readQueuedBackup(key) {
+  try {
+    const marker = JSON.parse(window.sessionStorage.getItem(key));
+    if (Number.isSafeInteger(marker?.after) && marker.after >= 0 && Number.isFinite(marker.at) && marker.at <= Date.now()) {
+      return { key, after: marker.after, at: marker.at };
+    }
+  } catch {
+    // Storage may be blocked or contain a stale value.
+  }
+  return null;
+}
+
+export function writeQueuedBackup(key, marker) {
+  try {
+    if (marker) window.sessionStorage.setItem(key, JSON.stringify({ after: marker.after, at: marker.at }));
+    else window.sessionStorage.removeItem(key);
+  } catch {
+    // Keep tracking the current run in memory when storage is blocked.
+  }
+}
+
 export function queuedApplications(backups = [], started = {}) {
   const newest = new Map();
   for (const backup of backups) {

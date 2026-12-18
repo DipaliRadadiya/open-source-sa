@@ -30,18 +30,25 @@ export function cloneBlockedReason(application, siteType) {
 
 export const CLONE_DROPS = ["ssl", "backups", "cronJobs", "workers", "passwordProtection", "deploys"];
 
-// Keep the database step for Git sites when the linked database count is unknown.
-export function cloneCopiesDatabase(siteType, application, linkedDatabases) {
-  if (siteType?.needs_database) return true;
-  if (application?.site_type !== "git") return false;
-  return linkedDatabases === null || linkedDatabases > 0;
+// A missing catalog entry is not evidence that a site has no database.
+export function cloneDatabaseScope(siteType, application, linkedDatabases) {
+  if (siteType?.needs_database || (!siteType && CLONE_STRATEGY_SITE_TYPES.includes(application?.site_type))) return true;
+  if (siteType?.method === "git" || application?.site_type === "git") {
+    return linkedDatabases == null ? null : linkedDatabases > 0;
+  }
+  return !siteType && linkedDatabases !== 0 ? null : false;
 }
 
-export function cloneCarries(siteType, application = null) {
+// Keep the progress step when the database scope is unknown.
+export function cloneCopiesDatabase(siteType, application, linkedDatabases) {
+  return cloneDatabaseScope(siteType, application, linkedDatabases) !== false;
+}
+
+export function cloneCarries(siteType, application = null, copiesDatabase = cloneDatabaseScope(siteType, application)) {
   const git = Boolean(application?.repository);
   return [
     "files",
-    ...(siteType?.needs_database ? ["database"] : []),
+    ...(copiesDatabase ? ["database"] : []),
     ...(application?.php_version ? ["phpVersion"] : []),
     ...(application?.node_version ? ["nodeVersion"] : []),
     "webRoot",

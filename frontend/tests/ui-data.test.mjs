@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, test } from "node:test";
+import { installDom, loadComponent } from "./support/dom.mjs";
 import { getMessageFallback } from "../i18n/message-fallback.js";
 import { locales } from "../i18n/routing.js";
 import { collapseRepeats } from "../lib/activity-log/collapse-repeats.js";
@@ -723,4 +724,40 @@ describe("Gateway retries", () => {
     assert.equal((await readWithRetry(failed.run)).status, 500);
     assert.equal(failed.count(), 1);
   });
+});
+
+test("Clear filters removes event kind and security from the server activity log", async () => {
+  installDom();
+  const { createElement } = await import("react");
+  const { render, fireEvent } = await import("@testing-library/react");
+  const { IntlProvider } = await import("use-intl");
+  const { MyActivityTable } = await loadComponent("components/activity-log/my-activity-table.jsx", {
+    "next/navigation": "tests/support/query-navigation-stub.js",
+  });
+  const messages = JSON.parse(readFileSync("messages/en.json", "utf8"));
+  window.history.replaceState(null, "", "/activity-log?search=missing&type=user&action=test&kind=created&security=1&page=3&per_page=20");
+  const view = render(createElement(IntlProvider, { locale: "en", messages, timeZone: "UTC" },
+    createElement(MyActivityTable, { data: [], hasFilters: true }),
+  ));
+  fireEvent.click(view.getByRole("button", { name: messages.activity.empty.clear }));
+  view.unmount();
+  assert.equal(window.location.search, "?per_page=20");
+});
+
+test("Clear filters removes event kind and security from the admin activity log", async () => {
+  installDom();
+  const { createElement } = await import("react");
+  const { render, fireEvent } = await import("@testing-library/react");
+  const { IntlProvider } = await import("use-intl");
+  const { ActivityTable } = await loadComponent("components/admin/activity/activity-table.jsx", {
+    "next/navigation": "tests/support/query-navigation-stub.js",
+  });
+  const messages = JSON.parse(readFileSync("messages/en.json", "utf8"));
+  window.history.replaceState(null, "", "/admin/activity-log?search=missing&type=user&action=test&kind=created&security=1&page=3&per_page=20");
+  const view = render(createElement(IntlProvider, { locale: "en", messages, timeZone: "UTC" },
+    createElement(ActivityTable, { data: [], hasFilters: true }),
+  ));
+  fireEvent.click(view.getByRole("button", { name: messages.activity.empty.clear }));
+  view.unmount();
+  assert.equal(window.location.search, "?per_page=20");
 });

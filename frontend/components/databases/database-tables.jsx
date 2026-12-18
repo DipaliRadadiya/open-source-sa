@@ -78,7 +78,7 @@ export function DatabaseTables({ database, tables = [], read = null, unavailable
               {tables.length
                 ? t(isMongo ? "summaryMongo" : "summary", {
                     count: tables.length,
-                    rows: format.number(totalRows),
+                    rows: totalRows,
                   })
                 : t("description")}
             </p>

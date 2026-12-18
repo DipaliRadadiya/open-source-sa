@@ -185,10 +185,8 @@ export function ProcessTable({
     );
   }
 
-  if (rows.length === 0) {
-    return query ? (
-      <EmptyState compact icon={SearchX} title={t("processes.noMatch")} />
-    ) : (
+  if (data.length === 0) {
+    return (
       <EmptyState
         compact
         icon={ListX}
@@ -198,39 +196,44 @@ export function ProcessTable({
     );
   }
 
+  const capped = total != null && total > data.length;
+
   return (
     <div className="space-y-3 @container/procs">
-      <div
-        className={cn(
-          "overflow-auto rounded-xl border [scrollbar-gutter:stable] @3xl/procs:[&_table]:min-w-[48rem] [&>div]:rounded-none [&>div]:border-0",
-          !limit && "max-h-[26rem]",
-        )}
-      >
-        <DataTable
-          columns={columns}
-          data={rows}
-          meta={{ canManage }}
-          sortable={!limit}
-          stickyHeader={!limit}
-          defaultSorting={[{ id: "cpu", desc: true }]}
-        />
-      </div>
+      {rows.length === 0 ? (
+        <EmptyState compact icon={SearchX} title={t("processes.noMatch")} />
+      ) : (
+        <div
+          className={cn(
+            "overflow-auto rounded-xl border [scrollbar-gutter:stable] @3xl/procs:[&_table]:min-w-[48rem] [&>div]:rounded-none [&>div]:border-0",
+            !limit && "max-h-[26rem]",
+          )}
+        >
+          <DataTable
+            columns={columns}
+            data={rows}
+            meta={{ canManage }}
+            sortable={!limit}
+            stickyHeader={!limit}
+            defaultSorting={[{ id: "cpu", desc: true }]}
+          />
+        </div>
+      )}
       {limit ? null : (
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
-          {query.trim()
-            ? t("processes.showing", { shown: filtered.length, total: data.length })
-            : null}
-        </p>
-        <p className="text-sm tabular-nums text-muted-foreground">
-          {t(total != null && total > data.length ? "processes.summaryOfTotal" : "processes.summary", {
-            count: data.length,
-            total,
-            cpu: format.number(data.reduce((sum, p) => sum + num(p.cpu), 0), { maximumFractionDigits: 1 }),
-            memory: format.number(data.reduce((sum, p) => sum + num(p.memory), 0), { maximumFractionDigits: 1 }),
-          })}
-        </p>
-      </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm text-muted-foreground">
+            {query.trim() ? <p>{t("processes.showing", { shown: filtered.length, total: data.length })}</p> : null}
+            {capped ? <p>{t("processes.searchScope")}</p> : null}
+          </div>
+          <p className="text-sm tabular-nums text-muted-foreground">
+            {t(capped ? "processes.summaryOfTotal" : "processes.summary", {
+              count: data.length,
+              total,
+              cpu: format.number(data.reduce((sum, p) => sum + num(p.cpu), 0), { maximumFractionDigits: 1 }),
+              memory: format.number(data.reduce((sum, p) => sum + num(p.memory), 0), { maximumFractionDigits: 1 }),
+            })}
+          </p>
+        </div>
       )}
     </div>
   );

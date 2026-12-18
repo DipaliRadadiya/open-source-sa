@@ -10,11 +10,17 @@ installDom();
 const { createElement } = await import("react");
 const { act, cleanup, fireEvent, render, screen, waitFor, within } = await import("@testing-library/react");
 const messages = JSON.parse(readFileSync("messages/en.json", "utf8"));
-const ui = await loadComponent("tests/support/applications-harness.jsx", {
+const ui = await loadComponent("tests/support/application-overview-harness.jsx", {
+  "@/lib/api/read": "tests/support/application-overview-server.js",
+  "@/lib/permissions/get-permissions": "tests/support/application-overview-server.js",
+  "@/components/applications/protection-card": "tests/support/application-overview-server.js",
+  "@/lib/auth/get-current-user": "tests/support/permissions-server-stub.js",
+  "next/headers": "tests/support/ssr-stubs.js",
+  "next-intl/server": "tests/support/dashboard-intl-stub.js",
   "@/lib/api/client": "tests/support/applications-client-stub.js",
   "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
   "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
-  "next/navigation": "tests/support/next-navigation-stub.js",
+  "next/navigation": "tests/support/application-overview-server.js",
   sonner: "tests/support/sonner-stub.js",
 });
 
@@ -33,6 +39,16 @@ function renderApp(Component, props) {
   return render(createElement(Component, props), {
     wrapper: ({ children }) => createElement(ui.ApplicationProviders, { messages }, children),
   });
+}
+
+async function renderPage(Page, permission, responses, manage = true) {
+  ui.fixture.permissions = [
+    { level: "server", name: "application", permissions: { view: true } },
+    { level: "application", name: permission, permissions: { view: true, manage } },
+  ];
+  ui.fixture.responses = { "/applications/7": { application: site }, ...responses };
+  const page = await Page({ params: { application: "7" } });
+  return render(createElement(ui.ApplicationProviders, { messages }, page));
 }
 
 beforeEach(() => {
@@ -55,6 +71,15 @@ describe("Application list", () => {
     });
     return within(screen.getByRole("table"));
   }
+
+  test("long system user and backup headings can wrap before the next column", () => {
+    const table = renderTable([site], { backupStanding: {} });
+    for (const name of ["System user", "Last backup"]) {
+      const header = table.getByRole("columnheader", { name });
+      assert.ok(header.classList.contains("whitespace-normal!"), name);
+      assert.ok(header.classList.contains("wrap-anywhere"), name);
+    }
+  });
 
   test("an image-origin row identifies its source as a Docker image", () => {
     const table = renderTable([{
@@ -220,7 +245,83 @@ describe("Application actions", () => {
   });
 });
 
+describe("Staging and cloning", () => {
+  test("production safety copies can be put back after staging has been deleted", async () => {
+    const responses = {
+      "/applications/7/staging": { staging: null },
+      "/applications/7/staging/safety-copies": { safety_copies: [{ name: "pre-push.sql", size_bytes: 4096 }] },
+    };
+    const view = await renderPage(ui.StagingPage, "app_staging", responses);
+    assert.ok(screen.getByText("No staging copy yet"));
+    assert.ok(screen.queryByText(/pre-push.sql/));
+    fireEvent.click(screen.getByRole("button", { name: "Put back" }));
+    assert.ok(screen.getByRole("alertdialog", { name: "Put this database copy back?" }));
+    view.unmount();
+    await renderPage(ui.StagingPage, "app_staging", responses, false);
+    assert.equal(screen.queryByRole("button", { name: "Put back" }), null);
+  });
+
+  for (const [type, siteTypes, linked] of [["wordpress", null, 1], ["git", [{ name: "git", method: "git" }], 1], ["git", [], 0]]) {
+    test(`${type} clone preview ${linked ? "with" : "without"} a linked database matches the copy scope`, async () => {
+      await renderPage(ui.ClonePage, "app_clone", {
+        "/applications/7": { application: { ...site, site_type: type } },
+        "/applications": { applications: [site] },
+        "/site-types": siteTypes && { site_types: siteTypes },
+        "/databases": { databases: Array.from({ length: linked }, () => ({ id: 1 })) },
+      });
+      assert.ok(screen.getByText("What gets copied"));
+      assert.equal(Boolean(screen.queryByText("Database")), linked > 0);
+    });
+  }
+
+  test("a clone with unavailable site type and database data flags the unknown database scope", async () => {
+    await renderPage(ui.ClonePage, "app_clone", {
+      "/applications/7": { application: { ...site, site_type: "other" } },
+      "/applications": { applications: [site] },
+    });
+    assert.ok(screen.queryByText(/could not confirm whether the database will be copied/i));
+  });
+
+  for (const canBackUp of [false, true]) {
+    test(`push warning follows the database safety switch with full backup ${canBackUp ? "unchecked" : "unavailable"}`, () => {
+      renderApp(ui.PushStagingDialog, {
+        appId: 7, production: site, staging: { domain: "staging.example.test" }, open: true, canBackUp,
+      });
+      const dialog = within(screen.getByRole("alertdialog"));
+      if (canBackUp) fireEvent.click(dialog.getByRole("checkbox"));
+      for (const mode of ["Database only", "Files and database"]) {
+        fireEvent.click(dialog.getByRole("radio", { name: mode }));
+        assert.equal(Boolean(dialog.queryByText(/no undo/i)), false);
+        assert.ok(dialog.getByText(/only the database/i));
+        fireEvent.click(dialog.getByRole("switch", { checked: true }));
+        assert.ok(dialog.getByText(/no undo/i));
+        fireEvent.click(dialog.getByRole("switch", { checked: false }));
+      }
+    });
+  }
+});
+
 describe("Application dashboard", () => {
+  for (const secure of [false, true]) {
+    test(`domain viewers get no management prompts ${secure ? "with" : "without"} SSL`, async () => {
+      const responses = {
+        "/applications/7": { application: { ...site, site_type: "static" } },
+        "/applications/7/domains": { domains: [] },
+        "/applications/7/certificate": { certificate: secure ? { status: "active" } : null },
+        "/applications/7/root-lock": { root_lock: null },
+      };
+      const view = await renderPage(ui.ApplicationPage, "app_domain", responses, false);
+      assert.equal(screen.queryAllByRole("link", { name: /Set up SSL|Manage domains/ }).length, 0);
+      assert.equal(screen.getByRole("link", { name: "View domains" }).getAttribute("href"), "/applications/7/domains");
+      if (!secure) assert.equal(screen.getByRole("link", { name: "Check SSL" }).getAttribute("href"), "/applications/7/domains?tab=ssl");
+      view.unmount();
+      await renderPage(ui.ApplicationPage, "app_domain", responses);
+      const name = secure ? "Manage domains" : "Set up SSL";
+      const links = screen.getAllByRole("link", { name });
+      assert.ok(links.every((link) => link.getAttribute("href") === `/applications/7/domains${secure ? "" : "?tab=ssl"}`));
+    });
+  }
+
   test("a queued first Git deploy is starting, not stopped, and viewers get no process controls", () => {
     const application = {
       ...site,
@@ -309,15 +410,45 @@ describe("Creating an application", () => {
     ],
   });
 
-  async function enterRepository(value) {
+  async function enterRepository(value, props = {}) {
     renderApp(ui.CreateApplicationForm, {
       siteTypes: [git], initialType: "git", initialName: "store", systemUsers: [{ id: 1, username: "store" }],
+      ...props,
     });
     fireEvent.click(await screen.findByText(messages.applications.usePublicUrl));
     const input = await screen.findByRole("textbox", { name: /Public repository URL/ });
     fireEvent.change(input, { target: { value } });
     await act(async () => fireEvent.blur(input));
   }
+
+  const createButton = () => screen.getByRole("button", { name: messages.applications.createAction });
+
+  test("review excludes an invalid system username until it is corrected", async () => {
+    renderApp(ui.CreateApplicationForm, {
+      siteTypes: [siteTypeSchema.parse({ name: "wordpress", title: "WordPress" })],
+      initialType: "wordpress", initialName: "store", canCreateSystemUser: true, systemUsers: [],
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: /^Domain/ }), { target: { value: site.domain } });
+    const username = screen.getByRole("textbox", { name: /^Username/ });
+    fireEvent.change(username, { target: { value: "store!" } });
+    await act(async () => fireEvent.blur(username));
+    assert.equal(screen.queryAllByText("3 of 4 ready").length, 2);
+    assert.equal(createButton().disabled, true);
+    fireEvent.change(username, { target: { value: "store" } });
+    assert.equal(screen.getAllByText("4 of 4 ready").length, 2);
+    assert.equal(createButton().disabled, false);
+  });
+
+  test("review excludes an invalid public Git URL even with a branch", async () => {
+    await enterRepository("not-a-url", { canCreateSystemUser: true });
+    fireEvent.change(screen.getByRole("textbox", { name: /^Domain/ }), { target: { value: site.domain } });
+    fireEvent.change(screen.getByRole("textbox", { name: /^Branch/ }), { target: { value: "main" } });
+    assert.equal(screen.queryAllByText("4 of 5 ready").length, 2);
+    assert.equal(createButton().disabled, true);
+    fireEvent.change(screen.getByRole("textbox", { name: /Public repository URL/ }), { target: { value: "https://example.test/store.git" } });
+    assert.equal(screen.getAllByText("5 of 5 ready").length, 2);
+    assert.equal(createButton().disabled, false);
+  });
 
   for (const [value, key] of [
     ["not a url", "repositoryUrlMalformed"],

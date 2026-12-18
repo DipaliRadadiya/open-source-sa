@@ -100,7 +100,7 @@ export async function AttentionPanel({ findings = [], health, applicationsKnown 
                   names={one ? null : items.map((item) => item.site).join(", ")}
                   detail={`${t(`attention.${kind}.detail`)}${one && items[0].detail ? ` — ${items[0].detail}` : ""}`}
                   href={one ? items[0].href : "/applications"}
-                  action={one ? t(`attention.${kind}.action`) : t("attention.viewApplications")}
+                  action={one ? t(kind === "insecure" && !items[0].canManage ? "attention.insecure.viewAction" : `attention.${kind}.action`) : t("attention.viewApplications")}
                 />
               );
             })}

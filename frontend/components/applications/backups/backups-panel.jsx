@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { formatBytes } from "@/lib/format/bytes";
 import { BACKUP_IN_FLIGHT, RESTORE_IN_FLIGHT } from "@/lib/schemas/backup";
 import { nothingKept } from "@/lib/backups/reason";
-import { isBackupQueued, newestBackupId } from "@/lib/backups/queued";
+import { isBackupQueued, newestBackupId, readQueuedBackup, writeQueuedBackup } from "@/lib/backups/queued";
 import { scheduleWhen } from "@/lib/backups/schedule-time";
 import { frequencyLabel } from "@/lib/backups/frequency";
 import { clearStuckBackup, retryBackup, runBackupNow } from "@/lib/api/backups";
@@ -40,6 +40,7 @@ import { FACT_CELL, FACT_FRAME, FACT_GRID, FACT_LABEL } from "@/lib/theme/facts"
 import { DENIED } from "@/components/ui/reason-tooltip";
 
 const QUEUE_STALLED_MS = 3 * 60 * 1000;
+const QUEUE_EXPIRES_MS = 15 * 60 * 1000;
 
 export function BackupsPanel({
   application = null,
@@ -87,28 +88,59 @@ export function BackupsPanel({
   const [restoreStartedHere, setRestoreStartedHere] = useState(false);
   const [restoreStatus, setRestoreStatus] = useState(null);
   const restoreRunning = RESTORE_IN_FLIGHT.includes(restoreStatus ?? restore?.status);
-  const [queuedAfter, setQueuedAfter] = useState(null);
+  const queueKey = `sv:backup-queued:${subject}:${owner.id}`;
+  const [queue, setQueue] = useState(null);
   const [stalled, setStalled] = useState(false);
 
   const busy = backups.some((backup) => BACKUP_IN_FLIGHT.includes(backup.status));
-
   const newestId = newestBackupId(backups);
-  const queued = isBackupQueued(backups, queuedAfter);
+  const queued = queue?.key === queueKey && isBackupQueued(backups, queue.after);
 
-  if (queuedAfter !== null && !queued) setQueuedAfter(null);
+  if (queue && !queued) setQueue(null);
 
   useEffect(() => {
-    if (!queued || stalled) return undefined;
-    const id = setTimeout(() => setStalled(true), QUEUE_STALLED_MS);
-    return () => clearTimeout(id);
-  }, [queued, stalled]);
+    const saved = readQueuedBackup(queueKey);
+    if (!saved) return;
+    const age = Date.now() - saved.at;
+    if (newestId > saved.after || age >= QUEUE_EXPIRES_MS) {
+      writeQueuedBackup(queueKey, null);
+      return;
+    }
+    let live = true;
+    queueMicrotask(() => {
+      if (!live) return;
+      setQueue(saved);
+      setStalled(age >= QUEUE_STALLED_MS);
+    });
+    return () => { live = false; };
+  }, [queueKey, newestId]);
+
+  useEffect(() => {
+    if (!queue) return;
+    const age = Date.now() - queue.at;
+    const warn = setTimeout(() => setStalled(true), Math.max(0, QUEUE_STALLED_MS - age));
+    const expire = setTimeout(() => {
+      writeQueuedBackup(queue.key, null);
+      setQueue(null);
+    }, QUEUE_EXPIRES_MS - age);
+    return () => {
+      clearTimeout(warn);
+      clearTimeout(expire);
+    };
+  }, [queue]);
+
+  function markQueued() {
+    const marker = { key: queueKey, after: newestId, at: Date.now() };
+    writeQueuedBackup(queueKey, marker);
+    setStalled(false);
+    setQueue(marker);
+  }
 
   async function retry(backup) {
     setRetryingId(backup.id);
-    setStalled(false);
     try {
       await retryBackup(backup.id);
-      setQueuedAfter(newestId);
+      markQueued();
       await refreshAndWait();
       toast.success(t("retryStarted"));
     } catch (error) {
@@ -137,10 +169,9 @@ export function BackupsPanel({
 
   async function backUpNow() {
     setRunning(true);
-    setStalled(false);
     try {
       await (isDatabase ? runDatabaseBackupNow(database.id) : runBackupNow(application.id));
-      setQueuedAfter(newestId);
+      markQueued();
       await refreshAndWait();
       toast.success(t("started"));
     } catch (error) {
@@ -278,10 +309,7 @@ export function BackupsPanel({
         servingProfile={application?.serving_profile}
         hasVolumes={hasVolumes}
         options={backupOptions}
-        onStarted={() => {
-          setStalled(false);
-          setQueuedAfter(newestId);
-        }}
+        onStarted={markQueued}
       />
 
       {target || turningOff ? (

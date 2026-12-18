@@ -1104,12 +1104,13 @@
       "summary": "Los {count} que más CPU usan · entre ellos suman {cpu}% de CPU y {memory}% de memoria",
       "summaryOfTotal": "Los {count} de {total} con más CPU · {cpu}% de CPU y {memory}% de memoria entre ellos",
       "actions": "Acciones",
-      "viewAll": "Ver todos los procesos",
+      "viewAll": "Ver procesos principales",
       "loadFailed": "No se pudo leer la lista de procesos.",
       "showLess": "Mostrar menos",
       "emptyDetail": "El servidor no devolvió ningún proceso en su lista ordenada por uso.",
       "unavailable": "Lista de procesos no disponible",
-      "unavailableDetail": "El panel no pudo conectarse a este servidor para leer sus procesos."
+      "unavailableDetail": "El panel no pudo conectarse a este servidor para leer sus procesos.",
+      "searchScope": "La búsqueda solo abarca los procesos que se muestran aquí."
     },
     "live": "En vivo",
     "historyLabel": "Últimas 24 horas",
@@ -1153,7 +1154,8 @@
         "chip": "{site} no tiene certificado SSL",
         "detail": "Los visitantes llegan por HTTP sin cifrar, así que los navegadores les muestran un aviso de «No es seguro».",
         "action": "Configurar SSL",
-        "many": "{count, plural, other {# aplicaciones no tienen certificado SSL}}"
+        "many": "{count, plural, other {# aplicaciones no tienen certificado SSL}}",
+        "viewAction": "Ver dominios"
       },
       "failed": {
         "chip": "{site} no terminó de configurarse",
@@ -1471,7 +1473,8 @@
     },
     "rateLimited": {
       "title": "Demasiadas solicitudes",
-      "body": "El panel consultó al servidor más veces de las que permite por minuto. No ha cambiado nada: espera un momento e inténtalo de nuevo."
+      "body": "El panel consultó al servidor más veces de las que permite por minuto. No ha cambiado nada: espera un momento e inténtalo de nuevo.",
+      "bodyWithRetry": "El panel consultó al servidor más veces de las que permite por minuto. No ha cambiado nada: inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}."
     },
     "unavailable": {
       "title": "El panel se está actualizando",
@@ -1894,7 +1897,7 @@
     },
     "settings": {
       "title": "Reglas de bloqueo",
-      "description": "Se aplican a todas las jaulas.",
+      "description": "Estas son las reglas de bloqueo predeterminadas. La jaula Reincidentes tiene sus propias reglas.",
       "bantime": "Bloqueada durante",
       "bantimeHint": "Cuánto tarda esa dirección en poder intentarlo otra vez.",
       "findtime": "Contados dentro de (segundos)",
@@ -3578,8 +3581,8 @@
       "title": "Tablas",
       "titleMongo": "Colecciones",
       "description": "Qué contiene esta base de datos.",
-      "summary": "{count, plural, one {# tabla} other {# tablas}} · unas {rows} filas",
-      "summaryMongo": "{count, plural, one {# colección} other {# colecciones}} · unos {rows} documentos",
+      "summary": "{count, plural, one {# tabla} other {# tablas}} · aproximadamente {rows, plural, one {# fila} other {# filas}}",
+      "summaryMongo": "{count, plural, one {# colección} other {# colecciones}} · aproximadamente {rows, plural, one {# documento} other {# documentos}}",
       "empty": "Todavía no hay tablas.",
       "rowsEstimated": "Los recuentos de filas son una estimación del propio motor, no un conteo exacto.",
       "charsetLine": "Juego de caracteres {charset} · colación {collation}",
@@ -3627,14 +3630,15 @@
     "usedBy": {
       "title": "Usada por",
       "included": "Incluida en las copias de seguridad de esta aplicación.",
-      "noneWarning": "Sin vincular a ninguna aplicación, por lo que ninguna copia la incluye.",
+      "noneWarning": "Las copias de seguridad de las aplicaciones no incluyen esta base de datos. Consulta sus copias independientes en la pestaña Copias de seguridad.",
       "unknownSite": "Vinculada a una aplicación que no puedes ver.",
       "attach": "Vincular a una aplicación",
       "change": "Cambiar",
       "noPermission": "No tienes permiso para cambiar esto.",
       "filesOnly": "Sin copia de seguridad: las copias de esta aplicación solo incluyen sus archivos.",
       "notSetUp": "Sin copia de seguridad: esta aplicación no tiene copias configuradas.",
-      "openBackups": "Abrir sus copias"
+      "openBackups": "Abrir sus copias",
+      "standalone": "Esta base de datos tiene una copia de seguridad independiente."
     },
     "attach": {
       "title": "¿Qué aplicación usa esta base de datos?",
@@ -3655,7 +3659,7 @@
     },
     "unlinked": {
       "title": "{count, plural, one {# base de datos no está vinculada a ninguna aplicación} other {# bases de datos no están vinculadas a ninguna aplicación}}",
-      "description": "Las copias de seguridad solo incluyen bases de datos vinculadas a una aplicación, así que estas no están en ninguna copia.",
+      "description": "Las copias de seguridad de las aplicaciones no incluyen las bases de datos sin vincular. Puedes hacer copias de ellas por separado.",
       "action": "Mostrarlas",
       "filtered": "Mostrando solo bases de datos sin vincular a una aplicación",
       "showAll": "Mostrar todas"
@@ -4156,7 +4160,26 @@
         "write_env": "Escribiendo las variables de entorno",
         "write_unit": "Preparando el servicio",
         "write_credential": "Preparando el acceso a Git",
-        "dependencies": "Comprobando las dependencias"
+        "dependencies": "Comprobando las dependencias",
+        "check": "Comprobando los requisitos",
+        "compose_invalid": "Comprobando el archivo compose",
+        "compose_no_port": "Eligiendo el puerto",
+        "compose_override": "Escribiendo la configuración de compose",
+        "compose_port_taken": "Comprobando que el puerto está libre",
+        "compose_read": "Leyendo el archivo compose",
+        "compose_write": "Escribiendo el archivo compose",
+        "container_exited": "Comprobando que el contenedor está en ejecución",
+        "container_restarting": "Comprobando que el contenedor sigue en marcha",
+        "convert_no_entrypoint": "Comprobando el comando de inicio",
+        "docker_app_starter": "Añadiendo los archivos iniciales",
+        "enable_unit": "Activando el servicio",
+        "remove_certificate": "Eliminando el certificado",
+        "resolve_version": "Buscando la última versión",
+        "start": "Iniciando la actualización",
+        "start_worker": "Iniciando el worker",
+        "sync_url": "Actualizando la URL de la aplicación",
+        "write_certificate": "Guardando el certificado",
+        "write_vhost": "Actualizando la configuración del servidor web"
       },
       "stalledTitle": "Esto está tardando más de lo esperado",
       "stalledBody": "La configuración no ha informado avances desde hace un rato. Puede que siga en marcha: vuelve a comprobarlo o contacta con soporte si sigue así.",
@@ -4567,7 +4590,7 @@
         "issueFailed": "No se pudo emitir el certificado.",
         "reissueTitle": "Reemitir el certificado",
         "reissueSubtitle": "Sustituye el certificado actual — normalmente para cubrir un nombre que le falta.",
-        "replacesCurrent": "Esto sustituye el certificado {current} actual. Un certificado subido no se puede reemitir desde aquí.",
+        "replacesCurrent": "Esto sustituye el certificado {current} actual.",
         "certificateHint": "El certificado que su proveedor emitió para este dominio. Pegue todo el bloque, incluidas las líneas BEGIN y END.",
         "privateKeyHint": "La clave secreta que acompaña al certificado. Se creó cuando lo solicitó; nunca la comparta con nadie.",
         "chainHint": "Los certificados adicionales que enlazan el suyo con una autoridad de confianza. Sin ellos, algunos navegadores y teléfonos muestran una advertencia. Su proveedor los suministra.",
@@ -4582,7 +4605,8 @@
         "rateLimitedMethod": "Let's Encrypt ha limitado este dominio durante alrededor de una semana. Mientras tanto, elige Autofirmado o sube el tuyo.",
         "dryRunPartial": "Listo para {ready} de {total} dominios. {count, plural, one {{names} quedará fuera del certificado.} other {{names} quedarán fuera del certificado.}}",
         "dryRunStalled": "La simulación sigue sin terminar tras 10 minutos, así que dejamos de comprobarla. No se ha emitido nada. Vuelve a ejecutarla o configura el SSL sin ella.",
-        "untrusted": "Los navegadores de los visitantes muestran una advertencia de seguridad con este certificado, porque no lo firmó ninguna autoridad de confianza."
+        "untrusted": "Los navegadores de los visitantes muestran una advertencia de seguridad con este certificado, porque no lo firmó ninguna autoridad de confianza.",
+        "uploadedCannotReissue": "Un certificado subido no se puede reemitir desde aquí."
       },
       "issueCertificate": "Configurar SSL",
       "description": "Nombres que llegan a esta aplicación y su certificado.",
@@ -4607,7 +4631,8 @@
         "domain": "Dominio",
         "dns": "DNS",
         "https": "HTTPS"
-      }
+      },
+      "view": "Ver dominios"
     },
     "magicLogin": {
       "action": "Inicio de sesión directo",
@@ -5534,7 +5559,8 @@
           "workers": "Workers",
           "passwordProtection": "Protección con contraseña",
           "deploys": "Desplegar al hacer push"
-        }
+        },
+        "databaseUnknown": "No se pudo confirmar si se copiará la base de datos."
       },
       "form": {
         "domain": "Dominio para la copia",
@@ -5846,7 +5872,8 @@
         "notNow": "Ahora no",
         "switched": "{count, plural, one {# tarea cron ahora usa PHP {version}.} other {# tareas cron ahora usan PHP {version}.}}",
         "failed": "No se pudieron pasar las tareas cron."
-      }
+      },
+      "readOnly": "No tienes permiso para cambiar la configuración de PHP."
     },
     "fail2ban": {
       "pageTitle": "Fail2ban",
@@ -6020,7 +6047,9 @@
         "safetyCopyHint": "Primero se hará una copia, así que podrás deshacerlo más tarde si hace falta.",
         "noCopyWarning": "Sin una copia, no se podrá deshacer. Si la publicación falla a mitad, la base de datos de producción no se podrá recuperar.",
         "pushingWithBackup": "Haciendo copia de seguridad y publicando…",
-        "started": "Publicación en {domain} iniciada. Su progreso aparece en esta página."
+        "started": "Publicación en {domain} iniciada. Su progreso aparece en esta página.",
+        "backupFirstWithCopy": "Esta copia solo protege la base de datos. <link>Haz una copia de seguridad de la aplicación</link> para proteger también los archivos.",
+        "backupOffWithCopy": "Esta copia solo protege la base de datos. No se hará una copia de seguridad completa de la aplicación."
       },
       "pullDialog": {
         "title": "¿Actualizar pruebas desde producción?",
@@ -8027,7 +8056,8 @@
       "notStarted": "Sin empezar",
       "undo": "Deshacer",
       "safetyGone": "Esa copia de seguridad previa ya no se conserva. Solo se guardan las dos más recientes.",
-      "undoOnDatabase": "Deshacer en su pestaña Copias de seguridad"
+      "undoOnDatabase": "Deshacer en su pestaña Copias de seguridad",
+      "unknownDatabase": "Base de datos eliminada"
     },
     "pausedFrequency": "En pausa: {frequency}",
     "database": {
@@ -8149,7 +8179,8 @@
       "stoppedAdopt": "La incorporación se detuvo antes de terminar",
       "stoppedAdoptHint": "Lo marcado como Añadido ya está en el panel. El resto no se añadió: analiza de nuevo para ver lo que falta.",
       "handledSoFar": "{count, plural, =0 {Aún no se ha procesado nada} one {# elemento procesado hasta ahora} other {# elementos procesados hasta ahora}}",
-      "previewAddable": "{count, plural, =0 {Nada nuevo que añadir} one {Se encontró # elemento para añadir} other {Se encontraron # elementos para añadir}}"
+      "previewAddable": "{count, plural, =0 {Nada nuevo que añadir} one {Se encontró # elemento para añadir} other {Se encontraron # elementos para añadir}}",
+      "queued": "Análisis en cola"
     },
     "results": {
       "searchPlaceholder": "Buscar por nombre",

@@ -96,6 +96,16 @@ test("a site with the WordPress rule says nobody is banned, and a login page fix
   assert.equal(screen.queryByText(/nobody is banned yet/), null);
 });
 
+test("the Fail2ban hint and preview show the exact counting window without rounding", () => {
+  renderPanel({ loginRuleOffered: false });
+  const window = screen.getByLabelText(messages.fail2ban.settings.findtime);
+  for (const [seconds, duration] of [[100, "100 seconds"], [3601, "3,601 seconds"], [5400, "90 minutes"], [86400, "1 day"]]) {
+    fireEvent.change(window, { target: { value: String(seconds) } });
+    assert.equal(screen.queryAllByText(duration).length, 2, duration);
+    assert.ok(document.body.textContent.includes(`3 wrong tries in ${duration} would ban an address for 1 hour`));
+  }
+});
+
 test("the numbers edit the jail, and a wrong one blocks Save with the reason", () => {
   renderPanel({ config: { jail_name: "panel-site-x", jail_content: JAIL, filter_content: rule.loginFilter("/login", "error") } });
   assert.equal(screen.getByLabelText("Login page address").value, "/login");

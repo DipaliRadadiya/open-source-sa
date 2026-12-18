@@ -43,6 +43,13 @@ export function formatBytes(bytes, format) {
   })} ${units[i]}`;
 }
 
+export function formatMemoryBudget(bytes, format) {
+  if (!bytes) return `${format.number(0)} MB`;
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return `${format.number(Math.round(gb * 10) / 10, { maximumFractionDigits: 1 })} GB`;
+  return `${format.number(Math.round(bytes / (1024 * 1024)), { maximumFractionDigits: 0 })} MB`;
+}
+
 const FILE_UNITS = ["B", "KB", "MB", "GB", "TB"];
 
 export function formatFileSize(bytes, format) {

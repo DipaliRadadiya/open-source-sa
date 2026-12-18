@@ -37,7 +37,7 @@ export const getMe = cache(async () => {
     return { user: null, impersonatedBy: null };
   }
 
-  if (res.status === 429) throw new RateLimitedError("auth/me");
+  if (res.status === 429) throw new RateLimitedError("auth/me", res);
 
   if (res.status === 503) throw new PanelUnavailableError("auth/me");
 

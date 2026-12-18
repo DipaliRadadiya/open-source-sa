@@ -1104,12 +1104,13 @@
       "summary": "CPU使用率上位 {count} 件 · 合計 CPU {cpu}% ・メモリ {memory}%",
       "summaryOfTotal": "{total} 件中 CPU 使用率上位 {count} 件 · 合計 CPU {cpu}% ・メモリ {memory}%",
       "actions": "操作",
-      "viewAll": "すべてのプロセスを表示",
+      "viewAll": "上位のプロセスを表示",
       "loadFailed": "プロセス一覧を読み込めませんでした。",
       "showLess": "折りたたむ",
       "emptyDetail": "サーバーは負荷順のリストにプロセスを返しませんでした。",
       "unavailable": "プロセス一覧を取得できません",
-      "unavailableDetail": "プロセスを読み取るためにこのサーバーへ接続できませんでした。"
+      "unavailableDetail": "プロセスを読み取るためにこのサーバーへ接続できませんでした。",
+      "searchScope": "ここに表示されているプロセスのみが検索対象です。"
     },
     "live": "ライブ",
     "historyLabel": "直近 24 時間",
@@ -1153,7 +1154,8 @@
         "chip": "{site} に SSL 証明書がありません",
         "detail": "訪問者は暗号化されていない HTTP で接続するため、ブラウザーに「保護されていない通信」の警告が表示されます。",
         "action": "SSL を設定",
-        "many": "{count, plural, other {#個のアプリケーションにSSL証明書がありません}}"
+        "many": "{count, plural, other {#個のアプリケーションにSSL証明書がありません}}",
+        "viewAction": "ドメインを表示"
       },
       "failed": {
         "chip": "{site} のセットアップが完了しませんでした",
@@ -1471,7 +1473,8 @@
     },
     "rateLimited": {
       "title": "リクエストが多すぎます",
-      "body": "1 分間に許可された回数を超えるリクエストをパネルから送信しました。変更はありません。しばらくしてからもう一度お試しください。"
+      "body": "1 分間に許可された回数を超えるリクエストをパネルから送信しました。変更はありません。しばらくしてからもう一度お試しください。",
+      "bodyWithRetry": "1 分間に許可された回数を超えるリクエストをパネルから送信しました。変更はありません。{seconds, plural, other {# 秒}}後にもう一度お試しください。"
     },
     "unavailable": {
       "title": "パネルを更新しています",
@@ -1894,7 +1897,7 @@
     },
     "settings": {
       "title": "ブロックルール",
-      "description": "これらの設定はすべての Jail に適用されます。",
+      "description": "これらはデフォルトのブロックルールです。「常習者」の Jail には独自のルールがあります。",
       "bantime": "ブロック時間",
       "bantimeHint": "そのアドレスが再度接続できるようになるまでの時間です。",
       "findtime": "カウントする期間(秒)",
@@ -3578,8 +3581,8 @@
       "title": "テーブル",
       "titleMongo": "コレクション",
       "description": "このデータベースの内容です。",
-      "summary": "{count, plural, other {テーブル # 件}} · 約 {rows} 行",
-      "summaryMongo": "{count, plural, other {コレクション # 件}} · 約 {rows} ドキュメント",
+      "summary": "{count, plural, other {テーブル # 件}} · 約 {rows, plural, other {# 行}}",
+      "summaryMongo": "{count, plural, other {コレクション # 件}} · 約 {rows, plural, other {# ドキュメント}}",
       "empty": "テーブルはまだありません。",
       "rowsEstimated": "行数はエンジンによる概算であり、正確な数値ではありません。",
       "charsetLine": "文字セット {charset} · 照合順序 {collation}",
@@ -3627,14 +3630,15 @@
     "usedBy": {
       "title": "使用箇所",
       "included": "このアプリケーションのバックアップに含まれています。",
-      "noneWarning": "アプリケーションに紐付けられていないため、バックアップには含まれません。",
+      "noneWarning": "このデータベースはアプリケーションのバックアップには含まれません。個別のバックアップは「バックアップ」タブで確認できます。",
       "unknownSite": "アクセスできないアプリケーションに紐付けられています。",
       "attach": "アプリケーションに紐付ける",
       "change": "変更",
       "noPermission": "変更する権限がありません。",
       "filesOnly": "バックアップされていません: このアプリケーションのバックアップにはファイルのみが含まれています。",
       "notSetUp": "バックアップされていません: このアプリケーションにはバックアップが設定されていません。",
-      "openBackups": "バックアップを開く"
+      "openBackups": "バックアップを開く",
+      "standalone": "このデータベースには個別のバックアップがあります。"
     },
     "attach": {
       "title": "このデータベースはどのアプリケーションで使用しますか？",
@@ -3655,7 +3659,7 @@
     },
     "unlinked": {
       "title": "{count, plural, other {アプリケーションに紐付けられていないデータベースが # 件あります}}",
-      "description": "バックアップにはアプリケーションに紐付けられたデータベースのみが含まれるため、これらはどのバックアップにも含まれていません。",
+      "description": "アプリケーションに紐付いていないデータベースは、アプリケーションのバックアップには含まれません。個別にバックアップできます。",
       "action": "表示する",
       "filtered": "アプリケーションに紐付けられていないデータベースのみ表示しています",
       "showAll": "すべて表示"
@@ -4156,7 +4160,26 @@
         "write_env": "環境変数を書き込み中",
         "write_unit": "サービスを準備中",
         "write_credential": "Gitアクセスを準備中",
-        "dependencies": "依存関係を確認中"
+        "dependencies": "依存関係を確認中",
+        "check": "要件を確認中",
+        "compose_invalid": "compose ファイルを確認中",
+        "compose_no_port": "ポートを選択中",
+        "compose_override": "compose の設定を書き込み中",
+        "compose_port_taken": "ポートが空いているか確認中",
+        "compose_read": "compose ファイルを読み込み中",
+        "compose_write": "compose ファイルを書き込み中",
+        "container_exited": "コンテナの起動を確認中",
+        "container_restarting": "コンテナが安定して動作しているか確認中",
+        "convert_no_entrypoint": "起動コマンドを確認中",
+        "docker_app_starter": "スターターファイルを追加中",
+        "enable_unit": "サービスを有効化中",
+        "remove_certificate": "証明書を削除中",
+        "resolve_version": "最新バージョンを確認中",
+        "start": "アップデートを開始中",
+        "start_worker": "ワーカーを起動中",
+        "sync_url": "アプリケーションの URL を更新中",
+        "write_certificate": "証明書を保存中",
+        "write_vhost": "Web サーバーの設定を更新中"
       },
       "stalledTitle": "予想以上に時間がかかっています",
       "stalledBody": "セットアップの進捗がしばらく報告されていません。まだ実行中の可能性があります — 再確認するか、この状態が続く場合はサポートにお問い合わせください。",
@@ -4567,7 +4590,7 @@
         "issueFailed": "証明書を発行できませんでした。",
         "reissueTitle": "証明書を再発行",
         "reissueSubtitle": "現在の証明書を置き換えます — 通常は不足している名前をカバーするために行います。",
-        "replacesCurrent": "現在の {current} 証明書が置き換えられます。アップロードされた証明書はここから再発行できません。",
+        "replacesCurrent": "現在の {current} 証明書が置き換えられます。",
         "certificateHint": "このドメインに対して発行者（プロバイダー）が発行した証明書です。BEGINとENDの行を含むブロック全体を貼り付けてください。",
         "privateKeyHint": "証明書に対応する秘密鍵です。証明書のリクエスト時に作成され、誰にも共有しないでください。",
         "chainHint": "証明書を信頼できる認証局に紐づけるための追加証明書です。これがないと一部のブラウザーやスマートフォンで警告が表示されます。プロバイダーがこれらを提供します。",
@@ -4582,7 +4605,8 @@
         "rateLimitedMethod": "Let's Encrypt からこのドメインに約 1 週間のレート制限を受けています。その間は自己署名を選ぶか、自分の証明書をアップロードしてください。",
         "dryRunPartial": "{total} 件中 {ready} 件のドメインは準備できています。{count, plural, other {{names} は証明書に含まれません。}}",
         "dryRunStalled": "10 分経ってもドライランが終わらないため、確認を停止しました。証明書は発行されていません。もう一度実行するか、ドライランなしで SSL を設定してください。",
-        "untrusted": "信頼された認証局が署名していないため、この証明書では訪問者のブラウザにセキュリティ警告が表示されます。"
+        "untrusted": "信頼された認証局が署名していないため、この証明書では訪問者のブラウザにセキュリティ警告が表示されます。",
+        "uploadedCannotReissue": "アップロードされた証明書はここから再発行できません。"
       },
       "issueCertificate": "SSL を設定",
       "description": "このアプリケーションに到達する名前と証明書。",
@@ -4607,7 +4631,8 @@
         "domain": "ドメイン",
         "dns": "DNS",
         "https": "HTTPS"
-      }
+      },
+      "view": "ドメインを表示"
     },
     "magicLogin": {
       "action": "ワンクリックログイン",
@@ -5534,7 +5559,8 @@
           "workers": "ワーカー",
           "passwordProtection": "パスワード保護",
           "deploys": "プッシュ時にデプロイ"
-        }
+        },
+        "databaseUnknown": "データベースがコピーされるかどうかを確認できませんでした。"
       },
       "form": {
         "domain": "コピーのドメイン",
@@ -5846,7 +5872,8 @@
         "notNow": "今はしない",
         "switched": "{count, plural, other {# 件のCronジョブが PHP {version} で動くようになりました。}}",
         "failed": "Cronジョブを切り替えられませんでした。"
-      }
+      },
+      "readOnly": "PHP 設定を変更する権限がありません。"
     },
     "fail2ban": {
       "pageTitle": "Fail2ban",
@@ -6020,7 +6047,9 @@
         "safetyCopyHint": "先にコピーを取得するため、必要なら後で元に戻せます。",
         "noCopyWarning": "コピーがないため、元に戻せません。反映が途中で失敗した場合、本番データベースを元に戻すことはできません。",
         "pushingWithBackup": "バックアップ後に反映中…",
-        "started": "{domain} への反映を開始しました。進行状況はこのページに表示されます。"
+        "started": "{domain} への反映を開始しました。進行状況はこのページに表示されます。",
+        "backupFirstWithCopy": "保護用のコピーにはデータベースのみが含まれます。ファイルも保護するには、<link>アプリケーションをバックアップ</link>してください。",
+        "backupOffWithCopy": "保護用のコピーにはデータベースのみが含まれます。アプリケーション全体はバックアップされません。"
       },
       "pullDialog": {
         "title": "本番からステージングを更新しますか？",
@@ -8027,7 +8056,8 @@
       "notStarted": "未開始",
       "undo": "元に戻す",
       "safetyGone": "そのセーフティコピーはもう保持されていません。保持されるのは最新の 2 件だけです。",
-      "undoOnDatabase": "「バックアップ」タブで元に戻す"
+      "undoOnDatabase": "「バックアップ」タブで元に戻す",
+      "unknownDatabase": "削除済みデータベース"
     },
     "pausedFrequency": "一時停止中：{frequency}",
     "database": {
@@ -8149,7 +8179,8 @@
       "stoppedAdopt": "追加は完了する前に停止しました",
       "stoppedAdoptHint": "「追加済み」の項目はパネルに登録されています。それ以外は追加されていません。残りを確認するには再スキャンしてください。",
       "handledSoFar": "{count, plural, =0 {まだ処理されていません} other {現在 # 件処理しました}}",
-      "previewAddable": "{count, plural, =0 {追加できる新しい項目はありません} other {追加できる項目が # 件見つかりました}}"
+      "previewAddable": "{count, plural, =0 {追加できる新しい項目はありません} other {追加できる項目が # 件見つかりました}}",
+      "queued": "スキャンはキューで待機中です"
     },
     "results": {
       "searchPlaceholder": "名前で検索",

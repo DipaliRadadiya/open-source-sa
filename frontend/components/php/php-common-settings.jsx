@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { SlidersHorizontal } from "lucide-react";
 import { readPhpSettings, savePhpSettings } from "@/lib/api/php";
-import { phpCommonSettingsFormSchema, phpCommonSettingsSchema } from "@/lib/schemas/php";
+import { phpCommonSettingsFormSchemaFor, phpCommonSettingsSchema } from "@/lib/schemas/php";
 import { keepInteger, keepPhpSize, phpSizeToBytes } from "@/lib/schemas/php-settings";
 import { apiMessage } from "@/lib/api/error-message";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
@@ -96,7 +96,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
   const tc = useTranslations("common");
 
   const form = useForm({
-    resolver: zodResolver(phpCommonSettingsFormSchema),
+    resolver: zodResolver(phpCommonSettingsFormSchemaFor(defaults)),
     defaultValues: defaults,
     mode: "onBlur",
   });
@@ -106,7 +106,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
     const payload = {};
     for (const key of FIELDS) {
       const value = String(values[key] ?? "");
-      if (value !== defaults[key] && value !== "") {
+      if (value !== defaults[key]) {
         payload[key] = key.startsWith("max_") ? Number(values[key]) : values[key];
       }
     }
@@ -131,7 +131,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
     }
   }
 
-  const notSet = t("notSet");
+  const placeholder = (field) => defaults[field.name] === "" ? t("notSet") : undefined;
   const label = (field, name, explain) => (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <span>{tApp(field)}</span>
@@ -171,7 +171,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.memory", "memory_limit", tApp("hints.memory"))}>
                 <FormControl>
-                  <Input placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepPhpSize(event.target.value, { unlimited: true }))} />
+                  <Input placeholder={placeholder(field)} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepPhpSize(event.target.value, { unlimited: true }))} />
                 </FormControl>
               </Row>
             )}
@@ -185,7 +185,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
                 hint={raisesPost ? t("uploadRaisesPost", { size: upload }) : null}
               >
                 <FormControl>
-                  <Input placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepPhpSize(event.target.value, { unlimited: true }))} />
+                  <Input placeholder={placeholder(field)} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepPhpSize(event.target.value, { unlimited: true }))} />
                 </FormControl>
               </Row>
             )}
@@ -196,7 +196,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.executionTime", "max_execution_time", tApp("hints.executionTime"))}>
                 <FormControl>
-                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
+                  <Input inputMode="numeric" placeholder={placeholder(field)} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
                 </FormControl>
               </Row>
             )}
@@ -207,7 +207,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.inputTime", "max_input_time", tApp("hints.inputTime"))}>
                 <FormControl>
-                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value, { negative: true }))} />
+                  <Input inputMode="numeric" placeholder={placeholder(field)} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value, { negative: true }))} />
                 </FormControl>
               </Row>
             )}
@@ -218,7 +218,7 @@ function SettingsForm({ version, settings, canManage, onSaved }) {
             render={({ field }) => (
               <Row label={label("fields.inputVars", "max_input_vars", tApp("hints.inputVars"))}>
                 <FormControl>
-                  <Input inputMode="numeric" placeholder={notSet} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
+                  <Input inputMode="numeric" placeholder={placeholder(field)} disabled={!canManage} className="font-mono" {...field} onChange={(event) => field.onChange(keepInteger(event.target.value))} />
                 </FormControl>
               </Row>
             )}

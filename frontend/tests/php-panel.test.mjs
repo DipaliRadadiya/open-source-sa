@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { locales } from "../i18n/routing.js";
 import { phpExtensionSchema, phpVersionSchema } from "../lib/schemas/php.js";
+import { applicationPhpSchema } from "../lib/schemas/php-settings.js";
 import { installDom, loadComponent } from "./support/dom.mjs";
 
 installDom();
@@ -15,7 +16,7 @@ const messages = translations.en;
 let panel;
 
 before(async () => {
-  panel = await loadComponent("tests/support/php-panel-harness.jsx", {
+  panel = await loadComponent("tests/support/application-php-harness.jsx", {
     "@/lib/api/client": "tests/support/php-panel-client.js",
     "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
     "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
@@ -42,6 +43,77 @@ function show(Component, props = {}) {
 
 const button = (name) => screen.getByRole("button", { name });
 
+describe("Application PHP settings", () => {
+  const text = messages.applications.php;
+  const php = applicationPhpSchema.parse({
+    application_id: 9, isolated: true, php_version: "8.4", available_versions: ["8.4"],
+    settings: {}, overridden: { memory_limit: true },
+    presets: [{ key: "small", title: "Small pool", pm_type: "ondemand", pm_max_children: 2 }],
+  });
+  const showPhp = (canManage = true) => show(panel.PhpPanel, { appId: 9, php, canManage });
+  const select = (name) => screen.getByRole("combobox", { name: new RegExp(name) });
+  async function custom(name) {
+    const trigger = select(name);
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("option", { name: text.custom }));
+    return trigger;
+  }
+
+  test("negative PHP time limits stay as typed and report the field's range on blur", async () => {
+    showPhp();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: text.tabs.advanced }), { button: 0 });
+    const input = screen.getByRole("textbox", { name: /max_input_time/ });
+    for (const value of ["-12", "-20", "-2", "-1"]) {
+      fireEvent.change(input, { target: { value: "" } });
+      for (const key of value) fireEvent.change(input, { target: { value: input.value + key } });
+      assert.equal(input.value, value);
+      await act(async () => fireEvent.blur(input));
+      assert.equal(Boolean(screen.queryByText(messages.validation.rangeInputTime)), value !== "-1");
+    }
+    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(text.tabs.basic) }), { button: 0 });
+    await custom(text.fields.executionTime);
+    const execution = screen.getByPlaceholderText(text.maxExecutionTimePlaceholder);
+    fireEvent.change(execution, { target: { value: "-20" } });
+    await act(async () => fireEvent.blur(execution));
+    assert.equal(execution.value, "-20");
+    assert.ok(screen.getByText(messages.validation.rangeSeconds3600));
+  });
+
+  test("each custom PHP limit and its preset have distinct IDs and share the field name", async () => {
+    showPhp();
+    const ids = new Set();
+    for (const field of ["memory", "children", "upload", "executionTime", "inputVars"]) {
+      const label = text.fields[field];
+      const trigger = await custom(label);
+      const input = trigger.closest('[data-slot="form-item"]').querySelector("input:not([type=hidden])");
+      assert.ok(input.id && trigger.id);
+      assert.notEqual(input.id, trigger.id, label);
+      assert.equal(screen.getByRole("textbox", { name: label }), input);
+      assert.equal(select(label), trigger);
+      ids.add(input.id);
+      ids.add(trigger.id);
+    }
+    assert.equal(ids.size, 10);
+  });
+
+  test("view-only PHP hides worker presets and explains all six disabled selectors", async () => {
+    showPhp(false);
+    assert.equal(Boolean(screen.queryByText(text.presetsLabel)), false);
+    assert.equal(screen.queryByRole("button", { name: text.reset }), null);
+    assert.equal(screen.queryByRole("button", { name: text.saveAction }), null);
+    const selectors = screen.getAllByRole("combobox");
+    assert.equal(selectors.length, 6);
+    for (const selector of selectors) {
+      assert.equal(selector.disabled, true);
+      const hint = selector.parentElement;
+      assert.equal(hint.tabIndex, 0);
+      await act(async () => hint.focus());
+      assert.match(screen.getByRole("tooltip").textContent, /permission to change/);
+      await act(async () => hint.blur());
+    }
+  });
+});
+
 describe("Common PHP settings", () => {
   const settings = {
     memory_limit: "128M", upload_max_filesize: "2M", max_execution_time: 30,
@@ -65,6 +137,17 @@ describe("Common PHP settings", () => {
   const type = (value) => fireEvent.change(memory(), { target: { value } });
   const save = () => fireEvent.click(button(messages.php.common.saveAction));
   const errors = () => [...document.querySelectorAll("[data-slot=form-message]")].map((e) => e.textContent).filter(Boolean);
+
+  test("clearing a saved PHP setting reports a required field without blocking unset defaults", async () => {
+    type("");
+    await act(async () => save());
+    assert.deepEqual(errors(), [messages.common.requiredField]);
+    assert.equal(memory().getAttribute("aria-invalid"), "true");
+    assert.deepEqual(saves, []);
+    type("256M");
+    await act(async () => save());
+    assert.deepEqual(saves, [{ memory_limit: "256M" }]);
+  });
 
   test("an invalid size explains the rule and prevents saving", async () => {
     type("-");

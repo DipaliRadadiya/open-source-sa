@@ -157,11 +157,13 @@ export const generalFormSchema = z.object({
 export const SWAP_MAX_MB = 65536;
 
 export const swapFormSchema = z.object({
-  size_mb: z.coerce
-    .number({ message: "invalidNumber" })
-    .int("invalidNumber")
-    .min(0, "invalidNumber")
-    .max(SWAP_MAX_MB, "swapTooLarge"),
+  size_mb: z.preprocess(
+    (value) => typeof value === "string" && !value.trim() ? undefined : value,
+    z.coerce.number({ message: "invalidNumber" })
+      .int("invalidNumber")
+      .min(0, "invalidNumber")
+      .max(SWAP_MAX_MB, "swapTooLarge"),
+  ),
 });
 
 export const ROOT_LOGIN_OPTIONS = ["yes", "prohibit-password", "no"];

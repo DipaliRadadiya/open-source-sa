@@ -5,6 +5,7 @@ import { rememberDismissedRestore } from "@/lib/backups/dismissed-restores";
 
 export function ActiveRestore({ restore, applicationDomain, scrollIntoView = false,
   subject = "application",
+  subjectLabel,
   database = null,
   restoredSafetyCopy = false,
   onStatusChange,
@@ -28,6 +29,7 @@ export function ActiveRestore({ restore, applicationDomain, scrollIntoView = fal
       applicationDomain={applicationDomain ?? restore?.application_domain}
       restoredSafetyCopy={restoredSafetyCopy}
       subject={subject}
+      subjectLabel={subjectLabel}
       database={database}
       onStatusChange={(status, id) => {
         setLatest({ id: id ?? latest.id, status });

@@ -342,3 +342,12 @@ describe("Databases and backups", () => {
     }
   });
 });
+
+test("Portuguese uses Brazilian wording", () => {
+  const flatten = (value, path = "") =>
+    typeof value === "string" ? [[path, value]] : Object.entries(value).flatMap(([key, child]) => flatten(child, path ? `${path}.${key}` : key));
+  const european = /ficheir|contentor|utilizador|palavras?-passe|\bregistos?\b|\bseparador|anfitri|telemóvel|\becrã|\bequipa\b|tem a certeza|\bpelo que\b|\bIntroduza|\belimin|\bdefiniç|\bguard(?:ar|ad[oa]s?)\b|\best(?:á|ão) a [a-zà-ú]+[aei]r\b|(?:^|[.…—:]\s*)A (?:iniciar|obter|carregar|instalar|guardar|criar|remover|verificar)\b/;
+  const pt = JSON.parse(readFileSync("messages/pt.json", "utf8"));
+  const found = flatten(pt).filter(([, text]) => european.test(text)).map(([key, text]) => `${key}: ${text}`);
+  assert.deepEqual(found, []);
+});

@@ -8,6 +8,7 @@ export function SyncSummary({ run, loaded, addable = null, running, actions = nu
   const t = useTranslations("sync");
   const totals = runTotals(run.totals);
   const preview = run.mode === "preview";
+  const queued = running && preview && run.status === "pending" && !run.started_at;
 
   const stopped = run.finished && run.status === "failed";
   const failed = stopped || totals.failed > 0;
@@ -34,7 +35,9 @@ export function SyncSummary({ run, loaded, addable = null, running, actions = nu
       </span>
 
       <div className="min-w-0 flex-1 basis-48 space-y-1 pt-1.5">
-        {running ? (
+        {queued ? (
+          <p className="font-medium" role="status">{t("summary.queued")}</p>
+        ) : running ? (
           <>
             <p className="font-medium">
               {preview ? t("summary.scanning") : t("summary.adopting")}

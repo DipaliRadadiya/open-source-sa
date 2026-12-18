@@ -1104,12 +1104,13 @@
       "summary": "Top {count} par CPU · {cpu}% CPU et {memory}% mémoire au total",
       "summaryOfTotal": "Top {count} sur {total} par CPU · {cpu}% CPU et {memory}% mémoire au total",
       "actions": "Actions",
-      "viewAll": "Voir tous les processus",
+      "viewAll": "Voir les principaux processus",
       "loadFailed": "Impossible de lire la liste des processus.",
       "showLess": "Afficher moins",
       "emptyDetail": "Le serveur n’a renvoyé aucun processus dans sa liste triée par charge.",
       "unavailable": "Liste des processus indisponible",
-      "unavailableDetail": "Le panneau n’a pas pu joindre ce serveur pour lire ses processus."
+      "unavailableDetail": "Le panneau n’a pas pu joindre ce serveur pour lire ses processus.",
+      "searchScope": "La recherche porte uniquement sur les processus affichés ici."
     },
     "live": "En direct",
     "historyLabel": "Dernières 24 heures",
@@ -1153,7 +1154,8 @@
         "chip": "{site} n’a aucun certificat SSL",
         "detail": "Les visiteurs y accèdent en HTTP non chiffré, les navigateurs leur affichent donc un avertissement « Non sécurisé ».",
         "action": "Configurer le SSL",
-        "many": "{count, plural, other {# applications n'ont pas de certificat SSL}}"
+        "many": "{count, plural, other {# applications n'ont pas de certificat SSL}}",
+        "viewAction": "Voir les domaines"
       },
       "failed": {
         "chip": "{site} n’a pas fini son installation",
@@ -1471,7 +1473,8 @@
     },
     "rateLimited": {
       "title": "Trop de requêtes",
-      "body": "Le panneau a sollicité le serveur plus de fois qu'il ne l'autorise en une minute. Rien n'a changé — attendez un moment et réessayez."
+      "body": "Le panneau a sollicité le serveur plus de fois qu'il ne l'autorise en une minute. Rien n'a changé — attendez un moment et réessayez.",
+      "bodyWithRetry": "Le panneau a sollicité le serveur plus de fois qu'il ne l'autorise en une minute. Rien n'a changé — réessayez dans {seconds, plural, one {# seconde} other {# secondes}}."
     },
     "unavailable": {
       "title": "Le panneau est en cours de mise à jour",
@@ -1894,7 +1897,7 @@
     },
     "settings": {
       "title": "Règles de bannissement",
-      "description": "Ces paramètres s'appliquent à tous les jails.",
+      "description": "Ce sont les règles de bannissement par défaut. Le jail « Récidivistes » a ses propres règles.",
       "bantime": "Bannie pendant",
       "bantimeHint": "Durée avant que cette adresse puisse réessayer.",
       "findtime": "Compté sur (secondes)",
@@ -3578,8 +3581,8 @@
       "title": "Tables",
       "titleMongo": "Collections",
       "description": "Ce que contient cette base de données.",
-      "summary": "{count, plural, one {# table} other {# tables}} · environ {rows} lignes",
-      "summaryMongo": "{count, plural, one {# collection} other {# collections}} · environ {rows} documents",
+      "summary": "{count, plural, one {# table} other {# tables}} · environ {rows, plural, one {# ligne} other {# lignes}}",
+      "summaryMongo": "{count, plural, one {# collection} other {# collections}} · environ {rows, plural, one {# document} other {# documents}}",
       "empty": "Aucune table pour l'instant.",
       "rowsEstimated": "Les nombres de lignes sont des estimations du moteur, pas des comptages exacts.",
       "charsetLine": "Jeu de caractères {charset} · collation {collation}",
@@ -3627,14 +3630,15 @@
     "usedBy": {
       "title": "Utilisé par",
       "included": "Inclus dans les sauvegardes de cette application.",
-      "noneWarning": "Non lié à une application, donc aucune sauvegarde ne l'inclut.",
+      "noneWarning": "Les sauvegardes des applications ne comprennent pas cette base de données. Consultez ses sauvegardes distinctes dans l’onglet Sauvegardes.",
       "unknownSite": "Lié à une application que vous ne pouvez pas voir.",
       "attach": "Lier à une application",
       "change": "Modifier",
       "noPermission": "Vous n'avez pas l'autorisation de modifier ceci.",
       "filesOnly": "Non sauvegardée : les sauvegardes de cette application ne contiennent que ses fichiers.",
       "notSetUp": "Non sauvegardée : aucune sauvegarde n'est configurée pour cette application.",
-      "openBackups": "Ouvrir ses sauvegardes"
+      "openBackups": "Ouvrir ses sauvegardes",
+      "standalone": "Cette base de données dispose d’une sauvegarde distincte."
     },
     "attach": {
       "title": "Quelle application utilise cette base de données ?",
@@ -3655,7 +3659,7 @@
     },
     "unlinked": {
       "title": "{count, plural, one {# base de données n'est pas liée à une application} other {# bases de données ne sont pas liées à une application}}",
-      "description": "Les sauvegardes n'incluent que les bases de données liées à une application, donc celles-ci sont dans aucune sauvegarde.",
+      "description": "Les sauvegardes des applications ne comprennent pas les bases de données non liées. Vous pouvez les sauvegarder séparément.",
       "action": "Les afficher",
       "filtered": "Affichage des seules bases de données non liées à une application",
       "showAll": "Tout afficher"
@@ -4156,7 +4160,26 @@
         "write_env": "Écriture des variables d'environnement",
         "write_unit": "Préparation du service",
         "write_credential": "Préparation de l'accès Git",
-        "dependencies": "Vérification des dépendances"
+        "dependencies": "Vérification des dépendances",
+        "check": "Vérification des prérequis",
+        "compose_invalid": "Vérification du fichier compose",
+        "compose_no_port": "Choix du port",
+        "compose_override": "Écriture de la configuration compose",
+        "compose_port_taken": "Vérification que le port est libre",
+        "compose_read": "Lecture du fichier compose",
+        "compose_write": "Écriture du fichier compose",
+        "container_exited": "Vérification que le conteneur tourne",
+        "container_restarting": "Vérification de la stabilité du conteneur",
+        "convert_no_entrypoint": "Vérification de la commande de démarrage",
+        "docker_app_starter": "Ajout des fichiers de départ",
+        "enable_unit": "Activation du service",
+        "remove_certificate": "Suppression du certificat",
+        "resolve_version": "Recherche de la dernière version",
+        "start": "Démarrage de la mise à jour",
+        "start_worker": "Démarrage du worker",
+        "sync_url": "Mise à jour de l'URL de l'application",
+        "write_certificate": "Enregistrement du certificat",
+        "write_vhost": "Mise à jour de la configuration du serveur web"
       },
       "stalledTitle": "Cela prend plus de temps que prévu",
       "stalledBody": "La configuration n'a pas signalé de progrès depuis un moment. Elle tourne peut-être encore — réessayez, ou contactez le support si cela persiste.",
@@ -4567,7 +4590,7 @@
         "issueFailed": "Impossible d'émettre le certificat.",
         "reissueTitle": "Réémettre le certificat",
         "reissueSubtitle": "Remplacer le certificat actuel — généralement pour couvrir un nom manquant.",
-        "replacesCurrent": "Ceci remplace le certificat {current} actuel. Un certificat téléversé ne peut pas être réémis depuis ici.",
+        "replacesCurrent": "Ceci remplace le certificat {current} actuel.",
         "certificateHint": "Le certificat émis par votre fournisseur pour ce domaine. Collez le bloc entier, y compris les lignes BEGIN et END.",
         "privateKeyHint": "La clé secrète qui va avec le certificat. Elle a été créée quand vous l’avez demandé — ne la partagez jamais avec personne.",
         "chainHint": "Les certificats supplémentaires qui rattachent le vôtre à une autorité de confiance. Sans eux, certains navigateurs et téléphones affichent un avertissement. Votre fournisseur les fournit.",
@@ -4582,7 +4605,8 @@
         "rateLimitedMethod": "Let's Encrypt a limité le débit pour ce domaine pendant environ une semaine. En attendant, choisissez Auto-signé ou téléversez le vôtre.",
         "dryRunPartial": "Domaines prêts : {ready} sur {total}. {count, plural, one {{names} ne figurera pas sur le certificat.} other {{names} ne figureront pas sur le certificat.}}",
         "dryRunStalled": "La simulation n'est toujours pas terminée après 10 minutes, nous avons donc arrêté de vérifier. Rien n'a été émis. Relancez-la, ou configurez le SSL sans elle.",
-        "untrusted": "Les navigateurs des visiteurs affichent un avertissement de sécurité pour ce certificat, car aucune autorité de confiance ne l'a signé."
+        "untrusted": "Les navigateurs des visiteurs affichent un avertissement de sécurité pour ce certificat, car aucune autorité de confiance ne l'a signé.",
+        "uploadedCannotReissue": "Un certificat téléversé ne peut pas être réémis depuis ici."
       },
       "issueCertificate": "Configurer le SSL",
       "description": "Noms qui atteignent cette application, et son certificat.",
@@ -4607,7 +4631,8 @@
         "domain": "Domaine",
         "dns": "DNS",
         "https": "HTTPS"
-      }
+      },
+      "view": "Voir les domaines"
     },
     "magicLogin": {
       "action": "Connexion directe",
@@ -5534,7 +5559,8 @@
           "workers": "Workers",
           "passwordProtection": "Protection par mot de passe",
           "deploys": "Déployer au push"
-        }
+        },
+        "databaseUnknown": "Impossible de confirmer si la base de données sera copiée."
       },
       "form": {
         "domain": "Domaine de la copie",
@@ -5846,7 +5872,8 @@
         "notNow": "Pas maintenant",
         "switched": "{count, plural, one {# tâche cron utilise maintenant PHP {version}.} other {# tâches cron utilisent maintenant PHP {version}.}}",
         "failed": "Les tâches cron n'ont pas pu être basculées."
-      }
+      },
+      "readOnly": "Vous n’avez pas l’autorisation de modifier les paramètres PHP."
     },
     "fail2ban": {
       "pageTitle": "Fail2ban",
@@ -6020,7 +6047,9 @@
         "safetyCopyHint": "Une copie sera faite d'abord, vous pourrez donc annuler plus tard si besoin.",
         "noCopyWarning": "Sans copie, cela ne pourra pas être annulé. Si l'opération échoue en cours de route, la base de données de production ne pourra pas être remise.",
         "pushingWithBackup": "Sauvegarde puis envoi…",
-        "started": "Envoi vers {domain} lancé. Sa progression s'affiche sur cette page."
+        "started": "Envoi vers {domain} lancé. Sa progression s'affiche sur cette page.",
+        "backupFirstWithCopy": "La copie de sécurité ne couvre que la base de données. <link>Sauvegardez l’application</link> pour protéger aussi les fichiers.",
+        "backupOffWithCopy": "La copie de sécurité ne couvre que la base de données. Aucune sauvegarde complète de l’application ne sera effectuée."
       },
       "pullDialog": {
         "title": "Mettre à jour la préproduction depuis la production ?",
@@ -8027,7 +8056,8 @@
       "notStarted": "Non démarré",
       "undo": "Annuler",
       "safetyGone": "Cette copie de sécurité n’est plus conservée. Seules les deux plus récentes le sont.",
-      "undoOnDatabase": "Annuler dans son onglet Sauvegardes"
+      "undoOnDatabase": "Annuler dans son onglet Sauvegardes",
+      "unknownDatabase": "Base de données supprimée"
     },
     "pausedFrequency": "En pause : {frequency}",
     "database": {
@@ -8149,7 +8179,8 @@
       "stoppedAdopt": "L'ajout s'est arrêté avant la fin",
       "stoppedAdoptHint": "Les éléments marqués Ajouté sont dans le panneau. Le reste n'a pas été ajouté — analysez à nouveau pour voir ce qui reste.",
       "handledSoFar": "{count, plural, =0 {Rien de traité pour l'instant} one {# élément traité pour l'instant} other {# éléments traités pour l'instant}}",
-      "previewAddable": "{count, plural, =0 {Rien de nouveau à ajouter} one {# élément à ajouter} other {# éléments à ajouter}}"
+      "previewAddable": "{count, plural, =0 {Rien de nouveau à ajouter} one {# élément à ajouter} other {# éléments à ajouter}}",
+      "queued": "Analyse en file d’attente"
     },
     "results": {
       "searchPlaceholder": "Rechercher par nom",

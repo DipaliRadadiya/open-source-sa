@@ -9,9 +9,16 @@ const { act, cleanup, fireEvent, render, screen, waitFor, within } = await impor
 const messages = JSON.parse(readFileSync("messages/en.json", "utf8"));
 const { schedule, keep, confirm } = messages.diskCleaner;
 const redisText = messages.settings.performance.redis;
-let ui, api;
+let ui, api, SwapForm;
 
 before(async () => {
+  ({ SwapForm } = await loadComponent("components/settings/swap-form.jsx", {
+    "@/lib/api/server-metrics": "tests/support/swap-api-stub.js",
+    "@/lib/api/settings": "tests/support/swap-api-stub.js",
+    "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+    "next/navigation": "tests/support/next-navigation-stub.js",
+    sonner: "tests/support/sonner-stub.js",
+  }));
   ui = await loadComponent("tests/support/settings-harness.jsx", {
     "@/lib/api/disk-cleaner": "tests/support/settings-api-stub.js",
     "@/lib/api/settings": "tests/support/settings-api-stub.js",
@@ -28,6 +35,7 @@ beforeEach((t) => {
     saveCleanerSchedule: t.mock.fn(),
     deleteCleanerSchedule: t.mock.fn(),
     updateRedisSettings: t.mock.fn(),
+    updateSwapSettings: t.mock.fn(),
   };
   globalThis.__settingsApi = api;
   globalThis.__toasts = [];
@@ -65,6 +73,26 @@ test("settings tabs link to existing sections and announce security warnings", (
     assert.ok(["page.js", "page.jsx"].some((page) => existsSync(`app/(app)${link.pathname}/${page}`)), link.pathname);
   }
   assert.ok(tabs.getByRole("link", { name: /Access & security.*Root can sign in with a password/ }));
+});
+
+test("an empty custom swap size shows a whole-number error; only Off opens confirmation", async () => {
+  const text = messages.settings.performance.swap;
+  mount(SwapForm, { canManage: true, swap: { enabled: true, size: 1024 ** 3, used: 0, used_human: "0 B" } });
+  fireEvent.click(screen.getByText(text.custom));
+  const input = screen.getByDisplayValue("1024");
+  for (const value of ["", "   "]) {
+    fireEvent.change(input, { target: { value } });
+    await act(async () => fireEvent.blur(input));
+    await act(async () => fireEvent.click(button(text.save)));
+    assert.equal(Boolean(screen.queryByRole("alertdialog")), false);
+    assert.ok(screen.getByText(messages.settings.validation.invalidNumber));
+    assert.equal(input.getAttribute("aria-invalid"), "true");
+  }
+  await act(async () => fireEvent.click(screen.getByText(text.off)));
+  assert.equal(screen.queryByText(messages.settings.validation.invalidNumber), null);
+  await act(async () => fireEvent.click(button(text.save)));
+  assert.ok(screen.getByRole("alertdialog", { name: text.confirmTitle }));
+  assert.equal(api.updateSwapSettings.mock.callCount(), 0);
 });
 
 test("Redis viewers see usage and a readable limit but cannot edit or reveal a password", () => {

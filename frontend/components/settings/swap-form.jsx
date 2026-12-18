@@ -113,7 +113,7 @@ export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
       return;
     }
     setCustom(false);
-    form.setValue("size_mb", next, { shouldDirty: true });
+    form.setValue("size_mb", next, { shouldDirty: true, shouldValidate: true });
   }
 
   const submitting = saving || form.formState.isSubmitting;

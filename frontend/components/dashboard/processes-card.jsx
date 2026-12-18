@@ -45,7 +45,10 @@ function ProcessesCardInner({ data, failed, total, canManage }) {
           ) : null}
           <Button
             variant="outline"
-            onClick={() => setOpen((prev) => !prev)}
+            onClick={() => {
+              if (open) setQuery("");
+              setOpen(!open);
+            }}
             aria-expanded={open}
           >
             {open ? (

@@ -11,7 +11,7 @@ const messages = JSON.parse(readFileSync("messages/en.json", "utf8"));
 const d = messages.applications.domains;
 const v = messages.validation;
 
-let AddDomainDialog, EditDomainDialog, TooltipProvider;
+let AddDomainDialog, EditDomainDialog, IssueCertDialog, TooltipProvider;
 let calls, closes, answer;
 
 before(async () => {
@@ -22,6 +22,10 @@ before(async () => {
   };
   ({ AddDomainDialog } = await loadComponent("components/applications/domains/add-domain-dialog.jsx", stubs));
   ({ EditDomainDialog } = await loadComponent("components/applications/domains/edit-domain-dialog.jsx", stubs));
+  ({ IssueCertDialog } = await loadComponent("components/applications/domains/issue-cert-dialog.jsx", {
+    "@/lib/api/client": "tests/support/domains-ssl-client-stub.js",
+    sonner: "tests/support/sonner-stub.js",
+  }));
   ({ TooltipProvider } = await loadComponent("components/ui/tooltip.jsx"));
 });
 
@@ -74,6 +78,18 @@ async function choose(combo, optionName) {
 }
 
 const serverError = (sent, status, data) => ({ config: { data: JSON.stringify(sent) }, response: { status, data } });
+
+test("reissue: only an uploaded certificate warns it cannot be re-issued", () => {
+  const dialog = (type, type_title) => wrap(createElement(IssueCertDialog, {
+    appId: 3, open: true, current: { type, type_title },
+  }));
+  const view = render(dialog("self_signed", "Self-signed"));
+  assert.ok(screen.getByText(/replaces the current Self-signed certificate/));
+  assert.equal(Boolean(screen.queryByText(/uploaded certificate cannot be re-issued/)), false);
+  view.rerender(dialog("custom", "Uploaded"));
+  assert.ok(screen.getByText(/replaces the current Uploaded certificate/));
+  assert.ok(screen.getByText(/uploaded certificate cannot be re-issued/));
+});
 
 test("add: opens empty as an alias, with no redirect fields", () => {
   mountAdd();

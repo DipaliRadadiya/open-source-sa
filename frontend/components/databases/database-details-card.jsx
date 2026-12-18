@@ -24,6 +24,7 @@ export function DatabaseDetailsCard({
   databasesKnown = false,
   siteTypes = [],
   appCoverage = "unknown",
+  hasStandaloneBackup = false,
 }) {
   const t = useTranslations("databases");
   const tu = useTranslations("databases.usedBy");
@@ -36,6 +37,8 @@ export function DatabaseDetailsCard({
   const attachedButUnknown = database.application_id !== null
     && database.application_id !== undefined
     && application === null;
+
+  const standalone = !application && !attachedButUnknown && hasStandaloneBackup;
 
   const cells = [
     {
@@ -113,14 +116,14 @@ export function DatabaseDetailsCard({
         </dl>
 
         <p className="flex items-start gap-2 border-t px-5 py-3 text-xs text-muted-foreground">
-          {application && !notBackedUp ? (
+          {standalone || (application && !notBackedUp) ? (
             <CircleCheck className="mt-px size-3.5 shrink-0 text-success" aria-hidden />
           ) : (
             <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" aria-hidden />
           )}
           <span>
             {!application
-              ? attachedButUnknown ? tu("unknownSite") : tu("noneWarning")
+              ? attachedButUnknown ? tu("unknownSite") : tu(standalone ? "standalone" : "noneWarning")
               : appCoverage === "filesOnly"
                 ? tu("filesOnly")
                 : appCoverage === "none"

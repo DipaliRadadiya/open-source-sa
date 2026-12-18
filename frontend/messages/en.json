@@ -1104,12 +1104,13 @@
       "summary": "Top {count} by CPU · {cpu}% CPU and {memory}% memory between them",
       "summaryOfTotal": "Top {count} of {total} by CPU · {cpu}% CPU and {memory}% memory between them",
       "actions": "Actions",
-      "viewAll": "View all processes",
+      "viewAll": "Show top processes",
       "loadFailed": "Could not read the process list.",
       "showLess": "Show less",
       "emptyDetail": "The server returned no processes in its busiest-first list.",
       "unavailable": "Process list unavailable",
-      "unavailableDetail": "The panel could not reach this server to read its processes."
+      "unavailableDetail": "The panel could not reach this server to read its processes.",
+      "searchScope": "Search only covers the processes shown here."
     },
     "live": "Live",
     "historyLabel": "Last 24 hours",
@@ -1153,7 +1154,8 @@
         "chip": "{site} has no SSL certificate",
         "detail": "Visitors reach it over plain HTTP, so browsers show them a \"Not secure\" warning.",
         "action": "Set up SSL",
-        "many": "{count, plural, other {# applications have no SSL certificate}}"
+        "many": "{count, plural, other {# applications have no SSL certificate}}",
+        "viewAction": "View domains"
       },
       "failed": {
         "chip": "{site} did not finish setting up",
@@ -1471,7 +1473,8 @@
     },
     "rateLimited": {
       "title": "Too many requests",
-      "body": "The panel asked the server more times than it allows in a minute. Nothing has changed — wait a moment and try again."
+      "body": "The panel asked the server more times than it allows in a minute. Nothing has changed — wait a moment and try again.",
+      "bodyWithRetry": "The panel asked the server more times than it allows in a minute. Nothing has changed — try again in {seconds, plural, one {# second} other {# seconds}}."
     },
     "unavailable": {
       "title": "The panel is updating",
@@ -1894,7 +1897,7 @@
     },
     "settings": {
       "title": "Ban rules",
-      "description": "These apply to every jail.",
+      "description": "These are the default ban rules. The Repeat offenders jail has its own rules.",
       "bantime": "Banned for",
       "bantimeHint": "How long before that address can try again.",
       "findtime": "Counted within (seconds)",
@@ -3578,8 +3581,8 @@
       "title": "Tables",
       "titleMongo": "Collections",
       "description": "What this database contains.",
-      "summary": "{count, plural, one {# table} other {# tables}} · about {rows} rows",
-      "summaryMongo": "{count, plural, one {# collection} other {# collections}} · about {rows} documents",
+      "summary": "{count, plural, one {# table} other {# tables}} · about {rows, plural, one {# row} other {# rows}}",
+      "summaryMongo": "{count, plural, one {# collection} other {# collections}} · about {rows, plural, one {# document} other {# documents}}",
       "empty": "No tables yet.",
       "rowsEstimated": "Row counts are the engine's own estimate, not an exact count.",
       "charsetLine": "Character set {charset} · collation {collation}",
@@ -3627,14 +3630,15 @@
     "usedBy": {
       "title": "Used by",
       "included": "Included in this application's backups.",
-      "noneWarning": "Not linked to an application, so no backup includes it.",
+      "noneWarning": "Application backups do not include this database. Check its Backups tab for separate backups.",
       "unknownSite": "Linked to an application you cannot see.",
       "attach": "Attach to an application",
       "change": "Change",
       "noPermission": "You do not have permission to change this.",
       "filesOnly": "Not backed up: this application's backups contain its files only.",
       "notSetUp": "Not backed up: this application has no backups set up.",
-      "openBackups": "Open its backups"
+      "openBackups": "Open its backups",
+      "standalone": "This database has a separate backup."
     },
     "attach": {
       "title": "Which application uses this database?",
@@ -3655,7 +3659,7 @@
     },
     "unlinked": {
       "title": "{count, plural, one {# database is not linked to an application} other {# databases are not linked to an application}}",
-      "description": "Backups only include databases linked to an application, so these are in no backup.",
+      "description": "Application backups do not include unlinked databases. You can back them up separately.",
       "action": "Show them",
       "filtered": "Showing only databases not linked to an application",
       "showAll": "Show all"
@@ -4156,7 +4160,26 @@
         "write_env": "Writing the environment variables",
         "write_unit": "Preparing the service",
         "write_credential": "Preparing Git access",
-        "dependencies": "Checking the dependencies"
+        "dependencies": "Checking the dependencies",
+        "check": "Checking the requirements",
+        "compose_invalid": "Checking the compose file",
+        "compose_no_port": "Choosing the port",
+        "compose_override": "Writing the compose settings",
+        "compose_port_taken": "Checking the port is free",
+        "compose_read": "Reading the compose file",
+        "compose_write": "Writing the compose file",
+        "container_exited": "Checking the container is running",
+        "container_restarting": "Checking the container stays up",
+        "convert_no_entrypoint": "Checking the start command",
+        "docker_app_starter": "Adding the starter files",
+        "enable_unit": "Enabling the service",
+        "remove_certificate": "Removing the certificate",
+        "resolve_version": "Finding the latest version",
+        "start": "Starting the update",
+        "start_worker": "Starting the worker",
+        "sync_url": "Updating the application URL",
+        "write_certificate": "Saving the certificate",
+        "write_vhost": "Updating the web server configuration"
       },
       "stalledTitle": "This is taking longer than expected",
       "stalledBody": "Setup has not reported progress for a while. It may still be running — check again, or contact support if it stays like this.",
@@ -4567,7 +4590,7 @@
         "issueFailed": "Couldn't issue the certificate.",
         "reissueTitle": "Reissue the certificate",
         "reissueSubtitle": "Replace the current certificate — usually to cover a name it is missing.",
-        "replacesCurrent": "This replaces the current {current} certificate. An uploaded certificate cannot be re-issued from here.",
+        "replacesCurrent": "This replaces the current {current} certificate.",
         "certificateHint": "The certificate your provider issued for this domain. Paste the whole block, including the BEGIN and END lines.",
         "privateKeyHint": "The secret key that goes with the certificate. It was created when you requested it — never share it with anyone.",
         "chainHint": "The extra certificates linking yours back to a trusted authority. Without them some browsers and phones show a warning. Your provider supplies these.",
@@ -4582,7 +4605,8 @@
         "rateLimitedMethod": "Let's Encrypt has rate-limited this domain for about a week. Choose Self-signed or upload your own in the meantime.",
         "dryRunPartial": "Ready for {ready} of {total} domains. {count, plural, one {{names} will be left off the certificate.} other {{names} will be left off the certificate.}}",
         "dryRunStalled": "The dry run is still not finished after 10 minutes, so we stopped checking. Nothing was issued. Run it again, or set up SSL without it.",
-        "untrusted": "Visitors' browsers show a security warning for this certificate, because no trusted authority signed it."
+        "untrusted": "Visitors' browsers show a security warning for this certificate, because no trusted authority signed it.",
+        "uploadedCannotReissue": "An uploaded certificate cannot be re-issued from here."
       },
       "issueCertificate": "Set up SSL",
       "description": "Names that reach this application, and its certificate.",
@@ -4607,7 +4631,8 @@
         "domain": "Domain",
         "dns": "DNS",
         "https": "HTTPS"
-      }
+      },
+      "view": "View domains"
     },
     "magicLogin": {
       "action": "Magic Login",
@@ -5534,7 +5559,8 @@
           "workers": "Workers",
           "passwordProtection": "Password protection",
           "deploys": "Deploy on push"
-        }
+        },
+        "databaseUnknown": "We could not confirm whether the database will be copied."
       },
       "form": {
         "domain": "Domain for the copy",
@@ -5846,7 +5872,8 @@
         "notNow": "Not now",
         "switched": "{count, plural, one {# cron job now runs on PHP {version}.} other {# cron jobs now run on PHP {version}.}}",
         "failed": "The cron jobs could not be moved."
-      }
+      },
+      "readOnly": "You do not have permission to change PHP settings."
     },
     "fail2ban": {
       "pageTitle": "Fail2ban",
@@ -6020,7 +6047,9 @@
         "safetyCopyHint": "A copy will be taken first, so you can undo this later if needed.",
         "noCopyWarning": "Without a copy, this can't be undone. If the push fails partway, the production database can't be put back.",
         "pushingWithBackup": "Backing up, then pushing…",
-        "started": "Push to {domain} started. Its progress shows on this page."
+        "started": "Push to {domain} started. Its progress shows on this page.",
+        "backupFirstWithCopy": "The safety copy covers only the database. <link>Back up the application</link> to protect the files too.",
+        "backupOffWithCopy": "The safety copy covers only the database. No full application backup will be made."
       },
       "pullDialog": {
         "title": "Update staging from live?",
@@ -8027,7 +8056,8 @@
       "notStarted": "Not started",
       "undo": "Undo",
       "safetyGone": "That safety copy is no longer kept. Only the newest two are.",
-      "undoOnDatabase": "Undo on its Backups tab"
+      "undoOnDatabase": "Undo on its Backups tab",
+      "unknownDatabase": "Deleted database"
     },
     "pausedFrequency": "Paused: {frequency}",
     "database": {
@@ -8149,7 +8179,8 @@
       "stoppedAdopt": "Adding stopped before it finished",
       "stoppedAdoptHint": "Items marked Added are in the panel. The rest were not added — scan again to see what is left.",
       "handledSoFar": "{count, plural, =0 {Nothing handled yet} one {# handled so far} other {# handled so far}}",
-      "previewAddable": "{count, plural, =0 {Nothing new to add} one {Found # thing to add} other {Found # things to add}}"
+      "previewAddable": "{count, plural, =0 {Nothing new to add} one {Found # thing to add} other {Found # things to add}}",
+      "queued": "Scan waiting in the queue"
     },
     "results": {
       "searchPlaceholder": "Search by name",

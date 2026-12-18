@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { afterEach, before, describe, test } from "node:test";
+import { installDom, loadComponent } from "./support/dom.mjs";
 import { locales } from "../i18n/routing.js";
 import { axisMax, seriesDataTable, timeSeriesOption } from "../lib/charts/time-series-option.js";
 import { shortVersion } from "../lib/databases/short-version.js";
@@ -47,6 +48,54 @@ test("the empty-services wording is the one the Services page already ships", ()
       `${l} says this two ways`,
     );
   }
+});
+
+describe("Dashboard processes", () => {
+  const text = messages.en.serverDashboard.processes;
+  let cleanup, fireEvent, screen, mount;
+  before(async () => {
+    installDom();
+    const { createElement } = await import("react");
+    const { IntlProvider } = await import("use-intl");
+    const testing = await import("@testing-library/react");
+    ({ cleanup, fireEvent, screen } = testing);
+    const { TooltipProvider } = await loadComponent("components/ui/tooltip.jsx");
+    const { ProcessesCard } = await loadComponent("components/dashboard/processes-card.jsx", {
+      "@/lib/api/server-metrics": "tests/support/dashboard-api-stub.js",
+      "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+      "next/navigation": "tests/support/next-navigation-stub.js",
+      sonner: "tests/support/sonner-stub.js",
+    });
+    const data = Array.from({ length: 25 }, (_, i) => ({ command: `task-${i}`, pid: i + 101, user: "ubuntu", cpu: 25 - i, memory: 1 }));
+    mount = () => testing.render(createElement(IntlProvider, { locale: "en", timeZone: "UTC", messages: messages.en },
+      createElement(TooltipProvider, null, createElement(ProcessesCard, { data, total: 184 }))));
+  });
+  afterEach(() => cleanup());
+
+  function searchMissing() {
+    fireEvent.click(screen.getByRole("button", { name: text.viewAll }));
+    fireEvent.change(screen.getByPlaceholderText(text.search), { target: { value: "not-running-here" } });
+    assert.ok(screen.getByText(text.noMatch));
+  }
+
+  test("Show less clears the process search and restores the three-row preview", () => {
+    mount();
+    searchMissing();
+    fireEvent.click(screen.getByRole("button", { name: text.showLess }));
+    assert.equal(screen.queryAllByText(/^task-/).length, 3);
+    assert.equal(screen.queryByRole("textbox"), null);
+    fireEvent.click(screen.getByRole("button", { name: text.viewAll }));
+    assert.equal(screen.getByRole("textbox").value, "");
+  });
+
+  test("a process search with no matches still identifies the searchable top CPU sample", () => {
+    mount();
+    searchMissing();
+    assert.match(document.body.textContent, /Top 25 of 184 by CPU/);
+    assert.match(document.body.textContent, /search only covers the processes shown/i);
+    fireEvent.click(screen.getByRole("button", { name: text.showLess }));
+    assert.match(screen.getByRole("button", { name: text.viewAll }).textContent, /top processes/i);
+  });
 });
 
 test("process list errors and empty results have distinct explanations", () => {

@@ -9,13 +9,13 @@ import { DomainText } from "@/components/ui/domain-text";
 
 const SHOWN = 4;
 
-export function DomainsCard({ application, domains = [], certificate = null, failed = false, href = null }) {
+export function DomainsCard({ application, domains = [], certificate = null, failed = false, href = null, canManage = false }) {
   const t = useTranslations("applications.domains");
 
   const secure = certificate?.status === "active";
   const untrusted = secure && certificate.trusted === false;
   const issuing = certificate?.status === "pending" || certificate?.status === "issuing";
-  const promptCertificate = !failed && !secure && !issuing;
+  const promptCertificate = canManage && !failed && !secure && !issuing;
 
   const RANK = { primary: 0, alias: 1, redirect: 2 };
   const ordered = [...domains].sort((a, b) => (RANK[a.type] ?? 3) - (RANK[b.type] ?? 3));
@@ -41,7 +41,7 @@ export function DomainsCard({ application, domains = [], certificate = null, fai
           <CardAction className="row-span-1 self-center">
             <Button asChild variant={promptCertificate ? "default" : "outline"} size="sm">
               <Link href={promptCertificate ? `${href}?tab=ssl` : href} prefetch={false}>
-                {promptCertificate ? t("issueCertificate") : t("manage")}
+                {t(promptCertificate ? "issueCertificate" : canManage ? "manage" : "view")}
                 <ArrowRight className="size-3.5" />
               </Link>
             </Button>

@@ -31,6 +31,7 @@ export function RestoreProgress({
   onStatusChange,
   onDismiss,
   subject = "application",
+  subjectLabel,
   database = null,
 }) {
   const t = useSubjectTranslations("backups.progress", "backups.database.progress", subject);
@@ -112,6 +113,7 @@ export function RestoreProgress({
 
   if (!restore) return null;
 
+  const target = subjectLabel ? <p className="text-sm font-medium [overflow-wrap:anywhere]">{subjectLabel}</p> : null;
   const total = restore.total_steps ?? 0;
   const step = restore.step_number ?? 0;
   const percent = total > 0 ? Math.round((step / total) * 100) : 0;
@@ -140,6 +142,7 @@ export function RestoreProgress({
             </span>
             <div className="min-w-0 space-y-1">
               <p className="font-medium">{wasUndo ? t("undone") : t("succeeded")}</p>
+              {target}
               <p className="text-sm text-muted-foreground" suppressHydrationWarning>
                 {wasUndo
                   ? t("undoneBody")
@@ -199,6 +202,7 @@ export function RestoreProgress({
           </span>
           <div className="min-w-0 space-y-1">
             <p className="font-medium">{t("failed")}</p>
+            {target}
             <p className="text-sm text-muted-foreground">
               {reasonText(restore.reason_title, t("unknownReason"))}
             </p>
@@ -229,6 +233,7 @@ export function RestoreProgress({
           </span>
           <div className="min-w-0 space-y-1">
             <p className="font-medium">{t(queued ? "stalledQueued" : "stalled")}</p>
+            {target}
             <p className="text-sm text-muted-foreground">
               {t(queued ? "stalledQueuedBody" : "stalledBody")}
             </p>
@@ -262,6 +267,7 @@ export function RestoreProgress({
           </span>
           <div className="min-w-0 flex-1 space-y-1">
             <p className="font-medium">{t("queued")}</p>
+            {target}
             <p className="text-sm text-muted-foreground">{t("queuedBody")}</p>
           </div>
           <Button variant="secondary" size="sm" onClick={onDismiss} className={cn("shrink-0", NEUTRAL)}>
@@ -281,6 +287,7 @@ export function RestoreProgress({
         </span>
         <div className="min-w-0 flex-1 space-y-1">
           <p className="font-medium">{t("running")}</p>
+          {target}
           <p className="text-sm text-muted-foreground">
             {restore.current_step_title ?? t("starting")}
           </p>

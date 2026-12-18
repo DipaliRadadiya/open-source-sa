@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { installDom, loadComponent } from "./support/dom.mjs";
 import { locales } from "../i18n/routing.js";
 import { phpMismatch } from "../lib/cron-jobs/php-mismatch.js";
 import { availablePresets, presetFits } from "../lib/cron-jobs/preset-fit.js";
@@ -277,5 +278,37 @@ test("last run, manual run and history messages exist in every locale", () => {
     })) {
       for (const key of keys) assert.ok(c[section]?.[key], `${locale}: ${section}.${key}`);
     }
+  }
+});
+
+test("Runs as filters managed and manually entered jobs by the same username", async () => {
+  installDom();
+  const { createElement } = await import("react");
+  const { render, screen, fireEvent } = await import("@testing-library/react");
+  const { IntlProvider } = await import("use-intl");
+  const { CronjobsToolbar } = await loadComponent("components/cron-jobs/cronjobs-toolbar.jsx", {
+    "next/navigation": "tests/support/query-navigation-stub.js",
+    "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+  });
+  const { TooltipProvider } = await loadComponent("components/ui/tooltip.jsx");
+  const messages = messagesFor("en");
+  const view = render(createElement(IntlProvider, { locale: "en", messages, timeZone: "UTC" },
+    createElement(TooltipProvider, null,
+      createElement(CronjobsToolbar, { systemUsers: [{ id: 91, username: "alex" }], usernames: ["alex"], canManage: true }),
+    ),
+  ));
+  fireEvent.click(screen.getByRole("combobox", { name: messages.cronJobs.columns.runAs }));
+  fireEvent.click(await screen.findByRole("option", { name: "alex" }));
+  view.unmount();
+  const stub = "tests/support/backups-server-stub.js";
+  const { getCronjobs } = await loadComponent("lib/cron-jobs/get-cronjobs.js", { "@/lib/api/read": stub, "next/headers": stub });
+  globalThis.__backupsServer = { response: { cronjobs: [], meta: { current_page: 1, per_page: 10, total: 0, last_page: 1 } } };
+  try {
+    await getCronjobs(Object.fromEntries(new URLSearchParams(window.location.search)));
+    const { searchParams } = globalThis.__backupsServer.request;
+    assert.equal(searchParams["filter[username]"], "alex");
+    assert.equal(searchParams["filter[system_user_id]"], undefined);
+  } finally {
+    delete globalThis.__backupsServer;
   }
 });

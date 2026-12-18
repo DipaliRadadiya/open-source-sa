@@ -1104,12 +1104,13 @@
       "summary": "Top {count} nach CPU · zusammen {cpu}% CPU und {memory}% Speicher",
       "summaryOfTotal": "Top {count} von {total} nach CPU · zusammen {cpu}% CPU und {memory}% Speicher",
       "actions": "Aktionen",
-      "viewAll": "Alle Prozesse anzeigen",
+      "viewAll": "Top-Prozesse anzeigen",
       "loadFailed": "Die Prozessliste konnte nicht gelesen werden.",
       "showLess": "Weniger anzeigen",
       "emptyDetail": "Der Server hat in seiner nach Auslastung sortierten Liste keine Prozesse zurückgegeben.",
       "unavailable": "Prozessliste nicht verfügbar",
-      "unavailableDetail": "Das Panel konnte diesen Server nicht erreichen, um seine Prozesse zu lesen."
+      "unavailableDetail": "Das Panel konnte diesen Server nicht erreichen, um seine Prozesse zu lesen.",
+      "searchScope": "Die Suche umfasst nur die hier angezeigten Prozesse."
     },
     "live": "Live",
     "historyLabel": "Letzte 24 Stunden",
@@ -1153,7 +1154,8 @@
         "chip": "{site} hat kein SSL-Zertifikat",
         "detail": "Besucher erreichen die Anwendung über unverschlüsseltes HTTP, daher zeigen Browser ihnen eine Warnung „Nicht sicher“ an.",
         "action": "SSL einrichten",
-        "many": "{count, plural, other {# Anwendungen haben kein SSL-Zertifikat}}"
+        "many": "{count, plural, other {# Anwendungen haben kein SSL-Zertifikat}}",
+        "viewAction": "Domains anzeigen"
       },
       "failed": {
         "chip": "{site} wurde nicht fertig eingerichtet",
@@ -1471,7 +1473,8 @@
     },
     "rateLimited": {
       "title": "Zu viele Anfragen",
-      "body": "Das Panel hat den Server öfter angefragt, als pro Minute erlaubt ist. Nichts wurde geändert – warten Sie einen Moment und versuchen Sie es erneut."
+      "body": "Das Panel hat den Server öfter angefragt, als pro Minute erlaubt ist. Nichts wurde geändert – warten Sie einen Moment und versuchen Sie es erneut.",
+      "bodyWithRetry": "Das Panel hat den Server öfter angefragt, als pro Minute erlaubt ist. Nichts wurde geändert – versuchen Sie es in {seconds, plural, one {# Sekunde} other {# Sekunden}} erneut."
     },
     "unavailable": {
       "title": "Das Panel wird aktualisiert",
@@ -1894,7 +1897,7 @@
     },
     "settings": {
       "title": "Sperrregeln",
-      "description": "Diese gelten für jedes Jail.",
+      "description": "Dies sind die standardmäßigen Sperrregeln. Für das Jail „Wiederholungstäter“ gelten eigene Regeln.",
       "bantime": "Gesperrt für",
       "bantimeHint": "Wie lange, bis diese Adresse es wieder versuchen darf.",
       "findtime": "Gezählt innerhalb (Sekunden)",
@@ -3578,8 +3581,8 @@
       "title": "Tabellen",
       "titleMongo": "Collections",
       "description": "Was diese Datenbank enthält.",
-      "summary": "{count, plural, one {# Tabelle} other {# Tabellen}} · etwa {rows} Zeilen",
-      "summaryMongo": "{count, plural, one {# Collection} other {# Collections}} · etwa {rows} Dokumente",
+      "summary": "{count, plural, one {# Tabelle} other {# Tabellen}} · etwa {rows, plural, one {# Zeile} other {# Zeilen}}",
+      "summaryMongo": "{count, plural, one {# Collection} other {# Collections}} · etwa {rows, plural, one {# Dokument} other {# Dokumente}}",
       "empty": "Noch keine Tabellen.",
       "rowsEstimated": "Die Zeilenzahlen sind die eigene Schätzung der Engine, keine genaue Zählung.",
       "charsetLine": "Zeichensatz {charset} · Sortierung {collation}",
@@ -3627,14 +3630,15 @@
     "usedBy": {
       "title": "Genutzt von",
       "included": "In den Backups dieser Anwendung enthalten.",
-      "noneWarning": "Nicht mit einer Anwendung verknüpft, also in keinem Backup enthalten.",
+      "noneWarning": "Anwendungsbackups enthalten diese Datenbank nicht. Separate Sicherungen finden Sie im Tab „Backups“.",
       "unknownSite": "Mit einer Anwendung verknüpft, die Sie nicht sehen können.",
       "attach": "Mit einer Anwendung verknüpfen",
       "change": "Ändern",
       "noPermission": "Sie haben keine Berechtigung, das zu ändern.",
       "filesOnly": "Nicht gesichert: Die Backups dieser Anwendung enthalten nur ihre Dateien.",
       "notSetUp": "Nicht gesichert: Für diese Anwendung sind keine Backups eingerichtet.",
-      "openBackups": "Ihre Backups öffnen"
+      "openBackups": "Ihre Backups öffnen",
+      "standalone": "Für diese Datenbank gibt es ein separates Backup."
     },
     "attach": {
       "title": "Welche Anwendung nutzt diese Datenbank?",
@@ -3655,7 +3659,7 @@
     },
     "unlinked": {
       "title": "{count, plural, one {# Datenbank ist nicht mit einer Anwendung verknüpft} other {# Datenbanken sind nicht mit einer Anwendung verknüpft}}",
-      "description": "Backups enthalten nur Datenbanken, die mit einer Anwendung verknüpft sind — diese sind also in keinem Backup.",
+      "description": "Anwendungsbackups enthalten keine unverknüpften Datenbanken. Sie können diese separat sichern.",
       "action": "Anzeigen",
       "filtered": "Es werden nur Datenbanken ohne Anwendungsverknüpfung angezeigt",
       "showAll": "Alle anzeigen"
@@ -4156,7 +4160,26 @@
         "write_env": "Umgebungsvariablen werden geschrieben",
         "write_unit": "Dienst wird vorbereitet",
         "write_credential": "Git-Zugang wird vorbereitet",
-        "dependencies": "Abhängigkeiten werden geprüft"
+        "dependencies": "Abhängigkeiten werden geprüft",
+        "check": "Voraussetzungen werden geprüft",
+        "compose_invalid": "Compose-Datei wird geprüft",
+        "compose_no_port": "Port wird ausgewählt",
+        "compose_override": "Compose-Einstellungen werden geschrieben",
+        "compose_port_taken": "Es wird geprüft, ob der Port frei ist",
+        "compose_read": "Compose-Datei wird gelesen",
+        "compose_write": "Compose-Datei wird geschrieben",
+        "container_exited": "Es wird geprüft, ob der Container läuft",
+        "container_restarting": "Es wird geprüft, ob der Container stabil läuft",
+        "convert_no_entrypoint": "Startbefehl wird geprüft",
+        "docker_app_starter": "Startdateien werden angelegt",
+        "enable_unit": "Dienst wird aktiviert",
+        "remove_certificate": "Zertifikat wird entfernt",
+        "resolve_version": "Neueste Version wird ermittelt",
+        "start": "Update wird gestartet",
+        "start_worker": "Worker wird gestartet",
+        "sync_url": "Anwendungs-URL wird aktualisiert",
+        "write_certificate": "Zertifikat wird gespeichert",
+        "write_vhost": "Webserver-Konfiguration wird aktualisiert"
       },
       "stalledTitle": "Das dauert länger als erwartet",
       "stalledBody": "Die Einrichtung hat seit einer Weile keinen Fortschritt gemeldet. Möglicherweise läuft sie noch — prüfen Sie erneut oder wenden Sie sich an den Support, wenn es so bleibt.",
@@ -4567,7 +4590,7 @@
         "issueFailed": "Das Zertifikat konnte nicht ausgestellt werden.",
         "reissueTitle": "Zertifikat neu ausstellen",
         "reissueSubtitle": "Ersetzt das aktuelle Zertifikat — meist, um einen fehlenden Namen abzudecken.",
-        "replacesCurrent": "Das ersetzt das aktuelle Zertifikat ({current}). Ein hochgeladenes Zertifikat lässt sich hier nicht neu ausstellen.",
+        "replacesCurrent": "Das ersetzt das aktuelle Zertifikat ({current}).",
         "certificateHint": "Das Zertifikat, das Ihr Anbieter für diese Domain ausgestellt hat. Fügen Sie den gesamten Block ein, einschließlich der BEGIN- und END-Zeilen.",
         "privateKeyHint": "Der geheime Schlüssel, der zum Zertifikat gehört. Er wurde erstellt, als Sie es angefordert haben — geben Sie ihn niemals an andere weiter.",
         "chainHint": "Die zusätzlichen Zertifikate, die Ihres zurück zu einer vertrauenswürdigen Stelle verknüpfen. Ohne sie zeigen einige Browser und Telefone eine Warnung. Ihr Anbieter liefert diese.",
@@ -4582,7 +4605,8 @@
         "rateLimitedMethod": "Let's Encrypt hat diese Domain für etwa eine Woche gedrosselt. Wählen Sie in der Zwischenzeit „Selbst signiert“ oder laden Sie ein eigenes hoch.",
         "dryRunPartial": "Bereit für {ready} von {total} Domains. {count, plural, one {{names} wird nicht in das Zertifikat aufgenommen.} other {{names} werden nicht in das Zertifikat aufgenommen.}}",
         "dryRunStalled": "Der Testlauf ist nach 10 Minuten noch nicht fertig, deshalb prüfen wir nicht weiter. Es wurde nichts ausgestellt. Starten Sie ihn erneut oder richten Sie SSL ohne ihn ein.",
-        "untrusted": "Browser der Besucher zeigen bei diesem Zertifikat eine Sicherheitswarnung an, weil keine vertrauenswürdige Stelle es signiert hat."
+        "untrusted": "Browser der Besucher zeigen bei diesem Zertifikat eine Sicherheitswarnung an, weil keine vertrauenswürdige Stelle es signiert hat.",
+        "uploadedCannotReissue": "Ein hochgeladenes Zertifikat lässt sich hier nicht neu ausstellen."
       },
       "issueCertificate": "SSL einrichten",
       "description": "Namen, die diese Anwendung erreichen, und ihr Zertifikat.",
@@ -4607,7 +4631,8 @@
         "domain": "Domain",
         "dns": "DNS",
         "https": "HTTPS"
-      }
+      },
+      "view": "Domains anzeigen"
     },
     "magicLogin": {
       "action": "Direktanmeldung",
@@ -5534,7 +5559,8 @@
           "workers": "Worker",
           "passwordProtection": "Passwortschutz",
           "deploys": "Deployen bei Push"
-        }
+        },
+        "databaseUnknown": "Es konnte nicht bestätigt werden, ob die Datenbank kopiert wird."
       },
       "form": {
         "domain": "Domain für die Kopie",
@@ -5846,7 +5872,8 @@
         "notNow": "Jetzt nicht",
         "switched": "{count, plural, one {# Cronjob läuft jetzt mit PHP {version}.} other {# Cronjobs laufen jetzt mit PHP {version}.}}",
         "failed": "Die Cronjobs konnten nicht umgestellt werden."
-      }
+      },
+      "readOnly": "Sie haben keine Berechtigung, die PHP-Einstellungen zu ändern."
     },
     "fail2ban": {
       "pageTitle": "Fail2ban",
@@ -6020,7 +6047,9 @@
         "safetyCopyHint": "Zuerst wird eine Kopie erstellt, sodass Sie dies bei Bedarf später rückgängig machen können.",
         "noCopyWarning": "Ohne Kopie lässt sich dies nicht rückgängig machen. Schlägt die Übertragung mittendrin fehl, kann die Produktionsdatenbank nicht zurückgespielt werden.",
         "pushingWithBackup": "Backup läuft, dann Übertragung…",
-        "started": "Push nach {domain} gestartet. Der Fortschritt erscheint auf dieser Seite."
+        "started": "Push nach {domain} gestartet. Der Fortschritt erscheint auf dieser Seite.",
+        "backupFirstWithCopy": "Die Sicherheitskopie umfasst nur die Datenbank. <link>Erstellen Sie ein Backup der Anwendung</link>, um auch die Dateien zu schützen.",
+        "backupOffWithCopy": "Die Sicherheitskopie umfasst nur die Datenbank. Es wird kein vollständiges Backup der Anwendung erstellt."
       },
       "pullDialog": {
         "title": "Staging von live aktualisieren?",
@@ -8027,7 +8056,8 @@
       "notStarted": "Nicht gestartet",
       "undo": "Rückgängig",
       "safetyGone": "Diese Sicherheitskopie wird nicht mehr aufbewahrt. Nur die zwei neuesten bleiben.",
-      "undoOnDatabase": "Im Tab „Backups“ rückgängig machen"
+      "undoOnDatabase": "Im Tab „Backups“ rückgängig machen",
+      "unknownDatabase": "Gelöschte Datenbank"
     },
     "pausedFrequency": "Pausiert: {frequency}",
     "database": {
@@ -8149,7 +8179,8 @@
       "stoppedAdopt": "Das Hinzufügen wurde vor dem Ende abgebrochen",
       "stoppedAdoptHint": "Als „Hinzugefügt“ markierte Einträge sind im Panel. Der Rest wurde nicht hinzugefügt — durchsuchen Sie erneut, um zu sehen, was noch fehlt.",
       "handledSoFar": "{count, plural, =0 {Noch nichts bearbeitet} one {# Eintrag bisher bearbeitet} other {# Einträge bisher bearbeitet}}",
-      "previewAddable": "{count, plural, =0 {Nichts Neues hinzuzufügen} one {# Fund zum Hinzufügen} other {# Funde zum Hinzufügen}}"
+      "previewAddable": "{count, plural, =0 {Nichts Neues hinzuzufügen} one {# Fund zum Hinzufügen} other {# Funde zum Hinzufügen}}",
+      "queued": "Scan in der Warteschlange"
     },
     "results": {
       "searchPlaceholder": "Nach Namen suchen",

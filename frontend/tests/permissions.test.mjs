@@ -10,6 +10,7 @@ import { symbolicMode } from "../lib/files/describe-mode.js";
 
 installDom();
 const { createElement } = await import("react");
+const { IntlProvider } = await import("use-intl");
 const { cleanup, render, screen, fireEvent } = await import("@testing-library/react");
 const server = "tests/support/permissions-server-stub.js";
 const { PermissionDenied, SettingsHarness, getCurrentUser } = await loadComponent("tests/support/permissions-harness.jsx", {
@@ -25,6 +26,52 @@ const dictionaries = Object.fromEntries(
 );
 
 const grant = (name, url, view = true) => ({ level: "application", name, url, permissions: { view, manage: false } });
+
+const boundary = await loadComponent("tests/support/rate-limit-stubs.js", {
+  "next/navigation": "tests/support/navigation-stubs.js",
+  "next/headers": "tests/support/ssr-stubs.js",
+  "@/lib/i18n/server-locale": "tests/support/ssr-stubs.js",
+  "@/lib/auth/signed-out-path": "tests/support/ssr-stubs.js",
+  "@/lib/api/retry": "tests/support/shell-stubs.js",
+});
+
+function renderBoundary(error, reset, locale) {
+  render(createElement(IntlProvider, { locale, messages: dictionaries[locale], timeZone: "UTC" },
+    createElement(boundary.AppError, { error, reset })));
+}
+
+for (const [path, read, locale, seconds, expected] of [
+  ["/applications?sort=-name&status=paused", boundary.getPermissions, "en", 8, /try again in 8 seconds/i],
+  ["/activity-log", boundary.getPermissions, "de", null, dictionaries.de.errors.rateLimited.body],
+  ["/account", boundary.getCurrentUser, "en", 1, /try again in 1 second\b/i],
+]) {
+  test(`a throttled SSR read on ${path} keeps retry guidance after production error redaction`, async (t) => {
+    window.history.replaceState(null, "", path);
+    t.after(() => window.history.replaceState(null, "", "/"));
+    t.mock.method(globalThis, "fetch", async () => new Response(null, {
+      status: 429, headers: seconds ? { "Retry-After": String(seconds) } : {},
+    }));
+    const reset = t.mock.fn();
+    const refresh = t.mock.method(boundary.useRouter(), "refresh");
+    const error = await read().catch((err) => err);
+    assert.equal(error.name, "RateLimitedError");
+    // Production Server Components only expose the digest, not the original error type.
+    renderBoundary({ digest: error.digest ?? "2141648824" }, reset, locale);
+    const { rateLimited, retry } = dictionaries[locale].errors;
+    assert.ok(screen.getByText(rateLimited.title));
+    assert.ok(screen.getByText(expected));
+    fireEvent.click(screen.getByRole("button", { name: retry }));
+    assert.equal(refresh.mock.callCount(), 1);
+    assert.equal(reset.mock.callCount(), 1);
+    assert.equal(window.location.pathname + window.location.search, path);
+  });
+}
+
+test("an unrelated server digest keeps the standard failure panel", () => {
+  renderBoundary({ digest: "123456429" }, undefined, "en");
+  assert.ok(screen.getByText(dictionaries.en.errors.title));
+  assert.ok(screen.getByText("123456429"));
+});
 
 test("the first screen a role may open, in sidebar order", () => {
   assert.equal(firstAllowedScreen([grant("app_dashboard", "", false), grant("app_domain", "/domains"), grant("app_log", "/logs")]), "/domains");

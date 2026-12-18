@@ -82,7 +82,7 @@
       "description": "Sua função não inclui permissão para ver isto. Peça a um administrador para conceder.",
       "unavailableTitle": "Não disponível neste servidor",
       "unavailableDescription": "Este servidor não foi configurado para isso, então não há nada para gerenciar aqui.",
-      "unavailableDatabaseDocker": "Em um servidor Docker, os bancos de dados rodam como contentores. Crie e gerencie-os na página Docker.",
+      "unavailableDatabaseDocker": "Em um servidor Docker, os bancos de dados rodam como contêineres. Crie e gerencie-os na página Docker.",
       "notForTypeTitle": "Não usado nesta aplicação",
       "notForTypeDescription": "Esta página não se aplica a este tipo de aplicação.",
       "openDockerDatabases": "Abrir bancos de dados do Docker"
@@ -189,7 +189,7 @@
       "sshAccessHint": "Permite que esta conta faça login via SSH.",
       "password": "Senha",
       "passwordPlaceholder": "Deixe vazio para nenhuma senha",
-      "passwordHint": "Gerada para você. Altere-a, ou apague-a para ficar sem senha.",
+      "passwordHint": "Gerada para você. Altere a senha ou limpe o campo para ficar sem senha.",
       "generate": "Gerar",
       "keyLoginOn": "O login SSH é ligado para que esta chave funcione.",
       "keyLoginOff": "O login SSH está desligado, então esta chave ainda não vai funcionar."
@@ -356,7 +356,7 @@
       "title": "Atividade recente",
       "today": "{count, plural, one {# hoje} other {# hoje}}",
       "empty": "Nada aconteceu ainda.",
-      "failed": "Não foi possível carregar o registo de atividade.",
+      "failed": "Não foi possível carregar o registro de atividades.",
       "viewAll": "Ver o log completo",
       "system": "Sistema",
       "sentenceRepeated": "{who} {what} {count, plural, one {# vez} other {# vezes}}",
@@ -582,7 +582,7 @@
         "node": "Versões do Node.js no servidor.",
         "sync": "Adicionar ao painel as aplicações e configurações que já estão no servidor.",
         "git": "Contas Git conectadas usadas para implantar aplicações.",
-        "storage": "Armazenamento remoto usado para guardar backups.",
+        "storage": "Espaço remoto para armazenar backups.",
         "app_domain": "Domínios apontados para esta aplicação e seus SSL.",
         "app_deployment": "Implantar esta aplicação e ver implantações anteriores.",
         "app_environment": "Arquivo .env desta aplicação.",
@@ -774,7 +774,7 @@
       "system_user": "Usuário do sistema",
       "user": "Usuário",
       "docker_database": "Banco de dados Docker",
-      "registry": "Registo",
+      "registry": "Registro",
       "wp_cli": "WP-CLI"
     },
     "searchOwn": "Buscar na sua atividade…",
@@ -841,7 +841,7 @@
     "signInFailed": "Não foi possível entrar.",
     "registerFailed": "Não foi possível criar a conta.",
     "magic": {
-      "working": "A iniciar a sua sessão…",
+      "working": "Entrando…",
       "workingBody": "Abrindo seu painel. Isso leva só um instante.",
       "secure": "Link seguro de uso único",
       "invalidTitle": "Link expirado",
@@ -873,7 +873,7 @@
     "hostnameInvalid": "Informe um hostname válido (ex.: example.com)",
     "hostnameTooLong": "Um nome de domínio pode ter no máximo 253 caracteres.",
     "redirectTargetRequired": "Informe para onde este domínio deve redirecionar",
-    "redirectTargetUrl": "Introduza um endereço completo começado por http:// ou https://",
+    "redirectTargetUrl": "Informe um endereço completo que comece com http:// ou https://",
     "required_username": "Informe um nome de usuário.",
     "required_password": "Informe uma senha.",
     "required_currentPassword": "A senha atual é obrigatória",
@@ -1104,12 +1104,13 @@
       "summary": "Top {count} por CPU · {cpu}% de CPU e {memory}% de memória entre eles",
       "summaryOfTotal": "Top {count} de {total} por CPU · {cpu}% de CPU e {memory}% de memória entre eles",
       "actions": "Ações",
-      "viewAll": "Ver todos os processos",
+      "viewAll": "Ver principais processos",
       "loadFailed": "Não foi possível ler a lista de processos.",
       "showLess": "Mostrar menos",
       "emptyDetail": "O servidor não devolveu processos na sua lista ordenada por utilização.",
       "unavailable": "Lista de processos indisponível",
-      "unavailableDetail": "O painel não conseguiu contactar este servidor para ler os processos."
+      "unavailableDetail": "O painel não conseguiu contactar este servidor para ler os processos.",
+      "searchScope": "A busca inclui apenas os processos exibidos aqui."
     },
     "live": "Ao vivo",
     "historyLabel": "Últimas 24 horas",
@@ -1153,7 +1154,8 @@
         "chip": "{site} não tem certificado SSL",
         "detail": "Os visitantes chegam por HTTP sem criptografia, então os navegadores mostram a eles um aviso de “Não seguro”.",
         "action": "Configurar SSL",
-        "many": "{count, plural, other {# aplicações não têm certificado SSL}}"
+        "many": "{count, plural, other {# aplicações não têm certificado SSL}}",
+        "viewAction": "Ver domínios"
       },
       "failed": {
         "chip": "{site} não terminou de ser configurado",
@@ -1471,7 +1473,8 @@
     },
     "rateLimited": {
       "title": "Muitas requisições",
-      "body": "O painel pediu ao servidor mais vezes do que ele permite em um minuto. Nada foi alterado — aguarde um instante e tente novamente."
+      "body": "O painel pediu ao servidor mais vezes do que ele permite em um minuto. Nada foi alterado — aguarde um instante e tente novamente.",
+      "bodyWithRetry": "O painel pediu ao servidor mais vezes do que ele permite em um minuto. Nada foi alterado — tente novamente em {seconds, plural, one {# segundo} other {# segundos}}."
     },
     "unavailable": {
       "title": "O painel está sendo atualizado",
@@ -1894,7 +1897,7 @@
     },
     "settings": {
       "title": "Regras de bloqueio",
-      "description": "Estas se aplicam a todos os jails.",
+      "description": "Estas são as regras de bloqueio padrão. O jail Reincidentes tem regras próprias.",
       "bantime": "Banido por",
       "bantimeHint": "Quanto tempo até esse endereço poder tentar novamente.",
       "findtime": "Contado dentro de (segundos)",
@@ -2142,7 +2145,7 @@
       "adopt": "Gerir no painel",
       "remove": "Remover",
       "actions": "Ações de {rule}",
-      "adopted": "{rule} passou a ser gerida no painel.",
+      "adopted": "{rule} passou a ser gerenciada no painel.",
       "removed": "{rule} foi removida.",
       "removeTitle": "Remover esta regra?",
       "removeBody": "{rule} será removida da firewall de imediato.",
@@ -2328,7 +2331,7 @@
           "volatile-random": "Remover chaves aleatórias com expiração",
           "volatile-ttl": "Remover as chaves mais próximas de expirar"
         },
-        "unsafePolicy": "Esta opção pode apagar as tarefas em fila do painel quando o Redis enche, por isso não pode ser guardada. Escolha outra."
+        "unsafePolicy": "Esta opção pode excluir as tarefas na fila do painel quando o Redis fica cheio, por isso não pode ser salva. Escolha outra."
       },
       "noPermission": "Seu papel não inclui Configuração com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "passwordNotManageable": "Nesta instalação, a senha do Redis não pode ser alterada no painel. Precisa ser alterada no servidor."
@@ -2479,7 +2482,7 @@
       "description": "O PHP verifica o arquivo ao salvar. Se encontrar um erro, nada muda.",
       "retry": "Tentar novamente",
       "discard": "Descartar alterações",
-      "stale": "Este ficheiro foi alterado no separador Configurações comuns. Recarregue-o antes de guardar, ou guardar desfará essa alteração.",
+      "stale": "Este arquivo foi alterado na aba Configurações comuns. Recarregue-o antes de salvar ou você vai desfazer essa alteração.",
       "reload": "Recarregar o arquivo"
     },
     "loadFailed": "Não foi possível ler a configuração de PHP deste servidor.",
@@ -2663,7 +2666,7 @@
       "interbase": "Conecta a bancos de dados Firebird e InterBase",
       "lz4": "Compressão rápida para dados em cache",
       "mcrypt": "Funções de criptografia antigas, só para aplicações legadas",
-      "memcache": "Guarda cache em um servidor Memcached (cliente antigo)",
+      "memcache": "Armazena o cache em um servidor Memcached (cliente antigo)",
       "opentelemetry": "Envia rastros de cada requisição para ferramentas de monitoramento",
       "phalcon": "O framework Phalcon, embutido no PHP",
       "pq": "Outra forma de conectar ao PostgreSQL",
@@ -2738,13 +2741,13 @@
     },
     "common": {
       "title": "Configurações comuns",
-      "saveAction": "Guardar configurações do PHP",
-      "saved": "Configurações do PHP {version} guardadas.",
-      "failed": "Não foi possível guardar as configurações do PHP.",
+      "saveAction": "Salvar configurações do PHP",
+      "saved": "Configurações do PHP {version} salvas.",
+      "failed": "Não foi possível salvar as configurações do PHP.",
       "loadFailed": "Não foi possível ler as configurações desta versão.",
       "notSet": "Não definido (padrão do PHP)",
       "uploadHint": "post_max_size é {post}; ultrapassá-lo aqui também o aumenta.",
-      "uploadRaisesPost": "post_max_size também será aumentado para {size}, ou os envios desse tamanho continuariam a falhar."
+      "uploadRaisesPost": "post_max_size também será aumentado para {size}, senão os uploads desse tamanho continuarão falhando."
     }
   },
   "node": {
@@ -2856,11 +2859,11 @@
     },
     "unavailable": {
       "title": "O Node.js não é gerido neste servidor",
-      "body": "Este servidor aloja contentores e não executa aplicações no próprio anfitrião, por isso não há versões do Node.js para gerir. Um contentor traz o seu próprio ambiente de execução."
+      "body": "Este servidor hospeda contêineres e não executa aplicações no próprio host, por isso não há versões do Node.js para gerenciar. Cada contêiner traz seu próprio ambiente de execução."
     },
     "buildTools": {
       "missing": "Alguns pacotes Node precisam de ferramentas de compilação para instalar, e este servidor não as tem. <link>Instale-as na página de configuração</link>.",
-      "installing": "As ferramentas de compilação estão a ser instaladas. <link>Acompanhe na página de configuração</link>.",
+      "installing": "As ferramentas de compilação estão sendo instaladas. <link>Acompanhe na página de configuração</link>.",
       "failed": "A instalação das ferramentas de compilação falhou. <link>Veja porquê e tente de novo na página de configuração</link>."
     }
   },
@@ -3069,7 +3072,7 @@
       "subtitle": "O servidor instala em segundo plano — isso costuma levar alguns minutos.",
       "submit": "Instalar",
       "installing": "Iniciando…",
-      "queued": "A instalar {name}. Isto demora alguns minutos.",
+      "queued": "Instalando {name}. Isso leva alguns minutos.",
       "already": "O {name} já está instalado.",
       "failed": "Não foi possível iniciar a instalação.",
       "alreadyInstalled": "Já instalado neste servidor.",
@@ -3110,7 +3113,7 @@
     },
     "empty": {
       "title": "Nenhum banco de dados ainda",
-      "description": "Um banco de dados é onde sua aplicação guarda os dados. Crie um para começar.",
+      "description": "Um banco de dados é onde sua aplicação armazena os dados. Crie um para começar.",
       "filteredTitle": "Nenhum banco de dados correspondente",
       "clearSearch": "Limpar busca"
     },
@@ -3239,7 +3242,7 @@
       "purpose": {
         "mysql": "Escolha se um app precisar de MySQL.",
         "mariadb": "Um substituto direto do MySQL — os mesmos comandos, as mesmas aplicações.",
-        "mongodb": "Guarda documentos em vez de tabelas. Comum em apps Node.js.",
+        "mongodb": "Armazena documentos em vez de tabelas. Comum em apps Node.js.",
         "postgresql": "Forte em consultas complexas e em manter os dados consistentes."
       }
     },
@@ -3350,7 +3353,7 @@
       "newPasswordRequired": "Nova senha (obrigatória para renomear no MongoDB)",
       "nameIsFixed": "O nome de um usuário de banco de dados não pode ser alterado depois de criado. Crie outro usuário.",
       "newPasswordRequiredHint": "O MongoDB não consegue renomear um usuário, então a conta é criada novamente do zero. Por isso é preciso definir uma senha.",
-      "passwordUnknown": "O painel não conhece a palavra-passe — esta conta veio de outro servidor. Altere a palavra-passe para obter uma string de ligação.",
+      "passwordUnknown": "O painel não conhece a senha — esta conta veio de outro servidor. Altere a senha para obter uma string de conexão.",
       "addFailed": "Não foi possível adicionar o usuário.",
       "passwordFailed": "Não foi possível alterar a senha.",
       "saveFailed": "Não foi possível salvar o usuário.",
@@ -3464,7 +3467,7 @@
       "removed": "Importação excluída.",
       "removeFailed": "Não foi possível excluir esta importação.",
       "uploadUnfinished": "O envio não terminou.",
-      "backupNote": "Uma importação com backup o guarda em Exportações, como “Backup automático antes da importação”. Nada os exclui, então remova os antigos ali para liberar espaço em disco.",
+      "backupNote": "Ao importar com backup, a cópia fica em Exportações como “Backup automático antes da importação”. Não há exclusão automática. Remova as cópias antigas para liberar espaço em disco.",
       "backupDownload": "Baixar o backup feito antes desta importação",
       "safetyCopy": "Fazer um backup antes (recomendado)",
       "noSafetyCopyWarning": "Sem ela, uma importação com falha não pode ser desfeita — o banco pode ficar vazio.",
@@ -3578,8 +3581,8 @@
       "title": "Tabelas",
       "titleMongo": "Coleções",
       "description": "O que este banco de dados contém.",
-      "summary": "{count, plural, one {# tabela} other {# tabelas}} · cerca de {rows} linhas",
-      "summaryMongo": "{count, plural, one {# coleção} other {# coleções}} · cerca de {rows} documentos",
+      "summary": "{count, plural, one {# tabela} other {# tabelas}} · cerca de {rows, plural, one {# linha} other {# linhas}}",
+      "summaryMongo": "{count, plural, one {# coleção} other {# coleções}} · cerca de {rows, plural, one {# documento} other {# documentos}}",
       "empty": "Nenhuma tabela ainda.",
       "rowsEstimated": "A contagem de linhas é uma estimativa do próprio engine, não uma contagem exata.",
       "charsetLine": "Charset {charset} · collation {collation}",
@@ -3613,7 +3616,7 @@
       "install": "Instalar phpMyAdmin",
       "needsUser": "Adicione um usuário de banco de dados primeiro — o phpMyAdmin entra como um deles.",
       "choose": "Qual phpMyAdmin?",
-      "signingShort": "A iniciar a sua sessão…"
+      "signingShort": "Entrando…"
     },
     "adminer": {
       "open": "Abrir no Adminer",
@@ -3622,19 +3625,20 @@
       "install": "Instalar Adminer",
       "needsUser": "Adicione um usuário de banco de dados primeiro — o Adminer entra como um deles.",
       "choose": "Qual Adminer?",
-      "signingShort": "A iniciar a sua sessão…"
+      "signingShort": "Entrando…"
     },
     "usedBy": {
       "title": "Usado por",
       "included": "Incluído nos backups desta aplicação.",
-      "noneWarning": "Não está vinculado a uma aplicação, então nenhum backup o inclui.",
+      "noneWarning": "Os backups das aplicações não incluem este banco de dados. Consulte os backups separados na aba Backups.",
       "unknownSite": "Vinculado a uma aplicação que você não pode ver.",
       "attach": "Vincular a uma aplicação",
       "change": "Alterar",
       "noPermission": "Você não tem permissão para alterar isso.",
       "filesOnly": "Sem backup: os backups desta aplicação incluem apenas os arquivos dela.",
       "notSetUp": "Sem backup: esta aplicação não tem backups configurados.",
-      "openBackups": "Abrir os backups dela"
+      "openBackups": "Abrir os backups dela",
+      "standalone": "Este banco de dados tem um backup separado."
     },
     "attach": {
       "title": "Qual aplicação usa este banco de dados?",
@@ -3655,7 +3659,7 @@
     },
     "unlinked": {
       "title": "{count, plural, one {# banco de dados não está vinculado a uma aplicação} other {# bancos de dados não estão vinculados a uma aplicação}}",
-      "description": "Os backups incluem apenas bancos de dados vinculados a uma aplicação, então estes não estão em nenhum backup.",
+      "description": "Os backups das aplicações não incluem bancos de dados desvinculados. Você pode fazer o backup deles separadamente.",
       "action": "Mostrar",
       "filtered": "Mostrando apenas bancos de dados não vinculados a uma aplicação",
       "showAll": "Mostrar todos"
@@ -3671,7 +3675,7 @@
     "createFailed": "O banco de dados não pôde ser criado.",
     "unavailable": {
       "title": "As bases de dados não são geridas neste servidor",
-      "body": "Em um servidor Docker, os bancos de dados rodam como contentores. Crie e gerencie-os na página Docker.",
+      "body": "Em um servidor Docker, os bancos de dados rodam como contêineres. Crie e gerencie-os na página Docker.",
       "action": "Abrir bancos de dados do Docker"
     },
     "detailsTitle": "Detalhes",
@@ -3956,7 +3960,7 @@
         "firstSaveReason": "Este foi o primeiro salvamento, então não há versão anterior para voltar.",
         "noCopyReason": "Esta alteração foi salva sem cópia, então não há uma versão anterior para onde voltar.",
         "confirmTitle": "Restaurar a versão anterior a esta alteração?",
-        "confirmBody": "O ficheiro atual é guardado primeiro, pelo que esta ação também é reversível.",
+        "confirmBody": "Primeiro é feito um backup do arquivo atual, por isso você também pode desfazer esta ação.",
         "confirmBodyNoCopy": "O arquivo atual é substituído.",
         "cancel": "Cancelar",
         "confirmSubmit": "Restaurar",
@@ -4060,7 +4064,7 @@
     "branchPlaceholder": "Informe uma branch",
     "publicRepository": "URL do repositório público",
     "publicRepositoryHint": "Use uma URL HTTPS. Repositórios públicos não precisam de conta conectada.",
-    "publicRepositoryUsernameDropped": "O nome de utilizador antes do @ será removido — não é necessário para um repositório público.",
+    "publicRepositoryUsernameDropped": "O nome de usuário antes do @ será removido — não é necessário para um repositório público.",
     "useAccount": "Usar uma conta conectada",
     "usePublicUrl": "Usar URL de repositório público",
     "connectGit": "Conectar Git",
@@ -4156,7 +4160,26 @@
         "write_env": "Escrevendo as variáveis de ambiente",
         "write_unit": "Preparando o serviço",
         "write_credential": "Preparando o acesso ao Git",
-        "dependencies": "Verificando as dependências"
+        "dependencies": "Verificando as dependências",
+        "check": "Verificando os requisitos",
+        "compose_invalid": "Verificando o arquivo compose",
+        "compose_no_port": "Escolhendo a porta",
+        "compose_override": "Escrevendo a configuração do compose",
+        "compose_port_taken": "Verificando se a porta está livre",
+        "compose_read": "Lendo o arquivo compose",
+        "compose_write": "Escrevendo o arquivo compose",
+        "container_exited": "Verificando se o contêiner está em execução",
+        "container_restarting": "Verificando se o contêiner continua em execução",
+        "convert_no_entrypoint": "Verificando o comando de inicialização",
+        "docker_app_starter": "Adicionando os arquivos iniciais",
+        "enable_unit": "Ativando o serviço",
+        "remove_certificate": "Removendo o certificado",
+        "resolve_version": "Buscando a versão mais recente",
+        "start": "Iniciando a atualização",
+        "start_worker": "Iniciando o worker",
+        "sync_url": "Atualizando a URL da aplicação",
+        "write_certificate": "Salvando o certificado",
+        "write_vhost": "Atualizando a configuração do servidor web"
       },
       "stalledTitle": "Isso está levando mais tempo que o esperado",
       "stalledBody": "A configuração não reportou progresso há um tempo. Pode ainda estar rodando — verifique de novo ou contate o suporte se continuar assim.",
@@ -4202,13 +4225,13 @@
       "fieldSelectPlaceholder": "Escolha {field}",
       "requiredField": "Escolha ou informe {field} antes de criar a aplicação.",
       "advancedErrors": "{count, plural, one {# erro} other {# erros}}",
-      "noSystemUsers": "Ainda não existe nenhum usuário do sistema. Escolha \"Gerar um novo utilizador do sistema\" acima.",
-      "systemUsersUnavailable": "Não foi possível carregar os usuários do sistema. Escolha \"Gerar um novo utilizador do sistema\" para continuar.",
+      "noSystemUsers": "Ainda não existe nenhum usuário do sistema. Escolha \"Gerar um novo usuário do sistema\" acima.",
+      "systemUsersUnavailable": "Não foi possível carregar os usuários do sistema. Escolha \"Gerar um novo usuário do sistema\" para continuar.",
       "noSystemUserCreatePermission": "Você precisa de permissão para gerenciar usuários do sistema. Peça a um administrador para criar um.",
-      "generateSystemUser": "Gerar um novo utilizador do sistema",
+      "generateSystemUser": "Gerar um novo usuário do sistema",
       "generateSystemUserHint": "Só para esta aplicação.",
-      "pickSystemUser": "Usar um utilizador do sistema existente",
-      "pickSystemUserHint": "Partilhar uma conta com as suas outras aplicações.",
+      "pickSystemUser": "Usar um usuário do sistema existente",
+      "pickSystemUserHint": "Compartilhe uma conta com suas outras aplicações.",
       "repositoriesLoading": "Carregando repositórios…",
       "repositoriesEmpty": "Não há repositórios disponíveis para esta conta.",
       "repositoriesFailed": "Não foi possível carregar os repositórios. Atualize para tentar novamente.",
@@ -4291,7 +4314,7 @@
       "systemUserPassword": "Senha",
       "systemUserPasswordPlaceholder": "Deixe vazio para nenhuma senha",
       "systemUserGeneratePassword": "Gerar",
-      "systemUserPasswordHint": "Gerada para você. Guarde, altere ou limpe. Você pode vê-la novamente depois na página Usuários do sistema.",
+      "systemUserPasswordHint": "Gerada para você. Use como está, altere a senha ou limpe o campo. Você pode vê-la de novo na página Usuários do sistema.",
       "systemUserNew": "{username} (novo)",
       "tablePrefixInvalid": "Comece com uma letra, use apenas letras e números e termine com um sublinhado (por exemplo jml_).",
       "runtimeLoadFailed": "Não foi possível ler as versões do {runtime} instaladas.",
@@ -4329,11 +4352,11 @@
       "databasesFailed": "A aplicação foi excluída, mas {databases} não puderam ser removidos.",
       "goToDatabases": "Abrir Bancos de dados",
       "removeFilesHint": "Desligado: os arquivos ficam. Ligado: arquivos e backups são excluídos de vez.",
-      "removeDocker": "Eliminar também a rede e os volumes Docker desta aplicação ({count})",
-      "removeDockerOn": "{names} será eliminado. O que outra aplicação ainda estiver a usar é mantido — o servidor verifica no momento da eliminação, não agora.",
+      "removeDocker": "Excluir também a rede e os volumes Docker desta aplicação ({count})",
+      "removeDockerOn": "O servidor vai excluir {names}. O que outra aplicação ainda estiver usando será mantido — a verificação é feita no momento da exclusão, não agora.",
       "removeDockerOff": "{names} permanece no servidor. Os dados sobrevivem e pode removê-los mais tarde na página do Docker.",
-      "removeDockerImages": "Eliminar também as suas imagens Docker",
-      "removeDockerImagesHint": "Só são eliminadas as imagens que nenhuma outra aplicação usa. São transferidas de novo se forem precisas.",
+      "removeDockerImages": "Remover também as imagens Docker desta aplicação",
+      "removeDockerImagesHint": "Só as imagens que nenhuma outra aplicação usa são removidas. Elas são baixadas de novo se necessário.",
       "removeSystemUser": "Remover também o usuário do sistema {username}",
       "removeSystemUserOn": "Só se nenhum outro app usar e ninguém estiver conectado.",
       "systemUserShared": "{username} também é usado por {count, plural, one {# outra aplicação} other {# outras aplicações}}, por isso é mantido."
@@ -4348,7 +4371,7 @@
       "php": "Versão do PHP",
       "node": "Versão do Node",
       "port": "Porta da aplicação",
-      "containerPort": "Porta do contentor",
+      "containerPort": "Porta do contêiner",
       "proxyPort": "Proxy do painel: {port}",
       "description": "Tipo, usuário do sistema e onde esta aplicação fica.",
       "copyUsername": "Copiar nome de usuário",
@@ -4389,7 +4412,7 @@
         "rollback": "Se depois não responder, a colocamos de volta no PM2 na hora — por isso uma falha mantém sua aplicação funcionando.",
         "gains": "Dá a esta aplicação o seu próprio limite de memória, números de uso exatos e os logs junto aos arquivos.",
         "confirm": "Mudar e reiniciar",
-        "converting": "A mudar…",
+        "converting": "Mudando…",
         "cancel": "Cancelar",
         "done": "“{name}” já funciona com o novo gerenciador de processos.",
         "failed": "Não foi possível mudar esta aplicação."
@@ -4441,7 +4464,7 @@
         "submitting": "Adicionando…",
         "dnsNoteIp": "Após adicionar, aponte um registro A para este nome ao seu servidor:",
         "dnsNote": "Após adicionar, aponte um registro A para este nome ao seu servidor para que o HTTPS possa ser emitido.",
-        "dnsNoteSecured": "Depois de adicionar, aponte um registo A deste nome para o seu servidor.",
+        "dnsNoteSecured": "Depois de adicionar o domínio, aponte um registro A desse nome para seu servidor.",
         "certNotice": "O certificado {current} só vai cobrir este nome depois que você o reemitir. Até lá, os visitantes veem um aviso de certificado.",
         "certUploadedNotice": "O certificado enviado não pode ser reemitido aqui. Envie um que cubra este nome ou mude para Let's Encrypt — até lá, os visitantes veem um aviso de certificado.",
         "certNoticeForceHttps": "Forçar HTTPS está ativado, por isso os visitantes vão diretamente para esse aviso, sem forma de o contornar.",
@@ -4489,7 +4512,7 @@
       "toast": {
         "added": "Domínio adicionado.",
         "addedNeedsReissue": "{domain} ainda não está no certificado SSL. Quando o DNS dele apontar para este servidor, reemita o certificado na aba SSL.",
-        "addedNeedsUpload": "{domain} ainda não está no certificado SSL — carregue um que o cubra no separador SSL.",
+        "addedNeedsUpload": "{domain} ainda não está no certificado SSL — envie pela aba SSL um certificado que cubra esse domínio.",
         "verified": "{domain} foi verificado.",
         "notPointing": "{domain} ainda não está apontando para cá — mudanças de DNS podem levar um tempo para propagar.",
         "verifyFailed": "Não foi possível verificar o DNS novamente.",
@@ -4567,12 +4590,12 @@
         "issueFailed": "Não foi possível emitir o certificado.",
         "reissueTitle": "Reemitir o certificado",
         "reissueSubtitle": "Substituir o certificado atual — geralmente para incluir um nome que está faltando.",
-        "replacesCurrent": "Isso substitui o certificado atual {current}. Um certificado enviado não pode ser reemitido daqui.",
+        "replacesCurrent": "Isso substitui o certificado atual {current}.",
         "certificateHint": "O certificado que seu provedor emitiu para este domínio. Cole o bloco inteiro, incluindo as linhas BEGIN e END.",
         "privateKeyHint": "A chave secreta que acompanha o certificado. Foi criada quando você o solicitou — nunca compartilhe com ninguém.",
         "chainHint": "Os certificados extras que ligam o seu de volta a uma autoridade confiável. Sem eles, alguns navegadores e celulares exibem um aviso. Seu provedor fornece esses certificados.",
-        "servingStale": "Esta aplicação continua a entregar aos visitantes um certificado mais antigo. Os navegadores mostrarão um aviso de segurança até que o servidor web seja recarregado.",
-        "servingStaleDetail": "A ser servido: expira {served} · Em disco: expira {onDisk}",
+        "servingStale": "Esta aplicação ainda está enviando um certificado mais antigo aos visitantes. Os navegadores exibirão um aviso de segurança até que o servidor web seja recarregado.",
+        "servingStaleDetail": "Em uso: expira {served} · Em disco: expira {onDisk}",
         "reloadWebServer": "Recarregar {service}",
         "reloaded": "O servidor web foi recarregado.",
         "reloadFailed": "Não foi possível recarregar o servidor web.",
@@ -4582,7 +4605,8 @@
         "rateLimitedMethod": "A Let's Encrypt limitou este domínio por cerca de uma semana. Enquanto isso, escolha Autoassinado ou envie o seu próprio.",
         "dryRunPartial": "Pronto para {ready} de {total} domínios. {count, plural, one {{names} ficará fora do certificado.} other {{names} ficarão fora do certificado.}}",
         "dryRunStalled": "A simulação ainda não terminou após 10 minutos, então paramos de verificar. Nada foi emitido. Execute-a novamente ou configure o SSL sem ela.",
-        "untrusted": "Os navegadores dos visitantes mostram um aviso de segurança para este certificado, porque nenhuma autoridade de confiança o assinou."
+        "untrusted": "Os navegadores dos visitantes mostram um aviso de segurança para este certificado, porque nenhuma autoridade de confiança o assinou.",
+        "uploadedCannotReissue": "Um certificado enviado não pode ser reemitido daqui."
       },
       "issueCertificate": "Configurar SSL",
       "description": "Nomes que acessam esta aplicação e seu certificado.",
@@ -4607,20 +4631,21 @@
         "domain": "Domínio",
         "dns": "DNS",
         "https": "HTTPS"
-      }
+      },
+      "view": "Ver domínios"
     },
     "magicLogin": {
       "action": "Início de sessão direto",
       "title": "Entrar no WordPress",
-      "subtitle": "Escolha com que administrador quer entrar. Não é preciso palavra-passe.",
+      "subtitle": "Escolha a conta de administrador para entrar. Não é preciso usar senha.",
       "signIn": "Entrar",
       "cancel": "Cancelar",
       "none": "Esta aplicação não tem contas de administrador.",
       "listFailed": "Não foi possível ler os administradores desta aplicação.",
-      "failed": "Não foi possível criar a ligação de acesso.",
-      "redirecting": "A iniciar a sua sessão…",
-      "auditNote": "A ligação funciona uma vez e expira dentro de um minuto. A conta com que entrar fica registada no histórico de atividade.",
-      "fetchingUsers": "A obter utilizadores…"
+      "failed": "Não foi possível criar o link de acesso.",
+      "redirecting": "Entrando…",
+      "auditNote": "O link só funciona uma vez e expira em um minuto. O registro de atividades mostra qual conta você usou para entrar.",
+      "fetchingUsers": "Buscando usuários…"
     },
     "markers": {
       "processFailed": "Processo falhou",
@@ -4815,7 +4840,7 @@
         "title": "Esta pasta está vazia",
         "description": "Envie um arquivo ou crie um novo arquivo ou pasta para começar.",
         "filteredTitle": "Nenhum arquivo correspondente",
-        "hiddenOnlyTitle": "{count, plural, one {Aqui só há # ficheiro oculto} other {Aqui só há # ficheiros ocultos}}",
+        "hiddenOnlyTitle": "{count, plural, one {Aqui só há # arquivo oculto} other {Aqui só há # arquivos ocultos}}",
         "hiddenOnlyDescription": "Os nomes começados por um ponto ficam ocultos por predefinição.",
         "descriptionWrite": "Arraste arquivos do seu computador para cá ou comece com uma destas opções.",
         "descriptionReadOnly": "Esta pasta ainda não tem nada."
@@ -4927,18 +4952,18 @@
       },
       "compressDialog": {
         "title": "Compactar \"{name}\"",
-        "subtitle": "Empacota isto num novo arquivo. Escolha abaixo onde fica guardado.",
+        "subtitle": "Cria um novo arquivo compactado com este item. Escolha abaixo onde salvá-lo.",
         "submit": "Comprimir",
-        "done": "\"{name}\" está a ser comprimido. O arquivo aparecerá quando terminar.",
+        "done": "\"{name}\" está sendo compactado. O arquivo aparecerá quando terminar.",
         "failed": "Não foi possível compactar este item.",
-        "savesTo": "Guarda em",
+        "savesTo": "Salvar em",
         "folderMustExist": "A pasta escolhida já tem de existir — esta ação não a cria."
       },
       "extractDialog": {
         "title": "Extrair \"{name}\"",
         "subtitle": "Extrai um arquivo .zip, .tar.gz ou .tgz na pasta abaixo.",
         "submit": "Extrair",
-        "done": "\"{name}\" está a ser extraído. Os ficheiros aparecerão quando terminar.",
+        "done": "\"{name}\" está sendo extraído. Os arquivos aparecerão quando terminar.",
         "failed": "Não foi possível extrair este arquivo.",
         "warning": "A extração acontece no local e pode sobrescrever arquivos existentes — não há como desfazer."
       },
@@ -5025,7 +5050,7 @@
         "compressTitle": "Compactar {count, plural, one {# item} other {# itens}}",
         "compressDescription": "Um arquivo, mantendo os nomes como estão agora.",
         "compressHint": "Tudo que está selecionado está em {folder}.",
-        "compressDone": "{count, plural, one {# item está a ser comprimido.} other {# itens estão a ser comprimidos.}} O arquivo aparecerá quando terminar.",
+        "compressDone": "{count, plural, one {# item está sendo compactado.} other {# itens estão sendo compactados.}} O arquivo aparecerá quando terminar.",
         "permissionsTitle": "Permissões para {count, plural, one {# item} other {# itens}}",
         "permissionsDescription": "O mesmo modo é aplicado a tudo que está selecionado.",
         "permissionsDone": "{count, plural, one {# item atualizado.} other {# itens atualizados.}}",
@@ -5143,8 +5168,8 @@
       "dropHint": "Dica: arraste arquivos do seu computador para esta lista para enviá-los aqui.",
       "archiveJobs": {
         "running": {
-          "compress": "A comprimir para \"{target}\"…",
-          "extract": "A extrair para \"{target}\"…"
+          "compress": "Compactando em \"{target}\"…",
+          "extract": "Extraindo para \"{target}\"…"
         },
         "done": {
           "compress": "\"{target}\" está pronto.",
@@ -5164,7 +5189,7 @@
         "notMeasured": "Não medido"
       },
       "exactBytes": "{bytes, plural, one {# byte} other {# bytes}}",
-      "dockerNote": "Edite <code>compose.yml</code> na página <link>Ficheiro compose</link>. As alterações feitas aqui se perdem na próxima atualização, e os dados do contentor ficam em volumes Docker, não aqui."
+      "dockerNote": "Edite <code>compose.yml</code> na página <link>Arquivo compose</link>. As alterações feitas aqui se perdem na próxima atualização, e os dados do contêiner ficam em volumes Docker, não aqui."
     },
     "workers": {
       "pageTitle": "Workers",
@@ -5320,7 +5345,7 @@
       "supervisor": {
         "missing": "O Supervisor não está instalado neste servidor. Os workers correm sob ele, por isso nenhum pode arrancar até que esteja.",
         "install": "Instalar o Supervisor",
-        "installing": "A instalar o Supervisor. Demora alguns minutos e continua em segundo plano.",
+        "installing": "Instalando o Supervisor. A instalação leva alguns minutos e continua em segundo plano.",
         "installFailed": "Não foi possível instalar o Supervisor."
       }
     },
@@ -5534,7 +5559,8 @@
           "workers": "Workers",
           "passwordProtection": "Proteção por senha",
           "deploys": "Deploy no push"
-        }
+        },
+        "databaseUnknown": "Não foi possível confirmar se o banco de dados será copiado."
       },
       "form": {
         "domain": "Domínio para a cópia",
@@ -5560,7 +5586,7 @@
         },
         "noRecipe": {
           "title": "Este tipo de aplicação ainda não pode ser clonado",
-          "body": "{type} guarda o próprio endereço no banco de dados, que ainda não pode ser reescrito com segurança. Só o WordPress pode ser copiado com o banco de dados."
+          "body": "{type} armazena o próprio endereço no banco de dados, que ainda não pode ser reescrito com segurança. Só o WordPress pode ser copiado com o banco de dados."
         },
         "sourceFailed": {
           "title": "Esta aplicação não terminou de ser configurada",
@@ -5599,7 +5625,7 @@
           },
           "webhook": {
             "title": "Adicione este webhook ao seu repositório",
-            "body": "A cópia tem o seu próprio URL de implementação automática. Os pushes só chegarão depois de adicionar este webhook a par do original.",
+            "body": "A cópia tem sua própria URL de deploy no push. Ela só receberá os pushes depois que você adicionar este webhook junto com o original.",
             "secret": "Segredo",
             "copyUrl": "Copiar URL do webhook",
             "copySecret": "Copiar segredo do webhook"
@@ -5846,7 +5872,8 @@
         "notNow": "Agora não",
         "switched": "{count, plural, one {# tarefa cron agora usa PHP {version}.} other {# tarefas cron agora usam PHP {version}.}}",
         "failed": "Não foi possível passar as tarefas cron."
-      }
+      },
+      "readOnly": "Você não tem permissão para alterar as configurações do PHP."
     },
     "fail2ban": {
       "pageTitle": "Fail2ban",
@@ -5866,14 +5893,14 @@
         "setup": "Configurando Fail2ban",
         "setupBody": "Verifique as regras abaixo e depois ative-o.",
         "onNoRule": "Não há página de início de sessão definida, por isso ainda ninguém é banido. Adicione-a abaixo.",
-        "onPath": "Bane os endereços que erram a palavra-passe em {path}.",
-        "onWordPress": "Bane os endereços que erram a palavra-passe do WordPress.",
+        "onPath": "Bane os endereços que erram a senha em {path}.",
+        "onWordPress": "Bane os endereços que erram a senha do WordPress.",
         "onCustom": "Bane os endereços que correspondem ao seu próprio filtro."
       },
       "files": {
         "jail": "Jail",
         "filter": "Filtro",
-        "toggle": "Editar os ficheiros você mesmo"
+        "toggle": "Editar os arquivos você mesmo"
       },
       "placeholderNote": "O nome da jail, o caminho do log e o filtro são preenchidos automaticamente. Deixe a linha do filtro como está.",
       "placeholderLost": "{count, plural, one {{tokens} não está mais no arquivo, então o valor dele não será preenchido. Só está certo se você o removeu de propósito.} other {{tokens} não estão mais no arquivo, então os valores deles não serão preenchidos. Só está certo se você os removeu de propósito.}}",
@@ -5924,14 +5951,14 @@
       "loginRule": {
         "pathLabel": "Endereço da página de início de sessão",
         "pathHint": "Por exemplo /login ou /admin/login.",
-        "answerLabel": "Uma palavra-passe errada recebe",
+        "answerLabel": "Resposta a uma senha incorreta",
         "answers": {
           "error": "Um erro (401, 403 ou 422)",
           "page": "A página de início de sessão outra vez"
         },
         "answerHint": "Um início de sessão correto nunca é contado.",
         "errors": {
-          "required": "Introduza primeiro o endereço da página de início de sessão.",
+          "required": "Informe primeiro o endereço da página de login.",
           "invalid": "Comece por / e use só letras, números e - _ . /"
         }
       },
@@ -6020,7 +6047,9 @@
         "safetyCopyHint": "Uma cópia será feita antes, para que você possa desfazer depois, se precisar.",
         "noCopyWarning": "Sem uma cópia, isso não poderá ser desfeito. Se o envio falhar no meio, o banco de dados da produção não poderá ser recuperado.",
         "pushingWithBackup": "Fazendo backup e publicando…",
-        "started": "Envio para {domain} iniciado. O progresso aparece nesta página."
+        "started": "Envio para {domain} iniciado. O progresso aparece nesta página.",
+        "backupFirstWithCopy": "A cópia de segurança protege apenas o banco de dados. <link>Faça um backup da aplicação</link> para proteger os arquivos também.",
+        "backupOffWithCopy": "A cópia de segurança protege apenas o banco de dados. Não será feito um backup completo da aplicação."
       },
       "pullDialog": {
         "title": "Atualizar o staging a partir da produção?",
@@ -6053,7 +6082,7 @@
         "pulling": "Atualizando o staging…",
         "failed": "Não foi possível atualizar o staging.",
         "stillRunning": "Isto está demorando mais do que a página consegue esperar. Continua em execução no servidor. Verifique {domain} novamente em alguns minutos.",
-        "started": "A atualizar {domain} a partir da produção. O progresso aparece nesta página."
+        "started": "Atualizando {domain} a partir da produção. O progresso aparece nesta página."
       },
       "isCopy": {
         "title": "Esta aplicação é uma cópia de staging",
@@ -6092,11 +6121,11 @@
       },
       "run": {
         "busy": "Já há um envio ou atualização em curso. Aguarde que termine.",
-        "queued": "Em fila. Começa dentro de momentos.",
+        "queued": "Na fila. Começa em instantes.",
         "running": "Em curso.",
         "pushOffline": "{domain} fica offline até terminar.",
-        "pushRunning": "A enviar o staging para {domain}…",
-        "pullRunning": "A atualizar {domain} a partir da produção…",
+        "pushRunning": "Enviando o staging para {domain}…",
+        "pullRunning": "Atualizando {domain} a partir da produção…",
         "pushDone": "Staging enviado para {domain}.",
         "pullDone": "{domain} foi atualizado a partir da produção.",
         "pushFailed": "O envio para {domain} falhou.",
@@ -6121,7 +6150,7 @@
       "saved": "Web root alterado.",
       "failed": "Não foi possível alterar o web root.",
       "resolved": "O site será servido a partir de <code>{path}</code>.",
-      "missingFolder": "A pasta {path} não existe. Crie-a primeiro em Ficheiros ou verifique a grafia."
+      "missingFolder": "A pasta {path} não existe. Crie-a primeiro em Arquivos ou verifique a grafia."
     },
     "reloadPending": {
       "title": "Salvo, mas ainda não está ativo.",
@@ -6325,14 +6354,14 @@
     "requiredServices": {
       "heading": "{app} precisa de {count, plural, one {mais # serviço} other {mais # serviços}}",
       "headingReady": "{app} já pode ser criado",
-      "sub": "Podemos instalá-los por si — continue a preencher o formulário enquanto isso.",
+      "sub": "Podemos instalá-los para você — continue preenchendo o formulário enquanto isso.",
       "subReady": "Tudo o que esta aplicação precisa já está no servidor.",
       "subDenied": "A sua conta não pode instalá-los, por isso alguém terá de os adicionar antes de esta aplicação poder ser criada.",
       "install": "Instalar os serviços necessários",
       "installRetryAll": "Tentar novamente",
       "retry": "Tentar novamente",
-      "footerIdle": "Instalam-se um a seguir ao outro, por isso o segundo espera a sua vez.",
-      "footerWorking": "Isto pode demorar alguns minutos. Pode continuar a preencher o formulário.",
+      "footerIdle": "Os serviços são instalados um de cada vez, por isso o segundo espera sua vez.",
+      "footerWorking": "Isso pode levar alguns minutos. Você pode continuar preenchendo o formulário.",
       "footerFailed": "{count, plural, one {# serviço não foi instalado} other {# serviços não foram instalados}}. O resto está feito.",
       "footerReady": "Não falta instalar nada.",
       "footerDenied": "Peça a um administrador para os instalar.",
@@ -6349,16 +6378,16 @@
         "unavailableHere": "Indisponível aqui"
       },
       "step": {
-        "downloading": "A descarregar…",
-        "configuring": "A configurar…",
+        "downloading": "Baixando…",
+        "configuring": "Configurando…",
         "starting": "Iniciando…"
       },
       "purpose": {
-        "database": "Onde {app} guarda os seus dados",
+        "database": "Onde {app} armazena seus dados",
         "node": "O que {app} precisa para funcionar",
         "php": "O que {app} precisa para funcionar"
       },
-      "footerIdleOne": "Instala em segundo plano — pode continuar a preencher o formulário.",
+      "footerIdleOne": "Instalação em segundo plano — você pode continuar preenchendo o formulário.",
       "subImpossible": "Este servidor não consegue executar esta aplicação tal como está.",
       "footerImpossible": "Nada aqui resolve isto sozinho.",
       "needs": {
@@ -6417,21 +6446,21 @@
     "deploying": "Fazendo deploy",
     "processStoppedBadge": "Parada",
     "container": {
-      "title": "Contentor",
+      "title": "Contêiner",
       "image": "Imagem",
       "noImage": "Nenhuma imagem registada",
       "network": "Rede",
-      "networkHint": "Os contentores na mesma rede comunicam entre si pelo nome.",
+      "networkHint": "Os contêineres na mesma rede se comunicam pelo nome.",
       "ownNetwork": "A sua própria rede (sem outra aplicação)",
       "noNetworks": "Este servidor ainda não tem redes próprias, por isso não há nenhuma para juntar.",
       "noNetworksLink": "Crie uma rede na página do Docker.",
       "missingOption": "{name} (já não está neste servidor)",
       "missingTitle": "Esta rede já não existe",
       "missingBody": "A rede {name} não existe mais. Escolha outra rede ou recrie-a, senão o contêiner não inicia.",
-      "reachableTitle": "Como outros contentores alcançam esta aplicação",
+      "reachableTitle": "Como outros contêineres acessam esta aplicação",
       "reachableBody": "Outros contêineres na mesma rede podem usar http://{alias}. Não use “app” — todas as aplicações do painel respondem a esse nome.",
-      "containerPort": "Porta do contentor",
-      "containerPortHint": "A porta em que a sua aplicação escuta dentro do contentor.",
+      "containerPort": "Porta do contêiner",
+      "containerPortHint": "A porta em que sua aplicação escuta dentro do contêiner.",
       "memoryLimit": "Limite de memória",
       "memoryLimitHint": "Como 512m ou 2g; um número sozinho são bytes, não megabytes. Vazio usa o padrão do servidor, {default}.",
       "memoryLimitHintUnknown": "Como 512m ou 2g; um número sozinho são bytes, não megabytes. Vazio usa o padrão do servidor.",
@@ -6439,35 +6468,35 @@
       "cpuLimitPlaceholder": "Sem limite",
       "cpuLimitHint": "Em núcleos, como 0.5. Este servidor tem {cores}. Vazio significa sem limite.",
       "cpuLimitHintUnknown": "Em núcleos, como 0.5, até ao que este servidor tem. Vazio significa sem limite.",
-      "limitsBody": "Ambos são tetos, não reservas: acima da memória o contentor é terminado e reiniciado; acima do CPU apenas fica lento.",
-      "saveAction": "Guardar definições do contentor",
-      "restartNote": "Guardar recria o contentor, por isso a aplicação fica em baixo alguns segundos.",
-      "saved": "Definições do contentor guardadas.",
-      "failed": "Não foi possível guardar as definições do contentor.",
+      "limitsBody": "São limites, não reservas: ao exceder o de memória, o contêiner é encerrado e reiniciado; ao exceder o de CPU, só fica lento.",
+      "saveAction": "Salvar configurações do contêiner",
+      "restartNote": "Ao salvar, o contêiner é recriado, por isso a aplicação fica indisponível por alguns segundos.",
+      "saved": "Configurações do contêiner salvas.",
+      "failed": "Não foi possível salvar as configurações do contêiner.",
       "noPermission": "Você não tem permissão para alterar esta aplicação.",
       "volumes": {
         "title": "Volumes",
-        "empty": "Sem volumes. Nada neste contentor sobrevive a uma reconstrução.",
+        "empty": "Sem volumes. Nada neste contêiner é mantido após uma reconstrução.",
         "choose": "Escolha um volume",
         "alreadyMounted": "{name} (já montado)",
         "pathPlaceholder": "/var/lib/mysql",
-        "pathLabel": "Caminho dentro do contentor",
+        "pathLabel": "Caminho dentro do contêiner",
         "add": "Montar",
         "remove": "Desmontar {volume}",
-        "added": "{volume} montado. O contentor foi recriado.",
-        "removed": "{volume} desmontado. O contentor foi recriado.",
+        "added": "{volume} montado. O contêiner foi recriado.",
+        "removed": "{volume} desmontado. O contêiner foi recriado.",
         "failed": "Não foi possível alterar as montagens.",
-        "invalid": "Escolha um volume e indique um caminho absoluto dentro do contentor, por exemplo /var/lib/mysql.",
+        "invalid": "Escolha um volume e informe um caminho absoluto dentro do contêiner, por exemplo /var/lib/mysql.",
         "noVolumes": "Este servidor ainda não tem volumes, por isso não há nada para montar.",
         "noVolumesLink": "Crie um volume na página do Docker.",
-        "hint": "Montar um volume reinicia o contentor, e o caminho começa vazio."
+        "hint": "Montar um volume reinicia o contêiner, e o caminho começa vazio."
       },
       "credentials": {
         "title": "Credenciais geradas",
         "reveal": "Mostrar",
         "revealing": "Carregando…",
-        "hint": "Criadas quando a aplicação foi instalada e guardadas cifradas. Mostrá-las fica registado no histórico de atividade.",
-        "shownWarning": "Qualquer pessoa que possa gerir esta aplicação consegue lê-las. A aplicação guarda-as ela própria, por isso alterá-las aqui não é possível — a aplicação manteria o valor antigo.",
+        "hint": "Criadas na instalação da aplicação e armazenadas de forma criptografada. O registro de atividades mostra quando elas são exibidas.",
+        "shownWarning": "Qualquer pessoa que possa gerenciar esta aplicação pode ler as credenciais. A própria aplicação as armazena, por isso não é possível alterá-las aqui — ela manteria o valor antigo.",
         "failed": "Não foi possível carregar as credenciais."
       },
       "firstRun": {
@@ -6475,7 +6504,7 @@
         "body": "O login próprio da aplicação. O painel não consegue alterá-lo, então guarde uma cópia em um lugar seguro.",
         "acknowledge": "Eu as salvei",
         "acknowledgeFailed": "Não foi possível registrar. As credenciais não mudaram.",
-        "laterHint": "Você pode vê-las de novo em Contentor → Mostrar.",
+        "laterHint": "Você pode vê-las de novo em Contêiner → Mostrar.",
         "loading": "Carregando credenciais",
         "failed": "Não foi possível carregar as credenciais. Não feche este aviso — recarregue a página.",
         "valuesNotShown": "Disponível quando os valores estiverem na tela.",
@@ -6487,39 +6516,39 @@
           "token": "Token"
         }
       },
-      "registry": "Registo",
+      "registry": "Registro",
       "noRegistry": "Nenhum — obter anonimamente",
-      "missingRegistryOption": "Credencial eliminada — a próxima obtenção desta aplicação será anónima",
-      "noRegistries": "Não há credenciais de registo guardadas neste servidor, pelo que só podem ser obtidas imagens públicas.",
-      "noRegistriesLink": "Adicione uma em Integrações → Registos Docker.",
+      "missingRegistryOption": "Credencial excluída — o próximo download de imagem desta aplicação será anônimo",
+      "noRegistries": "Não há credenciais de registro salvas neste servidor, por isso só é possível baixar imagens públicas.",
+      "noRegistriesLink": "Adicione uma em Integrações → Registros Docker.",
       "pull": "Obter e reimplantar",
-      "pulled": "A imagem foi obtida. O contentor foi recriado se a imagem mudou.",
+      "pulled": "A imagem foi baixada. Se ela mudou, o contêiner foi recriado.",
       "pullFailed": "Não foi possível obter a imagem.",
       "ownCompose": {
-        "title": "Definido no ficheiro compose",
-        "body": "Esta aplicação usa o seu próprio ficheiro compose, por isso a porta, os limites de memória e CPU, a rede e os volumes mudam-se lá, não aqui.",
-        "link": "Abrir o ficheiro compose"
+        "title": "Definido no arquivo compose",
+        "body": "Esta aplicação usa seu próprio arquivo compose, por isso a porta, os limites de memória e CPU, a rede e os volumes devem ser alterados nesse arquivo, não aqui.",
+        "link": "Abrir o arquivo compose"
       },
       "recipeLimits": {
         "title": "Memória e CPU",
-        "hint": "Limites do contentor próprio desta aplicação. A base de dados mantém o seu próprio limite.",
+        "hint": "Limites do contêiner desta aplicação. O banco de dados mantém seu próprio limite.",
         "composeTitle": "Porta, rede e volumes",
-        "composeBody": "Esta aplicação usa o seu próprio ficheiro compose, por isso estes mudam-se lá."
+        "composeBody": "Esta aplicação usa seu próprio arquivo compose, por isso faça as alterações nele."
       },
       "imageSection": "Imagem",
-      "saveImage": "Guardar registo",
+      "saveImage": "Salvar registro",
       "settingsSection": "Rede e limites",
       "pulling": "Obtendo e reimplantando…"
     },
     "compose": {
-      "title": "Ficheiro compose",
-      "loadFailed": "Não foi possível ler o ficheiro compose.",
-      "safety": "Guardar reinicia o contentor, pelo que a aplicação fica brevemente em baixo. Se o novo ficheiro não arrancar, o painel repõe o anterior.",
-      "takeover": "Salvar aqui faz este arquivo ser executado, e as configurações da página Contentor deixam de controlá-lo. Não há volta, a não ser limpando este arquivo.",
-      "acknowledge": "Compreendo que guardar substitui o ficheiro gerado de forma permanente.",
-      "save": "Guardar e aplicar",
-      "saved": "O ficheiro compose foi aplicado. Os contentores cujas definições mudaram foram recriados.",
-      "failed": "Não foi possível aplicar o ficheiro compose.",
+      "title": "Arquivo compose",
+      "loadFailed": "Não foi possível ler o arquivo compose.",
+      "safety": "Salvar reinicia o contêiner e deixa a aplicação offline por instantes. Se ele não iniciar com o novo arquivo, o painel restaura o anterior.",
+      "takeover": "Ao salvar aqui, este arquivo passa a ser usado no lugar das configurações da página Contêiner. Para voltar a usá-las, é preciso limpar este arquivo.",
+      "acknowledge": "Entendo que, ao salvar, vou substituir o arquivo gerado de forma permanente.",
+      "save": "Salvar e aplicar",
+      "saved": "O arquivo compose foi aplicado. Os contêineres cujas configurações mudaram foram recriados.",
+      "failed": "Não foi possível aplicar o arquivo compose.",
       "copy": "Copiar",
       "revert": "Reverter",
       "unsaved": "Alterações não salvas",
@@ -6591,7 +6620,7 @@
       "storageKeep": "Manter os dados de <mono>{path}</mono> quando o aplicativo reiniciar ou for atualizado",
       "storageVolume": "Salvo no volume {name}",
       "storageOff": "Não mantido: os dados aqui se perdem quando o contêiner é recriado.",
-      "storageNone": "Nenhum declarado. Pode adicionar depois na página Contentor.",
+      "storageNone": "Nenhum declarado. Você pode adicionar volumes depois na página Contêiner.",
       "storageLimit": "Mantenha no máximo {max} pastas. Desmarque as que não precisar.",
       "settingsLabel": "Variáveis de ambiente",
       "settingsHint": "Variáveis de ambiente que o aplicativo lê ao iniciar. Os valores padrão vêm da imagem.",
@@ -6612,7 +6641,7 @@
       "privateRegistryHint": "Escolha o acesso salvo usado para baixar esta imagem.",
       "publicImage": "Imagem pública (sem login)",
       "checking": "Verificando…",
-      "composeLabel": "Ficheiro compose",
+      "composeLabel": "Arquivo compose",
       "composeHelp": "As portas só abrem neste servidor e as pastas ficam dentro da pasta desta aplicação.",
       "prerelease": "Pré-lançamento",
       "prereleaseHelp": "Esta é uma versão de teste (pré-lançamento), não uma estável."
@@ -6623,13 +6652,13 @@
       "degraded": "Em execução com avisos"
     },
     "containerFailure": {
-      "title": "O contentor não está respondendo",
-      "titleRestarting": "O contentor continua reiniciando",
+      "title": "O contêiner não está respondendo",
+      "titleRestarting": "O contêiner continua reiniciando",
       "lead": "Corrija a causa e faça o deploy de novo. Até lá, a aplicação mostra um erro.",
-      "noReason": "O último deploy não subiu. Veja o log do contentor.",
+      "noReason": "O último deploy não subiu. Veja o log do contêiner.",
       "checkedAt": "Verificado {time}",
       "logTitle": "Últimas linhas do log",
-      "logEmpty": "O contentor não escreveu nada no log.",
+      "logEmpty": "O contêiner não escreveu nada no log.",
       "copyLog": "Copiar log",
       "usePort": "Usar a porta {port}",
       "applying": "Fazendo deploy na porta {port}…",
@@ -6639,16 +6668,16 @@
       "redeploy": "Reimplantar",
       "redeploying": "Reimplantando…",
       "waitNote": "Aguardando a resposta da aplicação. Isso pode levar até um minuto e meio.",
-      "fixed": "O contentor está respondendo agora.",
+      "fixed": "O contêiner está respondendo agora.",
       "queued": "Fazendo deploy de novo. Esta página é atualizada quando terminar.",
       "queuedPort": "Porta definida como {port}. Fazendo deploy de novo; esta página é atualizada quando terminar.",
       "stillFailing": "Ainda não está respondendo. O motivo nesta página foi atualizado.",
       "portDialog": {
-        "title": "Alterar a porta do contentor",
-        "description": "A porta em que a aplicação escuta dentro do contentor. Não é uma porta do seu servidor.",
-        "descriptionDetected": "A porta em que a aplicação escuta dentro do contentor. Esta imagem indica {port}.",
-        "label": "Porta do contentor",
-        "hint": "Ao salvar, o contentor é reimplantado nesta porta.",
+        "title": "Alterar a porta do contêiner",
+        "description": "A porta em que a aplicação escuta dentro do contêiner. Não é uma porta do seu servidor.",
+        "descriptionDetected": "A porta em que a aplicação escuta dentro do contêiner. Esta imagem indica {port}.",
+        "label": "Porta do contêiner",
+        "hint": "Ao salvar, o contêiner é reimplantado nesta porta.",
         "save": "Salvar e reimplantar",
         "cancel": "Cancelar",
         "invalid": "Insira uma porta de 1 a 65535."
@@ -6657,17 +6686,17 @@
     "recipes": {
       "tabOneClick": "1-Click Receitas",
       "tabOneClickShort": "Apps testados, configurados para você",
-      "tabDocker": "Contentor",
+      "tabDocker": "Contêiner",
       "tabDockerShort": "Sua própria imagem ou arquivo compose",
       "searchPlaceholder": "Buscar receitas 1-Click",
       "noMatch": "Nenhuma receita 1-Click corresponde a “{query}”.",
-      "searchDockerInstead": "Buscar em Contentor “{query}”",
+      "searchDockerInstead": "Buscar “{query}” em Contêiner",
       "containers": "{count, plural, one {# contêiner} other {# contêineres}}",
       "memoryFloor": "Precisa de pelo menos {memory} de RAM",
       "detailsTitle": "O que está incluído",
       "servicesLabel": "Executa",
-      "storageLabel": "Guarda dados em",
-      "noStorage": "Nada para guardar: este app não armazena dados.",
+      "storageLabel": "Armazena dados em",
+      "noStorage": "Nada para manter: este app não armazena dados.",
       "firstRunLabel": "Após a instalação",
       "firstRunCredentials": "O painel cria a conta de administrador e mostra a senha uma única vez.",
       "firstRunClaimed": "O painel cria a conta de administrador para o e-mail que você informar.",
@@ -6705,14 +6734,14 @@
     },
     "containerAccess": {
       "title": "Acesso por linha de comando",
-      "stateOn": "Login no contentor ligado",
-      "stateOff": "Login no contentor desligado",
+      "stateOn": "Login no contêiner ligado",
+      "stateOff": "Login no contêiner desligado",
       "hostSshOn": "{username} ainda pode entrar no servidor por SSH. Desligue o login SSH dele em <link>Usuários do sistema</link>.",
       "hostSshNotEnforced": "{username} ainda pode entrar no servidor por SSH. Ligue as regras de login SSH em <link>Acesso e segurança</link>.",
-      "offBody": "Ligado, {username} entra no contentor em vez do servidor.",
+      "offBody": "Com o login ligado, {username} entra no contêiner em vez do servidor.",
       "turnOffDialog": {
-        "title": "Desligar o login no contentor para {username}?",
-        "body": "Entrar como {username} não vai mais abrir o contentor desta aplicação.",
+        "title": "Desligar o login no contêiner para {username}?",
+        "body": "Entrar como {username} não vai mais abrir o contêiner desta aplicação.",
         "alsoSsh": "Desligar também o login SSH de {username} no servidor",
         "alsoSshHint": "SSH e SFTP param para todas as aplicações de {username}.",
         "notEnforced": "As regras de login SSH estão desligadas neste servidor, então o painel não consegue impedir que {username} entre por SSH. Ligue-as em <link>Acesso e segurança</link>.",
@@ -6722,10 +6751,10 @@
       "loading": "Carregando o acesso por linha de comando",
       "copied": "Comando copiado",
       "copyLabel": "Copiar: {label}",
-      "readOnly": "Peça a um administrador para ligar o login no contentor para {username}.",
+      "readOnly": "Peça a um administrador para ligar o login no contêiner para {username}.",
       "turnOn": {
-        "title": "Ligar o login no contentor para {username}",
-        "body": "Entrar como {username} vai abrir diretamente o contentor desta aplicação.",
+        "title": "Ligar o login no contêiner para {username}",
+        "body": "Entrar como {username} vai abrir diretamente o contêiner desta aplicação.",
         "key": "Adicione sua chave SSH",
         "keyRecommended": "Recomendado: você entra sem pedido de senha.",
         "password": "Definir uma senha",
@@ -6733,25 +6762,25 @@
         "passwordReplaces": "Deixe vazio para manter a senha atual de {username}.",
         "keyRequired": "O login com senha está desligado neste servidor, então é preciso uma chave SSH. Você pode mudar isso em <link>Acesso e segurança</link>.",
         "otherApps": "{username} também é dono de {count, plural, one {# outra aplicação} other {# outras aplicações}}. O login SSH dele vai abrir só este contêiner — o SSH e o SFTP normais param. Use outro usuário do sistema para isso.",
-        "confirm": "Entendo que {username} vai entrar só neste contentor",
-        "submit": "Ligar o login no contentor",
-        "done": "O login no contentor está ligado para {username}",
-        "failed": "Não foi possível ligar o login no contentor.",
+        "confirm": "Entendo que {username} vai entrar só neste contêiner",
+        "submit": "Ligar o login no contêiner",
+        "done": "O login no contêiner está ligado para {username}",
+        "failed": "Não foi possível ligar o login no contêiner.",
         "open": "Ligar"
       },
       "commands": {
-        "shell": "Abrir um shell no contentor",
-        "container": "Contentor",
+        "shell": "Abrir um shell no contêiner",
+        "container": "Contêiner",
         "exec": "Executar um comando",
         "logs": "Ver logs",
         "appCommands": "Comandos da aplicação",
         "note": "Não precisa de sudo. Sem chave SSH, a senha de {username} é pedida uma vez. <link>Para SSH normal no servidor, crie um usuário do sistema separado.</link>",
         "turnOff": "Desligar",
-        "turnedOff": "O login no contentor está desligado para {username}",
-        "turnedOffHostSsh": "O login no contentor está desligado. {username} ainda pode usar SSH no servidor.",
-        "turnedOffBoth": "O login no contentor e o login SSH estão desligados para {username}.",
-        "sshOffFailed": "O login no contentor está desligado, mas não foi possível desligar o login SSH de {username}.",
-        "turnOffFailed": "Não foi possível desligar o login no contentor.",
+        "turnedOff": "O login no contêiner está desligado para {username}",
+        "turnedOffHostSsh": "O login no contêiner está desligado. {username} ainda pode usar SSH no servidor.",
+        "turnedOffBoth": "O login no contêiner e o login SSH estão desligados para {username}.",
+        "sshOffFailed": "O login no contêiner está desligado, mas não foi possível desligar o login SSH de {username}.",
+        "turnOffFailed": "Não foi possível desligar o login no contêiner.",
         "more": "Mais comandos"
       }
     },
@@ -6836,7 +6865,7 @@
       "title": "Reiniciar {name}?",
       "description": "! Fica indisponível por alguns segundos\n+ Nada é excluído nem baixado de novo",
       "keeps": "Nada é excluído nem baixado de novo. Dados, volumes e configurações continuam como estão.",
-      "brief": "A aplicação fica indisponível por alguns segundos enquanto os contentores voltam a funcionar.",
+      "brief": "A aplicação fica indisponível por alguns segundos enquanto os contêineres voltam a funcionar.",
       "confirm": "Reiniciar",
       "restarting": "Reiniciando…",
       "cancel": "Cancelar",
@@ -6848,8 +6877,8 @@
     "redeploy": {
       "busy": "Um Obter e reimplantar está em execução. Aguarde até terminar.",
       "started": "Obter e reimplantar iniciado. Esta página é atualizada quando terminar.",
-      "runningHint": "Baixando a imagem. O contentor é recriado se a imagem mudou. Continua em execução mesmo se você sair desta página.",
-      "succeeded": "A imagem foi obtida. O contentor foi recriado se a imagem mudou.",
+      "runningHint": "Baixando a imagem. Se a imagem mudou, o contêiner é recriado. O processo continua mesmo se você sair desta página.",
+      "succeeded": "A imagem foi baixada. Se ela mudou, o contêiner foi recriado.",
       "failed": "Obter e reimplantar falhou.",
       "lastFailed": "O último Obter e reimplantar falhou: {reason}",
       "lastFailedPlain": "O último Obter e reimplantar falhou.",
@@ -7161,7 +7190,7 @@
     "fail2banOff": "Instalado, mas ainda não protege nada. <link>Ative a proteção de SSH no Fail2ban</link>.",
     "recommendedProgress": "{done} de {total} recomendados instalados",
     "optionalLeft": "{count, plural, one {# extra opcional disponível abaixo} other {# extras opcionais disponíveis abaixo}}",
-    "dockerDetail": "executa os contentores das suas aplicações",
+    "dockerDetail": "executa os contêineres das suas aplicações",
     "systemUpdatesRunning": "O Ubuntu ainda está terminando as atualizações de segurança em segundo plano (geralmente alguns minutos). Até lá, instalar novos softwares pode levar alguns minutos a mais."
   },
   "storage": {
@@ -7240,7 +7269,7 @@
     },
     "form": {
       "provider": "Provedor",
-      "providerHint": "Onde os backups são guardados. Os campos abaixo mudam de acordo.",
+      "providerHint": "Onde os backups são armazenados. Os campos abaixo mudam conforme a escolha.",
       "providers": {
         "aws": "Amazon S3",
         "r2": "Cloudflare R2",
@@ -7286,7 +7315,7 @@
         "path": "Pasta neste servidor"
       },
       "help": {
-        "host": "Nome do host ou endereço IP do servidor que guardará os backups.",
+        "host": "Nome do host ou endereço IP do servidor que vai armazenar os backups.",
         "port": "Deixe vazio para usar o padrão.",
         "root": "Diretório no servidor onde gravar. Deixe vazio para usar onde o login chegar.",
         "ssl": "Fortemente recomendado. Sem ele, a senha e todo o backup trafegam em texto claro.",
@@ -7306,7 +7335,7 @@
         "noLocalRoots": "Não há pastas de backup disponíveis neste servidor."
       },
       "plainFtpWarning": "O TLS está desligado. A senha e todos os backups serão enviados sem criptografia.",
-      "prefixHintRemote": "Pasta opcional dentro do diretório remoto, para que um servidor possa guardar várias aplicações.",
+      "prefixHintRemote": "Pasta opcional dentro do diretório remoto para que um servidor possa armazenar várias aplicações.",
       "placeholders": {
         "bucket": "meus-backups",
         "region": "eu-west-1",
@@ -7377,7 +7406,7 @@
     "delete": {
       "titleNamed": "Excluir {name}?",
       "description": "Nada é excluído do armazenamento em si.",
-      "warning": "Um destino só pode ser excluído quando nenhuma aplicação ou banco de dados faz backup nele e ele não guarda mais nenhum backup.",
+      "warning": "Só é possível excluir um destino quando nenhuma aplicação ou banco de dados faz backup nele e não há mais backups armazenados lá.",
       "cancel": "Cancelar",
       "confirm": "Excluir destino",
       "removed": "Destino excluído.",
@@ -7419,7 +7448,7 @@
         "step3": {
           "title": "Configure a tela de consentimento",
           "body": "Escolha \"External\" e preencha um nome de aplicativo e o seu próprio e-mail.",
-          "publish": "Publique a app. Se ficar em Teste, o Google corta o acesso após cerca de sete dias e os backups começam a falhar. Não precisa da verificação do Google.",
+          "publish": "Publique o aplicativo. Se ele ficar em Teste, o Google corta o acesso após cerca de sete dias e os backups começam a falhar. Não é preciso que o Google verifique o aplicativo.",
           "link": "Abrir a tela de consentimento"
         },
         "step4": {
@@ -7545,7 +7574,7 @@
       "refreshNoneNew": "Nenhum armazenamento novo encontrado ainda.",
       "refreshFailed": "Não foi possível atualizar a lista de armazenamento.",
       "optionsFailed": "Não foi possível carregar as opções de backup.",
-      "subtitleSite": "Escolha o que fazer backup, com que frequência e onde guardar.",
+      "subtitleSite": "Escolha o conteúdo, a frequência e o local de armazenamento do backup.",
       "subtitleDatabase": "Escolha com que frequência é feito o backup deste banco de dados e onde ele fica armazenado.",
       "savedTitleManual": "Backups configurados para {name}",
       "savedTitleNoName": "Backups ativados",
@@ -7959,7 +7988,7 @@
       },
       "prepare": {
         "preparingTitle": "Preparando o download",
-        "preparingBody": "Este backup está guardado em um servidor SFTP ou FTP, então o painel o copia para cá primeiro. Backups grandes podem levar alguns minutos.",
+        "preparingBody": "Este backup está armazenado em um servidor SFTP ou FTP, então o painel o copia para cá primeiro. Backups grandes podem levar alguns minutos.",
         "progress": "{done} de {total}",
         "connecting": "Conectando ao servidor de armazenamento…",
         "closeHint": "Você pode fechar esta janela. A cópia continua, e Baixar a retoma.",
@@ -8027,7 +8056,8 @@
       "notStarted": "Não iniciada",
       "undo": "Desfazer",
       "safetyGone": "Essa cópia de segurança não é mais mantida. Só as duas mais recentes são.",
-      "undoOnDatabase": "Desfazer na aba Backups"
+      "undoOnDatabase": "Desfazer na aba Backups",
+      "unknownDatabase": "Banco de dados excluído"
     },
     "pausedFrequency": "Pausado: {frequency}",
     "database": {
@@ -8149,7 +8179,8 @@
       "stoppedAdopt": "A adição parou antes de terminar",
       "stoppedAdoptHint": "Os itens marcados como Adicionado estão no painel. O restante não foi adicionado — examine novamente para ver o que falta.",
       "handledSoFar": "{count, plural, =0 {Nada processado até agora} one {# item processado até agora} other {# itens processados até agora}}",
-      "previewAddable": "{count, plural, =0 {Nada de novo para adicionar} one {# item para adicionar} other {# itens para adicionar}}"
+      "previewAddable": "{count, plural, =0 {Nada de novo para adicionar} one {# item para adicionar} other {# itens para adicionar}}",
+      "queued": "Varredura na fila de espera"
     },
     "results": {
       "searchPlaceholder": "Buscar por nome",
@@ -8338,12 +8369,12 @@
     "loadFailed": "Não foi possível ler as redes e volumes do Docker.",
     "ownedByApp": "App n.º {id}",
     "unavailable": {
-      "title": "Não é um servidor de contentores",
-      "body": "Este servidor não aloja contentores, pelo que não tem redes nem volumes Docker."
+      "title": "Não é um servidor de contêineres",
+      "body": "Este servidor não hospeda contêineres, por isso não tem redes nem volumes Docker."
     },
     "columns": {
       "name": "Nome",
-      "attached": "Contentores",
+      "attached": "Contêineres",
       "size": "Tamanho",
       "usedBy": "Usado por",
       "actions": "Ações"
@@ -8351,12 +8382,12 @@
     "networks": {
       "title": "Redes",
       "placeholder": "nome-da-rede",
-      "hint": "Os contentores na mesma rede comunicam entre si pelo nome.",
+      "hint": "Os contêineres na mesma rede se comunicam pelo nome.",
       "created": "Rede {name} criada.",
       "removed": "Rede {name} removida.",
       "removeTitle": "Remover a rede {name}?",
       "removeBody": "+ Nada está conectado a ela\n! Contêineres que a esperarem depois não vão iniciar",
-      "removeBusy": "Ainda há contentores ligados a esta rede. Pare-os ou desligue-os primeiro.",
+      "removeBusy": "Ainda há contêineres conectados a esta rede. Pare-os ou desconecte-os primeiro.",
       "removeUsedBySites": "Estas aplicações estão configuradas para se juntar a esta rede: {sites}. Altere primeiro a rede delas — removê-la agora impediria que arrancassem.",
       "noPorts": "Sem portas",
       "internalOnly": "apenas interno",
@@ -8372,63 +8403,63 @@
     "volumes": {
       "title": "Volumes",
       "placeholder": "nome-do-volume",
-      "hint": "Os dados de um volume sobrevivem à reconstrução do contentor.",
+      "hint": "Os dados do volume são mantidos ao reconstruir o contêiner.",
       "empty": "Ainda não há volumes neste servidor.",
-      "inUseUnnamed": "{count} contentor(es) — nomes indisponíveis",
+      "inUseUnnamed": "{count} contêiner(es) — nomes indisponíveis",
       "unused": "Não utilizado",
       "created": "Volume {name} criado.",
       "removed": "Volume {name} removido.",
       "removeTitle": "Remover o volume {name}?",
       "removeBody": "! Os dados dentro dele são excluídos\n- Um contêiner parado ainda pode esperá-lo",
-      "removeBusy": "Um contentor em execução está a usar este volume. Removê-lo apagaria dados que algo ainda está a escrever.",
-      "removeUsedBySites": "Estas aplicações montam este volume: {sites}. Remova primeiro a montagem — apagá-lo agora destrói os dados que lá guardam.",
+      "removeBusy": "Um contêiner em execução está usando este volume. Removê-lo excluiria dados que ainda estão sendo gravados.",
+      "removeUsedBySites": "Estas aplicações montam este volume: {sites}. Desmonte o volume nelas primeiro — excluí-lo agora destruiria os dados que elas armazenam nele.",
       "createAction": "Criar volume",
       "copyPath": "Copiar o caminho no servidor",
       "actionsAria": "Ações do volume {name}",
       "ownedBy": "Dados de {app}",
-      "emptyBody": "Crie um e monte-o na página Contentor de uma aplicação."
+      "emptyBody": "Crie um e monte-o na página Contêiner de uma aplicação."
     },
     "attach": {
       "action": "Ligar uma aplicação",
       "networkTitle": "Ligar uma aplicação a {name}",
-      "networkBody": "A aplicação junta-se a esta rede e consegue alcançar pelo nome os outros contentores que lá estão.",
+      "networkBody": "A aplicação se conecta a esta rede e pode acessar os outros contêineres da rede pelo nome.",
       "volumeTitle": "Montar {name} numa aplicação",
-      "volumeBody": "A aplicação monta este volume num caminho dentro do seu contentor e guarda lá dados entre reconstruções.",
+      "volumeBody": "A aplicação monta este volume em um caminho dentro do contêiner e mantém os dados ali mesmo após reconstruções.",
       "site": "Aplicação",
       "chooseSite": "Escolha uma aplicação",
-      "noSites": "Não há aplicações em contentor a correr neste servidor.",
+      "noSites": "Não há aplicações rodando em contêineres neste servidor.",
       "alreadyAttached": "{site} (já ligada)",
-      "path": "Caminho dentro do contentor",
-      "pathHint": "Onde o volume aparece dentro do contentor, por exemplo /var/lib/mysql. Não a pasta própria da aplicação.",
+      "path": "Caminho dentro do contêiner",
+      "pathHint": "Onde o volume aparece dentro do contêiner, por exemplo /var/lib/mysql. Não é a pasta da própria aplicação.",
       "attach": "Anexar",
       "attaching": "Anexando…",
       "attached": "{name} ligado a {site}.",
       "failed": "Não foi possível ligar.",
       "cancel": "Cancelar",
       "theSite": "a aplicação",
-      "restartWarning": "Isto reescreve a configuração de {site} e recria o seu contentor, por isso a aplicação fica em baixo alguns segundos.",
+      "restartWarning": "Isso reescreve a configuração de {site} e recria o contêiner, por isso a aplicação fica indisponível por alguns segundos.",
       "ownedReason": "É o privado de outra aplicação.",
       "noPermission": "Seu papel não inclui acesso de Gerência em Aplicações. Peça a um administrador para conceder."
     },
     "registries": {
-      "title": "Registos Docker",
-      "add": "Adicionar registo",
+      "title": "Registros Docker",
+      "add": "Adicionar registro",
       "save": "Salvar",
       "edit": "Editar",
       "remove": "Remover",
       "test": "Testar conexão",
-      "hint": "Escolha uma no formulário de criação ou na página Contentor de uma aplicação para descarregar uma imagem privada.",
+      "hint": "Escolha um registro no formulário de criação ou na página Contêiner de uma aplicação para baixar uma imagem privada.",
       "failed": "Isso não funcionou.",
       "created": "{name} foi adicionado.",
-      "updated": "{name} foi guardado.",
+      "updated": "{name} foi salvo.",
       "removed": "{name} foi excluído.",
       "testPassed": "{name} aceitou este nome de usuário e este token.",
-      "tokenHintEdit": "Deixe vazio para manter o token guardado. Escreva um novo para o substituir.",
+      "tokenHintEdit": "Deixe em branco para manter o token salvo. Digite um novo para substituí-lo.",
       "usedBySites": "{count, plural, one {# aplicação} other {# aplicações}}",
       "usedByNone": "Nenhuma aplicação",
       "fields": {
         "name": "Nome",
-        "registry": "Endereço do registo",
+        "registry": "Endereço do registro",
         "username": "Nome de usuário",
         "token": "Token de acesso",
         "provider": "Onde está alojada a imagem?"
@@ -8439,62 +8470,62 @@
       },
       "invalid": {
         "name": "Dê a esta credencial um nome que reconheça.",
-        "registry": "Indique apenas o host — ghcr.io, não ghcr.io/a-sua-org, e sem utilizador nem palavra-passe.",
-        "username": "Indique o utilizador a que este token pertence.",
+        "registry": "Informe apenas o host — ghcr.io, não ghcr.io/a-sua-org, sem nome de usuário nem senha.",
+        "username": "Informe o nome de usuário associado a este token.",
         "token": "Cole o token sem espaços nem quebras de linha."
       },
       "errors": {
-        "invalid_credentials": "O registo recusou este utilizador e este token.",
-        "unreachable": "Não foi possível contactar o registo a partir deste servidor.",
-        "unknown": "O registo recusou a ligação sem dizer porquê."
+        "invalid_credentials": "O registro recusou este nome de usuário e este token.",
+        "unreachable": "Não foi possível acessar o registro a partir deste servidor.",
+        "unknown": "O registro recusou a conexão sem informar o motivo."
       },
       "confirm": {
         "title": "Remover {name}?",
         "body": "Nenhuma aplicação usa esta credencial.",
         "bodyInUse": "! {count, plural, one {# aplicação usa} other {# aplicações usam}} — imagens privadas não poderão ser baixadas\n+ Elas continuam rodando"
       },
-      "emptyTitle": "Ainda não há credenciais de registo",
-      "emptyBody": "Só precisa de uma para executar uma imagem privada. Tenha à mão o seu utilizador do registo e um token de acesso — não a palavra-passe da conta. As imagens públicas não precisam de nada aqui.",
+      "emptyTitle": "Ainda não há credenciais de registro",
+      "emptyBody": "Você só precisa de uma credencial para executar uma imagem privada. Tenha em mãos seu nome de usuário do registro e um token de acesso — não a senha da conta. Imagens públicas não precisam de credenciais aqui.",
       "registryHint": "Apenas o host — sem https://, sem namespace, sem repositório. Acrescente uma porta se o seu usar uma.",
       "temporaryToken": "Os tokens deste registro expiram (AWS ECR: 12 horas) e o painel não os renova. Use um token de longa duração ou atualize-o manualmente.",
       "providers": {
         "dockerhub": {
           "label": "Docker Hub",
           "usernameHint": "O seu Docker ID, não o e-mail com que entra.",
-          "tokenHint": "Um token de acesso pessoal com acesso Read. A palavra-passe da conta não funciona se a autenticação de dois fatores estiver ativa.",
+          "tokenHint": "Um token de acesso pessoal com permissão Read. A senha da conta não funciona se a autenticação de dois fatores estiver ativada.",
           "linkLabel": "Abrir os tokens de acesso do Docker Hub"
         },
         "ghcr": {
           "label": "GitHub Container Registry",
-          "usernameHint": "O seu nome de utilizador do GitHub.",
+          "usernameHint": "Seu nome de usuário do GitHub.",
           "tokenHint": "Um token de acesso pessoal clássico com read:packages. Tokens fine-grained não funcionam aqui.",
           "linkLabel": "Abrir os tokens de acesso pessoal do GitHub"
         },
         "gitlab": {
           "label": "GitLab Container Registry",
-          "usernameHint": "O utilizador do deploy token, não a sua conta GitLab.",
+          "usernameHint": "O nome de usuário do deploy token, não o da sua conta do GitLab.",
           "tokenHint": "Um deploy token de projeto ou grupo com read_registry. Um token de acesso pessoal também serve, com o mesmo âmbito.",
           "linkLabel": "Ler o guia de deploy tokens do GitLab"
         },
         "other": {
-          "label": "Outro registo ou registo auto-alojado",
-          "usernameHint": "O que esse registo aceita para docker login.",
-          "tokenHint": "O token ou palavra-passe dessa conta. Basta acesso só de leitura — o painel apenas obtém.",
+          "label": "Outro registro ou registro auto-hospedado",
+          "usernameHint": "O usuário aceito pelo registro para docker login.",
+          "tokenHint": "O token ou a senha dessa conta. Basta acesso de leitura — o painel só baixa imagens.",
           "linkLabel": "",
-          "hint": "Qualquer registo que aceite docker login"
+          "hint": "Qualquer registro que aceite docker login"
         }
       },
-      "unavailableTitle": "Este servidor não aloja contentores",
-      "unavailableBody": "As credenciais de registo servem para obter imagens de contentor. Este servidor não executa nenhum, por isso não há nada para obter.",
-      "listTitle": "Credenciais guardadas",
+      "unavailableTitle": "Este servidor não hospeda contêineres",
+      "unavailableBody": "As credenciais de registro servem para baixar imagens de contêineres. Este servidor não executa contêineres, por isso não há imagens para baixar.",
+      "listTitle": "Credenciais salvas",
       "editTitle": "Editar {name}",
-      "formDescription": "Um nome de utilizador e um token de acesso com que este servidor descarrega imagens privadas.",
+      "formDescription": "Um nome de usuário e um token de acesso que este servidor usa para baixar imagens privadas.",
       "noPermission": "Seu papel não inclui Registro com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "moreActions": "Ações de {name}",
       "change": "Alterar",
-      "nameHint": "Como esta credencial aparece no painel, por exemplo na página Contentor de uma aplicação.",
+      "nameHint": "Como esta credencial aparece no painel, por exemplo na página Contêiner de uma aplicação.",
       "columns": {
-        "registry": "Registo",
+        "registry": "Registro",
         "status": "Status",
         "usedBy": "Usado por"
       }
@@ -8503,21 +8534,21 @@
     "nameRule": "Letras, números, pontos, hífenes e sublinhados; comece com uma letra ou número.",
     "previousNetwork": {
       "label": "Remover a rede antiga da aplicação ({name})",
-      "hint": "O Docker criou-a para esta aplicação. Desmarque para a manter.",
+      "hint": "O Docker criou esta rede para a aplicação. Desmarque para mantê-la.",
       "removed": "Movida para {network}. A rede antiga {name} foi removida.",
       "kept": "Movida para {network}. A rede antiga {name} foi mantida.",
       "inUse": "Movida para {network}. A rede antiga {name} foi mantida porque algo ainda a usa."
     },
     "databases": {
       "title": "Bancos de dados",
-      "hint": "Contentores de banco de dados que suas aplicações acessam por uma rede Docker.",
+      "hint": "Contêineres de banco de dados que suas aplicações acessam por uma rede Docker.",
       "createAction": "Criar banco de dados",
-      "empty": "Ainda não há contentores de banco de dados.",
+      "empty": "Ainda não há contêineres de banco de dados.",
       "emptyBody": "Crie um e coloque-o junto com sua aplicação na mesma rede compartilhada.",
       "engine": "Engine",
       "version": "Versão",
       "network": "Rede",
-      "fromContainers": "De contentores",
+      "fromContainers": "De contêineres",
       "fromServer": "Do servidor",
       "onNetwork": "rede {network}",
       "noNetwork": "Sem rede",
@@ -8531,14 +8562,14 @@
       "removed": "Banco de dados {name} excluído.",
       "removedWithImage": "Banco de dados {name} e sua imagem {image} excluídos.",
       "removeTitle": "Excluir o banco de dados {name}?",
-      "removeBody": "O contentor é removido.\nAs aplicações que o usam perdem o banco de dados.",
+      "removeBody": "O contêiner é removido.\nAs aplicações que o usam perdem o banco de dados.",
       "removeData": "Excluir também os dados",
       "removeDataHint": "Exclui também o volume. Isso não pode ser desfeito.",
       "removeImage": "Remover também a imagem",
-      "removeImageHint": "Remove do servidor a imagem em que ele roda, a menos que outro contentor a use. Ela é baixada de novo quando necessário.",
+      "removeImageHint": "Remove do servidor a imagem em que ele roda, a menos que outro contêiner a use. Ela é baixada de novo quando necessário.",
       "placeholder": "shop-db",
       "nameHint": "Letras, números, pontos, hifens e sublinhados; no máximo 63 caracteres. Também é o nome do host na rede.",
-      "networkHint": "Coloque-o em uma rede compartilhada e escolha a mesma rede na página Contentor da aplicação para que ela o acesse.",
+      "networkHint": "Coloque-o em uma rede compartilhada e escolha a mesma rede na página Contêiner da aplicação para que ela o acesse.",
       "cpuLimit": "Limite de CPU",
       "cpuHint": "Até {cpus}.",
       "memoryLimit": "Limite de memória",
@@ -8561,7 +8592,7 @@
       "removeFailed": "Não foi possível excluir o banco de dados.",
       "copyName": "Copiar nome do banco de dados",
       "remove": "Excluir",
-      "loadFailed": "Não foi possível ler os contentores de banco de dados."
+      "loadFailed": "Não foi possível ler os contêineres de banco de dados."
     },
     "tabs": {
       "databases": "Bancos de dados",
@@ -8573,7 +8604,7 @@
     "title": "Tarefas em segundo plano",
     "trigger": "{count, plural, one {# tarefa em curso} other {# tarefas em curso}}",
     "running": "em curso",
-    "loading": "A carregar tarefas…",
+    "loading": "Carregando tarefas…",
     "empty": "Sem tarefas nas últimas 24 horas.",
     "groups": {
       "running": "Em execução",
@@ -8586,7 +8617,7 @@
       "failed": "Falhou {time}"
     },
     "queue": {
-      "next": "Começa a seguir",
+      "next": "Começa em seguida",
       "position": "{count, plural, one {# tarefa à frente} other {# tarefas à frente}}",
       "behind": "Em curso: {job}",
       "behindHidden": "Outra tarefa está em curso"

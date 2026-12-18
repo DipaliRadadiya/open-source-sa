@@ -7,6 +7,7 @@ import { Slot } from "radix-ui"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useHoverIntent } from "@/hooks/use-hover-intent"
+import { saveSidebarOpen } from "@/lib/navigation/sidebar-cookie"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,8 +26,6 @@ import {
 } from "@/components/ui/tooltip"
 import { PanelLeftIcon } from "lucide-react"
 
-const SIDEBAR_COOKIE_NAME = "sidebar_state"
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
@@ -54,10 +53,11 @@ function SidebarProvider({
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const triggerRef = React.useRef(null)
 
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
-  const setOpen = React.useCallback((value) => {
+  const setOpen = React.useCallback((value, { persist = true } = {}) => {
     const openState = typeof value === "function" ? value(open) : value
     if (setOpenProp) {
       setOpenProp(openState)
@@ -65,7 +65,7 @@ function SidebarProvider({
       _setOpen(openState)
     }
 
-    document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+    if (persist) saveSidebarOpen(openState)
   }, [setOpenProp, open])
 
   const toggleSidebar = React.useCallback(() => {
@@ -87,7 +87,7 @@ function SidebarProvider({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleSidebar])
 
-  const state = open ? "expanded" : "collapsed"
+  const state = (isMobile ? openMobile : open) ? "expanded" : "collapsed"
 
   const contextValue = React.useMemo(() => ({
     state,
@@ -96,6 +96,7 @@ function SidebarProvider({
     isMobile,
     openMobile,
     setOpenMobile,
+    triggerRef,
     toggleSidebar,
   }), [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar])
 
@@ -131,7 +132,7 @@ function Sidebar({
   label,
   ...props
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, state, openMobile, setOpenMobile, triggerRef } = useSidebar()
 
   const { hovered: peeking, handlers: peekHandlers } = useHoverIntent({
     enabled: collapsible === "icon" && state === "collapsed",
@@ -166,6 +167,14 @@ function Sidebar({
             }
           }
           side={side}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            triggerRef.current?.focus()
+          }}
+          onKeyDown={(event) => {
+            // A tooltip can consume Escape; leave portalled popovers to dismiss themselves.
+            if (event.key === "Escape" && event.currentTarget.contains(event.target)) setOpenMobile(false)
+          }}
           aria-describedby={undefined}>
           <SheetHeader className="sr-only">
             <SheetTitle>{label}</SheetTitle>
@@ -236,11 +245,13 @@ function SidebarTrigger({
   onClick,
   ...props
 }) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, state, triggerRef } = useSidebar()
   const label = useToggleLabel()
 
   return (
     <Button
+      ref={triggerRef}
+      aria-expanded={state === "expanded"}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
@@ -501,7 +512,7 @@ function SidebarMenuButton({
       {...props} />
   )
 
-  if (!tooltip) {
+  if (!tooltip || isMobile) {
     return button
   }
 
@@ -517,7 +528,7 @@ function SidebarMenuButton({
       <TooltipContent
         side="right"
         align="center"
-        hidden={state !== "collapsed" || isMobile}
+        hidden={state !== "collapsed"}
         {...tooltip} />
     </Tooltip>
   );

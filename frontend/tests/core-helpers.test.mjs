@@ -15,7 +15,7 @@ import { withServableRenderingTypes } from "../lib/applications/rendering-option
 import { sortDirection } from "../lib/data-table/sort-direction.js";
 import { banAgeSeconds } from "../lib/fail2ban/ban-age.js";
 import { deleteRuleBodyKey } from "../lib/firewall/state.js";
-import { formatDockerSize, localizeSizeText } from "../lib/format/bytes.js";
+import { formatDockerSize, formatMemoryBudget, localizeSizeText } from "../lib/format/bytes.js";
 import { keepInteger } from "../lib/format/keep-integer.js";
 import { lineLevel, matchesSeverity } from "../lib/logs/severity.js";
 import { siteTypesResponseSchema } from "../lib/schemas/application.js";
@@ -408,6 +408,16 @@ describe("Size formatting", () => {
     assert.equal(formatDockerSize("0B", format("en")), "0 B");
     assert.equal(formatDockerSize("12.3kB", format("fr")), "12,3 KB");
     assert.equal(formatDockerSize("", format("en")), null);
+  });
+
+  test("the PHP memory budget uses the reader's decimal separator", () => {
+    const gb = 1024 ** 3;
+    assert.equal(formatMemoryBudget(3.8 * gb, format("en")), "3.8 GB");
+    assert.equal(formatMemoryBudget(3.8 * gb, format("de")), "3,8 GB");
+    assert.equal(formatMemoryBudget(7.5 * gb, format("ru")), "7,5 GB");
+    assert.equal(formatMemoryBudget(4 * gb, format("fr")), "4 GB");
+    assert.equal(formatMemoryBudget(512 * 1024 ** 2, format("es")), "512 MB");
+    assert.equal(formatMemoryBudget(0, format("pt")), "0 MB");
   });
 });
 

@@ -79,6 +79,7 @@ export default async function ApplicationDetailPage({ params }) {
   const canDeploy = can(appPermissions, "app_deployment", "manage", "application");
   const canSeeDeployment = can(appPermissions, "app_deployment", "view", "application");
   const canSeeDomains = can(appPermissions, "app_domain", "view", "application");
+  const canManageDomains = can(appPermissions, "app_domain", "manage", "application");
   const canSeeChecks = can(appPermissions, "app_dashboard", "view", "application");
   const canMagicLogin = can(appPermissions, "app_magic_login", "manage", "application");
   const canSeeBackups = can(appPermissions, "app_backup", "view", "application");
@@ -221,7 +222,7 @@ export default async function ApplicationDetailPage({ params }) {
     canSeeDomains && !domainList.failed && !certificate.failed && !secured && !certificateIssuing && {
       key: "ssl",
       label: t("attention.noCertificate"),
-      action: t("attention.issueCertificate"),
+      action: t(canManageDomains ? "attention.issueCertificate" : "attention.issueAction.certificate"),
       href: `/applications/${id}/domains?tab=ssl`,
     },
     missingDatabase && {
@@ -271,6 +272,7 @@ export default async function ApplicationDetailPage({ params }) {
     <DomainsCard
       application={application}
       domains={domainList.domains}
+      canManage={canManageDomains}
       certificate={certificate.certificate}
       failed={domainList.failed || certificate.failed}
       href={`/applications/${id}/domains`}

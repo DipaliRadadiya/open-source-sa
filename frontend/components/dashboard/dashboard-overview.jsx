@@ -24,7 +24,7 @@ function Tile({ href, icon: Icon, label, value, sub, hint, tone = "info", valueT
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="w-full min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium text-muted-foreground">{label}</span>
+        <span className="line-clamp-2 block text-[13px] font-medium break-words text-muted-foreground">{label}</span>
         <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
           <span className={cn("text-xl leading-tight font-semibold tabular-nums", valueTone)}>{value}</span>
           {sub ? <span className="text-xs text-muted-foreground">{sub}</span> : null}

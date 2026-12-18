@@ -68,7 +68,7 @@ export function ActivityTable({ data, hasFilters }) {
             variant="outline"
             onClick={() =>
               setQuery(
-                { search: undefined, type: undefined, action: undefined },
+                { search: undefined, type: undefined, action: undefined, kind: undefined, security: undefined },
                 { resetPage: true },
               )
             }

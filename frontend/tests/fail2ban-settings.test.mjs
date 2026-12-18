@@ -114,6 +114,14 @@ test("disabling SSH and enabling a non-risky jail do not ask for a lockout ackno
   assert.equal(api.post.mock.callCount(), 0);
 });
 
+test("ban rules describe defaults and the Repeat offenders exception", () => {
+  mount(h.BanRulesCard, { settings: defaults, presets });
+  const description = screen.getByText(settings.description).textContent;
+  assert.match(description, /default/i);
+  assert.match(description, /Repeat offenders/);
+  assert.doesNotMatch(description, /every jail/i);
+});
+
 test("invalid attempts and counting windows block Save and replace the rule preview", () => {
   mount(h.BanRulesCard, { settings: defaults, presets });
   const attempts = screen.getByLabelText(settings.maxretry);

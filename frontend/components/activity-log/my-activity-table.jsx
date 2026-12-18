@@ -109,7 +109,7 @@ export function MyActivityTable({ data, emptyMessage, hasFilters = false, showUs
         subject={History}
         title={t("empty.filteredTitle")}
         description={t("empty.filteredDesc")}
-        action={<ClearFiltersButton keys={["search", "type", "action"]} label={t("empty.clear")} />}
+        action={<ClearFiltersButton keys={["search", "type", "action", "kind", "security"]} label={t("empty.clear")} />}
       />
     );
   }

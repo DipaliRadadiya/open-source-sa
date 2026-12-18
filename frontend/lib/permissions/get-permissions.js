@@ -42,7 +42,7 @@ export const getPermissions = cache(async (level, applicationId) => {
 
   if (res.status === 401 || res.status === 419) redirect(await signedOutPath());
 
-  if (res.status === 429) throw new RateLimitedError("permissions");
+  if (res.status === 429) throw new RateLimitedError("permissions", res);
 
   if (res.status === 503) throw new PanelUnavailableError("permissions");
 

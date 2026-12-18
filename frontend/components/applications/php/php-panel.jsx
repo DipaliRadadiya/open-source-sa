@@ -6,7 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useRefresh } from "@/hooks/use-refresh";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { DENIED, DisabledReasonProvider } from "@/components/ui/reason-tooltip";
 import { toast } from "sonner";
 import {
@@ -49,6 +49,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CardSaveFooter } from "@/components/ui/card-save-footer";
 import { Combobox } from "@/components/ui/combobox";
 import { phpTimezoneOptionsWith } from "@/lib/settings/timezone-options";
+import { formatMemoryBudget } from "@/lib/format/bytes";
 import { Input } from "@/components/ui/input";
 import { LabelHint } from "@/components/ui/label";
 import {
@@ -73,6 +74,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  useFormField,
 } from "@/components/ui/form";
 import { HoverHint } from "@/components/ui/hover-hint";
 import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
@@ -141,7 +143,7 @@ export function PhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", appl
   }
 
   return (
-    <DisabledReasonProvider denied={!canManage}>
+    <DisabledReasonProvider reason={canManage ? null : t("readOnly")}>
       <div className="space-y-4">
         <IsolationCard php={php} canManage={canManage} busy={busy} onIsolate={isolate} />
   
@@ -482,7 +484,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
 
   return (
     <OverrideContext.Provider
-      value={{ appId, overridden: php.overridden ?? {}, disabled: !canManage || saving, onReset }}
+      value={canManage ? { appId, overridden: php.overridden ?? {}, disabled: saving, onReset } : null}
     >
     {cronReview.dialog}
     <Form {...form}>
@@ -593,7 +595,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                   </Stack>
                 ) : null}
 
-                {pools && php.presets.length > 0 ? (
+                {canManage && pools && php.presets.length > 0 ? (
                   <div className="self-start">
                     <Label label={t("presetsLabel")} explain={t("presetsLabelHint")} />
                     <div className="mt-1.5 flex flex-wrap gap-2">
@@ -691,7 +693,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
                 disabled={locked}
               />
 
-              <BlockedFunctions form={form} php={php} disabled={locked} />
+              <BlockedFunctions form={form} php={php} disabled={locked} canManage={canManage} />
             </TabsContent>
 
             <TabsContent
@@ -934,6 +936,11 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
 
 const CUSTOM = "__custom";
 
+function keepTimeLimit(value) {
+  // Let the range validator reject a negative limit instead of changing its meaning.
+  return value.trimStart().startsWith("-") ? value : keepInteger(value);
+}
+
 function ValueSelect({
   form,
   name,
@@ -947,6 +954,8 @@ function ValueSelect({
 }) {
   const tValidation = useTranslations("validation");
   const tCommon = useTranslations("common");
+  const { formItemId, formMessageId } = useFormField();
+  const keep = name === "max_execution_time" ? keepTimeLimit : numeric ? keepInteger : keepPhpSize;
   const value = useWatch({ control: form.control, name });
   const saved = form.formState.defaultValues?.[name];
   const sizeOf = (option) => (numeric ? Number(option) : phpSizeToBytes(String(option)));
@@ -1004,11 +1013,11 @@ function ValueSelect({
           control={form.control}
           name={name}
           render={({ field }) => (
-            <FormControl>
+            <FormControl id={`${formItemId}-custom`} aria-labelledby={`${formItemId}-label`}>
               <Input
                 {...field}
                 onChange={(event) => {
-                  const next = numeric ? keepInteger(event.target.value) : keepPhpSize(event.target.value);
+                  const next = keep(event.target.value);
                   if (onPick && !numeric) onPick(next);
                   else field.onChange(next);
                 }}
@@ -1023,7 +1032,7 @@ function ValueSelect({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" id={formMessageId} className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -1100,6 +1109,8 @@ function IsolationCard({ php, canManage, busy, onIsolate }) {
 
 function MemoryBudget({ budget, workers, limit }) {
   const t = useTranslations("applications.php.budget");
+  const format = useFormatter();
+  const formatBytes = (bytes) => formatMemoryBudget(bytes, format);
 
   if (!budget.total) return null;
 
@@ -1165,13 +1176,6 @@ function MemoryBudget({ budget, workers, limit }) {
   );
 }
 
-function formatBytes(bytes) {
-  if (!bytes) return "0 MB";
-  const gb = bytes / (1024 * 1024 * 1024);
-  if (gb >= 1) return `${Math.round(gb * 10) / 10} GB`;
-  return `${Math.round(bytes / (1024 * 1024))} MB`;
-}
-
 function Stack({ label, name, directive, error, warning, explain, children }) {
   return (
     <FormItem>
@@ -1192,10 +1196,11 @@ function Stack({ label, name, directive, error, warning, explain, children }) {
 const OverrideContext = createContext(null);
 
 function Label({ label, name, directive, explain }) {
+  const { formItemId } = useFormField();
   return (
     <div className="flex min-h-5 items-center justify-between gap-2">
       <FormLabel className="min-w-0 flex-wrap gap-1" hint={directive ? undefined : explain}>
-        <span>{label}</span>
+        <span id={name ? `${formItemId}-label` : undefined}>{label}</span>
         {directive ? (
           <span className="inline-flex min-w-0 items-center gap-1">
             <span className="font-mono text-xs font-normal break-all text-muted-foreground">
@@ -1281,6 +1286,7 @@ function SectionTitle({ icon: Icon, title }) {
 }
 
 function NumberField({ form, name, label, directive, explain, disabled, min, placeholder }) {
+  const keep = min < 0 ? keepTimeLimit : keepInteger;
   return (
     <FormField
       control={form.control}
@@ -1291,7 +1297,7 @@ function NumberField({ form, name, label, directive, explain, disabled, min, pla
           <FormControl>
             <Input
               {...field}
-              onChange={(event) => field.onChange(keepInteger(event.target.value, { negative: min < 0 }))}
+              onChange={(event) => field.onChange(keep(event.target.value))}
               inputMode="numeric"
               placeholder={placeholder}
               disabled={disabled}
@@ -1492,7 +1498,7 @@ function PathList({ paths, label, hint }) {
   );
 }
 
-function BlockedFunctions({ form, php, disabled }) {
+function BlockedFunctions({ form, php, disabled, canManage }) {
   const t = useTranslations("applications.php");
   const tb = useTranslations("applications.php.blocked");
   const [draft, setDraft] = useState("");
@@ -1603,6 +1609,7 @@ function BlockedFunctions({ form, php, disabled }) {
               variant="outline"
               size="sm"
               disabled={disabled || !draft.trim()}
+              denied={!canManage}
               onClick={add}
             >
               {tb("add")}
@@ -1619,7 +1626,7 @@ function BlockedFunctions({ form, php, disabled }) {
             </p>
           ) : null}
 
-          {presets.length ? (
+          {canManage && presets.length ? (
             <div className="self-start">
               <Label label={tb("presetsLabel")} />
               <div className="mt-1.5 flex flex-wrap gap-2">

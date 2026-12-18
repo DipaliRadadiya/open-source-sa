@@ -22,25 +22,44 @@ import { installDom, loadComponent } from "./support/dom.mjs";
 
 installDom();
 const { createElement } = await import("react");
-const { cleanup, fireEvent, render, screen, within } = await import("@testing-library/react");
+const { IntlProvider } = await import("use-intl");
+const { act, cleanup, fireEvent, render, screen, waitFor, within } = await import("@testing-library/react");
 const messagesFor = (locale) => JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
 const messages = messagesFor("en");
 let nav;
+let AppLayout;
 
 before(async () => {
-  nav = await loadComponent("tests/support/navigation-harness.jsx", {
+  const stubs = {
     "next/navigation": "tests/support/navigation-stubs.js",
     "next/link": "tests/support/navigation-stubs.js",
     "lucide-react/dynamic": "tests/support/navigation-stubs.js",
     "@/hooks/use-server-identity": "tests/support/navigation-stubs.js",
     "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
-  });
+  };
+  nav = await loadComponent("tests/support/navigation-harness.jsx", stubs);
+  const shell = "tests/support/shell-stubs.js";
+  ({ default: AppLayout } = await loadComponent("app/(app)/layout.jsx", {
+    ...stubs,
+    "next/headers": shell,
+    "@/lib/i18n/server-locale": "tests/support/ssr-stubs.js",
+    "@/lib/auth/signed-out-path": "tests/support/ssr-stubs.js",
+    "@/lib/api/retry": shell,
+    "@/lib/server/get-reboot-required": shell,
+    "@/hooks/use-branding": shell,
+    "@/hooks/use-server-identity": shell,
+    "@/components/sections/server-restart-overlay": shell,
+    "@/components/applications/reload-pending-provider": shell,
+    "@/components/sections/app-header": shell,
+    "@/components/ui/sidebar": "tests/support/sidebar-stubs.js",
+  }));
 });
 
 afterEach(() => {
   cleanup();
   window.history.replaceState(null, "", "/");
   window.sessionStorage.clear();
+  document.cookie = "sidebar_state=; path=/; max-age=0";
 });
 
 test("a recorded path is re-checked, because anything on the origin can write it", () => {
@@ -192,6 +211,61 @@ test("every locale names the web firewall without the ruleset version", () => {
 function item(name, level = "server", url = `/${name}`, title = name) {
   return { name, level, url, title, permissions: { view: true }, icon: "folder" };
 }
+
+function setupShell(t, width) {
+  const media = window.matchMedia;
+  t.mock.method(window, "matchMedia", (query) => ({
+    ...media(query), matches: query === "(max-width: 767px)" && width < 768,
+  }));
+  t.mock.method(globalThis, "fetch", async (url) => Response.json(url.endsWith("/auth/me")
+    ? { user: { id: 1, username: "admin" } }
+    : { permissions: [item("dashboard"), item("system_user", "server", "/system-users", "System Users")] }));
+  return async () => {
+    const layout = await AppLayout({ children: null });
+    const view = render(createElement(IntlProvider, { locale: "en", messages, timeZone: "UTC" }, layout));
+    if (width < 768) await waitFor(() => assert.equal(screen.queryByRole("navigation") === null, true));
+    return view;
+  };
+}
+
+test("the mobile trigger announces the drawer's actual open and closed states", async (t) => {
+  const view = await setupShell(t, 390)();
+  const trigger = view.container.querySelector('[data-sidebar="trigger"]');
+  assert.equal(trigger.textContent, messages.common.expandSidebar);
+  assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  fireEvent.click(trigger);
+  assert.ok(screen.getByRole("dialog"));
+  assert.equal(trigger.textContent, messages.common.collapseSidebar);
+  assert.equal(trigger.getAttribute("aria-expanded"), "true");
+});
+
+for (const name of ["System Users", "server.example"]) {
+  test(`one Escape from ${name} closes the mobile drawer and restores trigger focus`, async (t) => {
+    const view = await setupShell(t, 390)();
+    const trigger = view.container.querySelector('[data-sidebar="trigger"]');
+    fireEvent.click(trigger);
+    const link = within(screen.getByRole("dialog")).getByRole("link", { name });
+    act(() => link.focus());
+    if (name === "server.example") await screen.findByRole("tooltip");
+    fireEvent.keyDown(link, { key: "Escape" });
+    assert.equal(screen.queryByRole("dialog") === null, true);
+    await waitFor(() => assert.equal(document.activeElement === trigger, true));
+  });
+}
+
+test("a desktop reload respects the sidebar preference without overwriting the cookie", async (t) => {
+  const load = setupShell(t, 1440);
+  const view = await load();
+  const state = () => screen.getByRole("navigation").dataset.state;
+  assert.equal(state(), "expanded");
+  fireEvent.click(view.container.querySelector('[data-sidebar="trigger"]'));
+  assert.equal(state(), "collapsed");
+  assert.match(document.cookie, /sidebar_state=false/);
+  view.unmount();
+  await load();
+  assert.equal(state(), "collapsed");
+  assert.match(document.cookie, /sidebar_state=false/);
+});
 
 test("Databases, Cron jobs and Backups are top-level links, not a Data group", () => {
   const groups = groupNavItems(["dashboard", "application", "database", "cronjob", "backup", "firewall"].map((n) => item(n)));
