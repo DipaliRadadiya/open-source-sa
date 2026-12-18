@@ -214,8 +214,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $seconds = max(1, (int) ($e->getHeaders()['Retry-After'] ?? 60));
 
+            // The group's `throttle:api` runs before SetLocale (and the priority sorter keeps it
+            // there), so read the language from the request here, as SetLocale does; otherwise
+            // every limited API call answered in English.
+            $locale = (string) $request->header('Accept-Language', app()->getLocale());
+            $locale = in_array($locale, (array) config('app.available_locales'), true) ? $locale : app()->getLocale();
+
             return response()->json(
-                ['message' => trans_choice('errors/http.too_many_requests', $seconds, ['seconds' => $seconds])],
+                ['message' => trans_choice('errors/http.too_many_requests', $seconds, ['seconds' => $seconds], $locale)],
                 429,
                 $e->getHeaders(),
             );

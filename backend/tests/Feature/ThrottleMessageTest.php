@@ -32,6 +32,22 @@ it('says in the user\'s language when to try again', function () {
         ->and($response->json('message'))->not->toContain('Too Many Attempts');
 });
 
+it('answers the general API limit in the user\'s language too', function () {
+    // `throttle:api` sits ahead of SetLocale in the api group, so this path never had a locale set.
+    config()->set('server.rate_limits.guest', 2);
+
+    foreach (range(1, 2) as $_) {
+        $this->getJson('/api/branding', ['Accept-Language' => 'de']);
+    }
+
+    // The earlier requests set the locale on this test's app; a real request starts from the default.
+    app()->setLocale('en');
+
+    $response = $this->getJson('/api/branding', ['Accept-Language' => 'de'])->assertStatus(429);
+
+    expect($response->json('message'))->toStartWith('Zu viele Versuche');
+});
+
 it('keeps the rate-limit headers and nothing else', function () {
     $response = exhaustLogin('nobody-at-all')->assertStatus(429);
 
