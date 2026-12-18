@@ -6,7 +6,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24 |
 | Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49 |
 | OSS panel | Dipali / Krishna | — none |
 
@@ -84,6 +84,11 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 - [ ] **CB-23. 🟡 "Powered off" e-mail when the power-off failed.**
   - Where: `RunManagedNegativeBalance.php:71–74` (provider error → server waits as `expired`), `:113–122` (reminder then says "are powered off").
   - Fix: only say "powered off" when it really succeeded; retry the failed ones on the next run.
+
+- [ ] **CB-24. 🟠 WP Toolkit says WordPress cron "runs every 5 minutes" when the server job is paused.**
+  - What happens: turning WP-Cron off in WP Toolkit creates the server cron job `wptoolkit-wp-cron-{app id}` (every 5 minutes). If that job is later paused on the Cron Jobs page, WP Toolkit still says a job runs every five minutes, but nothing runs: scheduled posts, e-mails and plugin tasks stop.
+  - Where: `app/Actions/WpToolkit/RunWpToolkitCommand.php:106–150` (`serverCron()` creates/removes the job but its `active` state is never read back); frontend `components/applications/wp-toolkit/security-card.jsx:15` (text).
+  - Fix: when showing the cron status, read the job's `active` flag from the panel's cron list and show "Paused: WordPress scheduled tasks are not running" with a "Turn on" button; turning WP-Cron off again should re-activate a paused job instead of leaving it.
 
 ---
 
