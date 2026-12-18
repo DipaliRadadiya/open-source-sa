@@ -7,7 +7,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
@@ -200,3 +200,18 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: with $8 in the wallet and a $9 add-on, the offer says "Paid from credits; a card covers the rest", but checkout takes all $9 from credits (the allowed $1 below zero).
   - Where: `components/addons/addon-pricing.jsx:65, 218–220`; checkout uses the allowance in `lib/schemas/premium-care.js:112–117`.
   - Fix: use the same rule as checkout in the offer text.
+
+- [ ] **CF-55. 🟠 Site move: the summary before starting says the SSL certificate and cron jobs are copied when the panel says they aren't.**
+  - What happens: moving a site to another server under a different domain, the panel answers "The SSL certificate isn't copied, because the site gets another domain here" and "The site has no cron jobs or workers in the panel" (Central's API passes both through), but the screen shows "Copied: files, PHP settings, SSL certificate, cron jobs." Someone could switch DNS expecting a certificate that doesn't exist. The move itself works.
+  - Where: `lib/applications/site-migration-view.js:198–220` treats each item as copied and drops the panel's message; `components/applications/migration/migration-form.jsx:638, 666–669` shows it.
+  - Fix: use each item's status and message from the API ("not copied" with the panel's reason).
+
+- [ ] **CF-56. 🟠 Log Monitoring "Statistics kept" still warns about a reinstall and 5 GB, and shows no "Saved".**
+  - What happens: the change now happens in place in about 1.5 s (CB-15 done), but the screen still says "Saving reinstalls Log Monitoring… Needs 5 GB free", and no success message appears (the `keepDone` toast only runs after a busy install).
+  - Where: `components/servers/log-monitoring/server-log-monitoring.jsx:163–179, 272–281, 495–501`, `messages/en.json:16835–16836`; backend answer in `LogMonitoringInstallationController.php:49–66` (200 = done in place, 202 = older panel, reinstall).
+  - Fix: show the reinstall/5 GB text only for the 202 fallback; on 200 show "Saved".
+
+- [ ] **CF-57. 🟡 Clearing the Let's Encrypt log warns about sign-ins, blocked connections and bans.**
+  - What happens: every "sensitive" log uses the same warning text, which describes the auth/firewall logs, not certificate events.
+  - Where: `components/servers/logs/log-viewer.jsx:264–273`, `messages/en.json:12538`; title from `components/applications/logs/clear-log.jsx:82–83`.
+  - Fix: a neutral warning with the log's name, or a text per log source.
