@@ -6,7 +6,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25 |
 | Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49 |
 | OSS panel | Dipali / Krishna | — none |
 
@@ -89,6 +89,11 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: turning WP-Cron off in WP Toolkit creates the server cron job `wptoolkit-wp-cron-{app id}` (every 5 minutes). If that job is later paused on the Cron Jobs page, WP Toolkit still says a job runs every five minutes, but nothing runs: scheduled posts, e-mails and plugin tasks stop.
   - Where: `app/Actions/WpToolkit/RunWpToolkitCommand.php:106–150` (`serverCron()` creates/removes the job but its `active` state is never read back); frontend `components/applications/wp-toolkit/security-card.jsx:15` (text).
   - Fix: when showing the cron status, read the job's `active` flag from the panel's cron list and show "Paused: WordPress scheduled tasks are not running" with a "Turn on" button; turning WP-Cron off again should re-activate a paused job instead of leaving it.
+
+- [ ] **CB-25. 🟡 When an add-on can't check its licence, Central shows a general or wrong error.**
+  - What happens: if the server can't reach Central for the add-on licence check (network, Central busy), the panel now answers `503` with code `addon_licence_unavailable` and the message "WP Toolkit couldn't confirm its licence right now. Try again in a minute." (OSS `13df31366`, add-on builds WP Toolkit `8.0.1-test+558c6a5.p1`, Log Monitoring `1.0.1-test+66c1aaf.p1`). Central hides that message: WP Toolkit shows "The server panel returned an error. Please try again.", and Log Monitoring shows "Couldn't reach the server, so Log Monitoring can't be shown right now", which is wrong: the server is reachable, only its licence check is not. Tested live 18 Dec.
+  - Where: `app/Services/Server/OssClient.php:517–538` drops the panel's code and message for every 5xx answer (returns `502 oss_error`); the WP Toolkit and Log Monitoring pages then show their generic texts.
+  - Fix: when the panel's code is `addon_licence_unavailable`, pass its message through (e.g. `503 addon_licence_unavailable`) and show it on both pages with a "Try again" button. Keep "no licence / expired" (`addon_licence_required`) as it is today.
 
 ---
 
