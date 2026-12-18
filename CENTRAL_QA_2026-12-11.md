@@ -1,18 +1,40 @@
 # ServerAvatar v8 – open issues (Central + OSS panel)
 
-Last checked: **17 December 2026**, against the code and the test site. Only issues that are still open are listed.
+Last checked: **18 December 2026**, against the code and the test site. Only issues that are still open are listed.
 
-🟠 medium · 🟡 small · ⚪ cosmetic
+🔴 must fix before launch · 🟠 medium · 🟡 small · ⚪ cosmetic
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15 |
-| Central frontend | Krishna / Mukesh / Bhavik | CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
 
 ## Central backend · Jayshree / Vishal
+
+### 🔴 Must fix before launch: managed servers out of credit
+
+- [ ] **CB-16. 🔴 A managed server can be deleted after the customer has paid.**
+  - What happens: the daily job (`managed:negative-balance`, 06:00 UTC) loads the unpaid servers once, then handles them one by one with provider calls in between. It never checks the credits again, so if the customer adds credits while it runs, the next servers are still powered off or deleted. The data cannot be restored.
+  - Where: `app/Actions/Server/RunManagedNegativeBalance.php` (`execute()` loop); `app/Actions/Server/DeleteUnpaidManagedServer.php` (provider delete before the DB lock, no credit check).
+  - Fix: right before each power-off or delete, read the owner's paid credits and this server's dates again from the database. If credits are above 0 or the dates were cleared, skip the server and clear its countdown.
+
+- [ ] **CB-17. 🔴 The first "credits ran out" e-mail can be missed.**
+  - What happens: the countdown can start at any hour (the hourly charge starts it), but e-mails go out only at 06:00 and only when `days since start % managed_reminder_every_days == 0`. Credits that run out after 06:00 get no e-mail that day, and with the default of 2, none the next day either. The first e-mail can be the "powered off" one.
+  - Where: `app/Actions/Server/SyncManagedNegativeBalance.php` (starts the countdown, sends nothing); `RunManagedNegativeBalance.php` `email()` (`% $every`); `routes/console.php:60`.
+  - Fix: send the first e-mail ("Your credits ran out, add credits by {date}") at once when the countdown starts. Store `last_reminder_sent_at` and count the next reminder from it.
+
+- [ ] **CB-18. 🔴 Empty servers are deleted at once, but the e-mail says "powered off first".**
+  - What happens: on the expiry date a server whose panel reports no sites and no databases is deleted instead of powered off (`RunManagedNegativeBalance.php:60`). The e-mails say "powered off on {date}, after that deleted" (`lang/en/servers.php`, `managed_credits.next.reminder_due` / `reminder_expire`). The customer thinks there is time; the server, and any files on it, is gone.
+  - Fix (pick one): **a) recommended:** treat every server the same, power off on the expiry date and delete on the deletion date (remove the early delete); b) keep it and say so in the e-mail ("Servers with no sites or databases are deleted on {date}").
+
+- [ ] **CB-19. 🔴 With several servers, only the "deleted" e-mail is sent.**
+  - What happens: `email()` in `RunManagedNegativeBalance.php` sends "deleted" and returns. If the same run deletes one server and powers off another, the customer never hears that the second is off or when it will be deleted. The reminder also uses one date and one stage for all servers.
+  - Fix: send the "deleted" e-mail for the deleted servers **and** the "powered off" e-mail for the others (or one e-mail with both sections), each server with its own date.
+
+### Other open items
 
 - [ ] **CB-8. ⚪ Activity log: "Started installing Node.js …" shows Action "Create".**
   - Where: `app/Support/Activity/ActivityEvents.php:274` maps `node.install_started` to `['nodejs', 'create']`.
@@ -46,9 +68,35 @@ Last checked: **17 December 2026**, against the code and the test site. Only iss
   - Still open: an already-used code, and a credit code the account can't use, get only the general "not available" / "cannot be used" message.
   - Fix: a clear message for each case.
 
+- [ ] **CB-20. 🟡 "Auto-recharge failed" e-mail when the customer cancelled it, or it was skipped.**
+  - Where: `app/Actions/Billing/RecordAutoRechargeOutcome.php:31–54`, `CancelAutoRechargePayment.php`; a cancel by the user, or a skip because they topped up by hand, is sent as `auto_failed`.
+  - Fix: send nothing for a cancel/skip, or a short "Auto-recharge payment cancelled" e-mail.
+
+- [ ] **CB-21. 🟡 Auto-recharge texts say "falls below $X", but the card is charged at "$X or less".**
+  - Where: `lang/en/billing.php` (auto-recharge lines), `lang/en/activity.php:263`; the rule is in `ClaimAutoRechargeCycle.php`.
+  - Fix: say "when your credits are $X or less" (or change the rule to strictly below).
+
+- [ ] **CB-22. 🟡 Managed e-mail says servers "can't be charged", but charging continues while they are off.**
+  - Where: `lang/en/servers.php` `managed_credits.reminder.intro_due`; `ChargeManagedServer.php` keeps charging into debt.
+  - Fix: e.g. "Your paid credits ran out. Charges continue and are taken from your next top-up. Add credits so your balance is above zero by {date}."
+
+- [ ] **CB-23. 🟡 "Powered off" e-mail when the power-off failed.**
+  - Where: `RunManagedNegativeBalance.php:71–74` (provider error → server waits as `expired`), `:113–122` (reminder then says "are powered off").
+  - Fix: only say "powered off" when it really succeeded; retry the failed ones on the next run.
+
 ---
 
 ## Central frontend · Krishna / Mukesh / Bhavik
+
+### 🔴 Must fix before launch
+
+- [ ] **CF-44. 🔴 Auto-recharge "Confirm payment" (bank OTP / 3-D Secure) doesn't work, and the e-mail link needs 3 pages.**
+  - What happens: when the bank asks to confirm an automatic charge, Stripe returns `requires_payment_method` + `authentication_required`. The button calls `stripe.handleNextAction()`, which can't complete that case, so the customer sees "The payment couldn't be confirmed.", no credits are added, and CB-16…CB-19 follow. The e-mail button "Authenticate payment" opens `/verify-transaction/{id}`, whose "Confirm payment" is only a link to `/billing/auto-recharge`, where the customer clicks "Confirm payment" again.
+  - Where: `components/billing/auto-recharge-form.jsx` (`PendingPayment`, `handleNextAction` ≈ line 500); `components/billing/payment-status.jsx` (≈ line 480, `requires_action` for `auto_recharge`); backend `StripeCardClient.php` (returns the secret for that case).
+  - Fix: in that case call `stripe.confirmCardPayment(clientSecret, { payment_method: <saved card id> })` (opens the bank popup). On `/verify-transaction/{id}` make "Confirm payment" do this directly (one click from the e-mail) and show "Paid, credits added" afterwards. Credits still added once by the backend.
+  - Test: Stripe test card `4000 0027 6000 3184`.
+
+### Other open items
 
 - [ ] **CF-17. 🟡 Billing: after "Card added.", the card list still shows "No saved cards" for several seconds.**
   - Where: `add-card-dialog.jsx:148–154`.
@@ -80,3 +128,13 @@ Last checked: **17 December 2026**, against the code and the test site. Only iss
   - The auto-recharge switch's label for screen readers always says "Turn auto-recharge on" (`auto-recharge-form.jsx:258`).
   - Invalid top-up amounts ("-5", "1e3") get the wrong error ("at most 2 decimal places"); the auto-recharge amount error is generic. Give a clear error.
   - The add-card dialog shows a Stripe error twice (`add-card-dialog.jsx:279, 372–375`). Show it once.
+
+- [ ] **CF-45. 🟡 "Your bank needs to confirm a payment" is shown while nothing is needed.**
+  - What happens: the yellow box shows for every auto-recharge payment in progress, not only when the bank asks.
+  - Where: `auto-recharge-form.jsx:223`; backend `GetAutoRechargeSettings.php:56–59` and `AutoRechargeSettingsResource.php` send no payment status.
+  - Fix: backend sends the payment status; show the box only for `requires_action`, otherwise "Payment in progress…".
+
+- [ ] **CF-46. 🟡 A card issued in India as the default can lock a non-Indian customer out.**
+  - What happens: the card list says "Can't be used for auto-recharge", but it can still be made the default; the customer can then get stuck unable to change cards or turn auto-recharge off.
+  - Where: `saved-cards.jsx:362–425`; backend `SetDefaultSavedCard.php`.
+  - Fix: always allow turning auto-recharge off and changing the card, whatever the default card is.
