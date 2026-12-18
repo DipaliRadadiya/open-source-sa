@@ -64,8 +64,11 @@ test("UX-9: the password dialog can generate, filling both fields", () => {
   assert.match(src, /setValue\("password_confirmation", value/);
 });
 
-test("UX-11: a locked switch carries a marker in the spinner slot", () => {
-  assert.match(read("components/ui/pending-switch.jsx"), /\) : \(\s*aside\s*\)\}/);
+test("UX-11: a locked switch carries a marker; the spinner sits on the switch, no empty slot beside it", () => {
+  const ps = read("components/ui/pending-switch.jsx");
+  assert.match(ps, /absolute inset-0 flex items-center justify-center/);
+  assert.match(ps, /\{aside\}/);
+  assert.doesNotMatch(ps, /size-4 shrink-0 items-center justify-center/);
   assert.match(su("access-switch.jsx"), /aside=\{canManage && locked \?/);
 });
 

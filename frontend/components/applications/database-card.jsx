@@ -67,7 +67,7 @@ export async function DatabaseCard({
                 <Link
                   href={`/databases/${database.id}`}
                   prefetch={false}
-                  className="min-w-0 flex-1 truncate font-mono text-xs underline-offset-4 hover:underline"
+                  className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 min-w-0 flex-1 truncate font-mono text-xs underline-offset-4 hover:underline"
                 >
                   {database.name}
                 </Link>

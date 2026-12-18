@@ -301,7 +301,7 @@ export function DatabaseImport({ database, imports: initial = [], exports = [], 
 
           {history.length ? (
             <div className="space-y-2">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("history")}</p>
+              <p className="text-sm font-medium text-muted-foreground">{t("history")}</p>
               <div className="divide-y rounded-xl border">
                 {(showAll ? history : history.slice(0, HISTORY_SHOWN)).map((row) => (
                   <ImportRow

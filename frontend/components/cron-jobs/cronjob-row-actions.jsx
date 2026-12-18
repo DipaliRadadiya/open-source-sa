@@ -1,5 +1,6 @@
 import Link from "@/components/ui/app-link";
 import { useRef, useState } from "react";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { MoreHorizontal, Pencil, Copy, Trash2, ScrollText, SquareArrowOutUpRight, Play, History, ArrowRightLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import { MenuItemHint } from "@/components/data-table/menu-item-hint";
 import { EditCronjobDialog } from "@/components/cron-jobs/edit-cronjob-dialog";
 import { DeleteCronjobDialog } from "@/components/cron-jobs/delete-cronjob-dialog";
 import { RunNowDialog } from "@/components/cron-jobs/run-now-dialog";
-import { RunHistorySheet } from "@/components/cron-jobs/run-history-sheet";
+import { RunHistoryDialog } from "@/components/cron-jobs/run-history-dialog";
 import { SwitchPhpDialog } from "@/components/cron-jobs/switch-php-dialog";
 import { phpMismatch } from "@/lib/cron-jobs/php-mismatch";
 import { DENIED } from "@/components/ui/reason-tooltip";
@@ -48,7 +49,7 @@ export function CronjobRowActions({
     <div className="text-right">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8">
+          <Button variant="ghost" size="icon" className={ROW_ICON}>
             <MoreHorizontal className="size-4" />
             <span className="sr-only">{t("actions.label")}</span>
           </Button>
@@ -150,7 +151,7 @@ export function CronjobRowActions({
       {historySupported ? (
         <>
           <RunNowDialog job={job} open={runOpen} onOpenChange={setRunOpen} />
-          <RunHistorySheet job={job} open={historyOpen} onOpenChange={setHistoryOpen} canViewLogs={canViewLogs} />
+          <RunHistoryDialog job={job} open={historyOpen} onOpenChange={setHistoryOpen} canViewLogs={canViewLogs} />
         </>
       ) : null}
     </div>

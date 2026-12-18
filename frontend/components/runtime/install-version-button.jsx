@@ -42,6 +42,12 @@ export function InstallVersionButton({
   // Count it as installed until the refresh lands, so it can't be offered twice.
   const [started, setStarted] = useState([]);
   const listed = new Set((Array.isArray(installed) ? installed : []).map((item) => String(typeof item === "string" ? item : item?.version)));
+  // Once the server lists a started version, forget it: removed later, it must be offered again.
+  const [seenInstalled, setSeenInstalled] = useState(installed);
+  if (seenInstalled !== installed) {
+    setSeenInstalled(installed);
+    if (started.some((v) => listed.has(v))) setStarted(started.filter((v) => !listed.has(v)));
+  }
   const justStarted = started.filter((v) => !listed.has(v));
 
   const options = installOptions(installable, [...(Array.isArray(installed) ? installed : []), ...justStarted]);

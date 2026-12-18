@@ -71,7 +71,7 @@ export async function AttentionPanel({ findings = [], health, applicationsKnown 
   return (
     <section aria-labelledby={count ? "attention-heading" : undefined} aria-label={count ? undefined : t("attention.title")} className="space-y-2.5">
       {count ? (
-        <h2 id="attention-heading" className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.12em] text-warning uppercase">
+        <h2 id="attention-heading" className="flex items-center gap-2 text-sm font-medium text-warning">
           <span aria-hidden className="size-1.5 shrink-0 bg-warning" />
           {t("hero.attention", { count })}
         </h2>

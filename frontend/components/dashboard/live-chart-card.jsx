@@ -20,10 +20,10 @@ export const SWATCH = {
 
 export function ChartPill({ dotClassName, label, value, note }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-[2px] border bg-muted/40 px-2 py-1 font-mono text-xs tracking-[0.04em]">
+    <span className="inline-flex items-center gap-2 rounded-[2px] border bg-muted/40 px-2 py-1 text-xs">
       <span className={cn("size-2 shrink-0", dotClassName)} />
       <span className="flex items-center gap-1.5">
-        <span className="text-muted-foreground uppercase">{label}</span>
+        <span className="text-muted-foreground">{label}</span>
         {value !== undefined ? <span className="font-medium tabular-nums text-foreground">{value}</span> : null}
       </span>
       {note ? <span className="tabular-nums text-muted-foreground">{note}</span> : null}

@@ -54,7 +54,7 @@ export function DisconnectDialog({ account, open, onOpenChange }) {
             href={revokeUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+            className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
           >
             {t("revokeLink", { provider: account?.provider_title ?? "" })}
             <ExternalLink className="size-3" />

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { ICON_TILE, ICON_TILE_TONES } from "@/components/ui/head-icon";
 import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
 import { HardDrive, TriangleAlert } from "lucide-react";
@@ -35,33 +37,37 @@ export function DestinationHealth({ destinations, inUse, lastBackups = [] }) {
   return (
     <div
       data-slot="notice"
-          className={`flex flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:gap-4 ${
+          className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2.5 rounded-xl border p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:p-4 ${
         broken ? "border-destructive/30 bg-destructive/5" : "border-warning/30 bg-warning/5"
       }`}
     >
       <span
-        className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
-          broken ? "bg-destructive/10 text-destructive" : "bg-warning/15 text-warning"
-        }`}
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center sm:size-9",
+          ICON_TILE,
+          ICON_TILE_TONES[broken ? "destructive" : "warning"],
+        )}
       >
         <TriangleAlert className="size-5" />
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="font-semibold tracking-tight">
+        <p className="text-sm font-semibold tracking-tight sm:text-base">
           {t(`${kind}Title`, { count: list.length })}
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground sm:text-sm">
           {t(`${kind}Body`, { names: list.map((d) => d.name).join(", ") })}
         </p>
       </div>
 
-      <Button asChild variant={broken ? "destructive" : "outline"} className="w-full sm:w-auto">
-        <Link href="/integrations/storage">
-          <HardDrive className="size-4" />
-          {t("action")}
-        </Link>
-      </Button>
+      <div className="col-start-2 sm:col-start-3 sm:row-start-1">
+        <Button asChild variant={broken ? "destructive" : "outline"} size="sm" className="sm:h-9 sm:px-4">
+          <Link href="/integrations/storage">
+            <HardDrive className="size-4" />
+            {t("action")}
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

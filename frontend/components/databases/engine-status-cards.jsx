@@ -88,7 +88,7 @@ export function EngineStatusCards({ status, processes = [] }) {
       {cards.map(({ key, icon: Icon, label, value, hint, percent, sub }) => (
         <div key={key} className="rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-e1">
           <div className="flex items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary">
               <Icon className="size-[18px]" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">

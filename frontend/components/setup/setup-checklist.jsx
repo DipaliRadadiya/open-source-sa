@@ -153,7 +153,7 @@ export function SetupChecklist({ initialSetup, versions = {}, canInstall = {}, f
       <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-e1">
         {setup.complete ? (
           <div className={cn("flex gap-3", optionalLeft ? "items-start" : "items-center")}>
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-success/20 to-success/[0.06] ring-success/20 text-success">
               <CheckCircle2 className="size-[18px]" aria-hidden />
             </span>
             <div className="min-w-48 flex-1 space-y-0.5">

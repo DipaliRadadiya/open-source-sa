@@ -23,6 +23,9 @@ import { formatBytes, localizeSizeText } from "@/lib/format/bytes";
 import { memoryBytes, memoryInput } from "@/lib/settings/redis-memory";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordReveal } from "@/components/system-users/password-reveal";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { FACT_CELL, FACT_FRAME, FACT_GRID, FACT_LABEL } from "@/lib/theme/facts";
 import {
   Select,
   SelectContent,
@@ -43,12 +46,13 @@ export function RedisForm({ redis, canManage, changedBy }) {
     !canManage || redis?.password_manageable === false || passwordUnreadable;
   const t = useTranslations("settings.performance");
   const tv = useTranslations("settings.validation");
+  const tStatus = useTranslations("services.status");
+  const tDash = useTranslations("serverDashboard");
   const router = useRouter();
   const { refreshAndWait } = useRefresh();
   const [removing, setRemoving] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState(false);
   const [applying, setApplying] = useState(false);
-  const [changing, setChanging] = useState(false);
 
   useEffect(() => {
     if (!applying) return undefined;
@@ -56,7 +60,7 @@ export function RedisForm({ redis, canManage, changedBy }) {
     return () => clearTimeout(timer);
   }, [applying, router]);
 
-  const showStored = Boolean(redis?.password) && !changing;
+  const showStored = Boolean(redis?.password);
 
   const defaults = {
     maxmemory: memoryInput(redis?.maxmemory ?? "0"),
@@ -114,7 +118,6 @@ export function RedisForm({ redis, canManage, changedBy }) {
       // 202: the password applies after this response, so don't refresh or say Saved.
       if (response?.status === 202) {
         form.reset({ ...values, password: "" });
-        setChanging(false);
         setApplying(true);
         return;
       }
@@ -122,7 +125,6 @@ export function RedisForm({ redis, canManage, changedBy }) {
       form.reset({ ...values, password: "" });
       await refreshAndWait();
       toast.success(t("redis.saved"));
-      setChanging(false);
     } catch (error) {
       handleValidationError(error, form, { fallback: t("redis.saveFailed") });
     }
@@ -135,6 +137,13 @@ export function RedisForm({ redis, canManage, changedBy }) {
           <Section
             icon={Database}
             title={t("redis.title")}
+            badge={
+              typeof redis?.running === "boolean" ? (
+                <Badge variant={redis.running ? "success" : "destructive"} className="font-normal">
+                  {tStatus(redis.running ? "active" : "inactive")}
+                </Badge>
+              ) : null
+            }
             readOnly={!canManage}
             changedBy={changedBy}
             actions={
@@ -170,11 +179,29 @@ export function RedisForm({ redis, canManage, changedBy }) {
               </div>
             ) : null}
 
-            {redis?.running === false ? (
-              <p className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
-                <CircleAlert className="size-4 shrink-0" />
-                {t("redis.notRunning")}
-              </p>
+            {/* As on Central (Krishna, 17 Dec): Running in the head, what Redis uses now in a framed
+                fact, then the fields two a row, the current and new password side by side. */}
+            {usedLabel ? (
+              <div className={FACT_FRAME}>
+                <dl className={cn(FACT_GRID, "grid-cols-1")}>
+                  <div className={cn(FACT_CELL, "grid content-start gap-1")}>
+                    <dt className={FACT_LABEL}>{tDash("memory")}</dt>
+                    <dd className="grid gap-2 text-sm tabular-nums">
+                      <span>
+                        {limitBytes
+                          ? t("redis.usageOfLimit", { used: usedLabel, limit: formatBytes(limitBytes, format) })
+                          : t("redis.usage", { used: usedLabel })}
+                      </span>
+                      {limitBytes && typeof redis?.memory_used === "number" ? (
+                        <Progress
+                          value={Math.min(100, (redis.memory_used / limitBytes) * 100)}
+                          aria-label={t("redis.usageOfLimit", { used: usedLabel, limit: formatBytes(limitBytes, format) })}
+                        />
+                      ) : null}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
             ) : null}
 
             {redis?.password_out_of_sync === true ? (
@@ -210,21 +237,6 @@ export function RedisForm({ redis, canManage, changedBy }) {
                       {...field}
                     />
                   </FormControl>
-                  {usedLabel ? (
-                    <div className="space-y-1 pt-1">
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {limitBytes
-                          ? t("redis.usageOfLimit", { used: usedLabel, limit: formatBytes(limitBytes, format) })
-                          : t("redis.usage", { used: usedLabel })}
-                      </p>
-                      {limitBytes && typeof redis?.memory_used === "number" ? (
-                        <Progress
-                          value={Math.min(100, (redis.memory_used / limitBytes) * 100)}
-                          aria-label={t("redis.usageOfLimit", { used: usedLabel, limit: formatBytes(limitBytes, format) })}
-                        />
-                      ) : null}
-                    </div>
-                  ) : null}
                 </Row>
               )}
             />
@@ -263,114 +275,63 @@ export function RedisForm({ redis, canManage, changedBy }) {
               )}
             />
   
+            {showStored && canManage ? (
+              <Row label={t("redis.currentPassword")} hint={t("redis.currentPasswordHint")}>
+                <PasswordReveal
+                  password={redis.password}
+                  className="min-h-9 rounded-md border border-input bg-muted/40 pr-1 text-left dark:bg-input/30 [&>code]:bg-transparent"
+                />
+              </Row>
+            ) : null}
+
             <FormField
               control={form.control}
               name="password"
               render={({ field }) => (
                 <Row
-                  wide
-                  label={t("redis.password")}
+                  wide={!(showStored && canManage)}
+                  label={showStored && canManage ? t("redis.newPassword") : t("redis.password")}
                   hint={
                     passwordUnreadable
                       ? t("redis.passwordUnknown")
                       : redis?.password_manageable === false
                         ? t("redis.passwordLocked")
-                        : changing
+                        : showStored
                           ? t("redis.passwordHint")
-                          : showStored
-                            ? t("redis.currentPasswordHint")
-                            :
-                              redis?.has_password
-                              ? canManage
-                                ? t("redis.passwordSet")
-                                : null
-                              : t("redis.passwordHintNone")
+                          : redis?.has_password
+                            ? canManage
+                              ? t("redis.passwordSet")
+                              : null
+                            : t("redis.passwordHintNone")
                   }
-                  error={validationMessage(
-                    tv,
-                    form.formState.errors.password?.message,
-                  )}
+                  error={validationMessage(tv, form.formState.errors.password?.message)}
                 >
-                  <div className="grid gap-x-6 gap-y-2 @3xl/section:grid-cols-2 @3xl/section:items-center">
-                    <div className="min-w-0">
-                    {showStored ? (
-                      <PasswordReveal
-                        password={redis.password}
-                        className="min-h-9 rounded-md border border-input bg-muted/40 pr-1 text-left dark:bg-input/30 [&>code]:bg-transparent"
+                  {!canManage ? (
+                    <p className="text-sm">{redis?.has_password ? t("redis.passwordSet") : t("redis.passwordNone")}</p>
+                  ) : (
+                    <FormControl>
+                      <PasswordInput
+                        autoComplete="new-password"
+                        placeholder={passwordUnreadable ? t("redis.passwordUnknownShort") : t("redis.newPasswordPlaceholder")}
+                        disabled={passwordLocked}
+                        disabledReason={
+                          !canManage ? DENIED : passwordUnreadable ? t("redis.passwordUnknown") : t("passwordNotManageable")
+                        }
+                        {...field}
                       />
-                    ) : !canManage ? (
-                      <p className="text-sm">
-                        {redis?.has_password
-                          ? t("redis.passwordSet")
-                          : t("redis.passwordNone")}
-                      </p>
-                    ) : (
-                      <>
-                        <FormControl>
-                          <PasswordInput
-                            autoComplete="new-password"
-                            autoFocus={changing}
-                            placeholder={
-                              passwordUnreadable
-                                ? t("redis.passwordUnknownShort")
-                                : t("redis.newPasswordPlaceholder")
-                            }
-                            disabled={passwordLocked}
-                            disabledReason={
-                              !canManage
-                                ? DENIED
-                                : passwordUnreadable
-                                  ? t("redis.passwordUnknown")
-                                  : t("passwordNotManageable")
-                            }
-                            {...field}
-                          />
-                        </FormControl>
-
-                      </>
-                    )}
-                    </div>
-
-                    {changing && canManage ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          setChanging(false);
-                          form.resetField("password");
-                        }}
-                      >
-                        {t("redis.changeCancel")}
-                      </Button>
-                    ) : null}
-
-                    {!passwordLocked && !changing ? (
-                      <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        {showStored ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setChanging(true)}
-                          >
-                            {t("redis.changePassword")}
-                          </Button>
-                        ) : null}
-
-                        {redis?.has_password === true ? (
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            onClick={() => setRemoving(true)}
-                          >
-                            {t("redis.removePassword")}
-                          </Button>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
+                    </FormControl>
+                  )}
                 </Row>
               )}
             />
+
+            {!passwordLocked && redis?.has_password === true ? (
+              <div>
+                <Button type="button" variant="destructive" onClick={() => setRemoving(true)}>
+                  {t("redis.removePassword")}
+                </Button>
+              </div>
+            ) : null}
           </Section>
         </form>
 

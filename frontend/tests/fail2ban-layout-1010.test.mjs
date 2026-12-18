@@ -35,7 +35,8 @@ test("jail status badge groups with the name above ID and preserves comfortable 
   assert.match(source, /cn\("grid gap-3", jails\.length > 1 && "lg:grid-cols-2"\)/);
   const twoUp = vm.runInNewContext(`(jails) => ${source.match(/jails\.length > 1/)[0]}`);
   for (const count of [0, 1, 2, 6]) assert.equal(twoUp(Array(count)), count >= 2);
-  assert.match(source, /grid-cols-\[minmax\(0,1fr\)_auto\] items-center gap-3 rounded-lg border p-4/);
+  // The switch sits at the top beside the name (Krishna, 17 Dec), not centred on the card.
+  assert.match(source, /grid-cols-\[minmax\(0,1fr\)_auto\] items-start gap-3 rounded-lg border p-4/);
   assert.match(source, /flex min-w-0 items-center gap-2/);
   assert.match(source, /shrink-0 max-w-full rounded/);
   assert.match(source, /overflow-wrap:anywhere/);
@@ -118,25 +119,27 @@ test("Ban stays primary, utility actions neutral and unban confirmations destruc
   assert.ok(header.indexOf("<RefreshButton") < header.indexOf("{logHref ?"));
   assert.ok(header.indexOf("{logHref ?") < header.indexOf("{banned.length > 0 ?"));
   assert.ok(header.indexOf("{banned.length > 0 ?") < header.indexOf("<BanIpDialog"));
-  assert.doesNotMatch(header, /order-|flex-row-reverse/);
+  assert.doesNotMatch(header, /\border-|flex-row-reverse/);
   assert.match(header, /variant="neutral"[\s\S]*onClick=\{\(\) => setConfirmAll\(true\)\}/);
   assert.match(header, /<Button variant="neutral" asChild>/);
   assert.equal((source.match(/confirmVariant="destructive"/g) ?? []).length, 2);
   const actions = section(source, "function ActionsCell", "export function BannedCard");
-  assert.match(actions, /t\("banned.unban"\)/);
-  assert.doesNotMatch(actions, /size="icon/);
-  assert.match(actions, /disabled=\{!canManage \|\| unbanning === row.original.ip\}/);
+  // Row actions as on Central: Unban is the open-lock icon on a light tile, named for its address.
+  assert.match(actions, /<RowAction\s+icon=\{LockOpen\}/);
+  assert.match(actions, /label=\{`\$\{t\("banned.unban"\)\} \$\{row.original.ip\}`\}/);
+  assert.match(actions, /busy=\{unbanning === row.original.ip\}/);
 });
 
 test("mobile bans show complete IPv6/jail names and keep labelled per-address unban", () => {
   const source = card("banned-cards");
-  assert.match(source, /className="break-all font-mono text-sm font-medium">\{ban.ip\}/);
+  assert.match(source, /className="font-mono text-sm font-medium \[overflow-wrap:anywhere\]">\{ban.ip\}/);
   assert.doesNotMatch(source, /truncate/);
-  assert.match(source, /max-w-full break-all whitespace-normal/);
+  assert.match(source, /max-w-full font-normal break-all whitespace-normal/);
   assert.match(source, /t\("banned.timeLeft"\)/);
-  assert.match(source, /onClick=\{\(\) => onRequestUnban\(ban\)\}/);
+  assert.match(source, /<RowAction\s+icon=\{LockOpen\}/);
+  assert.match(source, /busy=\{unbanning === ban.ip\}/);
   assert.match(source, /t\("banned.unban"\)/);
-  assert.match(card("banned-card"), /"@min-\[900px\]\/page:hidden"/);
+  assert.match(card("banned-card"), /"lg:hidden"/);
 });
 
 test("ban fields pair with a draft preview and retain bounds, custom presets and permanent handling", () => {
@@ -291,7 +294,7 @@ test("loading mirrors status, comfortable two-up jails, desktop shares and mobil
   assert.match(source, /grid gap-3 lg:grid-cols-2/);
   assert.match(source, /items-center gap-3 rounded-lg border p-4/);
   assert.match(source, /flex flex-wrap items-center gap-2/);
-  assert.match(source, /h-6 w-20 max-w-full rounded-full/);
+  assert.match(source, /h-6 w-full max-w-20 rounded-full/);
   assert.doesNotMatch(source, /@container\/jail|@md\/jail/);
   assert.match(source, /grid-cols-\[28fr_16fr_24fr_20fr_12fr\]/);
   assert.match(source, /grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden/);

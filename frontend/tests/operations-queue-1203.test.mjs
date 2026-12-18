@@ -58,7 +58,8 @@ test("an app waiting to be installed shows its place on its own setup card", () 
   const card = read("components/applications/provisioning-card.jsx");
   assert.match(card, /row\.kind === "application_install" && row\.state === "waiting" && String\(row\.subject\?\.id\) === String\(application\.id\)/);
   assert.match(card, /const queued = application\.status === "pending";/);
-  assert.match(card, /<span className="font-normal whitespace-nowrap text-muted-foreground"> · \{queue\.place\}<\/span>/);
+  // The title row is a flex row since 17 Dec (centred on its icon), so the gap is a margin, not a space.
+  assert.match(card, /<span className="ms-1 font-normal whitespace-nowrap text-muted-foreground">· \{queue\.place\}<\/span>/);
   assert.match(card, /\{queue\?\.behind \? <p/);
 });
 

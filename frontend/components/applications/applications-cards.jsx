@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { formatBytes } from "@/lib/format/bytes";
 import { ApplicationOriginBadge } from "@/components/applications/application-origin-badge";
 import { Badge } from "@/components/ui/badge";
-import { CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { ApplicationRowActions } from "@/components/applications/application-row-actions";
 import { ApplicationStatusBadge, ApplicationStatusNotes } from "@/components/applications/application-status-badge";
 import { DomainText } from "@/components/ui/domain-text";
@@ -31,7 +31,8 @@ export function ApplicationsCards({
   const format = useFormatter();
 
   return (
-    <CardList>
+    // One per row, as on Central: two side by side squeezed the domain and the facts.
+    <CardList className="sm:grid-cols-1">
       {applications.map((application) => (
         <CardListItem key={application.id}>
           <div className="flex items-start justify-between gap-2">
@@ -82,27 +83,33 @@ export function ApplicationsCards({
             </div>
           </div>
 
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
+          <div className="-mt-1 flex flex-wrap items-center gap-2">
             <ApplicationStatusBadge application={application} />
             <ApplicationOriginBadge origin={application.origin} />
-            <span className="truncate text-foreground">
-              {application.site_type_title ?? application.site_type}
-            </span>
-            {["php", "node"].includes(runtimeOf(application)?.kind) ? (
-              <span className="whitespace-nowrap tabular-nums">
-                {runtimeLabel(runtimeOf(application), t, tDocker)}
-              </span>
-            ) : null}
-            <span className="truncate font-mono">{application.system_user?.username ?? "—"}</span>
-            {formatBytes(shownSizeBytes(application), format) ? (
-              <span className="whitespace-nowrap tabular-nums">
-                {formatBytes(shownSizeBytes(application), format)}
-              </span>
-            ) : null}
-            <span className="whitespace-nowrap">{application.created_at_human ?? "—"}</span>
-          </p>
+          </div>
 
           <ApplicationStatusNotes application={application} className="-mt-1" />
+
+          {/* Central's card facts (Krishna, 17 Dec): every card has the same facts in the same places. */}
+          <CardFactCells
+            items={[
+              {
+                key: "type",
+                label: t("columns.type"),
+                children: (
+                  <span className="grid gap-0.5">
+                    <span>{application.site_type_title ?? application.site_type ?? "—"}</span>
+                    {["php", "node"].includes(runtimeOf(application)?.kind) ? (
+                      <span className="text-xs text-muted-foreground tabular-nums">{runtimeLabel(runtimeOf(application), t, tDocker)}</span>
+                    ) : null}
+                  </span>
+                ),
+              },
+              { key: "size", label: t("columns.size"), children: <span className="tabular-nums">{formatBytes(shownSizeBytes(application), format) || "—"}</span> },
+              { key: "user", label: t("columns.owner"), children: <span className="font-mono text-[13px]">{application.system_user?.username ?? "—"}</span> },
+              { key: "created", label: t("columns.created"), children: application.created_at_human ?? "—" },
+            ]}
+          />
         </CardListItem>
       ))}
     </CardList>

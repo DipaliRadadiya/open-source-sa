@@ -16,7 +16,8 @@ import { useBranding } from "@/components/branding-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { IconTooltip } from "@/components/ui/icon-tooltip";
-import { AccountRow } from "@/components/integrations/git/account-row";
+import { AccountCard, AccountCell, checkRepositoryAccess } from "@/components/integrations/git/account-row";
+import { DataTable } from "@/components/ui/data-table";
 import { ProviderLogo } from "@/components/integrations/git/provider-logo";
 import { ConnectDialog } from "@/components/integrations/git/connect-dialog";
 import { EditDialog } from "@/components/integrations/git/edit-dialog";
@@ -81,6 +82,35 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
   }
 
   const statusFor = (id) => statuses?.find((row) => row.id === id);
+
+  // The repository check per account: { checking, result }.
+  const [repos, setRepos] = useState({});
+  async function testRepositories(account) {
+    setRepos((current) => ({ ...current, [account.id]: { checking: true, result: null } }));
+    const result = await checkRepositoryAccess(account.id);
+    setRepos((current) => ({ ...current, [account.id]: { checking: false, result } }));
+  }
+
+  const rowProps = (account) => ({
+    account,
+    status: statusFor(account.id),
+    loading: statuses === null,
+    canManage,
+    testing: testing.isPending(account.id),
+    repo: repos[account.id],
+    onTestRepos: () => testRepositories(account),
+    onTest: () => check(account),
+    onEdit: () => setEditing(account),
+    onReplace: () => setReplacing(account),
+    onDisconnect: () => setDisconnecting(account),
+  });
+
+  const columns = [
+    { id: "account", header: t("accounts.account"), meta: { className: "w-[44%]" }, cell: cellFor("account") },
+    { id: "status", header: t("accounts.status"), cell: cellFor("status") },
+    { id: "checked", header: t("accounts.lastChecked"), cell: cellFor("checked") },
+    { id: "actions", header: () => <span className="sr-only">{t("actions.menu")}</span>, meta: { className: "w-px text-right" }, cell: cellFor("actions") },
+  ];
 
   const connectReason = !canManage
     ? DENIED
@@ -193,11 +223,11 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
                 <div className="border-b py-4">
                   <div className="flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-card ring-1 ring-foreground/10">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card ring-1 ring-foreground/10">
                         <ProviderLogo provider={justConnected.provider} className="size-4" />
                       </span>
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-sm font-medium">
+                        <p className="flex min-h-8 items-center text-sm font-medium">
                           {t("onboarding.title", { label: justConnected.label })}
                         </p>
                         <p className="text-xs leading-5 text-muted-foreground">
@@ -220,21 +250,14 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
                   </div>
                 </div>
               ) : null}
-              <div className="divide-y">
+              <div className="space-y-3 py-4 lg:hidden">
                 {accounts.map((account) => (
-                  <AccountRow
-                    key={account.id}
-                    account={account}
-                    status={statusFor(account.id)}
-                    loading={statuses === null}
-                    canManage={canManage}
-                    testing={testing.isPending(account.id)}
-                    onTest={() => check(account)}
-                    onEdit={() => setEditing(account)}
-                    onReplace={() => setReplacing(account)}
-                    onDisconnect={() => setDisconnecting(account)}
-                  />
+                  <AccountCard key={account.id} {...rowProps(account)} />
                 ))}
+              </div>
+              {/* A table where the list is wide, as on Central's Git accounts (Krishna, 17 Dec). */}
+              <div className="-mx-(--card-spacing) hidden border-t lg:block [&_table]:min-w-[54rem]">
+                <DataTable bare roomy columns={columns} data={accounts} rowId={(account) => String(account.id)} meta={{ rowProps }} />
               </div>
             </>
           )}
@@ -278,4 +301,13 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
       ) : null}
     </>
   );
+}
+
+// Stable cell renderers; the row's props come through the table's meta.
+const CELLS = {};
+function cellFor(part) {
+  CELLS[part] ??= function AccountTableCell({ row, table }) {
+    return <AccountCell part={part} {...table.options.meta.rowProps(row.original)} />;
+  };
+  return CELLS[part];
 }

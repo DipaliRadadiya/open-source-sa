@@ -64,8 +64,10 @@ export function ShellSelect({ user, shells = [], canManage = true, className }) 
     <Select value={shown} disabled={busy} onValueChange={onChange}>
       <SelectTrigger aria-label={t("access.shell")} className={cn("h-8 w-auto max-w-72 text-xs", className)}>
         {/* Radix copies the item's children into the trigger, which would add a second line. */}
-        <SelectValue>{label}</SelectValue>
-        {busy ? <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : null}
+        <span className="flex min-w-0 items-center gap-1.5">
+          <SelectValue>{label}</SelectValue>
+          {busy ? <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden /> : null}
+        </span>
       </SelectTrigger>
       <SelectContent className="max-w-[min(26rem,calc(100vw-2rem))]">
         {options.map((shell) => {

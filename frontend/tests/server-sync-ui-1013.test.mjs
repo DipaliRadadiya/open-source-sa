@@ -9,7 +9,9 @@ const read = (p) => fs.readFileSync(p, "utf8");
 test("Dismissed and Refresh are outline buttons, not ghost text", () => {
   // Refresh is the shared outline icon button since 14 Dec, like every other list.
   assert.match(read("components/sync/sync-panel.jsx"), /<RefreshButton \/>/);
-  assert.match(read("components/sync/ignored-sheet.jsx"), /<SheetTrigger asChild>\s*<Button variant="outline">/);
+  // Since 17 Dec the list opens in a popup (FormModal), as on Central.
+  assert.match(read("components/sync/ignored-sheet.jsx"), /<Button variant="outline" onClick=\{\(\) => setOpen\(true\)\}>/);
+  assert.match(read("components/sync/ignored-sheet.jsx"), /<FormModal open=\{open\}/);
 });
 
 test("search, type chips and the count share one row", () => {

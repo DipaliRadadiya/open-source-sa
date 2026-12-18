@@ -5,11 +5,11 @@ import fs from "node:fs";
 // Krishna 13 Oct, "do all" on the 41-page audit (reports/ui-audit-1013.md).
 const read = (p) => fs.readFileSync(p, "utf8");
 
-test("backup History and Restores are tables from 900px, like Overview", () => {
+test("backup History and Restores are tables from 1024px, like Overview", () => {
   for (const f of ["components/backups/backups-history.jsx", "components/backups/restores-list.jsx"]) {
     const s = read(f);
-    assert.match(s, /<ListCard from="c900"/);
-    assert.match(s, /hidden @min-\[900px\]\/page:block/);
+    assert.match(s, /<ListCard from="lg"/);
+    assert.match(s, /hidden lg:block/);
   }
 });
 
@@ -35,9 +35,11 @@ test("database processes: no second 'nothing running', empty state centred", () 
   assert.match(s, /fill && "flex flex-1 flex-col justify-center"/);
 });
 
-test("database card badge says what never happened", () => {
-  assert.match(read("components/databases/databases-cards.jsx"), /t\("columns\.neverExportedBadge"\)/);
-  assert.equal(JSON.parse(read("messages/en.json")).databases.columns.neverExportedBadge, "Never exported");
+test("database cards say each fact once: no badge repeats Application, Users or Last export", () => {
+  const s = read("components/databases/databases-cards.jsx");
+  assert.doesNotMatch(s, /<Badge/);
+  assert.match(s, /t\("columns\.neverExported"\)/);
+  assert.match(s, /t\("columns\.notLinked"\)/);
 });
 
 test("live charts wait behind a chart shape", () => {

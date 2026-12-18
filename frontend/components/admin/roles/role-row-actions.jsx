@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import Link from "@/components/ui/app-link";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function RoleRowActions({ role }) {
     <div className="text-right">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8">
+          <Button variant="ghost" size="icon" className={ROW_ICON}>
             <MoreHorizontal className="size-4" />
             <span className="sr-only">{t("actions.label")}</span>
           </Button>

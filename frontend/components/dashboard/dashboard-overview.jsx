@@ -17,14 +17,16 @@ const FIREWALL = {
 
 const TONES = ICON_TILE_TONES;
 
+// As on Central's overview tiles (Krishna, 17 Dec): a narrow tile stacks its icon over the name so
+// "Cron Jobs" and "System Users" never break over two lines, and its chevron moves to the corner.
 function Tile({ href, icon: Icon, label, value, sub, hint, tone = "info", valueTone, control, className }) {
   const body = (
     <>
       <span className={cn("flex size-9 shrink-0 items-center justify-center", ICON_TILE, TONES[tone])}>
         <Icon className="size-4" aria-hidden />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-medium text-muted-foreground">{label}</span>
+      <span className="w-full min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-medium text-muted-foreground">{label}</span>
         <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
           <span className={cn("text-xl leading-tight font-semibold tabular-nums", valueTone)}>{value}</span>
           {sub ? <span className="text-xs text-muted-foreground">{sub}</span> : null}
@@ -32,19 +34,22 @@ function Tile({ href, icon: Icon, label, value, sub, hint, tone = "info", valueT
       </span>
     </>
   );
+  // Every tile, the firewall's too, lays out the same way (Krishna, 17 Dec: its stacked icon stood
+  // out in the row); the firewall's switch takes the chevron's place.
+  const stack = "flex flex-col items-start gap-2 @[12rem]/tile:flex-row @[12rem]/tile:items-center @[12rem]/tile:gap-3";
   return (
-    <li className={cn(CELL, "flex items-center gap-3 px-4 py-3", className)}>
+    <li className={cn(CELL, "@container/tile relative flex items-center gap-3 px-4 py-3", className)}>
       {href ? (
-        <HoverHint content={hint}><Link href={href} prefetch={false} className="group -m-1 flex min-w-0 flex-1 items-center gap-3 rounded-sm p-1 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring">
+        <HoverHint content={hint}><Link href={href} prefetch={false} className={cn("group relative -m-1 min-w-0 flex-1 rounded-sm p-1 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring", stack)}>
           {body}
           {control ? null : (
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <ChevronRight className="absolute top-1.5 right-1 size-4 shrink-0 text-muted-foreground/60 transition-transform @[12rem]/tile:static group-hover:translate-x-0.5" aria-hidden />
           )}
         </Link></HoverHint>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-3">{body}</div>
+        <div className={cn("min-w-0 flex-1", stack)}>{body}</div>
       )}
-      {control ? <span className="flex shrink-0 items-center">{control}</span> : null}
+      {control ? <span className="absolute top-4 right-4 flex shrink-0 items-center @[12rem]/tile:static">{control}</span> : null}
     </li>
   );
 }
@@ -84,7 +89,6 @@ export async function DashboardOverview({ applications, overview, canManageFirew
       value: t(`firewall.${state}`),
       sub: state === "on" && rules !== null ? t("firewallRules", { count: rules }) : null,
       hint: t(`firewall.${state}Hint`),
-      className: "col-span-2 lg:col-span-1",
       control: canManageFirewall ? (
         <FirewallQuickSwitch enabled={overview.firewall.enabled} canManage={canManageFirewall} label={tf("title")} />
       ) : null,
@@ -92,10 +96,14 @@ export async function DashboardOverview({ applications, overview, canManageFirew
   }
 
   if (!tiles.length) return null;
+  // Two per row on a narrow card: only a last tile that would sit alone takes the whole row (a Docker
+  // server has no Databases tile, so there the Firewall fits beside System Users).
+  if (tiles.length % 2 === 1) tiles[tiles.length - 1].className = "col-span-2 @3xl/tiles:col-span-1";
 
   return (
-    <section aria-label={t("label")} className="overflow-hidden rounded-xl border bg-card">
-      <ul className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+    <section aria-label={t("label")} className="@container/tiles overflow-hidden rounded-xl border bg-card">
+      {/* Two per row until the card is 48rem wide, then all in one row (Central's tiles). */}
+      <ul className={cn("-mr-px -mb-px grid grid-cols-2", tiles.length === 5 ? "@3xl/tiles:grid-cols-5" : tiles.length === 4 ? "@3xl/tiles:grid-cols-4" : "@3xl/tiles:grid-cols-3")}>
         {tiles.map(({ key, ...tile }) => (
           <Tile key={key} {...tile} />
         ))}

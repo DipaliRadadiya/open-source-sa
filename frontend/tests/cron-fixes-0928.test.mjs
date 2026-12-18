@@ -99,10 +99,10 @@ test("CJ-7: a per_page the list refuses shows a size on offer, not a blank box",
   assert.match(src, /PER_PAGE_OPTIONS\.includes\(Number\(fromUrl\)\) \? fromUrl : served/);
 });
 
-test("layout: table from 900px of content, like every list (Krishna, 19 Nov)", () => {
+test("layout: table from 1024px screens, like every list", () => {
   const s = read("components/cron-jobs/cronjobs-table.jsx");
-  assert.match(s, /const cardsClass = "@min-\[900px\]\/page:hidden";/);
-  assert.match(s, /const tableClass = "hidden @min-\[900px\]\/page:block";/);
+  assert.match(s, /const cardsClass = "lg:hidden";/);
+  assert.match(s, /const tableClass = "hidden lg:block \[&_table\]:min-w-\[54rem\]";/);
   // The command cell shows the command's end (what it does) since 14 Dec, wrapping instead of cut.
   assert.match(s, /\{shortCommand\(row\.original\.command\)\}/);
   // One line per cell in the table (Krishna, 14 Dec: "too much details"); the rest on hover.

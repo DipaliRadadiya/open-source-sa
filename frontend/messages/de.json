@@ -1217,7 +1217,9 @@
         "title": "Backups planen",
         "body": "Eine regelmäßige Kopie von Dateien und Datenbank, damit sich ein Fehler rückgängig machen lässt."
       },
-      "afterApp": "Nach Schritt 2"
+      "afterApp": "Nach Schritt 2",
+      "hide": "Ausblenden",
+      "stepOf": "Schritt {step} von {total}"
     },
     "overview": {
       "label": "Serverübersicht",
@@ -1521,6 +1523,7 @@
     },
     "whatToDo": "Was zu tun ist",
     "noAnswer": "Der Server hat nicht rechtzeitig geantwortet. Laden Sie die Seite neu, um zu sehen, ob es geklappt hat.",
+    "offline": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "serverRestarting": "Der Server startet gerade einen Dienst neu. Versuchen Sie es gleich noch einmal."
   },
   "logs": {
@@ -1626,7 +1629,9 @@
     "statusFilter": {
       "errors": "5xx",
       "warnings": "4xx + 5xx"
-    }
+    },
+    "filterSources": "Protokolle filtern …",
+    "noSourceMatch": "Kein Protokoll passt zu „{term}“."
   },
   "services": {
     "title": "Dienste",
@@ -1865,11 +1870,7 @@
       "unknownLeft": "Nicht bekannt",
       "search": "Adresse suchen",
       "allJails": "Alle Jails",
-      "showing": "{from}–{to} von {total}",
-      "prev": "Zurück",
-      "next": "Weiter",
       "noMatches": "Keine Adresse passt.",
-      "sinceShort": "Gesperrt {at}",
       "seeLog": "Protokoll ansehen",
       "unbanFailed": "{ip} konnte nicht entsperrt werden.",
       "unbanAllFailed": "Die Adressen konnten nicht entsperrt werden."
@@ -2272,12 +2273,10 @@
         "confirmDescription": "! {used} in Benutzung muss in den RAM passen\n! Sonst werden Prozesse beendet",
         "confirmCancel": "Swap behalten",
         "confirmSubmit": "Swap deaktivieren",
-        "current": "Aktuell",
         "currentValue": "{size} gesamt · {used} verwendet",
         "off": "Aus",
         "gb": "{gb} GB",
         "megabytes": "MB",
-        "memoryTotal": "Dieser Server hat {size} Arbeitsspeicher.",
         "custom": "Benutzerdefiniert",
         "recommended": "empfohlen",
         "save": "Swap speichern",
@@ -2288,8 +2287,6 @@
       "redis": {
         "passwordUnknownShort": "Kann nicht geprüft werden",
         "passwordHintNone": "Es ist kein Passwort festgelegt. Jeder, der Redis erreichen kann, kann es nutzen.",
-        "changePassword": "Ändern",
-        "changeCancel": "Abbrechen",
         "currentPassword": "Aktuelles Passwort",
         "currentPasswordHint": "Kopieren Sie dies, um ein Tool oder eine Anwendung mit Redis zu verbinden.",
         "newPassword": "Neues Passwort",
@@ -2316,7 +2313,6 @@
         "removeSubmit": "Passwort entfernen",
         "removed": "Redis-Passwort entfernt.",
         "removeFailed": "Das Redis-Passwort konnte nicht entfernt werden.",
-        "notRunning": "Redis läuft nicht.",
         "usage": "{used} verwendet",
         "usageOfLimit": "{used} von {limit}",
         "saveFailed": "Die Redis-Einstellungen konnten nicht gespeichert werden.",
@@ -3107,7 +3103,6 @@
       "noUsers": "Keine Benutzer",
       "lastExport": "Letzter Export",
       "neverExported": "Nie",
-      "neverExportedBadge": "Nie exportiert",
       "application": "Anwendung",
       "notLinked": "Nicht verknüpft",
       "applicationUnknown": "Andere Anwendung",
@@ -3356,12 +3351,17 @@
       "nameIsFixed": "Der Name eines Datenbankbenutzers lässt sich nach dem Anlegen nicht ändern. Legen Sie stattdessen einen weiteren Benutzer an.",
       "newPasswordRequiredHint": "MongoDB kann einen Benutzer nicht umbenennen, deshalb wird das Konto von Grund auf neu erstellt. Deshalb muss ein Passwort gesetzt werden.",
       "passwordUnknown": "Das Panel kennt das Passwort nicht – dieses Konto stammt von einem anderen Server. Ändern Sie das Passwort, um eine Verbindungszeichenfolge zu erhalten.",
-      "passwordWithheld": "Passwort verborgen – Ihre Rolle darf keine Datenbanken verwalten.",
       "addFailed": "Der Benutzer konnte nicht hinzugefügt werden.",
       "passwordFailed": "Das Passwort konnte nicht geändert werden.",
       "saveFailed": "Der Benutzer konnte nicht gespeichert werden.",
       "remotePasswordWarning": "Das Panel kennt das Passwort dieses Benutzers nicht, daher braucht der Zugriff von einer Adresse ein neues. Aktualisieren Sie danach jede Anwendung, die ihn nutzt.",
-      "newPasswordForRemote": "Neues Passwort (erforderlich für den Zugriff von einer Adresse)"
+      "newPasswordForRemote": "Neues Passwort (erforderlich für den Zugriff von einer Adresse)",
+      "hostPort": "Host und Port",
+      "passwordSet": "Festgelegt",
+      "passwordNotKnown": "Nicht bekannt",
+      "copyPassword": "Passwort kopieren",
+      "copiedString": "Verbindungszeichenfolge für {username} kopiert.",
+      "actionsFor": "Aktionen für {username}"
     },
     "detail": {
       "charset": "Zeichensatz",
@@ -3717,7 +3717,10 @@
     "noPermission": "Ihre Rolle enthält nicht „Git“ mit Verwaltungszugriff. Bitten Sie eine Administratorin oder einen Administrator darum.",
     "accounts": {
       "title": "Verbundene Konten",
-      "recheck": "Alle Konten erneut prüfen"
+      "recheck": "Alle Konten erneut prüfen",
+      "status": "Status",
+      "lastChecked": "Zuletzt geprüft",
+      "account": "Konto"
     },
     "onboarding": {
       "title": "{label} ist verbunden",
@@ -5007,6 +5010,7 @@
         "permissions": "Berechtigungen",
         "delete": "Löschen",
         "tooMany": "Wählen Sie höchstens {limit} auf einmal. Ausgewählt sind {count}.",
+        "more": "Mehr",
         "oneFolderOnly": "Für ein gemeinsames Archiv muss alles im selben Ordner liegen.",
         "targetFolder": "Zielordner",
         "archiveName": "Archivname",
@@ -7208,7 +7212,9 @@
       "lastBackupFailed": "Letztes Backup fehlgeschlagen {when}",
       "backingUp": "Gerade läuft ein Backup",
       "colBackups": "Backups",
-      "colTest": "Letzter Test"
+      "colTest": "Letzter Test",
+      "colAdded": "Hinzugefügt",
+      "colDestination": "Ziel"
     },
     "form": {
       "provider": "Anbieter",
@@ -8464,7 +8470,12 @@
       "noPermission": "Ihre Rolle enthält nicht „Registry“ mit Verwaltungszugriff. Bitten Sie eine Administratorin oder einen Administrator darum.",
       "moreActions": "Aktionen für {name}",
       "change": "Ändern",
-      "nameHint": "So wird diese Anmeldung im Panel angezeigt, etwa auf der Container-Seite einer Anwendung."
+      "nameHint": "So wird diese Anmeldung im Panel angezeigt, etwa auf der Container-Seite einer Anwendung.",
+      "columns": {
+        "registry": "Registry",
+        "status": "Status",
+        "usedBy": "Genutzt von"
+      }
     },
     "noPermission": "Ihre Rolle enthält nicht „Docker“ mit Verwaltungszugriff. Bitten Sie eine Administratorin oder einen Administrator darum.",
     "nameRule": "Buchstaben, Ziffern, Punkte, Binde- und Unterstriche; Beginn mit Buchstabe oder Ziffer.",

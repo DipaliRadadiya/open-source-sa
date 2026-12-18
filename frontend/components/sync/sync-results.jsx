@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { ChevronRight, EyeOff, Loader2, SearchX, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { syncItemName } from "@/lib/server/sync-names";
@@ -274,7 +275,7 @@ export function SyncResults({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="-my-1 size-7"
+                                className={cn(ROW_ICON, "-my-1")}
                                 disabled={pendingKeys.includes(key)}
                                 aria-label={
                                   ignored

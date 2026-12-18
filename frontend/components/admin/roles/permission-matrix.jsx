@@ -117,7 +117,7 @@ export function PermissionMatrix({ groups = [], value, onChange }) {
         const sectionKey = `${group.level}|${group.sub_level}`;
 
         return (
-          <Collapsible key={sectionKey} className="group/section overflow-hidden rounded-lg border">
+          <Collapsible key={sectionKey} className="group/section overflow-hidden rounded-2xl border">
             <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/40 px-3 py-2 group-data-[state=open]/section:border-b">
               <CollapsibleTrigger className="flex min-w-0 items-center gap-2 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/section:rotate-90" aria-hidden />

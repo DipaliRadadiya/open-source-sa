@@ -47,7 +47,7 @@ export default async function AdminUsersPage({ searchParams }) {
       <PageHeader title={t("title")} />
 
       <UsersView roles={roleOptions} rolesFailed={rolesFailed}>
-        <ListCard from="c900" toolbar={<UsersToolbar />} footer={<DataTablePagination meta={meta} />}>
+        <ListCard from="lg" toolbar={<UsersToolbar />} footer={<DataTablePagination meta={meta} />}>
           <UsersTable
             data={usersWithRoles}
             roles={roleOptions}

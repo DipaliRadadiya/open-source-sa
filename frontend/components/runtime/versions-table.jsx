@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { LifecycleBadge } from "@/components/runtime/lifecycle-badge";
-import { SUBGRID } from "@/lib/runtime/version-rows";
+import { CARD_LIST, SUBGRID } from "@/lib/runtime/version-rows";
 
 export function VersionsCard({ namespace, columns, gridClass, action, footnote, children }) {
   const t = useTranslations(namespace);
@@ -43,7 +43,7 @@ export function VersionsCard({ namespace, columns, gridClass, action, footnote, 
           ))}
         </div>
 
-        <ul aria-label={t("versions.pickerLabel")} className={cn("divide-y", SUBGRID)}>
+        <ul aria-label={t("versions.pickerLabel")} className={cn("divide-y", CARD_LIST, SUBGRID)}>
           {children}
         </ul>
       </div>
@@ -57,9 +57,18 @@ export function VersionsCard({ namespace, columns, gridClass, action, footnote, 
 
 export function VersionCell({ label, className, children }) {
   return (
-    <div className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm", className)}>
-      <span className="w-24 shrink-0 text-xs text-muted-foreground @3xl/versions:sr-only">{label}</span>
-      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">{children}</span>
+    <div
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm",
+        // Below the table width each cell is a card row: label on the left, value on the right.
+        "@max-3xl/versions:order-last @max-3xl/versions:grow @max-3xl/versions:basis-full @max-3xl/versions:flex-nowrap @max-3xl/versions:justify-between @max-3xl/versions:gap-3 @max-3xl/versions:border-t @max-3xl/versions:px-4 @max-3xl/versions:py-2.5",
+        className,
+      )}
+    >
+      <span className="w-24 shrink-0 text-xs text-muted-foreground @max-3xl/versions:w-auto @max-3xl/versions:text-sm @max-3xl/versions:font-medium @3xl/versions:sr-only">
+        {label}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 @max-3xl/versions:justify-end @max-3xl/versions:text-right">{children}</span>
     </div>
   );
 }

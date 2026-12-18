@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,7 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { TypeToConfirm } from "@/components/ui/type-to-confirm";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { CardFact, CardFacts, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { EmptyState } from "@/components/data-table/empty-state";
 import { ListSection } from "@/components/docker/docker-resources-panel";
 import {
@@ -127,27 +128,22 @@ export function DockerDatabasesPanel({ databases, engines, networks, limits, can
           />
         ) : (
           <div className="@container">
-            <div className="hidden @min-[900px]/page:block">
+            <div className="hidden lg:block [&_table]:min-w-[54rem]">
               <DataTable bare roomy columns={columns} data={databases} rowId={(database) => String(database.id)} />
             </div>
-            <CardList className="p-4 sm:grid-cols-1 @min-[900px]/page:hidden">
+            <CardList className="sm:grid-cols-1 lg:hidden">
               {databases.map((database) => (
                 <CardListItem key={database.id}>
                   <div className="flex items-start justify-between gap-3">
-                    <DatabaseName database={database} />
+                    <DatabaseName database={database} withEngine />
                     {rowMenu(database)}
                   </div>
-                  <CardFacts>
-                    <CardFact label={t("engine")}>
-                      <EngineBadge database={database} />
-                    </CardFact>
-                    <CardFact label={t("fromContainers")}>
-                      <InternalAddress database={database} />
-                    </CardFact>
-                    <CardFact label={t("fromServer")}>
-                      <HostAddress database={database} />
-                    </CardFact>
-                  </CardFacts>
+                  <CardFactCells
+                    items={[
+                      { key: "internal", label: t("fromContainers"), children: <InternalAddress database={database} /> },
+                      { key: "host", label: t("fromServer"), children: <HostAddress database={database} /> },
+                    ]}
+                  />
                 </CardListItem>
               ))}
             </CardList>
@@ -178,7 +174,7 @@ function RowMenu({ database, onPasswords, onRemove }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8" aria-label={label}>
+              <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={label}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -201,18 +197,25 @@ function RowMenu({ database, onPasswords, onRemove }) {
   );
 }
 
-function DatabaseName({ database }) {
+// On a card the engine sits under the name with the image ("PostgreSQL 18 · postgres:18-alpine"),
+// instead of a row of its own; the table keeps its Engine column.
+function DatabaseName({ database, withEngine = false }) {
   const t = useTranslations("docker.databases");
+  const engine = [database.engine_label || database.engine, database.version].filter(Boolean).join(" ");
   return (
     <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[13px] font-medium break-all">{database.name}</span>
+        <span className="font-mono text-sm font-medium break-all">{database.name}</span>
         {database.running === false ? (
           <Badge variant="destructive" className="font-normal">{t("stopped")}</Badge>
         ) : null}
       </p>
-      {database.image ? (
-        <p className="mt-0.5 font-mono text-xs break-all text-muted-foreground">{database.image}</p>
+      {withEngine || database.image ? (
+        <p className="mt-0.5 text-xs break-all text-muted-foreground">
+          {withEngine && engine ? <span className="font-medium text-foreground">{engine}</span> : null}
+          {withEngine && engine && database.image ? " · " : null}
+          {database.image ? <span className="font-mono">{database.image}</span> : null}
+        </p>
       ) : null}
     </div>
   );

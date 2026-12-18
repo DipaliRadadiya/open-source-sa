@@ -221,7 +221,7 @@ export function OperationsIndicator({ canOpenApplications = false }) {
 function Group({ title, children }) {
   return (
     <div className="py-1">
-      <p className="px-4 pt-2 pb-1 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{title}</p>
+      <p className="px-4 pt-2 pb-1 text-xs font-medium text-muted-foreground">{title}</p>
       <ul>{children}</ul>
     </div>
   );

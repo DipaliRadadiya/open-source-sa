@@ -14,9 +14,9 @@ const STATUS_VARIANT = {
 };
 
 const TONE_STYLES = {
-  primary: { chip: "bg-primary/10 text-primary", bar: "bg-primary" },
-  warning: { chip: "bg-warning-soft text-warning", bar: "bg-warning" },
-  destructive: { chip: "bg-destructive-soft text-destructive", bar: "bg-destructive" },
+  primary: { chip: "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary", bar: "bg-primary" },
+  warning: { chip: "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning", bar: "bg-warning" },
+  destructive: { chip: "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive", bar: "bg-destructive" },
 };
 
 const TRACK = "bg-primary/8";
@@ -41,8 +41,8 @@ export function StatCard({
         <div className="flex min-h-8 items-center gap-2.5">
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl",
-              tone === "primary" ? "bg-primary/10 text-primary" : styles.chip,
+              "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset",
+              tone === "primary" ? "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary" : styles.chip,
             )}
           >
             <Icon className="size-[18px]" />

@@ -352,12 +352,12 @@ export function BackupsPanel({
 }
 
 const STATE = {
-  protected: { icon: ShieldCheck, tone: "bg-success/10 text-success" },
-  empty: { icon: ShieldAlert, tone: "bg-warning/15 text-warning" },
-  paused: { icon: PauseCircle, tone: "bg-warning/15 text-warning" },
+  protected: { icon: ShieldCheck, tone: "from-success/20 to-success/[0.06] ring-success/20 text-success" },
+  empty: { icon: ShieldAlert, tone: "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning" },
+  paused: { icon: PauseCircle, tone: "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning" },
   unprotected: {
     icon: CircleSlash,
-    tone: "bg-destructive/10 text-destructive",
+    tone: "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive",
   },
 };
 
@@ -427,12 +427,14 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <div className={cn("flex flex-col items-start gap-3 px-5 py-4 sm:flex-row sm:items-center", target && "border-b")}>
-        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", tone)}>
-          <Icon className="size-5" />
+      {/* The panel's card head (Krishna, 17 Dec): the title centred on its icon, the buttons on the
+          right, under the title when they don't fit beside it; never full-width bars. */}
+      <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-3 px-5 py-4", target && "border-b")}>
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset", tone)}>
+          <Icon className="size-[18px]" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-semibold tracking-tight">{t(`state.${state}.title`)}</h2>
+        <div className="min-w-0 flex-1 basis-48">
+          <h2 className="flex min-h-9 items-center text-[15px] font-semibold tracking-tight">{t(`state.${state}.title`)}</h2>
           {state === "protected" ? null : (
             <p className="text-sm text-muted-foreground">
               {state === "unprotected" && !canManage
@@ -442,13 +444,12 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
           )}
         </div>
 
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
           <Button
             variant={target ? "outline" : "default"}
             onClick={onEdit}
             disabled={!canManage}
             disabledReason={canManage ? null : noPermission}
-            className="w-full sm:w-auto"
           >
             <Pencil className="size-4" />
             {target ? t("editSettings") : t("setUp")}
@@ -458,7 +459,6 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
               onClick={onBackUpNow}
               disabled={!canManage || running || Boolean(blockedReason)}
               disabledReason={canManage ? blockedReason : noPermission}
-              className="w-full sm:w-auto"
             >
               {running ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -474,13 +474,13 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
       {target ? (
         <CardContent className="px-5 py-4">
           <div className={FACT_FRAME}>
-          <dl className={cn(FACT_GRID, "sm:grid-cols-3")}>
+          <dl className={cn(FACT_GRID, "grid-cols-2 sm:grid-cols-3")}>
             {facts.map((fact) => (
               <div key={fact.label} className={FACT_CELL}>
                 <dt className={FACT_LABEL}>
                   {fact.label}
                 </dt>
-                <dd className="mt-0.5 truncate text-sm font-medium tabular-nums">
+                <dd className="mt-0.5 text-sm font-medium break-words tabular-nums">
                   {fact.value}
                 </dd>
               </div>
@@ -495,12 +495,12 @@ function ProtectionCard({ subject = "application", target, options = null, noneK
               </p>
               {target ? (
                 <Button
-                  variant="ghost"
+                  variant="destructive"
                   size="sm"
                   onClick={onTurnOff}
                   disabled={!canTurnOff || Boolean(turnOffBlockedReason)}
                   disabledReason={canTurnOff ? turnOffBlockedReason : noPermission}
-                  className="ml-auto [--destructive-ink:color-mix(in_oklch,var(--destructive),var(--foreground)_22%)] text-(--destructive-ink) hover:bg-destructive/10 hover:text-(--destructive-ink) dark:text-destructive dark:hover:text-destructive"
+                  className="ml-auto"
                 >
                   <PowerOff className="size-4" />
                   {t("turnOff.action")}
@@ -563,7 +563,7 @@ function RecentBackups({
     <Card className="gap-0 overflow-hidden py-0">
       <div className="flex flex-wrap items-center gap-3 border-b px-5 py-3.5">
         <HeadIcon icon={History} />
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <div className="flex min-w-0 flex-1 basis-40 flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <h3 className="text-[15px] font-semibold tracking-tight">{t("recentTitle")}</h3>
           {total > backups.length ? (
             <span className="text-xs tabular-nums text-muted-foreground">
@@ -571,7 +571,7 @@ function RecentBackups({
             </span>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-2">
           <RefreshButton />
           {forbidden ? null : (
             <Button asChild variant="outline">
@@ -605,14 +605,14 @@ function RecentBackups({
         <FirstBackupEmpty hasTarget={hasTarget} subject={subject} />
       ) : (
       <CardContent className="p-0">
-        <div className="xl:hidden p-4">
+        <div className="p-4 lg:hidden">
           {backups.length === 0 ? (
             <EmptyState compact icon={Archive} title={emptyMessage} />
           ) : (
             <BackupsCards {...listProps} />
           )}
         </div>
-        <div className="hidden @container/history xl:block">
+        <div className="hidden @container/history lg:block [&_table]:min-w-[54rem]">
           <BackupsHistoryTable {...listProps} emptyMessage={emptyMessage} emptyIcon={Archive} bare />
         </div>
       </CardContent>

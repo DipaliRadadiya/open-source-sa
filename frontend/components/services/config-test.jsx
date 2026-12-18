@@ -6,13 +6,7 @@ import { testServiceConfig } from "@/lib/api/services";
 import { LEVEL_CLASS, lineLevel } from "@/lib/logs/severity";
 import { configTestResponseSchema } from "@/lib/schemas/service";
 import { CopyButton } from "@/components/ui/copy-button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormModal } from "@/components/ui/form-modal";
 import { apiMessage } from "@/lib/api/error-message";
 
 // A Dialog inside DropdownMenuContent unmounts with the menu, so it's rendered as a sibling.
@@ -58,45 +52,24 @@ export function ConfigTestDialog({ service, open, pending, result, onDismiss }) 
 
   return (
     <>
-      <Dialog open={open} onOpenChange={(next) => !next && onDismiss()}>
-        <DialogContent className="sm:max-w-2xl" aria-busy={pending}>
-          <DialogHeader>
-            <div className="flex min-w-0 items-center gap-3">
-              <span
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-full",
-                  pending
-                    ? "bg-muted text-muted-foreground"
-                    : result?.ok
-                      ? "bg-success/10 text-success"
-                      : "bg-destructive/10 text-destructive",
-                )}
-              >
-                {pending ? (
-                  <Loader2 className="size-5 animate-spin" />
-                ) : result?.ok ? (
-                  <CircleCheck className="size-5" />
-                ) : (
-                  <CircleX className="size-5" />
-                )}
-              </span>
-              <DialogTitle>
-                {pending
-                  ? t("configTest.runningTitle", { name: service.label })
-                  : result?.ok
-                    ? t("configTest.okTitle", { name: service.label })
-                    : t("configTest.failTitle", { name: service.label })}
-              </DialogTitle>
-            </div>
-            <DialogDescription className="pt-1">
-              {pending
-                ? t("configTest.runningBody")
-                : result?.ok
-                  ? t("configTest.okBody")
-                  : t("configTest.failBody")}
-            </DialogDescription>
-          </DialogHeader>
-
+      <FormModal
+        open={open}
+        onOpenChange={(next) => !next && onDismiss()}
+        className="sm:max-w-2xl"
+        icon={pending ? Loader2 : result?.ok ? CircleCheck : CircleX}
+        iconTone={pending ? "muted" : result?.ok ? "success" : "destructive"}
+        iconClassName={pending ? "animate-spin" : undefined}
+        title={
+          pending
+            ? t("configTest.runningTitle", { name: service.label })
+            : result?.ok
+              ? t("configTest.okTitle", { name: service.label })
+              : t("configTest.failTitle", { name: service.label })
+        }
+        description={
+          pending ? t("configTest.runningBody") : result?.ok ? t("configTest.okBody") : t("configTest.failBody")
+        }
+      >
           {!pending && result?.output ? (
             <div className="overflow-hidden rounded-lg border border-console-border bg-console">
               <div className="flex items-center justify-between border-b border-console-border px-3 py-1.5">
@@ -118,8 +91,7 @@ export function ConfigTestDialog({ service, open, pending, result, onDismiss }) 
               </pre>
             </div>
           ) : null}
-        </DialogContent>
-      </Dialog>
+      </FormModal>
     </>
   );
 }

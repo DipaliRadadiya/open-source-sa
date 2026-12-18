@@ -1,44 +1,39 @@
-import { ShieldOff } from "lucide-react";
+import { LockOpen } from "lucide-react";
+import { RowAction } from "@/components/data-table/row-actions";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
-import { CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { BanAge } from "@/components/fail2ban/banned-card";
 
+// Central's ban card (Krishna, 17 Dec): the address with its jail and Unban on one line, then Banned
+// and Time left in the framed fact cells. Two a row where they fit. Unban is hidden without manage.
 export function BannedCards({ data, canManage, onRequestUnban, unbanning, t, renderExpiry }) {
   return (
     <CardList>
       {data.map((ban) => (
         <CardListItem key={`${ban.jail}-${ban.ip}`}>
-          <div className="min-w-0 space-y-1.5">
-            <p className="break-all font-mono text-sm font-medium">{ban.ip}</p>
-            <Badge variant="outline" className="max-w-full break-all whitespace-normal font-normal">
-              {ban.jail}
-            </Badge>
-            {ban.banned_at ? (
-              <p className="break-words text-xs text-muted-foreground">
-                {t.rich("banned.sinceShort", { at: <BanAge ban={ban} /> })}
-              </p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="font-mono text-sm font-medium [overflow-wrap:anywhere]">{ban.ip}</span>
+              <Badge variant="outline" className="max-w-full font-normal break-all whitespace-normal">
+                {ban.jail}
+              </Badge>
+            </div>
+            {canManage ? (
+              <RowAction
+                icon={LockOpen}
+                label={`${t("banned.unban")} ${ban.ip}`}
+                className="shrink-0"
+                busy={unbanning === ban.ip}
+                onClick={() => onRequestUnban(ban)}
+              />
             ) : null}
           </div>
-
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t pt-3">
-            <div className="min-w-0 space-y-1 text-sm">
-              <p className="text-xs text-muted-foreground">{t("banned.timeLeft")}</p>
-              {renderExpiry(ban)}
-            </div>
-            <ReasonTooltip reason={canManage ? null : DENIED}>
-              <Button
-                variant="destructive"
-                size="sm"
-                disabled={!canManage || unbanning === ban.ip}
-                onClick={() => onRequestUnban(ban)}
-              >
-                <ShieldOff className="size-4" />
-                {t("banned.unban")}
-              </Button>
-            </ReasonTooltip>
-          </div>
+          <CardFactCells
+            items={[
+              { key: "since", label: t("banned.since"), children: ban.banned_at ? <BanAge ban={ban} /> : "—" },
+              { key: "left", label: t("banned.timeLeft"), children: renderExpiry(ban) },
+            ]}
+          />
         </CardListItem>
       ))}
     </CardList>

@@ -142,13 +142,13 @@ export function CoverageCard({
 
         <div
           data-slot="notice"
-          className={`flex flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:gap-4 ${
+          className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2.5 rounded-xl border p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-4 sm:p-4 ${
             allCovered ? "border-success/30 bg-success/5" : "border-warning/30 bg-warning/5"
           }`}
         >
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center",
+              "flex size-8 shrink-0 items-center justify-center sm:size-9",
               ICON_TILE,
               ICON_TILE_TONES[allCovered ? "success" : "warning"],
             )}
@@ -157,23 +157,25 @@ export function CoverageCard({
           </span>
 
           <div className="min-w-0 flex-1">
-            <p className="font-semibold tracking-tight">
+            <p className="text-sm font-semibold tracking-tight sm:text-base">
               {allCovered ? t("allCovered") : t("exposed", { count: exposed })}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground sm:text-sm">
               {allCovered ? t("allCoveredHint") : t("exposedHint")}
             </p>
           </div>
 
-          <Button
-            onClick={() => openSetup(null)}
-            disabled={!canManage || destinations.length === 0}
-            disabledReason={!canManage ? DENIED : t("needsDestination")}
-            className="w-full sm:w-auto"
-          >
-            <ShieldCheck className="size-4" />
-            {t("setUp")}
-          </Button>
+          <div className="col-start-2 sm:col-start-3 sm:row-start-1">
+            <Button
+              onClick={() => openSetup(null)}
+              disabled={!canManage || destinations.length === 0}
+              disabledReason={!canManage ? DENIED : t("needsDestination")}
+              size="sm" className="sm:h-9 sm:px-4"
+            >
+              <ShieldCheck className="size-4" />
+              {t("setUp")}
+            </Button>
+          </div>
         </div>
 
         <div className="@container/coverage">
@@ -187,11 +189,11 @@ export function CoverageCard({
               />
             </ListCard>
           ) : (
-            <ListCard from="c900" toolbar={toolbar} footer={footer}>
-              <div className="@min-[900px]/page:hidden">
+            <ListCard from="lg" toolbar={toolbar} footer={footer}>
+              <div className="lg:hidden">
                 <CoverageCards {...listProps} />
               </div>
-              <div className="hidden @min-[900px]/page:block">
+              <div className="hidden lg:block [&_table]:min-w-[54rem]">
                 <CoverageTable {...listProps} bare />
               </div>
             </ListCard>

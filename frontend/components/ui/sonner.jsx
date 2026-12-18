@@ -43,9 +43,9 @@ const Toaster = ({
       toastOptions={{
         classNames: {
           toast: "cn-toast !pr-10",
-          // Always visible (no hover on touch). Auto margins, since Sonner's transform would compose with a translate.
+          // Always visible (no hover on touch), level with the title like the icon.
           closeButton:
-            "!left-auto !right-2.5 !top-0 !bottom-0 !my-auto !size-7 !transform-none !rounded-md !border-0 !bg-transparent !text-foreground/60 hover:!bg-foreground/10 hover:!text-foreground !transition-colors",
+            "!left-auto !right-2.5 !top-3 !bottom-auto !size-7 !transform-none !rounded-md !border-0 !bg-transparent !text-foreground/60 hover:!bg-foreground/10 hover:!text-foreground !transition-colors",
           success:
             "!bg-[color-mix(in_oklab,var(--success)_10%,var(--popover))] !border-success/25",
           error:

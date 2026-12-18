@@ -19,12 +19,12 @@ export default function Loading() {
         <div className="flex items-start gap-3 px-4 pt-4 pb-3">
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-3 w-72 max-w-full" />
+            <Skeleton className="h-3 w-full max-w-72" />
           </div>
           <Skeleton className="size-9 rounded-lg" />
         </div>
         <div className="@container/svc">
-          <div className="hidden @min-[900px]/svc:block">
+          <div className="hidden lg:block">
             <div className="flex h-11 items-center gap-6 border-y bg-muted/40 px-4">
               {["w-16", "w-12", "w-14", "w-10", "w-24"].map((width, i) => (
                 <Skeleton key={i} className={cn("h-3", width, i === 0 && "flex-1 max-w-16 me-auto")} />
@@ -46,7 +46,7 @@ export default function Loading() {
               ))}
             </div>
           </div>
-          <div className="px-5 pb-5 @min-[900px]/svc:hidden">
+          <div className="px-5 pb-5 lg:hidden">
             <SkRows count={6} icon trailing="button" />
           </div>
         </div>

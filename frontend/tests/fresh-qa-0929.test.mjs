@@ -261,13 +261,14 @@ test("File delete starts with Permanently delete ticked, single and bulk", () =>
 test("View-only database and system-user roles: withheld secrets read as withheld, phpMyAdmin hidden (backend 30ef82b9)", () => {
   assert.match(read("components/databases/db-tool-button.jsx"), /if \(state === "hidden" \|\| !canManage\) return null;/);
   assert.match(read("components/databases/connection-details.jsx"), /withheld: !canManage && !user\.password && user\.password_known !== false/);
-  assert.match(read("components/databases/database-users.jsx"), /!canManage && user\.password_known \? \([\s\S]{0,200}t\("passwordWithheld"\)/);
+  // Users tab as on Central (17 Dec): a view-only role gets no Password column at all.
+  assert.match(read("components/databases/database-users.jsx"), /\.\.\.\(canManage \? \[\{ id: "password"/);
   assert.match(read("components/system-users/system-users-table.jsx"), /!\(row\.original\.password_known \?\? row\.original\.password\)/);
   assert.match(read("components/system-users/system-users-cards.jsx"), /!\(user\.password_known \?\? user\.password\)/);
   assert.match(read("components/applications/deployment/webhook-card.jsx"), /!canManage \? \([\s\S]{0,200}t\("webhook\.secretWithheld"\)/);
   for (const l of locales) {
     const m = JSON.parse(read(`messages/${l}.json`));
-    assert.ok(m.databases.credentials.passwordWithheld && m.databases.users.passwordWithheld && m.applications.deployment.webhook.secretWithheld, l);
+    assert.ok(m.databases.credentials.passwordWithheld && m.applications.deployment.webhook.secretWithheld, l);
   }
 });
 
@@ -507,8 +508,8 @@ test("Backups overview: the table only shows when the widest locale fits, and it
   // 8 Oct (Krishna: a table, cards take too much room with many applications): the table
   // from 900px; status is a badge beside the name. Measured: French needed 1,097
   // with every column, because untruncatable names set the first column's width.
-  assert.match(card, /<ListCard from="c900" toolbar=\{toolbar\} footer=\{footer\}>\s*<div className="@min-\[900px\]\/page:hidden">\s*<CoverageCards/);
-  assert.match(card, /<div className="hidden @min-\[900px\]\/page:block">\s*<CoverageTable \{\.\.\.listProps\} bare \/>/);
+  assert.match(card, /<ListCard from="lg" toolbar=\{toolbar\} footer=\{footer\}>\s*<div className="lg:hidden">\s*<CoverageCards/);
+  assert.match(card, /<div className="hidden lg:block \[&_table\]:min-w-\[54rem\]">\s*<CoverageTable \{\.\.\.listProps\} bare \/>/);
   // Filters inside the list's card, as on Applications (Krishna, 8 Oct: "looks conjuncted").
   assert.doesNotMatch(card, /ToggleGroup/);
   // "Manual only" once per row, in the Schedule column, not as a badge (Krishna, 8 Oct).

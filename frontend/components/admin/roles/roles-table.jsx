@@ -140,11 +140,11 @@ function RolesList({ data, meta }) {
           )}
         </ListCard>
       ) : (
-        <ListCard from="c900" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
-          <div className="@min-[900px]/page:hidden">
+        <ListCard from="lg" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
+          <div className="lg:hidden">
             <RolesCards roles={filtered} />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <DataTable bare roomy columns={columns} data={filtered} />
           </div>
         </ListCard>

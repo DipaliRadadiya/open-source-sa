@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ArrowUpCircle, CircleAlert, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const CHIP = "inline-flex h-6 items-center gap-1.5 rounded-[2px] px-2 font-mono text-xs font-medium tracking-[0.08em] uppercase ring-1 ring-[var(--hero-line)]";
+const CHIP = "inline-flex h-6 items-center gap-1.5 rounded-[2px] px-2 text-xs font-medium ring-1 ring-[var(--hero-line)]";
 
 export async function AdminHero({ userName = null, doctor = null, update = null, central = null }) {
   const t = await getTranslations("admin.hero");
@@ -22,7 +22,7 @@ export async function AdminHero({ userName = null, doctor = null, update = null,
       <div className="relative flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-6 md:px-8">
         <div className="min-w-0 flex-1 basis-72">
           {userName ? (
-            <p className="flex items-center gap-2 truncate font-mono text-xs font-medium tracking-[0.12em] text-[var(--hero-muted)] uppercase">
+            <p className="flex items-center gap-2 truncate text-sm font-medium text-[var(--hero-muted)]">
               <span aria-hidden className="size-1.5 shrink-0 bg-primary" />
               {t("greeting", { name: userName })}
             </p>

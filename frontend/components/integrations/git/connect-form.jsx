@@ -238,7 +238,7 @@ export function ConnectForm({
                       href={tokenUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                       {t("createToken", { provider: provider.title })}
                       <ExternalLink className="size-3" aria-hidden />

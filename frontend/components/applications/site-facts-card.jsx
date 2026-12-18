@@ -140,11 +140,13 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
   if (strip) {
     return (
       <div className={`group/fact min-w-0 px-5 py-3 shadow-[inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)] ${wide ? "col-span-2 xl:col-span-1" : ""}`}>
-        <dt className="font-mono text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{label}</dt>
-        <dd className="flex min-h-7 min-w-0 items-center gap-2">
+        <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
+        <dd className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <HoverHint content={typeof value === "string" ? value : undefined}><span
-            // A touch screen can't open the hint, so the value wraps there instead of being cut.
-            className={`min-w-0 truncate text-sm font-medium pointer-coarse:whitespace-normal pointer-coarse:break-words ${mono ? "font-mono text-[13px] tabular-nums" : ""}`}
+            // A touch screen can't open the hint, so the value wraps there instead of being cut. It
+            // never shrinks below its longest word: the always-visible buttons drop under it instead
+            // of splitting "WordPress" into "WordPres s" (Krishna, 17 Dec).
+            className={`min-w-0 truncate text-sm font-medium pointer-coarse:max-w-full pointer-coarse:min-w-auto pointer-coarse:overflow-visible pointer-coarse:whitespace-normal pointer-coarse:break-words ${mono ? "font-mono text-[13px] tabular-nums" : ""}`}
           >
             {value}
           </span></HoverHint>

@@ -436,7 +436,7 @@ function PathList({ paths, moreLabel }) {
       {hidden > 0 || expanded ? (
         <button
           type="button"
-          className="mt-0.5 text-xs text-muted-foreground underline-offset-4 hover:underline"
+          className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 mt-0.5 text-xs text-muted-foreground underline-offset-4 hover:underline"
           onClick={(e) => {
             e.preventDefault();
             setExpanded((v) => !v);

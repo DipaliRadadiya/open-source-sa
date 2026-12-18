@@ -1,6 +1,7 @@
 "use client";
 
 import { HeadIcon } from "@/components/ui/head-icon";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -79,7 +80,7 @@ export function UnmanagedRulesCard({ rules, canManage }) {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8" disabled={busy === rule.key} aria-label={t("actions", { rule: rule.rule })}>
+                        <Button variant="ghost" size="icon" className={ROW_ICON} disabled={busy === rule.key} aria-label={t("actions", { rule: rule.rule })}>
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>

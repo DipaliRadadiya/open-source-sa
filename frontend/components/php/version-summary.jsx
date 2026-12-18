@@ -1,14 +1,15 @@
 "use client";
 
+import { ROW_TEXT, RowAction } from "@/components/data-table/row-actions";
 import { RuntimeStatusBadge, removeFailed, versionState } from "@/components/runtime/version-status";
 import { useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2, Star } from "lucide-react";
 import { SupportCell, UsedByCell } from "@/components/runtime/versions-table";
-import { SUBGRID } from "@/lib/runtime/version-rows";
+import { CARD_ACTIONS, CARD_BODY, CARD_ITEM, CARD_NAME, CARD_NOTES, SUBGRID } from "@/lib/runtime/version-rows";
 import { useUnsaved } from "@/components/ui/unsaved-guard";
 import Link from "@/components/ui/app-link";
 import { cn } from "@/lib/utils";
@@ -161,13 +162,14 @@ export function VersionSummary({
     <li
       className={cn(
         "relative px-4 py-3 transition-colors",
+        CARD_ITEM,
         SUBGRID,
         href && "hover:bg-muted/40",
         selected && "bg-primary/[0.04] shadow-[inset_3px_0_0_var(--primary)]",
       )}
     >
-      <div className={cn("grid gap-y-2 @3xl/versions:items-center", SUBGRID)}>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className={cn("grid gap-y-2 @3xl/versions:items-center", CARD_BODY, SUBGRID)}>
+        <div className={cn("flex min-w-0 flex-wrap items-center gap-2", CARD_NAME)}>
           {href ? (
             <Link
               href={href}
@@ -211,7 +213,7 @@ export function VersionSummary({
 
         <UsedByCell version={version} namespace="php" label={t("table.colUsedBy")} />
 
-        <div className="pointer-events-none relative z-10 flex flex-wrap items-center gap-2 @3xl/versions:justify-end [&>*]:pointer-events-auto">
+        <div className={cn("pointer-events-none relative z-10 flex flex-wrap items-center gap-2 @3xl/versions:justify-end [&>*]:pointer-events-auto", CARD_ACTIONS)}>
           {!showMakeDefault ? null : (
             <ReasonTooltip
               reason={
@@ -221,12 +223,12 @@ export function VersionSummary({
               }
             >
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                className={ROW_TEXT}
                 disabled={!canManage || pending || Boolean(notReadyReason) || incomplete}
                 onClick={makeDefault}
               >
-                {running === "default" ? <Loader2 className="size-4 animate-spin" /> : null}
+                {running === "default" ? <Loader2 className="size-4 animate-spin" /> : <Star className="size-4" />}
                 {t("versions.makeDefault")}
               </Button>
             </ReasonTooltip>
@@ -235,8 +237,8 @@ export function VersionSummary({
           {!incomplete ? null : (
             <ReasonTooltip reason={canManage ? null : DENIED}>
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                className={ROW_TEXT}
                 disabled={!canManage || pending}
                 onClick={complete}
               >
@@ -250,8 +252,8 @@ export function VersionSummary({
             <>
               <ReasonTooltip reason={canManage ? null : DENIED}>
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="ghost"
+                  className={ROW_TEXT}
                   disabled={!canManage || pending}
                   onClick={retry}
                 >
@@ -260,7 +262,7 @@ export function VersionSummary({
                 </Button>
               </ReasonTooltip>
               <ReasonTooltip reason={canManage ? null : DENIED}>
-                <Button variant="ghost" size="sm" disabled={!canManage || pending} onClick={dismiss}>
+                <Button variant="ghost" className={ROW_TEXT} disabled={!canManage || pending} onClick={dismiss}>
                   {running === "dismiss" ? <Loader2 className="size-4 animate-spin" /> : null}
                   {t("versions.dismiss")}
                 </Button>
@@ -269,23 +271,20 @@ export function VersionSummary({
           )}
 
           {!showRemove ? null : (
-            <ReasonTooltip reason={removeReason}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive/80 hover:bg-destructive/10 hover:text-destructive"
-                disabled={Boolean(removeReason) || pending}
-                onClick={() => setConfirming(true)}
-              >
-                {t("versions.remove")}
-              </Button>
-            </ReasonTooltip>
+            <RowAction
+              icon={Trash2}
+              danger
+              label={t("versions.remove")}
+              reason={removeReason}
+              disabled={pending}
+              onClick={() => setConfirming(true)}
+            />
           )}
         </div>
       </div>
 
       {removeFailed(version) || incomplete || (installState && (version.started_at_human || version.output)) ? (
-        <div className="relative z-10 mt-2 space-y-1 text-xs @3xl/versions:col-span-full">
+        <div className={cn("relative z-10 mt-2 space-y-1 text-xs @3xl/versions:col-span-full", CARD_NOTES)}>
           {removeFailed(version) ? (
             <p className="text-destructive">
               {version.message ?? t("versions.removeFailed")}

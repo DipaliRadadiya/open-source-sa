@@ -1,5 +1,6 @@
 "use client";
 
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { useRef, useState } from "react";
 import Link from "@/components/ui/app-link";
 import { useRefresh } from "@/hooks/use-refresh";
@@ -47,7 +48,7 @@ export function ApplicationRowActions({
   afterDelete,
   redirectTo,
   triggerVariant = "ghost",
-  triggerClassName = "size-8",
+  triggerClassName = ROW_ICON,
 }) {
   const t = useTranslations("applications");
   const { refreshThen } = useRefresh();

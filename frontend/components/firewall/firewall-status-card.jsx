@@ -56,8 +56,8 @@ export function FirewallStatusCard({ enabled, reference = null, policy, ruleCoun
         <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
           <span
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-xl",
-              safeLooking ? "bg-success/10 text-success" : "bg-warning/15 text-warning",
+              "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset self-start",
+              safeLooking ? "from-success/20 to-success/[0.06] ring-success/20 text-success" : "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning",
             )}
           >
             {state === "unknown" ? (
@@ -177,7 +177,7 @@ function Fact({ icon: Icon, label, value, tone }) {
         <Icon className="size-4" aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3 sm:block">
-        <p className="font-mono text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{label}</p>
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
         <p className="text-sm font-semibold tabular-nums">{value}</p>
       </div>
     </div>

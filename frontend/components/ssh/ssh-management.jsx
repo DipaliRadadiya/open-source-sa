@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import Link from "@/components/ui/app-link";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -25,7 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DataTable } from "@/components/ui/data-table";
 import { ListCard } from "@/components/data-table/list-card";
-import { CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { EmptyState } from "@/components/data-table/empty-state";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { MenuItemHint } from "@/components/data-table/menu-item-hint";
@@ -133,7 +134,7 @@ export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter 
       ) : keys.length === 0 ? (
         <EmptyState icon={KeyRound} title={t("empty.title")} description={t("empty.description")} action={addButton} />
       ) : (
-        <ListCard from="c900" toolbar={toolbar}>
+        <ListCard from="lg" toolbar={toolbar}>
           {shown.length === 0 ? (
             <div className="p-4">
               <EmptyState
@@ -146,14 +147,14 @@ export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter 
             </div>
           ) : (
             <>
-              <div className="@min-[900px]/page:hidden">
-                <CardList>
+              <div className="lg:hidden">
+                <CardList className="sm:grid-cols-1">
                   {shown.map((key) => (
                     <KeyCard key={key.fingerprint} sshKey={key} meta={meta} />
                   ))}
                 </CardList>
               </div>
-              <div className="hidden @min-[900px]/page:block">
+              <div className="hidden lg:block [&_table]:min-w-[54rem]">
                 <DataTable
                   bare
                   roomy
@@ -315,7 +316,7 @@ function ChipList({ items, label }) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="shrink-0 rounded-sm px-1 text-xs font-medium whitespace-nowrap text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 shrink-0 rounded-sm px-1 text-xs font-medium whitespace-nowrap text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t("more", { count: extra })}
             </button>
@@ -351,7 +352,7 @@ function KeyMenu({ sshKey, meta }) {
     <div className="text-right">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" aria-label={t("actions.for", { name: sshKey.name })}>
+          <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={t("actions.for", { name: sshKey.name })}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -394,20 +395,12 @@ function KeyCard({ sshKey, meta }) {
         </div>
         <KeyMenu sshKey={sshKey} meta={meta} />
       </div>
-      <dl className="grid gap-2 border-t pt-3 text-sm">
-        <div className="flex items-start justify-between gap-3">
-          <dt className="shrink-0 text-xs text-muted-foreground">{t("columns.users")}</dt>
-          <dd className="min-w-0">
-            <UserChips sshKey={sshKey} loginOff={meta.loginOff} />
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <dt className="shrink-0 text-xs text-muted-foreground">{t("columns.added")}</dt>
-          <dd className="min-w-0">
-            <Added sshKey={sshKey} />
-          </dd>
-        </div>
-      </dl>
+      <CardFactCells
+        items={[
+          { key: "users", label: t("columns.users"), children: <UserChips sshKey={sshKey} loginOff={meta.loginOff} /> },
+          { key: "added", label: t("columns.added"), children: <Added sshKey={sshKey} /> },
+        ]}
+      />
     </CardListItem>
   );
 }

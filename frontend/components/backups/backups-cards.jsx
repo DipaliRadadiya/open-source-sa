@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ROW_TEXT, RowAction } from "@/components/data-table/row-actions";
 import { useFormatter, useTranslations } from "next-intl";
 import { CircleAlert, History, RotateCw, Trash2 } from "lucide-react";
 import { formatBytes } from "@/lib/format/bytes";
@@ -7,7 +8,7 @@ import { backupFailureText } from "@/lib/backups/reason";
 import { BACKUP_IN_FLIGHT } from "@/lib/schemas/backup";
 import { Button } from "@/components/ui/button";
 import { ActionIcon } from "@/components/ui/action-icon";
-import { CardFact, CardFacts, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { BackupStatusBadge, SafetyBadge } from "@/components/backups/backup-status-badge";
 import { DownloadBackupButton } from "@/components/backups/download-backup-button";
 import { restoreBlocker } from "@/lib/backups/restore-blocker";
@@ -44,7 +45,7 @@ export function BackupsCards({
 
   return (
     <>
-    <CardList>
+    <CardList className="sm:grid-cols-1">
       {backups.map((backup) => {
         const duration = apiDuration(backup.started_at, backup.finished_at);
         const blocker = !showRestore
@@ -56,82 +57,32 @@ export function BackupsCards({
 
         return (
           <CardListItem key={backup.id}>
-            <div className="flex items-start justify-between gap-3">
-              {showSite ? (
-                <div className="min-w-0">
-                  <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-medium">
-                    <span className="truncate">{about.name ?? t("unknownApplication")}</span>
-                    {about.archived ? <ArchivedBadge /> : null}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">{subjectLine(about, t)}</p>
+            {/* The subject with its status under it, the buttons on its right (under it when they
+                don't fit), then the facts to the card's edge (Krishna, 17 Dec: no footer of buttons
+                under a gap). */}
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="min-w-0 flex-1 basis-48 space-y-1.5">
+                {showSite ? (
+                  <div className="min-w-0">
+                    <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+                      <span className="break-words">{about.name ?? t("unknownApplication")}</span>
+                      {about.archived ? <ArchivedBadge /> : null}
+                    </p>
+                    <p className="text-xs break-all text-muted-foreground">{subjectLine(about, t)}</p>
+                  </div>
+                ) : (
+                  <p className="min-w-0 break-words font-medium">{backupTypeLabel(backup, t)}</p>
+                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <BackupStatusBadge backup={backup} />
+                  {backup.is_safety ? <SafetyBadge /> : null}
                 </div>
-              ) : (
-                <p className="min-w-0 break-words font-medium">
-                  {backupTypeLabel(backup, t)}
-                </p>
-              )}
-              <div className="flex shrink-0 flex-col items-end gap-1">
-                <BackupStatusBadge backup={backup} />
-                {backup.is_safety ? <SafetyBadge /> : null}
               </div>
-            </div>
-
-            <CardFacts>
-              {showSite ? (
-                <CardFact label={t("columns.type")} value={backupTypeLabel(backup, t)} />
-              ) : null}
-              <CardFact label={t("columns.when")}>
-                <span className="tabular-nums">{backup.created_at_human ?? backup.created_at}</span>
-                {duration ? (
-                  <span className="block text-xs tabular-nums text-muted-foreground">
-                    {duration}
-                  </span>
-                ) : null}
-              </CardFact>
-              <CardFact
-                label={t("columns.size")}
-                value={backup.size_bytes ? formatBytes(backup.size_bytes, format) : sizeNote(backup, t)}
-              />
-              {backup.storage_destination_name !== undefined ? (
-                <CardFact
-                  label={t("columns.destination")}
-                  value={backup.storage_destination_name ?? "—"}
-                />
-              ) : null}
-            </CardFacts>
-
-            {backup.status === "failed" ? (
-              <p className="text-xs text-muted-foreground">
-                {backupFailureText(backup, t("unknownReason"))}
-              </p>
-            ) : null}
-
-            <div className="mt-auto flex flex-col items-end gap-2">
-              {blocker && blocker !== DENIED && backup.status !== "failed" ? (
-                <span className="text-xs text-muted-foreground">{blocker}</span>
-              ) : null}
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                {canDelete && !BACKUP_IN_FLIGHT.includes(backup.status) ? (
-                  <Button
-                    size="icon-sm"
-                    variant="outline"
-                    aria-label={t("delete.action")}
-                    onClick={() => setDeleting(backup)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                ) : null}
-
-                <DownloadBackupButton backup={backup} canDownload={canDownload ?? canRestore} label />
-
+              {/* Row actions as on Central: text, icons, then the red one. */}
+              <div className="ms-auto flex flex-wrap items-center justify-end gap-1.5">
                 {["pending", "running"].includes(backup.status) ? (
                   canClear && backup.clearable ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busyId === backup.id}
-                      onClick={() => onClear?.(backup)}
-                    >
+                    <Button variant="ghost" className={ROW_TEXT} disabled={busyId === backup.id} onClick={() => onClear?.(backup)}>
                       <ActionIcon icon={CircleAlert} pending={busyId === backup.id} className="size-4" />
                       {t("clear.action")}
                     </Button>
@@ -139,8 +90,8 @@ export function BackupsCards({
                 ) : backup.status === "failed" ? (
                   canRun && (retryable?.(backup) ?? true) ? (
                     <Button
-                      size="sm"
-                      variant="outline"
+                      variant="ghost"
+                      className={ROW_TEXT}
                       disabled={busyId === backup.id || Boolean(retryBlockedFor?.(backup))}
                       disabledReason={retryBlockedFor?.(backup) ?? null}
                       onClick={() => onRetry(backup)}
@@ -149,20 +100,45 @@ export function BackupsCards({
                       {t("retry")}
                     </Button>
                   ) : null
-                ) : showRestore ? (
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    disabled={Boolean(blocker)}
-                    disabledReason={blocker}
-                    onClick={() => onRestore(backup)}
-                  >
-                    <History className="size-4" />
-                    {t("restoreShort")}
-                  </Button>
+                ) : null}
+
+                <DownloadBackupButton backup={backup} canDownload={canDownload ?? canRestore} />
+
+                {showRestore && !["pending", "running", "failed"].includes(backup.status) ? (
+                  <RowAction icon={History} label={t("restoreShort")} reason={blocker} onClick={() => onRestore(backup)} />
+                ) : null}
+
+                {canDelete && !BACKUP_IN_FLIGHT.includes(backup.status) ? (
+                  <RowAction icon={Trash2} danger label={t("delete.action")} onClick={() => setDeleting(backup)} />
                 ) : null}
               </div>
             </div>
+
+            {backup.status === "failed" ? (
+              <p className="text-xs text-muted-foreground">{backupFailureText(backup, t("unknownReason"))}</p>
+            ) : blocker && blocker !== DENIED ? (
+              <p className="text-xs text-muted-foreground">{blocker}</p>
+            ) : null}
+
+            <CardFactCells
+              items={[
+                showSite ? { key: "type", label: t("columns.type"), children: backupTypeLabel(backup, t) } : null,
+                {
+                  key: "when",
+                  label: t("columns.when"),
+                  children: (
+                    <span className="grid gap-0.5">
+                      <span className="tabular-nums">{backup.created_at_human ?? backup.created_at}</span>
+                      {duration ? <span className="text-xs tabular-nums text-muted-foreground">{duration}</span> : null}
+                    </span>
+                  ),
+                },
+                { key: "size", label: t("columns.size"), children: backup.size_bytes ? formatBytes(backup.size_bytes, format) : sizeNote(backup, t) },
+                backup.storage_destination_name !== undefined
+                  ? { key: "destination", label: t("columns.destination"), children: <span>{backup.storage_destination_name ?? "—"}</span> }
+                  : null,
+              ]}
+            />
           </CardListItem>
         );
       })}

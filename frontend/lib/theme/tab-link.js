@@ -1,4 +1,5 @@
-export const TAB_LINK_GROUP = "inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg bg-muted p-1";
+// One row, scrolled sideways inside a ScrollFade on a phone, as every tab bar (never wrapped).
+export const TAB_LINK_GROUP = "inline-flex w-fit items-center gap-1 rounded-lg bg-muted p-1";
 
 export function tabLinkClass(active) {
   return `inline-flex h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${

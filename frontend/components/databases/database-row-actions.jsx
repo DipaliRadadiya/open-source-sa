@@ -1,7 +1,9 @@
 import Link from "@/components/ui/app-link";
 import { useRef } from "react";
+import { cn } from "@/lib/utils";
+import { ROW_ICON, ROW_TEXT, RowAction } from "@/components/data-table/row-actions";
 import { useTranslations } from "next-intl";
-import { ChevronRight, MoreHorizontal, Trash2 } from "lucide-react";
+import { ChevronRight, MoreHorizontal, Trash2, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/icon-tooltip";
 import { PhpmyadminButton } from "@/components/databases/phpmyadmin-button";
@@ -46,7 +48,7 @@ export function DatabaseRowActions({
   return (
     <div className={className}>
       {showManage ? (
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="ghost" className={ROW_TEXT}>
           <Link href={`/databases/${database.id}`} prefetch={false}>
             {t("manage")}
             <ChevronRight className="size-3.5" />
@@ -54,11 +56,16 @@ export function DatabaseRowActions({
         </Button>
       ) : null}
 
+      {/* As on Central: Open on its own tile, and first in the ⋯ menu. */}
+      {menu ? (
+        <RowAction icon={LayoutDashboard} href={`/databases/${database.id}`} label={t("created.open")} />
+      ) : null}
+
       {menu ? (
         canManage && (hasClientActions || onDelete) ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={`${t("actions")}: ${database.name}`}>
+              <Button variant="ghost" size="icon" className={cn(ROW_ICON, "shrink-0")} aria-label={`${t("actions")}: ${database.name}`}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -70,6 +77,13 @@ export function DatabaseRowActions({
                 event.preventDefault();
               }}
             >
+              <DropdownMenuItem asChild>
+                <Link href={`/databases/${database.id}`} prefetch={false}>
+                  <LayoutDashboard className="size-4" />
+                  {t("created.open")}
+                </Link>
+              </DropdownMenuItem>
+              {hasClientActions ? <DropdownMenuSeparator /> : null}
               {clients}
               {onDelete ? (
                 <>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ROW_TEXT, RowAction } from "@/components/data-table/row-actions";
 import Link from "@/components/ui/app-link";
 import { useFormatter, useTranslations } from "next-intl";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -10,7 +11,7 @@ import { backupFailureText } from "@/lib/backups/reason";
 import { BACKUP_IN_FLIGHT, backupHasArchive } from "@/lib/schemas/backup";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
+import { DENIED } from "@/components/ui/reason-tooltip";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BackupStatusBadge, SafetyBadge } from "@/components/backups/backup-status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -130,8 +131,6 @@ function DestinationCell({ row }) {
 }
 
 function WhenCell({ row }) {
-  const t = useTranslations("backups.history");
-  const format = useFormatter();
   const backup = row.original;
   const duration = apiDuration(backup.started_at, backup.finished_at);
 
@@ -140,10 +139,6 @@ function WhenCell({ row }) {
       <p className="truncate text-sm tabular-nums">{backup.created_at_human ?? backup.created_at}</p>
       <p className="truncate text-xs tabular-nums text-muted-foreground">
         {duration}
-        <span className="hidden @max-[1000px]/history:inline">
-          {duration ? " · " : null}
-          {sizeText(backup, t, format)}
-        </span>
       </p>
     </div>
   );
@@ -161,12 +156,6 @@ function SizeCell({ row }) {
       {size ? formatBytes(size, format) : (progress ?? sizeNote(row.original, t))}
     </span>
   );
-}
-
-function sizeText(backup, t, format) {
-  return backup.size_bytes
-    ? formatBytes(backup.size_bytes, format)
-    : (uploadProgress(backup, t, format) ?? sizeNote(backup, t));
 }
 
 export function uploadProgress(backup, t, format) {
@@ -219,9 +208,8 @@ function ActionsCell({ row, table }) {
         {download}
         {canClear && backup.clearable ? (
           <Button
-            size="sm"
-            variant="outline"
-            className="min-w-28"
+            variant="ghost"
+            className={ROW_TEXT}
             disabled={busyId === backup.id}
             onClick={() => onClear?.(backup)}
           >
@@ -239,9 +227,8 @@ function ActionsCell({ row, table }) {
         {download}
         {canRun && (retryable?.(backup) ?? true) ? (
           <Button
-            size="sm"
-            variant="outline"
-            className="min-w-28"
+            variant="ghost"
+            className={ROW_TEXT}
             disabled={busyId === backup.id || Boolean(retryBlocked)}
             disabledReason={retryBlocked}
             onClick={() => onRetry(backup)}
@@ -263,18 +250,7 @@ function ActionsCell({ row, table }) {
   return (
     <div className="flex items-center justify-end gap-2">
       {download}
-      <ReasonTooltip reason={blocker}>
-        <Button
-          size="sm"
-          variant="destructive"
-          className="min-w-28"
-          disabled={Boolean(blocker)}
-          onClick={() => onRestore(backup)}
-        >
-          <History className="size-4" />
-          {t("restoreShort")}
-        </Button>
-      </ReasonTooltip>
+      <RowAction icon={History} label={t("restoreShort")} reason={blocker} onClick={() => onRestore(backup)} />
     </div>
   );
 }
@@ -360,7 +336,7 @@ export function BackupsHistoryTable({
       ? {
           id: "destination",
           header: t("columns.destination"),
-          meta: { className: cn("max-w-40", showSite && "hidden 2xl:table-cell") },
+          meta: { className: "max-w-40" },
           cell: DestinationCell,
         }
       : null,
@@ -368,7 +344,7 @@ export function BackupsHistoryTable({
     {
       id: "size",
       header: () => <span className="block text-right">{t("columns.size")}</span>,
-      meta: { className: "w-[10%] text-right whitespace-nowrap @max-[1000px]/history:hidden" },
+      meta: { className: "w-[10%] text-right whitespace-nowrap" },
       cell: SizeCell,
     },
     {

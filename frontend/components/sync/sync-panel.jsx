@@ -166,9 +166,9 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
   const present = typesPresent(items);
 
   const actions = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:basis-full">
       {canManage ? (
-        <Button onClick={() => begin("preview")} disabled={starting || running} className="max-sm:w-full">
+        <Button onClick={() => begin("preview")} disabled={starting || running}>
           {starting || running ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : (
@@ -179,7 +179,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
       ) : null}
 
       {canManage && run?.finished && items.some((item) => item.action === "found") ? (
-        <Button variant="secondary" onClick={() => setAdoptOpen(true)} className="max-sm:w-full">
+        <Button variant="secondary" onClick={() => setAdoptOpen(true)}>
           <DownloadCloud className="size-4" aria-hidden />
           {t("actions.adopt")}
         </Button>

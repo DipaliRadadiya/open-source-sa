@@ -18,14 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormModal } from "@/components/ui/form-modal";
 import {
   Tooltip,
   TooltipContent,
@@ -138,7 +131,7 @@ export function JailsCard({ jails, settings, yourIp, ignoreIps = [], canManage, 
               <div key={jail.name}>
                 <div
                   className={cn(
-                    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-4",
+                    "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-lg border p-4",
                     jail.stats?.currently_failed > 0 && "border-warning/40 bg-warning/5",
                   )}
                 >
@@ -183,39 +176,15 @@ export function JailsCard({ jails, settings, yourIp, ignoreIps = [], canManage, 
         </CardContent>
       </Card>
 
-      <Dialog
+      <FormModal
         open={guarding !== null}
         onOpenChange={(open) => !open && pending === null && setGuarding(null)}
-      >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <div className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
-                <TriangleAlert className="size-5" />
-              </span>
-              <DialogTitle>{t("lockout.title")}</DialogTitle>
-            </div>
-            <DialogDescription className="pt-1">
-              {guarding?.serverReason ?? t("lockout.description")}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2 py-2">
-            <Label htmlFor="lockout-ip" hint={t("lockout.ipLabelHint")}>{t("lockout.ipLabel")}</Label>
-            <Input
-              id="lockout-ip"
-              value={ignoreIp}
-              onChange={(event) => setIgnoreIp(event.target.value)}
-              placeholder={t("lockout.ipPlaceholder")}
-              autoComplete="off"
-              spellCheck={false}
-              disabled={pending !== null}
-              className="font-mono text-xs"
-            />
-            <p className="text-xs text-muted-foreground">{t("lockout.ipHint")}</p>
-          </div>
-
-          <DialogFooter>
+        icon={TriangleAlert}
+        iconTone="warning"
+        title={t("lockout.title")}
+        description={guarding?.serverReason ?? t("lockout.description")}
+        footer={
+          <>
             <Button
               variant="ghost"
               disabled={pending !== null}
@@ -233,9 +202,24 @@ export function JailsCard({ jails, settings, yourIp, ignoreIps = [], canManage, 
               {guardAction === "add" ? <Loader2 className="size-4 animate-spin" /> : null}
               {t("lockout.addIp")}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </>
+        }
+      >
+          <div className="space-y-2">
+            <Label htmlFor="lockout-ip" hint={t("lockout.ipLabelHint")}>{t("lockout.ipLabel")}</Label>
+            <Input
+              id="lockout-ip"
+              value={ignoreIp}
+              onChange={(event) => setIgnoreIp(event.target.value)}
+              placeholder={t("lockout.ipPlaceholder")}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={pending !== null}
+              className="font-mono text-xs"
+            />
+            <p className="text-xs text-muted-foreground">{t("lockout.ipHint")}</p>
+          </div>
+      </FormModal>
     </>
   );
 }

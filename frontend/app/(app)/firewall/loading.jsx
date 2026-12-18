@@ -11,7 +11,7 @@ export default function Loading() {
             <Skeleton className="size-10 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className="h-4 w-48" />
-              <Skeleton className="h-3 w-80" />
+              <Skeleton className="h-3 w-full max-w-80" />
             </div>
             <Skeleton className="hidden h-9 w-40 shrink-0 rounded-lg sm:block" />
           </div>

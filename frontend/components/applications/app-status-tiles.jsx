@@ -14,7 +14,7 @@ const TONE = {
   info: { tile: ICON_TILE_TONES.info, value: "text-foreground" },
   neutral: { tile: ICON_TILE_TONES.neutral, value: "text-foreground" },
 };
-const LABEL = "font-mono text-xs font-medium tracking-[0.1em] break-words hyphens-auto text-muted-foreground uppercase";
+const LABEL = "text-sm font-medium break-words hyphens-auto text-muted-foreground";
 
 export function Tile({ icon: Icon, label, value, detail, tone, href, action, compact = false }) {
   const t = TONE[tone] ?? TONE.neutral;
@@ -24,7 +24,7 @@ export function Tile({ icon: Icon, label, value, detail, tone, href, action, com
     action ?? null
   );
   const body = compact ? (
-    <div className="flex items-center gap-3">
+    <div className="flex items-start gap-3">
       <span className={cn("flex size-10 shrink-0 items-center justify-center", ICON_TILE, t.tile)}>
         <Icon className="size-5" aria-hidden />
       </span>

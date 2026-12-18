@@ -51,7 +51,7 @@ function Switch({
 
 function SwitchState({ checked, label, t }) {
   return (
-    <Badge data-slot="switch-state" variant={checked ? "success" : "muted"} className="shrink-0 uppercase">
+    <Badge data-slot="switch-state" variant={checked ? "success" : "muted"} className="shrink-0">
       {label ? <span className="sr-only">{label}: </span> : null}
       {checked ? t("on") : t("off")}
     </Badge>

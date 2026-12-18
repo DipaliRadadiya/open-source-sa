@@ -87,11 +87,11 @@ export function CloneProgress({ clone: initial, sourceApplication, copiesDatabas
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="flex items-start gap-3 border-b px-5 py-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-          <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary">
+          <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="font-medium">
+          <p className="flex min-h-9 items-center font-medium">
             {stalled ? t("stalled") : neverStarted ? t("notStarting") : queued ? t("queued") : t("running")}
           </p>
           <p className="text-sm text-muted-foreground">
@@ -190,11 +190,11 @@ function Completed({ clone, sourceApplication, onAgain }) {
     <Card className="h-full gap-0 overflow-hidden border-success/30 py-0">
       <CardContent className="flex h-full flex-col p-0">
         <div className="flex items-start gap-3 border-b bg-success/[0.04] px-5 py-5 sm:gap-4 sm:px-6">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-success/10 ring-1 ring-success/15">
-            <CircleCheck className="size-6 text-success" aria-hidden />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-success/20 to-success/[0.06] ring-success/20 text-success">
+            <CircleCheck className="size-5 text-success" aria-hidden />
           </span>
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-h-9 flex-wrap content-center items-center gap-2">
               <h2 className="font-semibold tracking-tight">{t("doneTitle")}</h2>
               <Badge
                 variant="outline"
@@ -290,11 +290,11 @@ function Failed({ clone, onAgain }) {
     <Card className="gap-0 overflow-hidden border-destructive/30 py-0">
       <CardContent className="space-y-4 px-5 py-5">
         <div className="flex items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10">
-            <CircleAlert className="size-6 text-destructive" aria-hidden />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive">
+            <CircleAlert className="size-5 text-destructive" aria-hidden />
           </span>
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">{t("failedTitle")}</p>
+            <p className="flex min-h-9 items-center font-medium">{t("failedTitle")}</p>
             <p className="text-sm">{cloneFailureTitle(clone) ?? t("failedUnknown")}</p>
             <p className="text-sm text-muted-foreground">{t("failedSafe")}</p>
             {clone.reference ? (

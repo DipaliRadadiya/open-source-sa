@@ -1,9 +1,11 @@
 import Link from "@/components/ui/app-link";
+import { Children } from "react";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { useTranslations } from "next-intl";
 import { History, MoreHorizontal, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HoverHint } from "@/components/ui/hover-hint";
-import { CardFactGrid, CardFactStacked, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCell, CardFactFrame, CardListItem } from "@/components/data-table/card-list";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,24 +14,31 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function CoverageCard({ title, subtitle, badge, children, actions }) {
+  // The buttons on the right of the name and domain (under them when they don't fit), the facts to
+  // the card's edge (Krishna, 17 Dec: no separate bar of buttons under the facts).
   return (
-    <CardListItem className="gap-0 p-0">
-      <div className="min-w-0 space-y-1 px-4 pt-4 pb-3">
-        {title}
-        {subtitle ? <p className="text-xs break-all text-muted-foreground">{subtitle}</p> : null}
-        {badge ? <div className="pt-1">{badge}</div> : null}
+    <CardListItem className="gap-0 overflow-hidden p-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-4 pb-3">
+        <div className="min-w-0 flex-1 basis-48 space-y-1">
+          {title}
+          {subtitle ? <p className="text-xs break-all text-muted-foreground">{subtitle}</p> : null}
+          {badge ? <div className="pt-1">{badge}</div> : null}
+        </div>
+        {actions ? <div className="ms-auto flex shrink-0 items-center justify-end gap-1">{actions}</div> : null}
       </div>
-      <CardFactGrid className="mx-4 grid-cols-2 gap-x-4 gap-y-3 pb-4">{children}</CardFactGrid>
-      <div className="mt-auto flex items-center justify-end gap-1 border-t bg-muted/30 px-4 py-2.5">{actions}</div>
+      {/* Same edge-to-edge fact cells as the other list cards. */}
+      <CardFactFrame count={Children.toArray(children).length} className="mx-0 mb-0">
+        {children}
+      </CardFactFrame>
     </CardListItem>
   );
 }
 
 export function CoverageFact({ label, className, children }) {
   return (
-    <CardFactStacked label={label} className={["row-span-2 grid grid-rows-subgrid gap-y-1 space-y-0", className].filter(Boolean).join(" ")}>
+    <CardFactCell label={label} className={className}>
       {children}
-    </CardFactStacked>
+    </CardFactCell>
   );
 }
 
@@ -40,7 +49,7 @@ export function CoverageCardActions({ run, historyHref, settingsHref }) {
       {run}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" aria-label={t("moreActions")}>
+          <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={t("moreActions")}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>

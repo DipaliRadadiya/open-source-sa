@@ -10,9 +10,10 @@ test("Update staging starts on 'Files only', like Push to production", () => {
   assert.match(read("components/applications/staging/push-staging-dialog.jsx"), /const \[mode, setMode\] = useState\("files"\);/);
 });
 
-test("PHP Settings tabs wrap to a second row on phones instead of hiding off-screen", () => {
+test("PHP Settings tabs are one row that scrolls on phones, as every tab bar (Krishna, 17 Dec)", () => {
   const panel = read("components/applications/php/php-panel.jsx");
-  assert.match(panel, /<TabsList className="!h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit sm:flex-nowrap">/);
+  // Since 17 Dec all three fit across a phone, equal widths; natural widths from sm.
+  assert.match(panel, /<TabsList className="!h-auto w-full min-w-max gap-1 p-1 sm:w-fit">/);
   assert.match(panel, /<Icon className="hidden size-4 shrink-0 sm:block" \/>/);
 });
 

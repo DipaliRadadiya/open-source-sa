@@ -160,14 +160,14 @@ export function UsersTable({ data, roles = [], rolesFailed = false, currentUserI
         isPending && "pointer-events-none opacity-60",
       )}
     >
-      <div className="@min-[900px]/page:hidden">
+      <div className="lg:hidden">
         <UsersCards
           users={data}
           roles={roles}
           currentUserId={currentUserId}
         />
       </div>
-      <div className="hidden @min-[900px]/page:block">
+      <div className="hidden lg:block [&_table]:min-w-[54rem]">
         <DataTable bare roomy columns={columns} data={data} meta={{ roles, rolesFailed, currentUserId }} />
       </div>
     </div>

@@ -1674,7 +1674,7 @@ export function CreateApplicationForm({
                           placeholder={t("form.domainPlaceholder")}
                           {...field}
                           readOnly={temporary}
-                          className={cn(temporary && "bg-muted/50 font-mono")}
+                          className={cn(temporary && "bg-muted/50")}
                           value={temporary ? (generated ?? "") : field.value}
                           onChange={(event) => {
                             if (temporary) return;
@@ -1963,7 +1963,7 @@ export function CreateApplicationForm({
                                     onClick={refreshGitAccounts}
                                     disabled={accountsRefreshing}
                                     aria-label={t("form.gitAccountsRefresh")}
-                                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline disabled:pointer-events-none disabled:opacity-50"
+                                    className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline disabled:pointer-events-none disabled:opacity-50"
                                   >
                                     <RefreshCw
                                       className={cn(
@@ -2032,7 +2032,7 @@ export function CreateApplicationForm({
                                       repositoriesState === "loading"
                                     }
                                     aria-label={t("form.repositoriesRefresh")}
-                                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline disabled:pointer-events-none disabled:opacity-50"
+                                    className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline disabled:pointer-events-none disabled:opacity-50"
                                   >
                                     <RefreshCw
                                       className={cn(

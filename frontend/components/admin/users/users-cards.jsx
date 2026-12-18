@@ -2,7 +2,7 @@ import { roleName } from "@/lib/roles/role-label";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { CardFact, CardFacts, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { UserRowActions } from "@/components/admin/users/user-row-actions";
 import { initials } from "@/lib/format/initials";
 
@@ -38,28 +38,36 @@ export function UsersCards({ users, roles = [], currentUserId }) {
               </div>
             </div>
 
-            <CardFacts>
-              <CardFact label={t("columns.accountType")}>
-                <Badge variant={user.is_admin ? "default" : "muted"}>
-                  {user.is_admin ? t("roleBadge.admin") : t("roleBadge.user")}
-                </Badge>
-              </CardFact>
-              <CardFact label={t("columns.roles")}>
-                {userRoles.length ? (
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {userRoles.map((role) => (
-                      <Badge key={role.id} variant="outline" className="font-normal">
-                        {roleName(role, tr)}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                )}
-              </CardFact>
-              <CardFact label={t("columns.lastSignIn")} value={user.last_login_at_human ?? t("neverSignedIn")} />
-              <CardFact label={t("columns.joined")} value={user.created_at_human} />
-            </CardFacts>
+            <CardFactCells
+              items={[
+                {
+                  key: "type",
+                  label: t("columns.accountType"),
+                  children: (
+                    <Badge variant={user.is_admin ? "default" : "muted"}>
+                      {user.is_admin ? t("roleBadge.admin") : t("roleBadge.user")}
+                    </Badge>
+                  ),
+                },
+                {
+                  key: "roles",
+                  label: t("columns.roles"),
+                  children: userRoles.length ? (
+                    <div className="flex flex-wrap justify-end gap-1 @min-[24rem]/facts:justify-start">
+                      {userRoles.map((role) => (
+                        <Badge key={role.id} variant="outline" className="font-normal">
+                          {roleName(role, tr)}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  ),
+                },
+                { key: "lastSignIn", label: t("columns.lastSignIn"), children: user.last_login_at_human ?? t("neverSignedIn") },
+                { key: "joined", label: t("columns.joined"), children: user.created_at_human },
+              ]}
+            />
           </CardListItem>
         );
       })}

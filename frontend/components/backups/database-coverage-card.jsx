@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ROW_ICON, ROW_TEXT } from "@/components/data-table/row-actions";
 import Link from "@/components/ui/app-link";
 import { toast } from "sonner";
 import { useFormatter, useTranslations } from "next-intl";
@@ -84,11 +85,11 @@ export function DatabaseCoverageCard({ coverage, options, canOpenDatabases = fal
   return (
     <>
       {watching ? <AutoRefresh intervalMs={5000} stopAfterMs={600000} /> : null}
-      <ListCard from="c900" toolbar={heading}>
-        <div className="@min-[900px]/page:hidden">
+      <ListCard from="lg" toolbar={heading}>
+        <div className="lg:hidden">
           <DatabaseCards {...listProps} />
         </div>
-        <div className="hidden @min-[900px]/page:block">
+        <div className="hidden lg:block [&_table]:min-w-[54rem]">
           <DatabaseTable {...listProps} />
         </div>
       </ListCard>
@@ -143,7 +144,7 @@ function DatabaseActions({ row, canOpenDatabases, canManage, onBackUpNow, busy, 
     return (
       <div className="flex items-center justify-end gap-1">
         {canOpenDatabases ? (
-          <Button asChild size="sm" variant="outline">
+          <Button asChild variant="ghost" className={ROW_TEXT}>
             <Link href={settings} prefetch={false}>
               <ShieldCheck className="size-4" />
               {tc("setUpShort")}
@@ -157,7 +158,7 @@ function DatabaseActions({ row, canOpenDatabases, canManage, onBackUpNow, busy, 
 
   const run = (
     <ReasonTooltip reason={canManage ? null : DENIED}>
-      <Button size="sm" variant="outline" disabled={!canManage || busy} onClick={() => onBackUpNow(database.id, database.name)}>
+      <Button variant="ghost" className={ROW_TEXT} disabled={!canManage || busy} onClick={() => onBackUpNow(database.id, database.name)}>
         <ActionIcon icon={PlayCircle} pending={busy} className="size-4" />
         {tc("runBackup")}
       </Button>
@@ -169,7 +170,7 @@ function DatabaseActions({ row, canOpenDatabases, canManage, onBackUpNow, busy, 
       {run}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" aria-label={tc("moreActions")}>
+          <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={tc("moreActions")}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -241,7 +242,7 @@ function DatabaseCards({ rows, options, canOpenDatabases, canManage, onBackUpNow
   return (
     <div className="space-y-3">
       {configured.length ? (
-        <CardList>
+        <CardList className="sm:grid-cols-1">
           {configured.map((row) => {
             const { database, target, state, lastBackup } = row;
             const when = scheduleWhen(target, options, format);
@@ -269,7 +270,7 @@ function DatabaseCards({ rows, options, canOpenDatabases, canManage, onBackUpNow
                     settingsHref={settingsHref(database)}
                     run={
                       <ReasonTooltip reason={canManage ? null : DENIED}>
-                        <Button size="sm" variant="outline" disabled={!canManage || busy} onClick={() => onBackUpNow(database.id, database.name)}>
+                        <Button variant="ghost" className={ROW_TEXT} disabled={!canManage || busy} onClick={() => onBackUpNow(database.id, database.name)}>
                           <ActionIcon icon={PlayCircle} pending={busy} className="size-4" />
                           {tc("runBackup")}
                         </Button>

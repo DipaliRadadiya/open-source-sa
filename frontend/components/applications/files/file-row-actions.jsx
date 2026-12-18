@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { MoreHorizontal, Download, ClipboardCopy } from "lucide-react";
 import { fileDownloadUrl } from "@/lib/api/files";
 import { Button } from "@/components/ui/button";
@@ -34,15 +35,15 @@ export function FileRowActions({ file, appId, canManage, onAction }) {
   }
 
   return (
-    <div className="flex items-center justify-end gap-0.5">
+    <div className="flex items-center justify-end gap-1.5">
       {file.type !== "dir" ? (
         <IconTooltip label={t("actions.download")} reason={downloadReason}>
           {downloadReason ? (
-            <Button variant="ghost" size="icon" className="size-8" disabled aria-label={t("actions.download")}>
+            <Button variant="ghost" size="icon" className={ROW_ICON} disabled aria-label={t("actions.download")}>
               <Download className="size-4" />
             </Button>
           ) : (
-            <Button variant="ghost" size="icon" className="size-8" asChild>
+            <Button variant="ghost" size="icon" className={ROW_ICON} asChild>
               <a href={fileDownloadUrl(appId, file.path)} download={file.name} aria-label={t("actions.download")}>
                 <Download className="size-4" />
               </a>
@@ -54,7 +55,7 @@ export function FileRowActions({ file, appId, canManage, onAction }) {
         <Button
           variant="ghost"
           size="icon"
-          className="size-8"
+          className={ROW_ICON}
           onClick={copyPath}
           aria-label={t("actions.copyPath")}
         >
@@ -65,7 +66,7 @@ export function FileRowActions({ file, appId, canManage, onAction }) {
       {canWrite ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8">
+            <Button variant="ghost" size="icon" className={ROW_ICON}>
               <MoreHorizontal className="size-4" />
               <span className="sr-only">{t("actions.label")}</span>
             </Button>

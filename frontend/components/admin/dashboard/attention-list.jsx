@@ -140,7 +140,7 @@ export async function AttentionList({ checks = [], errorGroups = [], update = nu
 
   return (
     <section aria-label={t("title")}>
-      <h2 className="mb-2 font-mono text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">
+      <h2 className="mb-2 text-sm font-medium text-muted-foreground">
         {t("heading", { count: rows.length })}
       </h2>
       <ul className="grid grid-cols-1 gap-2">

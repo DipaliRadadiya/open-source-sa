@@ -149,7 +149,7 @@ export function RequiredServicesPanel({
         {services.map((service) => (
           <li key={service.key} className="px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary">
                 <ServiceMark service={service} />
               </span>
               <span className="min-w-0 flex-1">

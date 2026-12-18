@@ -331,6 +331,27 @@ export function ApplicationLogsPanel({
       onValueChange={selectSource}
       className="gap-4"
     >
+      {/* The log tabs above the card, as Central and the Domains & SSL page put the tabs that switch
+          what a page shows (Krishna, 17 Dec); the card's head then names the log with Clear and Live. */}
+      <ScrollFade className="min-w-0">
+        <TabsList className="!h-auto w-fit gap-1 p-1">
+          {sources.map((s) => (
+            <TabsTrigger key={s.key} value={s.key} className="!h-auto gap-2 px-3.5 py-1.5">
+              {s.label}
+              {s.size != null ? (
+                <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                  {formatBytes(s.size, format)}
+                </span>
+              ) : null}
+              {!s.exists ? (
+                <span className="text-xs font-normal text-muted-foreground">
+                  {tApp("empty.badge")}
+                </span>
+              ) : null}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </ScrollFade>
       <TabsContent value={current ?? ""} className="flex-none text-[length:inherit]">
       <section
         className={cn(
@@ -340,27 +361,6 @@ export function ApplicationLogsPanel({
       >
         <LogToolbar
           label={source?.label ?? t("noSource")}
-          heading={
-            <ScrollFade className="-my-1 min-w-0 py-1">
-              <TabsList className="!h-auto w-fit gap-1 p-1">
-                {sources.map((s) => (
-                  <TabsTrigger key={s.key} value={s.key} className="!h-auto gap-2 px-3.5 py-1.5">
-                    {s.label}
-                    {s.size != null ? (
-                      <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                        {formatBytes(s.size, format)}
-                      </span>
-                    ) : null}
-                    {!s.exists ? (
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {tApp("empty.badge")}
-                      </span>
-                    ) : null}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </ScrollFade>
-          }
           shown={visible.length}
           loaded={lines.length}
           wholeFile={!truncated && lines.length > 0 && !hasFieldFilters(filters) && !fromRead}

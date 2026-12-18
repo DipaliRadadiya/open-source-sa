@@ -16,6 +16,7 @@ import { DashboardSetupNotes } from "@/components/dashboard/setup-notes";
 import { getSetup } from "@/lib/setup/get-setup";
 import { getDashboardOverview } from "@/lib/dashboard/get-overview";
 import { GettingStarted } from "@/components/dashboard/getting-started";
+import { isServedOverTls } from "@/components/applications/tls-mark";
 import { LiveMetricsSection } from "@/components/dashboard/live-metrics-section";
 import { ServerInfoCard } from "@/components/dashboard/server-info-card";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
@@ -67,9 +68,13 @@ export default async function DashboardPage() {
 
   const known = Boolean(appResult && !appResult.failed);
   const applications = known ? appResult.applications : [];
-  const firstRun = known && applications.length === 0;
+  // Get started (Krishna, 17 Dec): connect ✓ → first application → HTTPS on it. It stays after the
+  // first application until that one is served over HTTPS, then goes.
+  const startApp = known && applications.length === 1 && !isServedOverTls(applications[0]) ? applications[0] : null;
+  const firstRun = known && (applications.length === 0 || startApp !== null);
   const appCatalog = await getPermissions("application").catch(() => null);
-  const attention = attentionFindings(applications, appCatalog);
+  // The card's step 3 already says "no HTTPS yet" for this application.
+  const attention = attentionFindings(applications, appCatalog).filter((finding) => !(startApp && finding.id === `insecure:${startApp.id}`));
   const canViewServices = can(permissions, "service", "view");
   const showAttention = canViewApplications || Boolean(health);
 
@@ -108,6 +113,8 @@ export default async function DashboardPage() {
         <>
           {firstRun ? (
             <GettingStarted
+              done={startApp ? 2 : 1}
+              sslHref={startApp ? `/applications/${startApp.id}/domains?tab=ssl` : null}
               canCreate={can(permissions, "application", "manage")}
               ip={facts?.public_ip ?? facts?.ip}
             />

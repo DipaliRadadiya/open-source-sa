@@ -10,14 +10,7 @@ import { apiMessage } from "@/lib/api/error-message";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/icon-tooltip";
 import { useRefresh } from "@/hooks/use-refresh";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormModal } from "@/components/ui/form-modal";
 
 const RATE_LIMIT_WAIT_SECONDS = 20;
 const RATE_LIMIT_MAX_WAITS = 4;
@@ -246,17 +239,31 @@ export function UploadDialog({ appId, path, open, onOpenChange, initialFiles = n
   const overallPercent = totalBytes ? Math.round((sentBytes / totalBytes) * 100) : 0;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <UploadCloud className="size-5" />
-            </span>
-            <DialogTitle>{t("uploadDialog.title")}</DialogTitle>
-          </div>
-          <DialogDescription className="pt-1">{t("uploadDialog.subtitle")}</DialogDescription>
-        </DialogHeader>
+    <FormModal
+      open={open}
+      onOpenChange={handleOpenChange}
+      icon={UploadCloud}
+      title={t("uploadDialog.title")}
+      description={t("uploadDialog.subtitle")}
+      footer={
+        <>
+        {uploading ? (
+          <Button type="button" variant="outline" onClick={() => abortRef.current?.abort()}>
+            <Square className="size-3.5" />
+            {t("uploadDialog.stop")}
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={refreshing}>
+            {t("cancel")}
+          </Button>
+        )}
+        <Button type="button" onClick={startUpload} disabled={!hasPending || uploading || refreshing}>
+          {uploading || refreshing ? <Loader2 className="size-4 animate-spin" /> : null}
+          {t("uploadDialog.submit")}
+        </Button>
+        </>
+      }
+    >
 
         <div
           onDragOver={(e) => {
@@ -372,24 +379,6 @@ export function UploadDialog({ appId, path, open, onOpenChange, initialFiles = n
             ))}
           </ul>
         ) : null}
-
-        <DialogFooter>
-          {uploading ? (
-            <Button type="button" variant="outline" onClick={() => abortRef.current?.abort()}>
-              <Square className="size-3.5" />
-              {t("uploadDialog.stop")}
-            </Button>
-          ) : (
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={refreshing}>
-              {t("cancel")}
-            </Button>
-          )}
-          <Button type="button" onClick={startUpload} disabled={!hasPending || uploading || refreshing}>
-            {uploading || refreshing ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t("uploadDialog.submit")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </FormModal>
   );
 }

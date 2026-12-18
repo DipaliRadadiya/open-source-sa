@@ -20,10 +20,10 @@ export function AppHeader({ impersonating = false, breadcrumb = null, operations
   const isAdmin = user?.is_admin;
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 sm:px-6 max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background/80 px-4 max-[359px]:gap-2 max-[359px]:px-3 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 sm:px-6 max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11">
       <SidebarToggle />
       <div className="min-w-0 flex-1 max-sm:invisible">{breadcrumb}</div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 max-[359px]:gap-1">
         {operations ? <OperationsIndicator canOpenApplications={operations.canOpenApplications} /> : null}
         <LocaleSwitcher />
         <ThemeToggle />

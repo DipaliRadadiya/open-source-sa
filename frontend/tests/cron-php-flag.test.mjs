@@ -38,12 +38,11 @@ test("Switch is offered only with both versions known, behind a confirm, through
   assert.match(read("components/cron-jobs/cronjob-php-note.jsx"), /whitespace-normal/);
 });
 
-test("the phone card puts each label on top, in two columns, so a long label never squeezes its value", () => {
+test("the phone card uses Central's fact cells, kept two a row for the long schedule (Krishna, 17 Dec)", () => {
   const cards = read("components/cron-jobs/cronjobs-cards.jsx");
-  assert.match(cards, /<CardFactGrid>/);
-  assert.equal((cards.match(/<CardFactStacked label=/g) ?? []).length, 5);
-  assert.doesNotMatch(cards, /<CardFact label=/);
-  assert.match(read("components/data-table/card-list.jsx"), /export function CardFactGrid[\s\S]*?grid grid-cols-2 gap-x-4 gap-y-3/);
+  assert.match(cards, /<CardFactCells\s+wide/);
+  for (const key of ["schedule", "next", "last", "runAs", "active"]) assert.match(cards, new RegExp(`key: "${key}"`));
+  assert.match(read("components/data-table/card-list.jsx"), /export function CardFactCells[\s\S]*?@min-\[24rem\]\/facts:grid-cols-2/);
 });
 
 test("every new string exists in all 8 languages", () => {

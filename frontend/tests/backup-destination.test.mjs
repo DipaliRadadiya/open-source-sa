@@ -36,26 +36,8 @@ test("an absent destination is not the same as no destination", () => {
   );
 });
 
-test("the destination column is only hidden where it does not fit", () => {
-  /*
-   * Measured on both layouts, not chosen.
-   *
-   * The server-wide history carries a Site column; with the destination always
-   * shown it overflows its container by 156px at 1024 and 28px at 1152, which
-   * is sideways scrolling to reach Restore. A site's own Backups page has no
-   * Site column and 156px more to spend — zero overflow from 1024 up — so
-   * hiding it there was hiding it for nothing, and that is the page where
-   * "where is this stored?" is actually asked. It was reported as missing from
-   * exactly that page.
-   *
-   * 1 Oct: xl → 2xl. With real rows the server-wide list still ran 141px past
-   * its card at 1280 and 55px at 1366, hiding Size, Download and Restore.
-   */
-  assert.match(
-    TABLE,
-    /cn\("max-w-40", showSite && "hidden 2xl:table-cell"\)/,
-    "the destination column no longer decides its breakpoint by layout",
-  );
+test("the destination column always shows; the table scrolls sideways on narrow screens", () => {
+  assert.match(TABLE, /id: "destination",\s*header: t\("columns.destination"\),\s*meta: \{ className: "max-w-40" \}/, "the destination column always shows; the table scrolls instead");
   // Flexible, not pinned: a fixed width gave the table a 1244px floor and
   // overflowed by 270px at 1024 even with the Site column gone.
   assert.doesNotMatch(TABLE, /className: "hidden w-\d+ xl:table-cell"/, "the column pins a width again");

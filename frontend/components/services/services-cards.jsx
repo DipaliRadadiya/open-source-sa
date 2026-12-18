@@ -7,7 +7,7 @@ import { installHome } from "@/lib/services/install-home";
 import { ServiceBootSwitch } from "@/components/services/service-boot-switch";
 import { ServiceStatusBadge } from "@/components/services/service-status-badge";
 import { ServiceVersion } from "@/components/services/service-version";
-import { CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { SizeText } from "@/components/ui/size-text";
 
 export function ServicesCards({ data, phpVersions = [], canManage, busy, setRowBusy }) {
@@ -30,9 +30,12 @@ export function ServicesCards({ data, phpVersions = [], canManage, busy, setRowB
                 "border-destructive/30 bg-destructive/5",
             )}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{service.label}</p>
+            {/* Central's service card (Krishna, 17 Dec): the name and its actions in the head, then
+                Status, Memory, CPU and Start on boot in the framed fact cells (the status beside
+                the buttons read as one of them). */}
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="min-w-0 flex-1 basis-40">
+                <p className="font-medium break-words">{service.label}</p>
                 {service.state !== "installed" ? (
                   (service.install_reason && service.install_reason !== "unknown") ||
                   service.retryable ? (
@@ -60,53 +63,45 @@ export function ServicesCards({ data, phpVersions = [], canManage, busy, setRowB
                   </p>
                 )}
               </div>
-              <ServiceStatusBadge
-                status={service.status}
-                state={service.state}
-                busyAction={busy[service.key]}
-              />
-            </div>
-
-            <div className="mt-3 flex items-center gap-4 border-t pt-3 text-xs">
-              <Figure
-                label={t("memoryShort")}
-                value={usage?.memory_human ? <SizeText value={usage.memory_human} /> : usage?.memory_human}
-                emptyLabel={t("notMeasured")}
-              />
-              <Figure
-                label={t("cpuShort")}
-                value={
-                  cpu == null
-                    ? null
-                    : format.number(cpu / 100, {
-                        style: "percent",
-                        minimumFractionDigits: 1,
-                        maximumFractionDigits: 1,
-                      })
-                }
-                emptyLabel={t("notMeasured")}
-              />
-            </div>
-
-            <div className="mt-3 space-y-3 border-t pt-3">
-              <div className="flex items-center gap-2">
-                <span className="whitespace-nowrap text-xs text-muted-foreground">
-                  {t("columns.boot")}
-                </span>
-                <ServiceBootSwitch
+              <div className="ms-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <ServiceActions
                   service={service}
                   canManage={canManage}
+                  phpVersion={php?.version}
                   onBusyChange={(action) => setRowBusy(service.key, action)}
                 />
               </div>
-
-              <ServiceActions
-                service={service}
-                canManage={canManage}
-                phpVersion={php?.version}
-                onBusyChange={(action) => setRowBusy(service.key, action)}
-              />
             </div>
+
+            <CardFactCells
+              items={[
+                {
+                  key: "status",
+                  label: t("columns.status"),
+                  children: <ServiceStatusBadge status={service.status} state={service.state} busyAction={busy[service.key]} />,
+                },
+                {
+                  key: "memory",
+                  label: t("memoryShort"),
+                  children: <Figure value={usage?.memory_human ? <SizeText value={usage.memory_human} /> : null} emptyLabel={t("notMeasured")} />,
+                },
+                {
+                  key: "cpu",
+                  label: t("cpuShort"),
+                  children: (
+                    <Figure
+                      value={cpu == null ? null : format.number(cpu / 100, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                      emptyLabel={t("notMeasured")}
+                    />
+                  ),
+                },
+                {
+                  key: "boot",
+                  label: t("columns.boot"),
+                  children: <ServiceBootSwitch service={service} canManage={canManage} onBusyChange={(action) => setRowBusy(service.key, action)} />,
+                },
+              ]}
+            />
           </CardListItem>
         );
       })}
@@ -114,17 +109,10 @@ export function ServicesCards({ data, phpVersions = [], canManage, busy, setRowB
   );
 }
 
-function Figure({ label, value, emptyLabel }) {
-  return (
-    <div className="flex items-baseline gap-1.5">
-      <span className="text-xs font-medium text-muted-foreground">
-        {label}
-      </span>
-      {value == null || value === "" ? (
-        <span className="text-muted-foreground">{emptyLabel}</span>
-      ) : (
-        <span className="font-medium tabular-nums">{value}</span>
-      )}
-    </div>
+function Figure({ value, emptyLabel }) {
+  return value == null || value === "" ? (
+    <span className="text-muted-foreground">{emptyLabel}</span>
+  ) : (
+    <span className="font-medium tabular-nums">{value}</span>
   );
 }

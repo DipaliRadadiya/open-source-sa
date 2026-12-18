@@ -9,7 +9,7 @@ export default function SetupLoading() {
         <Skeleton className="size-12 shrink-0 rounded-2xl" />
         <div className="w-full space-y-2.5 pt-1">
           <Skeleton className="h-7 w-56" />
-          <Skeleton className="h-4 w-96" />
+          <Skeleton className="h-4 w-full max-w-96" />
         </div>
       </div>
 
@@ -25,7 +25,7 @@ export default function SetupLoading() {
             <Skeleton className="size-9 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-3 w-80" />
+              <Skeleton className="h-3 w-full max-w-80" />
             </div>
             <Skeleton className="h-8 w-20 shrink-0 rounded-lg" />
           </div>
@@ -55,7 +55,7 @@ function SectionHead({ hint = true }) {
   return (
     <div className="space-y-2">
       <Skeleton className="h-4 w-36" />
-      {hint ? <Skeleton className="h-3 w-72" /> : null}
+      {hint ? <Skeleton className="h-3 w-full max-w-72" /> : null}
     </div>
   );
 }

@@ -161,11 +161,11 @@ export function FirewallSection({ appId, application, categories: catalog, modes
               <div className={cn("flex min-w-0 flex-1 gap-3", pending || saved.enabled ? "items-start" : "items-center")}>
                 <span
                   className={cn(
-                    "hidden size-9 shrink-0 items-center justify-center rounded-full sm:flex",
+                    "hidden size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset sm:flex",
                     (pending || saved.enabled) && "mt-0.5",
-                    blocking && "bg-success/15 text-success",
-                    caution && "bg-warning/15 text-warning",
-                    !blocking && !caution && "bg-muted-foreground/10 text-muted-foreground",
+                    blocking && "from-success/20 to-success/[0.06] ring-success/20 text-success",
+                    caution && "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning",
+                    !blocking && !caution && "from-muted to-muted/40 ring-border text-muted-foreground",
                   )}
                 >
                   <ShieldCheck className="size-4" />

@@ -19,10 +19,10 @@ export default function Loading() {
               <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-4">
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Skeleton className="h-3.5 w-24 max-w-full" />
-                    <Skeleton className="h-6 w-20 max-w-full rounded-full" />
+                    <Skeleton className="h-3.5 w-full max-w-24" />
+                    <Skeleton className="h-6 w-full max-w-20 rounded-full" />
                   </div>
-                  <Skeleton className="h-3 w-20 max-w-full" />
+                  <Skeleton className="h-3 w-full max-w-20" />
                 </div>
                 <Skeleton className="h-5 w-9 rounded-full" />
               </div>
@@ -32,8 +32,8 @@ export default function Loading() {
         <SkCard head={false}>
           <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
             <div className="min-w-0 space-y-2">
-              <Skeleton className="h-4 w-36 max-w-full" />
-              <Skeleton className="h-3 w-64 max-w-full" />
+              <Skeleton className="h-4 w-full max-w-36" />
+              <Skeleton className="h-3 w-full max-w-64" />
             </div>
             <div className="flex flex-wrap items-center gap-2 xl:justify-end">
               <div className="flex flex-wrap items-center gap-2">
@@ -49,9 +49,9 @@ export default function Loading() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="space-y-3 rounded-xl border p-4">
-                <Skeleton className="h-3.5 w-48 max-w-full" />
+                <Skeleton className="h-3.5 w-full max-w-48" />
                 <Skeleton className="h-5 w-20 rounded-full" />
-                <Skeleton className="h-3 w-40 max-w-full" />
+                <Skeleton className="h-3 w-full max-w-40" />
                 <div className="flex items-end justify-between gap-3 border-t pt-3">
                   <div className="space-y-2">
                     <Skeleton className="h-3 w-16" />

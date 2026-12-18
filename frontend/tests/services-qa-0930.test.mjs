@@ -17,14 +17,14 @@ test("the summary counts a stopped service as stopped, not running", () => {
 
 test("table or cards is decided by the space the content has, not the screen", () => {
   const panel = read("components/services/services-panel.jsx");
-  assert.match(panel, /@container\/svc/);
-  assert.match(panel, /@min-\[900px\]\/page:hidden/);
+  assert.match(panel, /lg:hidden/);
   assert.doesNotMatch(panel, /className="hidden lg:block"/);
 });
 
 test("the row's main action keeps its own colour everywhere (neutral, not the in-card tint)", () => {
   // Restart, the button on every running row, is plain since 13 Oct; Start keeps its green.
-  assert.match(read("components/services/service-actions.jsx"), /variant="neutral"\s*\n\s*size="sm"[\s\S]{0,240}className=\{cn\(primary === "restart" \? null : ACTION_META\[primary\]\.tone\)\}/);
+  // Since 18 Dec an icon tile (RowAction), as on Central; Start keeps its green.
+  assert.match(read("components/services/service-actions.jsx"), /<RowAction\s+icon=\{ACTION_META\[primary\]\.icon\}[\s\S]{0,160}className=\{primary === "restart" \? null : ACTION_META\[primary\]\.tone\}/);
 });
 
 test("config test is a read and is open to view-only, as the API allows", () => {

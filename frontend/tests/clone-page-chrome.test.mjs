@@ -55,7 +55,8 @@ test("the copied / not-copied list never abbreviates an item", () => {
    */
   const list = between("function ImpactList", "function BeforeNotes");
   assert.doesNotMatch(list, /truncate/);
-  assert.doesNotMatch(list, /grid-cols-2/);
+  // Two columns again since 17 Dec (Central's list), but every item wraps instead of being cut.
+  assert.match(list, /<ul className="grid grid-cols-2 gap-x-4 gap-y-2">/);
 });
 
 test("the not-copied half is not greyed out", () => {
@@ -83,6 +84,7 @@ test("the two columns can shrink below their content", () => {
    * its track — measured at 390px, the page scrolled sideways by 17px. Since 7 Oct
    * the columns live inside the form card (fields | before-you-clone).
    */
+  // Both fields the same width (Krishna, 17 Dec).
   assert.match(code, /grid gap-5 @lg:grid-cols-2 @lg:items-start/);
   assert.match(code, /<div className="@container min-w-0 space-y-5">/);
 });

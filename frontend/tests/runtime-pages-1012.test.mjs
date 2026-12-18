@@ -46,7 +46,7 @@ test("header and rows share one grid, so Actions fits its buttons in every langu
   assert.match(lib, /export const SUBGRID = "@3xl\/versions:col-span-full @3xl\/versions:grid @3xl\/versions:grid-cols-subgrid";/);
   assert.equal((lib.match(/_fit-content\(20rem\)\]"/g) ?? []).length, 4, "every template caps Actions at 20rem");
   for (const row of ["components/php/version-summary.jsx", "components/node/version-summary.jsx"]) {
-    assert.match(read(row), /<div className=\{cn\("grid gap-y-2 @3xl\/versions:items-center", SUBGRID\)\}>/, row);
+    assert.match(read(row), /<div className=\{cn\("grid gap-y-2 @3xl\/versions:items-center", CARD_BODY, SUBGRID\)\}>/, row);
   }
   for (const row of ["components/php/version-summary.jsx", "components/node/version-summary.jsx"]) {
     assert.match(read(row), /<RuntimeStatusBadge version=\{version\} namespace="(php|node)" className=\{WRAP\} \/>/, row);

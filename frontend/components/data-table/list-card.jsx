@@ -21,11 +21,6 @@ const FRAMES = {
     head: "@min-[1000px]:border-b @min-[1000px]:p-3",
     foot: "@min-[1000px]:border-t @min-[1000px]:px-4 @min-[1000px]:py-3",
   },
-  c900: {
-    root: "list-card-c900 space-y-4 @min-[900px]/page:space-y-0 @min-[900px]/page:overflow-hidden @min-[900px]/page:rounded-2xl @min-[900px]/page:border @min-[900px]/page:border-border/70 @min-[900px]/page:bg-card @min-[900px]/page:shadow-e1",
-    head: "@min-[900px]/page:border-b @min-[900px]/page:p-3",
-    foot: "@min-[900px]/page:border-t @min-[900px]/page:px-4 @min-[900px]/page:py-3",
-  },
   wide: {
     root: "list-card-wide space-y-4 min-[1440px]:space-y-0 min-[1440px]:overflow-hidden min-[1440px]:rounded-2xl min-[1440px]:border min-[1440px]:border-border/70 min-[1440px]:bg-card min-[1440px]:shadow-e1",
     head: "min-[1440px]:border-b min-[1440px]:p-3",

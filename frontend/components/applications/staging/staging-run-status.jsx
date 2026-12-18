@@ -56,7 +56,7 @@ export function StagingRunStatus({ run, production, staging }) {
 
   return (
     <p className="flex items-center gap-2 text-sm text-muted-foreground">
-      <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+      <CheckCircle2 className="size-4 shrink-0 text-success" />
       {t(`${kind}DoneAt`, { domain: target ?? "", time: run.finished_at_human ?? "" })}
     </p>
   );

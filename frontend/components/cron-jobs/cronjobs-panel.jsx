@@ -169,7 +169,7 @@ export function CronjobsPanel({
           )}
         </ListCard>
       ) : (
-        <ListCard from="c900" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
+        <ListCard from="lg" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
           <CronjobsTable
             data={cronjobs}
             canViewLogs={canViewLogs}

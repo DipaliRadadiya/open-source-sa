@@ -22,13 +22,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Caution } from "@/components/ui/caution";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { FormModal } from "@/components/ui/form-modal";
 import { FACT_LABEL } from "@/lib/theme/facts";
 
 const POLL_MS = 5000;
@@ -298,13 +292,15 @@ export function UpdateCard({ appId, appTitle, initial, canManage, backupsHref })
         )}
       </ConfirmDialog>
 
-      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-        <SheetContent className="w-full sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle>{t("history.title", { app: appTitle })}</SheetTitle>
-            <SheetDescription>{t("history.description")}</SheetDescription>
-          </SheetHeader>
-          <ul className="min-h-0 flex-1 divide-y overflow-y-auto px-4 pb-4">
+      <FormModal
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        icon={History}
+        title={t("history.title", { app: appTitle })}
+        description={t("history.description")}
+        initialFocus="[data-slot=dialog-close]"
+      >
+          <ul className="-my-1 divide-y">
             {history.map((run) => (
               <li key={run.id} className="space-y-1 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -338,8 +334,7 @@ export function UpdateCard({ appId, appTitle, initial, canManage, backupsHref })
               </li>
             ))}
           </ul>
-        </SheetContent>
-      </Sheet>
+      </FormModal>
     </Card>
   );
 }

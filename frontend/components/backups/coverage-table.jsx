@@ -1,5 +1,6 @@
 import Link from "@/components/ui/app-link";
 import { useFormatter, useTranslations } from "next-intl";
+import { ROW_ICON, ROW_TEXT } from "@/components/data-table/row-actions";
 import { wrappableTimezoneLabel } from "@/lib/format/timezone";
 import { scheduleWhen } from "@/lib/backups/schedule-time";
 import { frequencyLabel } from "@/lib/backups/frequency";
@@ -169,8 +170,8 @@ function ActionsCell({ row, table }) {
     return (
       <div className="flex items-center justify-end gap-1">
         <Button
-          size="sm"
-          variant="outline"
+          variant="ghost"
+          className={ROW_TEXT}
           disabled={!canManage}
           disabledReason={canManage ? null : DENIED}
           onClick={() => onSetUp(application.id)}
@@ -197,8 +198,8 @@ function ActionsCell({ row, table }) {
         }
       >
         <Button
-          size="sm"
-          variant="outline"
+          variant="ghost"
+          className={ROW_TEXT}
           onClick={() => onBackUpNow(application.id, application.name)}
           disabled={!canManage || busyIds.includes(application.id) || !target || restoringId === application.id}
         >
@@ -208,7 +209,7 @@ function ActionsCell({ row, table }) {
       </ReasonTooltip>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" aria-label={t("moreActions")}>
+          <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={t("moreActions")}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>

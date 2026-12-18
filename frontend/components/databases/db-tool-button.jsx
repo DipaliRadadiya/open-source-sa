@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ROW_TEXT } from "@/components/data-table/row-actions";
 import { useTranslations } from "next-intl";
 import {
   DisabledReasonProvider,
@@ -55,7 +56,10 @@ export function DbToolButton({
   if (state === "hidden" || !canManage) return null;
 
   const Action = menuItem ? DropdownMenuItem : Button;
-  const actionProps = menuItem ? {} : { variant, size };
+  // In a table row or card (compact) the button is the light row tile, as every row action.
+  const tile = compact && !menuItem ? ROW_TEXT : undefined;
+  if (tile) variant = "ghost";
+  const actionProps = menuItem ? {} : { variant, size, className: tile };
 
   if (state === "install") {
     return (
@@ -81,7 +85,7 @@ export function DbToolButton({
     }
     return (
       <ReasonTooltip reason={t("needsUser")}>
-        <Button type="button" variant={variant} size={size} disabled>
+        <Button type="button" variant={variant} size={size} className={tile} disabled>
           <Icon className="size-4" />
           {compact ? tool.name : t("open")}
         </Button>
@@ -151,6 +155,7 @@ export function DbToolButton({
               type="button"
               variant={variant}
               size={size}
+              className={tile}
               disabled={!canManage || opening}
             >
               {icon}
@@ -190,6 +195,7 @@ export function DbToolButton({
         type="button"
         variant={variant}
         size={size}
+        className={tile}
         onClick={() => open()}
         disabled={!canManage || opening}
       >

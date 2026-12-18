@@ -237,7 +237,7 @@ export function ProcessList({ engine, processes: initial = [], canManage, fill =
                         </pre>
                         <button
                           type="button"
-                          className="text-xs font-medium text-primary hover:underline"
+                          className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 text-xs font-medium text-primary hover:underline"
                           aria-expanded={open}
                           onClick={() =>
                             setOpenQueries((current) => {

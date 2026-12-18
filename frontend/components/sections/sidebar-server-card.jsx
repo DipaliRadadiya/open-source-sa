@@ -20,7 +20,7 @@ export function SidebarServerCard() {
       <span className="relative min-w-0 flex-1">
         <span className="block truncate font-mono text-sm font-semibold">{identity.hostname}</span>
         <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-          <span aria-hidden className="size-1.5 shrink-0 bg-primary" />
+          <span aria-hidden className="size-1.5 shrink-0 bg-success" />
           {t("serverOnline")}
         </span>
         {identity.ip ? (

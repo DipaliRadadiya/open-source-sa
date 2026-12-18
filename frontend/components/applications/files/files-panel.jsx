@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import Link from "@/components/ui/app-link";
-import { FolderPlus, FilePlus, UploadCloud, Folder, SearchX, Globe, Trash2, Eye, EyeOff, MousePointerClick } from "lucide-react";
+import { FolderPlus, FilePlus, UploadCloud, Folder, SearchX, Globe, Trash2, Eye, EyeOff, MousePointerClick, FolderOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -257,12 +257,20 @@ export function FilesPanel({
         <FileBreadcrumb appId={appId} path={path} />
         {files.length && !siteSearch ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {hasFolders ? <FolderSizesStatus sizes={sizes} /> : null}
-            <span className="shrink-0">
+            {/* The count first, with its own icon and a divider, so it reads as this folder's
+                contents and not as part of the size measurement beside it. */}
+            <span className="inline-flex shrink-0 items-center gap-1.5">
+              <FolderOpen className="size-3.5" aria-hidden />
               {query.trim()
                 ? t("itemCountFiltered", { shown: filtered.length, total: files.length })
                 : t("itemCount", { count: files.length })}
             </span>
+            {hasFolders ? (
+              <>
+                <span aria-hidden className="h-3.5 w-px bg-border" />
+                <FolderSizesStatus sizes={sizes} />
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -371,7 +379,7 @@ export function FilesPanel({
         />
       ) : (
         <div className="@container">
-          <div className="@min-[900px]/page:hidden">
+          <div className="lg:hidden">
             <FilesCards
               appId={appId}
               data={filtered}
@@ -383,7 +391,7 @@ export function FilesPanel({
               folderSizes={folderSizes}
             />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <FilesTable
               appId={appId}
               path={path}

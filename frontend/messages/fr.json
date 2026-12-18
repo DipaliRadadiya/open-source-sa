@@ -1217,7 +1217,9 @@
         "title": "Planifiez des sauvegardes",
         "body": "Une copie régulière des fichiers et de la base de données, pour pouvoir réparer une erreur."
       },
-      "afterApp": "Après l'étape 2"
+      "afterApp": "Après l'étape 2",
+      "hide": "Masquer",
+      "stepOf": "Étape {step} sur {total}"
     },
     "overview": {
       "label": "Vue d'ensemble du serveur",
@@ -1521,6 +1523,7 @@
     },
     "whatToDo": "Que faire",
     "noAnswer": "Le serveur n'a pas répondu à temps. Rechargez la page pour voir si cela a fonctionné.",
+    "offline": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "serverRestarting": "Le serveur redémarre un service. Réessayez dans un instant."
   },
   "logs": {
@@ -1626,7 +1629,9 @@
     "statusFilter": {
       "errors": "5xx",
       "warnings": "4xx + 5xx"
-    }
+    },
+    "filterSources": "Filtrer les journaux…",
+    "noSourceMatch": "Aucun journal ne correspond à « {term} »."
   },
   "services": {
     "title": "Services",
@@ -1865,11 +1870,7 @@
       "unknownLeft": "Inconnu",
       "search": "Rechercher une adresse",
       "allJails": "Tous les jails",
-      "showing": "{from}–{to} sur {total}",
-      "prev": "Précédent",
-      "next": "Suivant",
       "noMatches": "Aucune adresse correspondante.",
-      "sinceShort": "Bannie {at}",
       "seeLog": "Voir le journal",
       "unbanFailed": "Impossible de débannir {ip}.",
       "unbanAllFailed": "Impossible de débannir les adresses."
@@ -2272,12 +2273,10 @@
         "confirmDescription": "! {used} utilisés doivent tenir en RAM\n! Sinon, des processus sont tués",
         "confirmCancel": "Conserver le swap",
         "confirmSubmit": "Désactiver le swap",
-        "current": "Maintenant",
         "currentValue": "{size} au total · {used} utilisé",
         "off": "Désactivé",
         "gb": "{gb} GB",
         "megabytes": "MB",
-        "memoryTotal": "Ce serveur dispose de {size} de mémoire.",
         "custom": "Personnalisé",
         "recommended": "recommandé",
         "save": "Enregistrer le swap",
@@ -2288,8 +2287,6 @@
       "redis": {
         "passwordUnknownShort": "Impossible de vérifier",
         "passwordHintNone": "Aucun mot de passe défini. Quiconque peut atteindre Redis peut l'utiliser.",
-        "changePassword": "Modifier",
-        "changeCancel": "Annuler",
         "currentPassword": "Mot de passe actuel",
         "currentPasswordHint": "Copiez ceci pour connecter un outil ou une application à Redis.",
         "newPassword": "Nouveau mot de passe",
@@ -2316,7 +2313,6 @@
         "removeSubmit": "Retirer le mot de passe",
         "removed": "Mot de passe Redis supprimé.",
         "removeFailed": "Impossible de supprimer le mot de passe Redis.",
-        "notRunning": "Redis n'est pas en exécution.",
         "usage": "{used} utilisé",
         "usageOfLimit": "{used} sur {limit}",
         "saveFailed": "Les paramètres Redis n'ont pas pu être enregistrés.",
@@ -3107,7 +3103,6 @@
       "noUsers": "Aucun utilisateur",
       "lastExport": "Dernier export",
       "neverExported": "Jamais",
-      "neverExportedBadge": "Jamais exportée",
       "application": "Application",
       "notLinked": "Non lié",
       "applicationUnknown": "Autre application",
@@ -3356,12 +3351,17 @@
       "nameIsFixed": "Le nom d'un utilisateur de base de données ne peut pas être modifié après sa création. Créez un autre utilisateur.",
       "newPasswordRequiredHint": "MongoDB ne peut pas renommer un utilisateur, donc le compte est recréé de zéro. C’est pourquoi il faut définir un mot de passe.",
       "passwordUnknown": "Le panneau ne connaît pas le mot de passe : ce compte provient d'un autre serveur. Changez le mot de passe pour obtenir une chaîne de connexion.",
-      "passwordWithheld": "Mot de passe masqué — votre rôle ne peut pas gérer les bases de données.",
       "addFailed": "L'utilisateur n'a pas pu être ajouté.",
       "passwordFailed": "Le mot de passe n'a pas pu être modifié.",
       "saveFailed": "L'utilisateur n'a pas pu être enregistré.",
       "remotePasswordWarning": "Le panneau ne connaît pas le mot de passe de cet utilisateur : autoriser une adresse en demande un nouveau. Mettez ensuite à jour chaque application qui l’utilise.",
-      "newPasswordForRemote": "Nouveau mot de passe (requis pour l'accès depuis une adresse)"
+      "newPasswordForRemote": "Nouveau mot de passe (requis pour l'accès depuis une adresse)",
+      "hostPort": "Host et port",
+      "passwordSet": "Défini",
+      "passwordNotKnown": "Inconnu",
+      "copyPassword": "Copier le mot de passe",
+      "copiedString": "Chaîne de connexion de {username} copiée.",
+      "actionsFor": "Actions pour {username}"
     },
     "detail": {
       "charset": "Jeu de caractères",
@@ -3717,7 +3717,10 @@
     "noPermission": "Votre rôle n'inclut pas l'accès Gestion à Git. Demandez à un administrateur de l'accorder.",
     "accounts": {
       "title": "Comptes connectés",
-      "recheck": "Vérifier à nouveau tous les comptes"
+      "recheck": "Vérifier à nouveau tous les comptes",
+      "status": "Statut",
+      "lastChecked": "Dernière vérification",
+      "account": "Compte"
     },
     "onboarding": {
       "title": "{label} est connecté",
@@ -5007,6 +5010,7 @@
         "permissions": "Autorisations",
         "delete": "Supprimer",
         "tooMany": "Sélectionnez au plus {limit} à la fois. {count} sont sélectionnés.",
+        "more": "Plus",
         "oneFolderOnly": "Tout doit se trouver dans le même dossier pour aller dans une seule archive.",
         "targetFolder": "Dossier de destination",
         "archiveName": "Nom de l'archive",
@@ -7208,7 +7212,9 @@
       "lastBackupFailed": "Dernière sauvegarde échouée {when}",
       "backingUp": "Une sauvegarde est en cours",
       "colBackups": "Sauvegardes",
-      "colTest": "Dernier test"
+      "colTest": "Dernier test",
+      "colAdded": "Ajouté",
+      "colDestination": "Destination"
     },
     "form": {
       "provider": "Fournisseur",
@@ -8464,7 +8470,12 @@
       "noPermission": "Votre rôle n'inclut pas les registres avec l'accès Manage. Demandez à un administrateur de l'accorder.",
       "moreActions": "Actions pour {name}",
       "change": "Modifier",
-      "nameHint": "Comment cet identifiant apparaît dans le panneau, par exemple sur la page Conteneur d'une application."
+      "nameHint": "Comment cet identifiant apparaît dans le panneau, par exemple sur la page Conteneur d'une application.",
+      "columns": {
+        "registry": "Registre",
+        "status": "Statut",
+        "usedBy": "Utilisé par"
+      }
     },
     "noPermission": "Votre rôle n'inclut pas Docker avec l'accès Manage. Demandez à un administrateur de l'accorder.",
     "nameRule": "Lettres, chiffres, points, tirets et traits de soulignement ; commencez par une lettre ou un chiffre.",

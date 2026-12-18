@@ -5,19 +5,19 @@ import { cn } from "@/lib/utils";
 const TONES = {
   update: {
     Icon: ArrowUpCircle,
-    chip: "bg-primary/15 ring-1 ring-primary/20",
+    chip: "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary",
     tint: "text-primary",
     band: "bg-gradient-to-r from-primary/[0.07] to-transparent",
   },
   current: {
     Icon: CircleCheck,
-    chip: "bg-success/15 ring-1 ring-success/20",
+    chip: "from-success/20 to-success/[0.06] ring-success/20 text-success",
     tint: "text-success",
     band: "bg-gradient-to-r from-success/[0.06] to-transparent",
   },
   offline: {
     Icon: WifiOff,
-    chip: "bg-muted ring-1 ring-border",
+    chip: "from-muted to-muted/40 ring-border text-muted-foreground",
     tint: "text-muted-foreground",
     band: "",
   },
@@ -66,7 +66,7 @@ export function UpdateHeader({ state, divided = false, actions = null }) {
         divided && "border-b",
       )}
     >
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", chip)}>
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset self-start", chip)}>
         <Icon className={cn("size-5", tint)} aria-hidden />
       </span>
 

@@ -269,19 +269,19 @@ export function Fail2banPanel({ appId, config: serverConfig, jailTemplate, filte
   return (
     <div className="space-y-4">
       <Card className="gap-0 overflow-hidden py-0">
-        <CardContent className="flex flex-wrap items-center gap-3 px-5 py-4">
+        <CardContent className="flex flex-wrap items-start gap-3 px-5 py-4">
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg",
-              tone === "success" && "bg-success/10 text-success",
-              tone === "warning" && "bg-warning/10 text-warning",
-              tone === "muted" && "bg-muted text-muted-foreground",
+              "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset",
+              tone === "success" && "from-success/20 to-success/[0.06] ring-success/20 text-success",
+              tone === "warning" && "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning",
+              tone === "muted" && "from-muted to-muted/40 ring-border text-muted-foreground",
             )}
           >
             <StateIcon className="size-4.5" />
           </span>
           <div className="min-w-48 flex-1 space-y-1">
-            <p className="flex flex-wrap items-center gap-2 font-semibold">
+            <p className="flex min-h-9 flex-wrap content-center items-center gap-2 font-semibold">
               {config ? t("state.on") : t("state.setup")}
               {config?.jail_name ? (
                 <Badge variant="outline" className="font-mono text-xs font-normal">

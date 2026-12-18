@@ -508,14 +508,15 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
         <Card className="gap-0 overflow-hidden py-0">
           <Tabs key={resetKey} value={tab} onValueChange={setTab} className="gap-0">
             <div className="border-b px-5 py-3">
-              <ScrollFade className="-mx-1 px-1 pb-1">
-                {/* Phones: tabs wrap to a second row instead of hiding off-screen. */}
-                <TabsList className="!h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit sm:flex-nowrap">
+              <ScrollFade>
+                {/* All three tabs across the card on a phone, equal widths, no icons; their natural
+                    width from sm up. One row that scrolls only if a language is still too long. */}
+                <TabsList className="!h-auto w-full min-w-max gap-1 p-1 sm:w-fit">
                   {TABS.map(({ key, icon: Icon }) => (
                     <TabsTrigger
                       key={key}
                       value={key}
-                      className="flex-none gap-2 px-3 py-1.5"
+                      className="flex-1 gap-2 px-2.5 py-1.5 sm:flex-none sm:px-3"
                     >
                       <Icon className="hidden size-4 shrink-0 sm:block" />
                       {t(`tabs.${key}`)}
@@ -1059,18 +1060,18 @@ function IsolationCard({ php, canManage, busy, onIsolate }) {
   if (php.isolated) return null;
 
   return (
-    <Card className="gap-0 overflow-hidden border-blue-200 bg-blue-50/60 py-0 dark:border-blue-800 dark:bg-blue-950/20">
+    <Card className="gap-0 overflow-hidden border-primary/25 bg-primary/5 py-0">
       <CardContent className="grid gap-4 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-blue-100 sm:flex dark:bg-blue-900">
-            <Lock className="size-4 text-blue-600 dark:text-blue-400" />
+          <div className="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/[0.06] text-[var(--primary-700,var(--primary))] ring-1 ring-primary/20 ring-inset sm:flex dark:text-primary">
+            <Lock className="size-[18px]" />
           </div>
           <div className="min-w-0 space-y-1.5">
             <p className="flex flex-wrap items-center gap-2 font-semibold">
               {t("offTitle")}
               <Badge
                 variant="outline"
-                className="h-auto border-blue-300 bg-blue-100/60 py-0.5 text-xs font-normal whitespace-normal text-blue-700 dark:border-blue-700 dark:bg-blue-900/60 dark:text-blue-300"
+                className="h-auto border-primary/30 bg-primary/10 py-0.5 text-xs font-normal whitespace-normal text-primary"
               >
                 {t("sharedBadge", { user: php.runs_as ?? "www-data" })}
               </Badge>

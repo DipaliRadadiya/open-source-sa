@@ -1,4 +1,5 @@
 import Link from "@/components/ui/app-link";
+import { ROW_TEXT } from "@/components/data-table/row-actions";
 import { useFormatter, useTranslations } from "next-intl";
 import { wrappableTimezoneLabel } from "@/lib/format/timezone";
 import { scheduleWhen } from "@/lib/backups/schedule-time";
@@ -45,8 +46,8 @@ export function CoverageCards({ rows, options = null, canManage, onSetUp, onBack
 
   const setUpButton = (application) => (
     <Button
-      size="sm"
-      variant="outline"
+      variant="ghost"
+      className={ROW_TEXT}
       disabled={!canManage}
       disabledReason={canManage ? null : DENIED}
       onClick={() => onSetUp(application.id)}
@@ -59,7 +60,7 @@ export function CoverageCards({ rows, options = null, canManage, onSetUp, onBack
   return (
     <div className="space-y-3">
       {configured.length ? (
-        <CardList>
+        <CardList className="sm:grid-cols-1">
           {configured.map(({ application, target, state, lastBackup }) => {
             const meta = COVERAGE_STATE[state];
             const Icon = meta.icon;
@@ -98,8 +99,8 @@ export function CoverageCards({ rows, options = null, canManage, onSetUp, onBack
                       run={
                         <ReasonTooltip reason={!canManage ? DENIED : restoringId === application.id ? ta("restoreRunning") : null}>
                           <Button
-                            size="sm"
-                            variant="outline"
+                            variant="ghost"
+                            className={ROW_TEXT}
                             disabled={!canManage || busy || restoringId === application.id}
                             onClick={() => onBackUpNow(application.id, application.name)}
                           >

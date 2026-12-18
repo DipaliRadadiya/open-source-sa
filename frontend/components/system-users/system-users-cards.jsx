@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { CardFact, CardFacts, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { AccessSwitch } from "@/components/system-users/access-switch";
 import { ShellSelect } from "@/components/system-users/shell-select";
 import { PasswordReveal } from "@/components/system-users/password-reveal";
@@ -27,7 +27,8 @@ export function SystemUsersCards({
   const t = useTranslations("systemUsers");
 
   return (
-    <CardList>
+    // One per row: name and ⋯ on top, then every setting as a row of the framed fact cells.
+    <CardList className="sm:grid-cols-1">
       {users.map((user) => (
         <CardListItem key={user.id}>
           <div className="flex items-start justify-between gap-2">
@@ -65,29 +66,23 @@ export function SystemUsersCards({
             </div>
           </div>
 
-          <CardFacts>
-            <CardFact label={t("sudo")}>
-              <AccessSwitch user={user} field="sudo" canManage={canManage} />
-            </CardFact>
-            <CardFact label={t("ssh")}>
-              <AccessSwitch user={user} field="ssh" canManage={canManage} sshEnforced={sshEnforced} />
-            </CardFact>
-            <CardFact label={t("columns.keys")}>
-              <KeysLink user={user} count={keyCounts ? (keyCounts[user.id] ?? 0) : null} canManage={canManage} />
-            </CardFact>
-            <CardFact label={t("columns.applications")}>
-              <AppsCell user={user} />
-            </CardFact>
-            <CardFact label={t("columns.created")} value={user.created_at_human} />
-            <CardFact label={t("columns.shell")}>
-              <ShellSelect user={user} shells={shells} canManage={canManage} className="w-full" />
-            </CardFact>
-            {canManage ? (
-              <CardFact label={t("columns.password")}>
-                <PasswordReveal password={user.password} className="text-left" />
-              </CardFact>
-            ) : null}
-          </CardFacts>
+          <CardFactCells
+            items={[
+              { key: "shell", label: t("columns.shell"), children: <ShellSelect user={user} shells={shells} canManage={canManage} className="max-w-full" /> },
+              canManage
+                ? { key: "password", label: t("columns.password"), children: <PasswordReveal password={user.password} className="text-left" /> }
+                : null,
+              { key: "sudo", label: t("sudo"), children: <AccessSwitch user={user} field="sudo" canManage={canManage} /> },
+              { key: "ssh", label: t("ssh"), children: <AccessSwitch user={user} field="ssh" canManage={canManage} sshEnforced={sshEnforced} /> },
+              {
+                key: "keys",
+                label: t("columns.keys"),
+                children: <KeysLink user={user} count={keyCounts ? (keyCounts[user.id] ?? 0) : null} canManage={canManage} />,
+              },
+              { key: "apps", label: t("columns.applications"), children: <AppsCell user={user} /> },
+              { key: "created", label: t("columns.created"), children: user.created_at_human ?? "—" },
+            ]}
+          />
         </CardListItem>
       ))}
     </CardList>

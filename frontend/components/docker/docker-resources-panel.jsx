@@ -1,6 +1,7 @@
 "use client";
 
 import { HeadIcon } from "@/components/ui/head-icon";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +20,6 @@ import { dockerNameSchema } from "@/lib/schemas/docker";
 import { apiMessage } from "@/lib/api/error-message";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
 import { DataTable } from "@/components/ui/data-table";
@@ -27,7 +27,8 @@ import { FormModal } from "@/components/ui/form-modal";
 import { Input } from "@/components/ui/input";
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { CardFact, CardFacts, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
+import { RefreshButton } from "@/components/data-table/refresh-button";
 import { EmptyState } from "@/components/data-table/empty-state";
 import { MenuItemHint } from "@/components/data-table/menu-item-hint";
 import { AttachSiteDialog } from "@/components/docker/attach-site-dialog";
@@ -202,21 +203,17 @@ export function DockerResourcesPanel({
           <EmptyState icon={Network} title={t("networks.empty")} description={t("networks.emptyBody")} action={createButton("network")} />
         ) : (
           <div className="@container">
-            <div className="hidden @min-[900px]/page:block">
+            <div className="hidden lg:block [&_table]:min-w-[54rem]">
               <DataTable bare roomy columns={networkColumns} data={networks} rowId={(network) => network.name} />
             </div>
-            <CardList className="p-4 sm:grid-cols-1 @min-[900px]/page:hidden">
+            <CardList className="sm:grid-cols-1 lg:hidden">
               {networks.map((network) => (
                 <CardListItem key={network.name}>
                   <div className="flex items-start justify-between gap-3">
                     <NetworkName network={network} appName={appName} />
                     {rowMenu("network", network, networkRemoveReason(network))}
                   </div>
-                  <CardFacts>
-                    <CardFact label={t("columns.attached")}>
-                      <Containers network={network} />
-                    </CardFact>
-                  </CardFacts>
+                  <CardFactCells items={[{ key: "attached", label: t("columns.attached"), children: <Containers network={network} /> }]} />
                 </CardListItem>
               ))}
             </CardList>
@@ -237,22 +234,22 @@ export function DockerResourcesPanel({
           <EmptyState icon={HardDrive} title={t("volumes.empty")} description={t("volumes.emptyBody")} action={createButton("volume")} />
         ) : (
           <div className="@container">
-            <div className="hidden @min-[900px]/page:block">
+            <div className="hidden lg:block [&_table]:min-w-[54rem]">
               <DataTable bare roomy columns={volumeColumns} data={initialVolumes} rowId={(volume) => volume.name} />
             </div>
-            <CardList className="p-4 sm:grid-cols-1 @min-[900px]/page:hidden">
+            <CardList className="sm:grid-cols-1 lg:hidden">
               {initialVolumes.map((volume) => (
                 <CardListItem key={volume.name}>
                   <div className="flex items-start justify-between gap-3">
                     <VolumeName volume={volume} appName={appName} />
                     {rowMenu("volume", volume, volumeRemoveReason(volume))}
                   </div>
-                  <CardFacts>
-                    <CardFact label={t("columns.size")} value={formatDockerSize(volume.size, format) || "—"} />
-                    <CardFact label={t("columns.usedBy")}>
-                      <VolumeUsage volume={volume} />
-                    </CardFact>
-                  </CardFacts>
+                  <CardFactCells
+                    items={[
+                      { key: "size", label: t("columns.size"), children: formatDockerSize(volume.size, format) || "—" },
+                      { key: "usedBy", label: t("columns.usedBy"), children: <VolumeUsage volume={volume} /> },
+                    ]}
+                  />
                 </CardListItem>
               ))}
             </CardList>
@@ -307,25 +304,32 @@ export function DockerResourcesPanel({
   );
 }
 
+// A Docker list's card: icon, title and count, the one-line description, then Refresh and the
+// list's own button on the right (Krishna, 17 Dec: every tab's list gets Refresh, as the others).
+// A card with a table from 1024px; below that no outer frame, so the item cards are not boxes
+// inside a box (as every other list page does).
 export function ListSection({ title, icon = null, count, description, action, footer, children }) {
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
-        <div className="flex min-w-0 items-start gap-3">
+    <section className="space-y-4 lg:space-y-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border/70 lg:bg-card lg:shadow-e1">
+      <div className="flex flex-wrap items-start justify-between gap-3 lg:border-b lg:px-5 lg:py-3.5">
+        <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
           <HeadIcon icon={icon} />
           <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-            {title}
-            <span className="text-xs font-normal tabular-nums text-muted-foreground">{count}</span>
-          </h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
+            <h2 className="flex min-h-9 items-center gap-2 text-[15px] font-semibold tracking-tight">
+              {title}
+              <span className="text-xs font-normal tabular-nums text-muted-foreground">{count}</span>
+            </h2>
+            <p className="text-sm text-muted-foreground">{description}</p>
           </div>
         </div>
-        {action}
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          <RefreshButton />
+          {action}
+        </div>
       </div>
       {children}
-      {footer ? <div className="border-t px-5 py-3">{footer}</div> : null}
-    </Card>
+      {footer ? <div className="lg:border-t lg:px-5 lg:py-3">{footer}</div> : null}
+    </section>
   );
 }
 
@@ -338,7 +342,7 @@ function RowMenu({ label, attachReason, removeReason, onAttach, onRemove }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8" aria-label={label}>
+              <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={label}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -369,7 +373,7 @@ function NetworkName({ network, appName }) {
   const t = useTranslations("docker");
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[13px] font-medium break-all">{network.name}</p>
+      <p className="font-mono text-sm font-medium break-all">{network.name}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         {network.application_id
           ? t("networks.ownedBy", { app: appName(network.application_id) })
@@ -412,7 +416,7 @@ function VolumeName({ volume, appName }) {
   return (
     <div className="min-w-0 max-w-96">
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-mono text-[13px] font-medium break-all">{volume.name}</span>
+        <span className="font-mono text-sm font-medium break-all">{volume.name}</span>
         {volume.application_id ? (
           <span className="text-xs text-muted-foreground">{t("volumes.ownedBy", { app: appName(volume.application_id) })}</span>
         ) : null}

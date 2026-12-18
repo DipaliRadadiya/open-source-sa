@@ -1217,7 +1217,9 @@
         "title": "Schedule backups",
         "body": "A regular copy of files and database, so a mistake can be undone."
       },
-      "afterApp": "After step 2"
+      "afterApp": "After step 2",
+      "hide": "Hide",
+      "stepOf": "Step {step} of {total}"
     },
     "overview": {
       "label": "Server overview",
@@ -1521,6 +1523,7 @@
     },
     "whatToDo": "What to do",
     "noAnswer": "The server didn't reply in time. Reload the page to see if it worked.",
+    "offline": "Could not reach the server. Check your connection and try again.",
     "serverRestarting": "The server is restarting a service. Try again in a moment."
   },
   "logs": {
@@ -1626,7 +1629,9 @@
     "statusFilter": {
       "errors": "5xx",
       "warnings": "4xx + 5xx"
-    }
+    },
+    "filterSources": "Filter logs…",
+    "noSourceMatch": "No log matches \"{term}\"."
   },
   "services": {
     "title": "Services",
@@ -1865,11 +1870,7 @@
       "unknownLeft": "Not known",
       "search": "Search address",
       "allJails": "All jails",
-      "showing": "{from}–{to} of {total}",
-      "prev": "Previous",
-      "next": "Next",
       "noMatches": "No addresses match.",
-      "sinceShort": "Banned {at}",
       "seeLog": "See the log",
       "unbanFailed": "{ip} could not be unbanned.",
       "unbanAllFailed": "The addresses could not be unbanned."
@@ -2272,12 +2273,10 @@
         "confirmDescription": "! {used} in use must fit in RAM\n! If it doesn't, processes get killed",
         "confirmCancel": "Keep swap",
         "confirmSubmit": "Turn off swap",
-        "current": "Right now",
         "currentValue": "{size} total · {used} in use",
         "off": "Off",
         "gb": "{gb} GB",
         "megabytes": "MB",
-        "memoryTotal": "This server has {size} of memory.",
         "custom": "Custom",
         "recommended": "recommended",
         "save": "Save swap",
@@ -2288,8 +2287,6 @@
       "redis": {
         "passwordUnknownShort": "Cannot check",
         "passwordHintNone": "No password is set. Anyone who can reach Redis can use it.",
-        "changePassword": "Change",
-        "changeCancel": "Cancel",
         "currentPassword": "Current password",
         "currentPasswordHint": "Copy this to connect a tool or an app to Redis.",
         "newPassword": "New password",
@@ -2316,7 +2313,6 @@
         "removeSubmit": "Remove password",
         "removed": "Redis password removed.",
         "removeFailed": "Could not remove the Redis password.",
-        "notRunning": "Redis is not running.",
         "usage": "{used} in use",
         "usageOfLimit": "{used} of {limit}",
         "saveFailed": "Redis settings could not be saved.",
@@ -3107,7 +3103,6 @@
       "noUsers": "No users",
       "lastExport": "Last export",
       "neverExported": "Never",
-      "neverExportedBadge": "Never exported",
       "application": "Application",
       "notLinked": "Not linked",
       "applicationUnknown": "Another application",
@@ -3356,12 +3351,17 @@
       "nameIsFixed": "A database user's name cannot be changed after it is created. Create another user instead.",
       "newPasswordRequiredHint": "MongoDB cannot rename a user, so the account is created again from scratch. That is why it needs a password set.",
       "passwordUnknown": "Password not known to the panel — this account came from another server. Change the password to get a connection string.",
-      "passwordWithheld": "Password hidden — your role can't manage databases.",
       "addFailed": "The user could not be added.",
       "passwordFailed": "The password could not be changed.",
       "saveFailed": "The user could not be saved.",
       "remotePasswordWarning": "The panel doesn't know this user's password, so allowing one address needs a new one. Then update every application that uses this user.",
-      "newPasswordForRemote": "New password (required for access from one address)"
+      "newPasswordForRemote": "New password (required for access from one address)",
+      "hostPort": "Host and port",
+      "passwordSet": "Set",
+      "passwordNotKnown": "Not known",
+      "copyPassword": "Copy password",
+      "copiedString": "Connection string for {username} copied.",
+      "actionsFor": "Actions for {username}"
     },
     "detail": {
       "charset": "Character set",
@@ -3717,7 +3717,10 @@
     "noPermission": "Your role does not include Git with Manage access. Ask an administrator to grant it.",
     "accounts": {
       "title": "Connected accounts",
-      "recheck": "Check all accounts again"
+      "recheck": "Check all accounts again",
+      "status": "Status",
+      "lastChecked": "Last checked",
+      "account": "Account"
     },
     "onboarding": {
       "title": "{label} is connected",
@@ -5007,6 +5010,7 @@
         "permissions": "Permissions",
         "delete": "Delete",
         "tooMany": "Pick at most {limit} at a time. {count} are selected.",
+        "more": "More",
         "oneFolderOnly": "Everything has to be in the same folder to go into one archive.",
         "targetFolder": "Destination folder",
         "archiveName": "Archive name",
@@ -7207,8 +7211,10 @@
       "lastBackup": "Last backup {when}",
       "colBackups": "Backups",
       "colTest": "Last test",
+      "colAdded": "Added",
       "lastBackupFailed": "Last backup failed {when}",
-      "backingUp": "A backup is running now"
+      "backingUp": "A backup is running now",
+      "colDestination": "Destination"
     },
     "form": {
       "provider": "Provider",
@@ -8464,7 +8470,12 @@
       "noPermission": "Your role does not include Registry with Manage access. Ask an administrator to grant it.",
       "moreActions": "Actions for {name}",
       "change": "Change",
-      "nameHint": "How this credential is listed in the panel, for example on an application's Container page."
+      "nameHint": "How this credential is listed in the panel, for example on an application's Container page.",
+      "columns": {
+        "registry": "Registry",
+        "status": "Status",
+        "usedBy": "Used by"
+      }
     },
     "noPermission": "Your role does not include Docker with Manage access. Ask an administrator to grant it.",
     "nameRule": "Letters, numbers, dots, dashes and underscores; start with a letter or number.",

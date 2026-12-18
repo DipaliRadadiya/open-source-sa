@@ -210,8 +210,8 @@ test("both clocks are named, not just the older one", () => {
   // 23 Nov (Krishna): every card heading carries its icon chip again, dashboard included.
   assert.match(section, /<CardTitle icon=\{Activity\} as="h2">\s*\{t\("liveLabel"\)\}/);
   assert.match(section, /title=\{t\("historyLabel"\)\}/);
-  // Steel UI (14 Oct): the section label is mono caps, still an h2.
-  assert.match(section, /<h2 className="font-mono text-xs font-medium tracking-\[0\.12em\] text-muted-foreground uppercase">/);
+  // The section label is a muted h2 in normal case, as on Central.
+  assert.match(section, /<h2 className="text-sm font-medium text-muted-foreground">/);
 
   // And the old floating label is gone rather than left beside the new one.
   const code = section.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");

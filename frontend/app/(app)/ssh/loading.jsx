@@ -89,11 +89,11 @@ export default function Loading() {
   return (
     <div className="space-y-6" aria-busy="true">
       <SkHeader />
-      <ListCard from="c900" toolbar={TOOLBAR}>
-        <div className="@min-[900px]/page:hidden">
+      <ListCard from="lg" toolbar={TOOLBAR}>
+        <div className="lg:hidden">
           <CardRows />
         </div>
-        <div className="hidden @min-[900px]/page:block">
+        <div className="hidden lg:block">
           <TableRows />
         </div>
       </ListCard>

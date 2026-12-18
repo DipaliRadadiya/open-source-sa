@@ -59,21 +59,21 @@ test("the list re-reads only while something runs", () => {
   const panel = strip(read("components/cron-jobs/cronjobs-panel.jsx"));
   assert.match(panel, /const anyRunning = cronjobs\.some\(\(job\) => job\.running === true\);/);
   assert.match(panel, /if \(!anyRunning\) return undefined;\s*const id = setTimeout\(\(\) => router\.refresh\(\), 5000\);/);
-  const sheet = strip(read("components/cron-jobs/run-history-sheet.jsx"));
+  const sheet = strip(read("components/cron-jobs/run-history-dialog.jsx"));
   assert.match(sheet, /if \(!open \|\| !anyRunning\) return undefined;/);
 });
 
 test("history shows a failed read as an error, never as an empty list", () => {
-  const sheet = strip(read("components/cron-jobs/run-history-sheet.jsx"));
+  const sheet = strip(read("components/cron-jobs/run-history-dialog.jsx"));
   assert.match(sheet, /\(error\) => \(signal\?\.aborted \? null : \{ error: apiMessage\(error, t\("failed"\)\) \}\)/);
   assert.match(sheet, /state\.error \? \([\s\S]*?\) : state\.runs\.length === 0 \?/);
 });
 
-test("with Last run, the table waits for room for eight columns (1097px in Russian)", () => {
+test("with Last run, the table keeps its width and scrolls sideways when it does not fit", () => {
   const s = strip(read("components/cron-jobs/cronjobs-table.jsx"));
   assert.match(s, /return \(\s*<div className="@container">\s*<div className=\{cardsClass\}>/);
   assert.match(s, /<div className=\{tableClass\}>\s*<DataTable/);
-  assert.match(s, /const tableClass = "hidden @min-\[900px\]\/page:block";/);
+  assert.match(s, /const tableClass = "hidden lg:block \[&_table\]:min-w-\[54rem\]";/);
 });
 
 test("every new string exists in all 8 languages", () => {

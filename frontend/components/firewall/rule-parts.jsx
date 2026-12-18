@@ -1,5 +1,6 @@
 import { Lock, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { protectedReasonFor } from "@/lib/firewall/protected-rule";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -121,7 +122,7 @@ export function RuleRowMenu({ rule, enabled, canManage, pending, onDelete, onRen
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8" disabled={pending}>
+        <Button variant="ghost" size="icon" className={ROW_ICON} disabled={pending}>
           <MoreHorizontal className="size-4" />
           <span className="sr-only">{labels.actions}</span>
         </Button>

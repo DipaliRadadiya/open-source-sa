@@ -51,7 +51,8 @@ test("CL-E: the next-steps count is counted", () => {
 });
 
 test("CL-H: the domain being confirmed wraps instead of being cut", () => {
-  assert.match(panel, /<dd className="min-w-0 font-mono font-medium break-all">/);
+  // Since 17 Dec a framed fact of its own, broken at its dots.
+  assert.match(panel, /<dd className="font-mono text-sm font-medium">\s*<WrappedDomain domain=\{target\} \/>/);
 });
 
 test("CL-K/CL-L: the suggestion chip is for managers and keeps focus", () => {

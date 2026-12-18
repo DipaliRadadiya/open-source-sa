@@ -20,7 +20,7 @@ export function SkCard({ className, head = true, action = false, children, bodyC
         <div className={cn("flex items-start justify-between gap-4 px-5 pt-5", !children && "pb-5")}>
           <div className="space-y-2">
             <Skeleton className="h-4 w-36" />
-            <Skeleton className="h-3 w-64 max-w-full" />
+            <Skeleton className="h-3 w-full max-w-64" />
           </div>
           {action ? <Skeleton className="h-9 w-32 rounded-lg" /> : null}
         </div>
@@ -32,9 +32,9 @@ export function SkCard({ className, head = true, action = false, children, bodyC
 
 export function SkTabs({ count = 3 }) {
   return (
-    <div className="inline-flex gap-1 rounded-lg bg-muted p-1" aria-hidden>
+    <div className="inline-flex max-w-full gap-1 overflow-hidden rounded-lg bg-muted p-1" aria-hidden>
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={cn("flex h-8 items-center rounded-md px-3", i === 0 && "bg-card shadow-sm")}>
+        <div key={i} className={cn("flex h-8 min-w-0 items-center rounded-md px-3", i === 0 && "bg-card shadow-sm")}>
           <Skeleton className="h-3 w-16" />
         </div>
       ))}
@@ -66,7 +66,7 @@ export function SkCompactTile({ action = false }) {
       <div className="min-w-0 flex-1 space-y-2 py-0.5">
         <Skeleton className="h-3 w-20" />
         <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-3 w-40 max-w-full" />
+        <Skeleton className="h-3 w-full max-w-40" />
       </div>
       {action ? <Skeleton className="size-8 shrink-0 rounded-lg" /> : null}
     </div>
@@ -99,7 +99,7 @@ export function SkSettingRows({ count = 3 }) {
         <div key={i} className="grid gap-x-8 gap-y-2 py-3.5 first:pt-0 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center">
           <div className="space-y-1.5">
             <Skeleton className="h-3.5 w-40" />
-            <Skeleton className="h-3 w-64 max-w-full" />
+            <Skeleton className="h-3 w-full max-w-64" />
           </div>
           <SkInput />
         </div>
@@ -144,8 +144,8 @@ export function SkNote({ tone = "info", className, button = false }) {
     <div className={cn("flex items-center gap-3 rounded-xl border px-4 py-3", NOTE[tone], className)} aria-hidden>
       <Skeleton className="size-5 shrink-0 rounded-md" />
       <div className="min-w-0 flex-1 space-y-2">
-        <Skeleton className="h-3.5 w-56 max-w-full" />
-        <Skeleton className="h-3 w-96 max-w-full" />
+        <Skeleton className="h-3.5 w-full max-w-56" />
+        <Skeleton className="h-3 w-full max-w-96" />
       </div>
       {button ? <Skeleton className="h-8 w-28 rounded-lg" /> : null}
     </div>
@@ -172,7 +172,7 @@ export function SkChart({ className }) {
 
 export function SkTerminal({ lines = 10, className }) {
   return (
-    <div className={cn("space-y-2.5 rounded-xl bg-zinc-950 p-4", className)} aria-hidden>
+    <div className={cn("space-y-2.5 rounded-xl bg-console p-4", className)} aria-hidden>
       {Array.from({ length: lines }).map((_, i) => (
         <div key={i} className={cn("h-3 rounded bg-white/10", ["w-11/12", "w-4/5", "w-3/4", "w-5/6", "w-2/3"][i % 5])} />
       ))}
@@ -185,7 +185,7 @@ export function SkCentered() {
     <div className="flex flex-col items-center gap-3 py-8" aria-hidden>
       <Skeleton className="size-14 rounded-2xl" />
       <Skeleton className="h-4 w-48" />
-      <Skeleton className="h-3 w-72 max-w-full" />
+      <Skeleton className="h-3 w-full max-w-72" />
       <Skeleton className="mt-2 h-9 w-36 rounded-lg" />
     </div>
   );
@@ -223,11 +223,11 @@ export function SkFacts({ count = 4, className }) {
 export function SkMasthead({ buttons = 2 }) {
   return (
     <div className={cn(CARD, "flex flex-wrap items-center justify-between gap-4 px-5 py-4")} aria-hidden>
-      <div className="flex min-w-0 items-center gap-3.5">
+      <div className="flex min-w-0 flex-1 items-center gap-3.5">
         <Skeleton className="size-12 shrink-0 rounded-xl" />
-        <div className="space-y-2">
+        <div className="min-w-0 flex-1 space-y-2">
           <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-3.5 w-72 max-w-full" />
+          <Skeleton className="h-3.5 w-full max-w-72" />
         </div>
       </div>
       <div className="flex gap-2">
@@ -245,7 +245,7 @@ export function SkSummary({ tone, buttons = 1 }) {
       <Skeleton className="size-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1 space-y-2">
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-3 w-72 max-w-full" />
+        <Skeleton className="h-3 w-full max-w-72" />
       </div>
       {Array.from({ length: buttons }).map((_, i) => (
         <Skeleton key={i} className="h-9 w-28 rounded-lg" />

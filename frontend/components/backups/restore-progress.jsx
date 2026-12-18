@@ -135,7 +135,7 @@ export function RestoreProgress({
       <>
         <div className="flex flex-col gap-3 rounded-2xl border border-success/30 bg-success/5 p-5 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-success/10">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-success/20 to-success/[0.06] ring-success/20 text-success">
               <CircleCheck className="size-6 text-success" aria-hidden />
             </span>
             <div className="min-w-0 space-y-1">
@@ -194,7 +194,7 @@ export function RestoreProgress({
     return (
       <div className="flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 sm:flex-row sm:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive">
             <CircleAlert className="size-6 text-destructive" aria-hidden />
           </span>
           <div className="min-w-0 space-y-1">
@@ -224,7 +224,7 @@ export function RestoreProgress({
     return (
       <div className="flex flex-col gap-3 rounded-2xl border border-warning/30 bg-warning/5 p-5 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-warning/15">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-warning/25 to-warning/[0.08] ring-warning/25 text-warning">
             <TriangleAlert className="size-6 text-warning" aria-hidden />
           </span>
           <div className="min-w-0 space-y-1">
@@ -257,7 +257,7 @@ export function RestoreProgress({
     return (
       <div className="space-y-3 rounded-2xl border bg-muted/20 p-5">
         <div className="flex items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary">
             <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
           </span>
           <div className="min-w-0 flex-1 space-y-1">
@@ -276,7 +276,7 @@ export function RestoreProgress({
   return (
     <div className="space-y-3 rounded-2xl border bg-muted/20 p-5">
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary">
           <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
         </span>
         <div className="min-w-0 flex-1 space-y-1">

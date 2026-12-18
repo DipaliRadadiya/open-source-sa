@@ -11,7 +11,9 @@ const backup = read("components/applications/backup-card.jsx");
 const actions = read("components/applications/application-row-actions.jsx");
 
 test("AD-A: the header actions wrap on a phone", () => {
-  assert.match(page, /<div className="flex flex-wrap items-center gap-2">/);
+  // The name row wraps its badges; the logo is centred on the name and domain, as Central (17 Dec).
+  assert.match(page, /<div className="flex flex-wrap items-center gap-x-2 gap-y-1">/);
+  assert.match(page, /<div className="col-span-2 flex flex-wrap gap-2 pl-13 @3xl\/masthead:pl-0">/);
 });
 
 test("AD-B: Security labels wrap instead of being cut off", () => {

@@ -13,7 +13,7 @@ import {
   RESTORE_STATUSES,
 } from "@/lib/schemas/backup";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { DataTable } from "@/components/ui/data-table";
 import { FacetSelect } from "@/components/data-table/facet-select";
 import { RefreshButton } from "@/components/data-table/refresh-button";
@@ -23,7 +23,6 @@ import { ClearFiltersButton } from "@/components/data-table/clear-filters-button
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { RESTORE_OUTCOME, outcomeOf } from "@/components/backups/status-meta";
 import { UndoRestoreButton } from "@/components/backups/undo-restore-button";
-import { FACT_LABEL } from "@/lib/theme/facts";
 import { backupSubject } from "@/lib/backups/backup-subject";
 import { subjectLine } from "@/components/backups/backups-history-table";
 import { SubjectFilter } from "@/components/backups/subject-filter";
@@ -103,11 +102,11 @@ export function RestoresList({ restores, applications = [], databases = [], hasF
           />
         </ListCard>
       ) : (
-        <ListCard from="c900" toolbar={toolbar} footer={pager}>
-          <div className="@min-[900px]/page:hidden">
+        <ListCard from="lg" toolbar={toolbar} footer={pager}>
+          <div className="lg:hidden">
             <RestoreCards restores={restores} canRestore={canRestore} />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <DataTable bare columns={columns} data={restores} emptyMessage={t("empty.title")} meta={{ canRestore }} />
           </div>
         </ListCard>
@@ -208,7 +207,7 @@ function RestoreCards({ restores, canRestore = false }) {
   const th = useTranslations("backups.history");
 
   return (
-    <div className="space-y-3">
+    <CardList className="sm:grid-cols-1">
       {restores.map((restore) => {
         const meta = outcomeOf(RESTORE_OUTCOME, restore.status);
         const Icon = meta.icon;
@@ -216,56 +215,50 @@ function RestoreCards({ restores, canRestore = false }) {
         const subject = backupSubject(restore);
 
         return (
-          <Card key={restore.id} className="gap-0 py-0 shadow-sm">
-            <CardContent className="space-y-3 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{subject.name ?? t("unknownApplication")}</p>
-                  <p className="truncate text-xs text-muted-foreground">{subjectLine(subject, th)}</p>
-                </div>
-                <Badge variant={meta.variant} className="shrink-0 gap-1.5 font-normal">
-                  <Icon className={cn("size-3", meta.spin && "animate-spin")} />
-                  {statusLabel(restore, t)}
-                </Badge>
+          <CardListItem key={restore.id}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium break-words">{subject.name ?? t("unknownApplication")}</p>
+                <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{subjectLine(subject, th)}</p>
               </div>
+              <Badge variant={meta.variant} className="shrink-0 gap-1.5 font-normal">
+                <Icon className={cn("size-3", meta.spin && "animate-spin")} />
+                {statusLabel(restore, t)}
+              </Badge>
+            </div>
 
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-3">
-                <div className="min-w-0">
-                  <dt className={FACT_LABEL}>{t("columns.type")}</dt>
-                  <dd className="truncate text-sm">{restore.type_title ?? restore.type}</dd>
-                </div>
-                <div className="min-w-0">
-                  <dt className={FACT_LABEL}>{t("columns.when")}</dt>
-                  <dd className="truncate text-sm tabular-nums">
-                    {restore.started_at_human ?? restore.started_at ?? (
-                      <span className="text-muted-foreground">{t("notStarted")}</span>
-                    )}
-                  </dd>
-                  {duration ? (
-                    <dd className="truncate text-xs tabular-nums text-muted-foreground">
-                      {duration}
-                    </dd>
-                  ) : null}
-                </div>
-              </dl>
+            {restore.status === "failed" ? (
+              <p className="text-xs text-muted-foreground">{reasonText(restore.reason_title, t("unknownReason"))}</p>
+            ) : null}
 
-              {restore.status === "failed" ? (
-                <p className="text-xs text-muted-foreground">
-                  {reasonText(restore.reason_title, t("unknownReason"))}
-                </p>
-              ) : null}
+            {restore.safety_backup_id && restore.database_id ? (
+              <Link href={`/databases/${restore.database_id}?tab=backups`} className="block text-sm underline-offset-4 hover:underline">
+                {t("undoOnDatabase")}
+              </Link>
+            ) : restore.safety_backup_id && restore.application_id ? (
+              <UndoRestoreButton restore={restore} canRestore={canRestore} className="w-full sm:w-auto" />
+            ) : null}
 
-              {restore.safety_backup_id && restore.database_id ? (
-                <Link href={`/databases/${restore.database_id}?tab=backups`} className="block text-sm underline-offset-4 hover:underline">
-                  {t("undoOnDatabase")}
-                </Link>
-              ) : restore.safety_backup_id && restore.application_id ? (
-                <UndoRestoreButton restore={restore} canRestore={canRestore} className="w-full sm:w-auto" />
-              ) : null}
-            </CardContent>
-          </Card>
+            <CardFactCells
+              items={[
+                { key: "type", label: t("columns.type"), children: restore.type_title ?? restore.type },
+                {
+                  key: "when",
+                  label: t("columns.when"),
+                  children: (
+                    <>
+                      <span className="block tabular-nums">
+                        {restore.started_at_human ?? restore.started_at ?? <span className="text-muted-foreground">{t("notStarted")}</span>}
+                      </span>
+                      {duration ? <span className="block text-xs tabular-nums text-muted-foreground">{duration}</span> : null}
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </CardListItem>
         );
       })}
-    </div>
+    </CardList>
   );
 }

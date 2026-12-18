@@ -34,7 +34,7 @@ export default function Loading() {
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 px-5 py-4">
-          <Skeleton className="h-3 w-96 max-w-full" />
+          <Skeleton className="h-3 w-full max-w-96" />
           <div className="flex gap-2">
             <Skeleton className="h-8 w-20 rounded-lg" />
             <Skeleton className="h-8 w-28 rounded-lg" />

@@ -15,7 +15,7 @@ export function SettingsCardSkeleton({ rows = 3, action = true }) {
         {Array.from({ length: rows }).map((_, row) => (
           <div key={row} className="space-y-2">
             <Skeleton className="h-4 w-44" />
-            <Skeleton className="h-3 w-64 max-w-full" />
+            <Skeleton className="h-3 w-full max-w-64" />
             <Skeleton className="h-9 w-full" />
           </div>
         ))}

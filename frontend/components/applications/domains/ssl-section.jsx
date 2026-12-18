@@ -34,7 +34,7 @@ import { Caution } from "@/components/ui/caution";
 import { PendingSwitch } from "@/components/ui/pending-switch";
 import { Label } from "@/components/ui/label";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { WrappedDomain } from "@/components/ui/domain-text";
+import { DomainWithActions } from "@/components/ui/domain-text";
 import { IssueCertDialog } from "@/components/applications/domains/issue-cert-dialog";
 import { VisitSiteLink } from "@/components/applications/visit-site-link";
 import { useVhostGuard } from "@/components/applications/web-config/vhost-guard";
@@ -47,18 +47,18 @@ const isPending = (c) =>
 const NO_RETRY = new Set(["rate_limited"]);
 
 const TONES = {
-  success: { chip: "bg-success-soft text-success", title: "" },
-  warning: { chip: "bg-warning-soft text-warning", title: "" },
-  destructive: { chip: "bg-destructive-soft text-destructive", title: "text-destructive" },
-  progress: { chip: "bg-primary/10 text-primary", title: "" },
-  idle: { chip: "bg-muted text-muted-foreground", title: "" },
+  success: { chip: "from-success/20 to-success/[0.06] ring-success/20 text-success", title: "" },
+  warning: { chip: "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning", title: "" },
+  destructive: { chip: "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive", title: "text-destructive" },
+  progress: { chip: "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary", title: "" },
+  idle: { chip: "from-muted to-muted/40 ring-border text-muted-foreground", title: "" },
 };
 
 function Tile({ tone = "idle", icon: Icon, spin = false, title, badge, children }) {
   const { chip, title: titleTint } = TONES[tone] ?? TONES.idle;
   return (
-    <div className="flex min-w-64 flex-1 items-start gap-3">
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", chip)}>
+    <div className="flex min-w-0 flex-1 items-start gap-3">
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset", chip)}>
         <Icon className={cn("size-5", spin && "animate-spin")} aria-hidden />
       </span>
       <div className="min-w-0 flex-1 space-y-1">
@@ -247,8 +247,7 @@ export function SslSection({
           canManage ? (
             <>
               <Button
-                variant="ghost"
-                className="[--destructive-ink:color-mix(in_oklch,var(--destructive),var(--foreground)_22%)] text-(--destructive-ink) hover:bg-destructive/10 hover:text-(--destructive-ink) dark:text-destructive dark:hover:text-destructive"
+                variant="destructive"
                 onClick={() => setDeleteOpen(true)}
               >
                 <Trash2 className="size-4" />
@@ -333,15 +332,12 @@ export function SslSection({
                     ) : (
                       <AlertCircle className="size-4 shrink-0 text-warning" aria-hidden />
                     )}
-                    <WrappedDomain domain={domain} className="max-w-[calc(100%-4.5rem)] font-mono text-sm" />
-                    {state === "covered" ? (
-                      <VisitSiteLink
-                        domain={domain}
-                        secure
-                        label={t("openNamed", { domain })}
-                        className="size-6 shrink-0"
-                      />
-                    ) : (
+                    <DomainWithActions domain={domain} className="min-w-0 flex-1 basis-40 font-mono text-sm">
+                      {state === "covered" ? (
+                        <VisitSiteLink domain={domain} secure label={t("openNamed", { domain })} className="-my-1 ml-1 align-middle" />
+                      ) : null}
+                    </DomainWithActions>
+                    {state === "covered" ? null : (
                       <span className="shrink-0 text-xs text-warning">
                         {t(state === "missing" ? "ssl.nameMissing" : "ssl.nameStale")}
                       </span>
@@ -436,8 +432,7 @@ export function SslSection({
       actions: !canManage ? null : (
         <>
           <Button
-            variant="ghost"
-            className="[--destructive-ink:color-mix(in_oklch,var(--destructive),var(--foreground)_22%)] text-(--destructive-ink) hover:bg-destructive/10 hover:text-(--destructive-ink) dark:text-destructive dark:hover:text-destructive"
+            variant="destructive"
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 className="size-4" />
@@ -458,10 +453,13 @@ export function SslSection({
   const { head, notes = null, body = null, actions } = view();
 
   return (
-    <Card className="gap-0 py-0" aria-label={t("ssl.sectionTitle")}>
-      <div className="flex flex-wrap items-start justify-between gap-4 p-5">
+    <Card className="@container/ssl gap-0 py-0" aria-label={t("ssl.sectionTitle")}>
+      {/* Narrow: the buttons get their own row, main action first, from the card's left edge. */}
+      <div className="flex flex-col gap-4 p-5 @xl/ssl:flex-row @xl/ssl:items-start @xl/ssl:justify-between">
         {head}
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? (
+          <div className="flex flex-wrap-reverse items-center justify-end gap-2 @max-xl/ssl:flex-row-reverse @xl/ssl:shrink-0">{actions}</div>
+        ) : null}
       </div>
       {notes ? <div className="space-y-3 px-5 pb-5 empty:hidden">{notes}</div> : null}
       {body ? <div className="border-t">{body}</div> : null}

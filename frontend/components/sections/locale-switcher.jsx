@@ -44,8 +44,9 @@ export function LocaleSwitcher({ align = "end" }) {
           <span className="hidden max-w-24 truncate sm:inline">
             {localeNames[active] ?? active}
           </span>
-          <span className="font-medium uppercase sm:hidden">{active}</span>
-          <ChevronDown className="size-3.5 shrink-0 opacity-60" />
+          <span className="font-medium uppercase max-[359px]:sr-only sm:hidden">{active}</span>
+          {/* Narrowest phones: icon only, so the user menu stays on screen. */}
+          <ChevronDown className="size-3.5 shrink-0 opacity-60 max-[359px]:hidden" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-44">

@@ -38,9 +38,14 @@ test("a domain wraps before a dot, and a long part still breaks rather than over
   assert.match(src, /export function WrappedDomain/);
   assert.match(src, /\{index \? <wbr \/> : null\}\s*\{index \? "\." : null\}\s*\{part\}/);
   assert.match(src, /\[overflow-wrap:anywhere\]/);
-  for (const f of ["ssl-section", "domains-section", "edit-domain-dialog"]) {
-    assert.match(read(`components/applications/domains/${f}.jsx`), /<WrappedDomain domain=/, f);
+  // A domain with its own buttons uses DomainWithActions (built on WrappedDomain): the last part
+  // and the buttons stay together (17 Dec).
+  assert.match(src, /export function DomainWithActions/);
+  assert.match(src, /<WrappedDomain domain=\{parts\.join\("\."\)\} \/>/);
+  for (const f of ["ssl-section", "domains-section"]) {
+    assert.match(read(`components/applications/domains/${f}.jsx`), /<DomainWithActions domain=/, f);
   }
+  assert.match(read("components/applications/domains/edit-domain-dialog.jsx"), /<WrappedDomain domain=/);
 });
 
 // QA 16 Nov: the Trash header printed the API's raw "16-11-2026 09:16:41".

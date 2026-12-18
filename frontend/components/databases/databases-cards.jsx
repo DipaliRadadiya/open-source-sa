@@ -2,8 +2,7 @@ import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
 import { attachedApplication } from "@/lib/backups/database-availability";
 import { ChevronRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { DatabaseRowActions } from "@/components/databases/database-row-actions";
 import { userCount } from "@/lib/databases/phpmyadmin-state";
 import { SizeText } from "@/components/ui/size-text";
@@ -26,7 +25,7 @@ export function DatabasesCards({
   const t = useTranslations("databases");
 
   return (
-    <CardList>
+    <CardList className="sm:grid-cols-1">
       {databases.map((database) => {
         const backup = lastBackup?.[database.id];
         const users = userCount(database);
@@ -36,103 +35,22 @@ export function DatabasesCards({
 
         return (
           <CardListItem key={database.id}>
-            <div className="min-w-0">
-              <Link
-                href={`/databases/${database.id}`}
-                className="group flex items-center gap-1.5 font-mono text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
-              >
-                <span className="truncate">{database.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 opacity-60" />
-              </Link>
-
-              {showEngine ? (
-                <p className="mt-1 text-xs text-muted-foreground">{engineName(database.engine)}</p>
-              ) : null}
-
-              {users === 0 || (!backupsUnknown && !backup) || (!ownedBy && !orphanUnknown) ? (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {!ownedBy && !orphanUnknown ? (
-                    onAttach ? (
-                      <button
-                        type="button"
-                        onClick={() => onAttach(database)}
-                        className="rounded-full focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                        aria-label={`${t("columns.notLinked")}. ${t("columns.attachFor", { name: database.name })}`}
-                      >
-                        <Badge variant="muted" className="cursor-pointer font-normal underline-offset-2 hover:underline">
-                          {t("columns.notLinked")}
-                        </Badge>
-                      </button>
-                    ) : (
-                      <Badge variant="muted" className="font-normal">
-                        {t("columns.notLinked")}
-                      </Badge>
-                    )
-                  ) : null}
-                  {users === 0 ? (
-                    <Badge variant="muted" className="font-normal">
-                      {t("columns.noUsers")}
-                    </Badge>
-                  ) : null}
-                  {!backupsUnknown && !backup ? (
-                    <Badge variant="muted" className="font-normal">
-                      {t("columns.neverExportedBadge")}
-                    </Badge>
-                  ) : null}
-                </div>
-              ) : null}
-
-              <dl className="mt-2 space-y-1 text-xs">
-                {ownedBy || orphanUnknown ? (
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-muted-foreground">{t("columns.application")}</dt>
-                    <dd className="min-w-0 truncate">
-                      {ownedBy && canOpenApplications ? (
-                        <Link
-                          href={`/applications/${ownedBy.id}`}
-                          prefetch={false}
-                          className="underline-offset-4 hover:underline"
-                        >
-                          {ownedBy.name}
-                        </Link>
-                      ) : ownedBy ? (
-                        ownedBy.name
-                      ) : (
-                        <span className="text-muted-foreground">{t("columns.applicationUnknown")}</span>
-                      )}
-                    </dd>
-                  </div>
-                ) : null}
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">{t("columns.size")}</dt>
-                  <dd className="tabular-nums"><SizeText value={database.size_human} /></dd>
-                </div>
-                {users > 0 ? (
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-muted-foreground">{t("columns.users")}</dt>
-                    <dd className="tabular-nums">{users}</dd>
-                  </div>
-                ) : null}
-                {backup ? (
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-muted-foreground">{t("columns.lastExport")}</dt>
-                    <dd className="truncate text-muted-foreground">
-                      {backup.finished_at_human ?? backup.created_at_human ?? "—"}
-                    </dd>
-                  </div>
-                ) : null}
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted-foreground">{t("columns.created")}</dt>
-                  <dd className="truncate text-muted-foreground">
-                    {database.created_at_human ?? "—"}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="mt-auto border-t pt-3">
+            {/* Name and ⋯ on top, then the same facts on every card, as on Central. */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/databases/${database.id}`}
+                  className="group flex items-center gap-1.5 font-mono text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                >
+                  <span className="truncate">{database.name}</span>
+                  <ChevronRight className="size-3.5 shrink-0 opacity-60" />
+                </Link>
+                {showEngine ? <p className="mt-0.5 text-xs text-muted-foreground">{engineName(database.engine)}</p> : null}
+              </div>
               <DatabaseRowActions
                 menu
+                showManage={false}
+                className="-mt-1 flex shrink-0 items-center gap-1.5"
                 database={database}
                 onDelete={onDelete}
                 canManage={canManage}
@@ -141,6 +59,49 @@ export function DatabasesCards({
                 installable={installable}
               />
             </div>
+
+            <CardFactCells
+              items={[
+                {
+                  key: "application",
+                  label: t("columns.application"),
+                  children: ownedBy && canOpenApplications ? (
+                    <Link href={`/applications/${ownedBy.id}`} prefetch={false} className="underline-offset-4 hover:underline">
+                      {ownedBy.name}
+                    </Link>
+                  ) : ownedBy ? (
+                    <span>{ownedBy.name}</span>
+                  ) : orphanUnknown ? (
+                    <span className="text-muted-foreground">{t("columns.applicationUnknown")}</span>
+                  ) : onAttach ? (
+                    <button
+                      type="button"
+                      onClick={() => onAttach(database)}
+                      className="rounded-sm text-left text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                      aria-label={`${t("columns.notLinked")}. ${t("columns.attachFor", { name: database.name })}`}
+                    >
+                      {t("columns.notLinked")}
+                    </button>
+                  ) : (
+                    <span className="text-muted-foreground">{t("columns.notLinked")}</span>
+                  ),
+                },
+                { key: "size", label: t("columns.size"), children: <span className="tabular-nums"><SizeText value={database.size_human} /></span> },
+                { key: "users", label: t("columns.users"), children: <span className={users === 0 ? "tabular-nums text-muted-foreground" : "tabular-nums"}>{users}</span> },
+                {
+                  key: "export",
+                  label: t("columns.lastExport"),
+                  children: backup ? (
+                    backup.finished_at_human ?? backup.created_at_human ?? "—"
+                  ) : backupsUnknown ? (
+                    "—"
+                  ) : (
+                    <span className="text-muted-foreground">{t("columns.neverExported")}</span>
+                  ),
+                },
+                { key: "created", label: t("columns.created"), children: database.created_at_human ?? "—" },
+              ]}
+            />
           </CardListItem>
         );
       })}

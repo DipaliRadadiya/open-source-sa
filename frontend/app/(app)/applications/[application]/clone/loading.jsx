@@ -9,7 +9,7 @@ export default function Loading() {
       <div className={cn(SK_CARD, "overflow-hidden")}>
         <div className="space-y-2 border-b px-5 py-4">
           <Skeleton className="h-4 w-36" />
-          <Skeleton className="h-3 w-80 max-w-full" />
+          <Skeleton className="h-3 w-full max-w-80" />
         </div>
         <div className="space-y-5 p-5">
           <div className="grid gap-5 md:grid-cols-2">

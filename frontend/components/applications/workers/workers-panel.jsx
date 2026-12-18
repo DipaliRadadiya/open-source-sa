@@ -176,8 +176,8 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
           />
         </ListCard>
       ) : (
-        <ListCard from="c900" toolbar={toolbar}>
-          <div className="@min-[900px]/page:hidden">
+        <ListCard from="lg" toolbar={toolbar}>
+          <div className="lg:hidden">
             <WorkersCards
               data={workers}
               appId={appId}
@@ -189,7 +189,7 @@ export function WorkersPanel({ appId, initialWorkers, initialPresets, initialChe
               onWorkerUpdated={applyWorker}
             />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <WorkersTable
               data={workers}
               appId={appId}

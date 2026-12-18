@@ -15,7 +15,7 @@ export default function Loading() {
   return (
     <div className="space-y-4" aria-busy="true">
       <Skeleton className="h-4 w-full max-w-xl" />
-      <TableSkeleton rows={5} columns={5} toolbar={TOOLBAR} />
+      <TableSkeleton cards rows={5} columns={5} toolbar={TOOLBAR} />
     </div>
   );
 }

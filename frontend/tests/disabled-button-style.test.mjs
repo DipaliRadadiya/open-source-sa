@@ -28,17 +28,14 @@ test("the shared Save footer retains its primary variant when disabled", () => {
   assert.doesNotMatch(source.slice(start, end), /variant=/);
 });
 
-test("blocked Restore actions retain their destructive semantics", () => {
+test("Restore is a row icon that says why it's blocked, never a variant switch", () => {
+  // As on Central: Restore is an icon on the light row tile (not red); Delete is the red one.
   for (const file of [
     "components/backups/backups-history-table.jsx",
     "components/backups/backups-cards.jsx",
   ]) {
     const source = read(file);
-    assert.match(
-      source,
-      /variant="destructive"[\s\S]{0,160}disabled=\{Boolean\(blocker\)\}/,
-      file,
-    );
+    assert.match(source, /<RowAction icon=\{History\} label=\{t\("restoreShort"\)\} reason=\{blocker\}/, file);
     assert.doesNotMatch(source, /variant=\{blocker\s*\?/);
   }
 });

@@ -28,7 +28,7 @@ const badge = read("components/applications/application-status-badge.jsx");
 
 test("the card is a surface of its own, not another shade of the rail", () => {
   // Steel UI (Krishna, 14 Oct): the same green-edged plate as the server card.
-  assert.match(sidebar, /rounded-\[2px\] border border-primary\/70 bg-card/);
+  assert.match(sidebar, /rounded-2xl border border-primary\/70 bg-card/);
   assert.doesNotMatch(sidebarCode, /bg-sidebar-accent\/40/, "back to a grey card on a grey rail");
 });
 

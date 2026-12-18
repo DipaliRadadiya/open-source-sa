@@ -11,14 +11,14 @@ export default function Loading() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-2">
             <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-3 w-72 max-w-full" />
+            <Skeleton className="h-3 w-full max-w-72" />
           </div>
           <Skeleton className="h-9 w-44 rounded-lg" />
         </div>
         <SkTabs count={3} />
         <SkCard>
           <div className="flex flex-wrap gap-2">
-            <Skeleton className="h-9 w-64 max-w-full" />
+            <Skeleton className="h-9 w-full max-w-64" />
             <Skeleton className="h-9 w-14" />
             <Skeleton className="h-9 w-14" />
             <Skeleton className="h-9 w-14" />

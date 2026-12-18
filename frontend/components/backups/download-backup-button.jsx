@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ROW_ICON } from "@/components/data-table/row-actions";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Download, Loader2 } from "lucide-react";
@@ -68,7 +69,8 @@ export function DownloadBackupButton({ backup, canDownload, label = false }) {
     <ReasonTooltip reason={blocker}>
       <HoverHint content={blocker ? undefined : size ? t("hintWithSize", { size }) : t("hint")}><Button
         variant={label ? "outline" : "ghost"}
-        size={label ? "sm" : "icon-sm"}
+        size={label ? "sm" : "icon"}
+        className={label ? undefined : ROW_ICON}
         disabled={Boolean(blocker) || pending}
         onClick={download}
         aria-label={label ? undefined : t("label")}

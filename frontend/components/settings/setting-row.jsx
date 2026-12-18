@@ -11,7 +11,7 @@ import { useWatchUnsaved } from "@/components/ui/unsaved-guard";
 const ROW = "py-0";
 
 const TOGGLE =
-  "flex items-start justify-between gap-4 rounded-xl border bg-muted/20 p-4 dark:bg-input/20";
+  "flex items-start justify-between gap-4 rounded-2xl border bg-muted/20 p-4 dark:bg-input/20";
 
 // `hint` is a line under the label; `info` sits behind the label's (i) icon instead.
 function RowLabel({ as: As, label, hint, info, required }) {
@@ -81,7 +81,7 @@ export function Section({
         <div className={cn("flex min-w-0 flex-wrap gap-3 border-b bg-[var(--card-head)] px-5 py-4", description ? "items-start" : "items-center")}>
           <HeadIcon icon={Icon} tone={destructive ? "destructive" : "default"} />
           <div className="min-w-0 flex-1">
-            <h3 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tracking-tight">
+            <h3 className="flex min-h-9 flex-wrap content-center items-center gap-2 text-[15px] font-semibold tracking-tight">
               {title}
               {badge}
             </h3>

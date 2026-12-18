@@ -115,7 +115,7 @@ function OutputLog({ label, text, truncatedNote = null, defaultOpen = false }) {
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-2">
         {truncatedNote ? <p className="mb-1 text-xs text-muted-foreground">{truncatedNote}</p> : null}
-        <pre className="max-h-80 overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">
+        <pre className="max-h-80 overflow-auto rounded-md border border-console-border bg-console p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-console-foreground">
           {text}
         </pre>
       </CollapsibleContent>

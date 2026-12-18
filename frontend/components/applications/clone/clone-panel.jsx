@@ -40,6 +40,8 @@ import {
 } from "@/components/ui/card";
 import { RefreshButton } from "@/components/data-table/refresh-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FACT_CELL, FACT_FRAME, FACT_GRID, FACT_LABEL } from "@/lib/theme/facts";
+import { WrappedDomain } from "@/components/ui/domain-text";
 import { Input } from "@/components/ui/input";
 import { DomainText } from "@/components/ui/domain-text";
 import {
@@ -54,7 +56,6 @@ import {
   CloneProgress,
   CloneNextSteps,
 } from "@/components/applications/clone/clone-progress";
-import { HoverHint } from "@/components/ui/hover-hint";
 
 export function CloneApplicationPanel({
   application,
@@ -224,8 +225,10 @@ export function CloneApplicationPanel({
   return (
     <DisabledReasonProvider denied={!canManage}>
       <div className="space-y-6">
-        <div className="space-y-6">
-          <div className="min-w-0">
+        {/* As Central's clone page (Krishna, 17 Dec): the form and "What gets copied" side by side on
+            a wide page, one under the other below that. */}
+        <div className="grid gap-6 @5xl/page:grid-cols-12 @5xl/page:items-stretch">
+          <div className="grid min-w-0 @5xl/page:col-span-7">
             <PanelCard>
               <CardHeader className="border-b">
                 <CardTitle icon={Copy} as="h2">{t("create.title")}</CardTitle>
@@ -330,11 +333,13 @@ export function CloneApplicationPanel({
             </PanelCard>
           </div>
 
-          <ImpactCard
-            siteType={siteType}
-            application={application}
-            sourceProtected={application.basic_auth_enabled}
-          />
+          <div className="grid min-w-0 @5xl/page:col-span-5">
+            <ImpactCard
+              siteType={siteType}
+              application={application}
+              sourceProtected={application.basic_auth_enabled}
+            />
+          </div>
 
         </div>
 
@@ -351,28 +356,26 @@ export function CloneApplicationPanel({
           pending={starting}
           onConfirm={start}
         >
-          <dl className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">{t("confirm.source")}</dt>
-              <HoverHint content={application.name}><dd
-                className="min-w-0 truncate font-medium"
-              >
-                {application.name}
-              </dd></HoverHint>
-            </div>
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">{t("confirm.domain")}</dt>
-              <dd className="min-w-0 font-mono font-medium break-all">
-                {target}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">{t("confirm.name")}</dt>
-              <dd className="min-w-0 truncate font-medium">
-                {name?.trim() || defaultName}
-              </dd>
-            </div>
-          </dl>
+          {/* The panel's framed facts, label over value: the new domain gets a full row and breaks at
+              its dots instead of mid-word (Krishna, 17 Dec). */}
+          <div className={FACT_FRAME}>
+            <dl className={cn(FACT_GRID, "grid-cols-2")}>
+              <div className={cn(FACT_CELL, "grid content-start gap-1")}>
+                <dt className={FACT_LABEL}>{t("confirm.source")}</dt>
+                <dd className="text-sm font-medium break-words">{application.name}</dd>
+              </div>
+              <div className={cn(FACT_CELL, "grid content-start gap-1")}>
+                <dt className={FACT_LABEL}>{t("confirm.name")}</dt>
+                <dd className="text-sm font-medium break-words">{name?.trim() || defaultName}</dd>
+              </div>
+              <div className={cn(FACT_CELL, "col-span-2 grid content-start gap-1")}>
+                <dt className={FACT_LABEL}>{t("confirm.domain")}</dt>
+                <dd className="font-mono text-sm font-medium">
+                  <WrappedDomain domain={target} />
+                </dd>
+              </div>
+            </dl>
+          </div>
         </ConfirmDialog>
       </div>
     </DisabledReasonProvider>
@@ -413,7 +416,7 @@ function ImpactCard({ siteType, application, sourceProtected }) {
       <CardHeader className="border-b">
         <CardTitle icon={ListChecks} as="h2">{t("title")}</CardTitle>
       </CardHeader>
-      <CardContent className="@container space-y-3">
+      <CardContent className="grid content-start gap-4">
         <ImpactList
           ok
           title={t("carries")}
@@ -437,21 +440,19 @@ function ImpactCard({ siteType, application, sourceProtected }) {
 
 function ImpactList({ ok = false, title, items, warn = null }) {
   return (
-    <div className="flex flex-col gap-x-6 gap-y-2 @md:flex-row @md:items-baseline">
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground @md:w-32">
-        {title}
-      </p>
-      <ul className="flex flex-wrap gap-x-5 gap-y-2">
+    <div className="grid gap-2 [&+&]:border-t [&+&]:pt-4">
+      <p className="text-xs font-semibold text-muted-foreground">{title}</p>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
         {items.map(({ key, label }) => {
           const warned = key === warn;
           return (
-            <li key={key} className="flex items-center gap-1.5 text-sm">
+            <li key={key} className="flex items-start gap-1.5 text-sm">
               {ok ? (
-                <Check className="size-4 shrink-0 text-success" aria-hidden />
+                <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
               ) : (
                 <X
                   className={cn(
-                    "size-4 shrink-0",
+                    "mt-0.5 size-4 shrink-0",
                     warned ? "text-warning" : "text-muted-foreground",
                   )}
                   aria-hidden
@@ -479,20 +480,13 @@ function BeforeNotes({ sourceProtected }) {
   ];
 
   return (
-    <div className="h-fit rounded-xl border bg-muted/30 p-4">
+    <div className="grid gap-2">
       <p className="text-sm font-semibold">{t("before.title")}</p>
-      <ul className="mt-3 space-y-3">
+      <ul className="grid gap-2">
         {items.map(({ key, icon: Icon, tone }) => (
-          <li key={key} className="flex items-start gap-2.5 text-sm">
-            <span
-              className={cn(
-                "flex size-7 shrink-0 items-center justify-center rounded-lg",
-                tone === "warning" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground",
-              )}
-            >
-              <Icon className="size-3.5" aria-hidden />
-            </span>
-            <span className="pt-0.5 text-muted-foreground">{t(`warnings.${key}`)}</span>
+          <li key={key} className="flex items-start gap-2 text-sm">
+            <Icon className={cn("mt-0.5 size-4 shrink-0", tone === "warning" ? "text-warning" : "text-muted-foreground")} aria-hidden />
+            <span className="text-muted-foreground">{t(`warnings.${key}`)}</span>
           </li>
         ))}
       </ul>
@@ -506,11 +500,11 @@ function Blocked({ reason, siteType }) {
   return (
     <PanelCard>
       <CardContent className="flex items-start gap-3.5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning ring-1 ring-inset ring-warning/20">
-          <TriangleAlert className="size-5.5" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-warning/25 to-warning/[0.08] ring-warning/25 text-warning">
+          <TriangleAlert className="size-5" />
         </span>
         <div className="min-w-0 space-y-1">
-          <p className="font-medium">{t(`blocked.${reason}.title`)}</p>
+          <p className="flex min-h-9 items-center font-medium">{t(`blocked.${reason}.title`)}</p>
           <p className="text-sm text-muted-foreground">
             {reason === "noRecipe"
               ? t("blocked.noRecipe.body", { type: siteType?.title ?? "" })
@@ -528,11 +522,11 @@ export function CloneTypeNotSupported({ typeTitle }) {
   return (
     <PanelCard>
       <CardContent className="flex items-start gap-3.5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning ring-1 ring-inset ring-warning/20">
-          <TriangleAlert className="size-5.5" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-warning/25 to-warning/[0.08] ring-warning/25 text-warning">
+          <TriangleAlert className="size-5" />
         </span>
         <div className="min-w-0 space-y-1">
-          <p className="font-medium">{t("title")}</p>
+          <p className="flex min-h-9 items-center font-medium">{t("title")}</p>
           <p className="text-sm text-muted-foreground">{t("body", { type: typeTitle })}</p>
         </div>
       </CardContent>

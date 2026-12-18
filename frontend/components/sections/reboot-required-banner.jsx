@@ -31,25 +31,29 @@ export function RebootRequiredBanner({ canManage }) {
   }
 
   return (
-    <div className="relative flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-b border-warning/30 bg-background px-4 py-2 text-sm text-foreground before:pointer-events-none before:absolute before:inset-0 before:bg-warning/15 before:content-[''] max-sm:[&_a]:min-h-11 max-sm:[&_button]:min-h-11">
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium">
-        <RotateCcw className="size-4 shrink-0 text-warning" />
-        {t("message")}
-        <span className="font-normal text-muted-foreground">{t("waitForInstalls")}</span>
+    // One centred line where it fits; on a phone the icon at the top beside left-aligned text and the
+    // buttons under the text, instead of a centred stack of wrapped lines and 44px-tall buttons.
+    <div className="relative flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-warning/30 bg-background px-4 py-2.5 text-sm text-foreground before:pointer-events-none before:absolute before:inset-0 before:bg-warning/15 before:content-[''] md:items-center md:justify-center md:py-2">
+      <span className="flex min-w-0 flex-1 items-start gap-2 md:flex-none md:items-center">
+        <RotateCcw className="mt-0.5 size-4 shrink-0 text-warning md:mt-0" aria-hidden />
+        <span className="min-w-0">
+          <span className="font-medium">{t("message")}</span>{" "}
+          <span className="text-muted-foreground">{t("waitForInstalls")}</span>
+        </span>
       </span>
 
       {canManage ? (
-        <span className="flex items-center gap-2">
+        <span className="flex basis-full items-center gap-2 ps-6 md:basis-auto md:ps-0">
           <Button
             variant="destructive"
             size="sm"
-            className="h-7"
+            className="h-8 md:h-7"
             onClick={() => setConfirming(true)}
           >
             {t("action")}
           </Button>
 
-          <Button asChild variant="ghost" size="sm" className="h-7">
+          <Button asChild variant="ghost" size="sm" className="h-8 md:h-7">
             <Link href="/settings/maintenance">{t("options")}</Link>
           </Button>
         </span>

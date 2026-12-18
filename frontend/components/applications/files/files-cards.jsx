@@ -39,7 +39,7 @@ export function FilesCards({
               file.path === highlightPath && "bg-primary/10",
             )}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               {canManage ? (
                 <Checkbox
                   className="shrink-0"
@@ -59,7 +59,7 @@ export function FilesCards({
               ) : (
                 <FileThumb file={file} appId={appId} className="size-5" canPreview={canManage} />
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 {file.type === "dir" ? (
                   <HoverHint content={file.name}><Link
                     href={`/applications/${appId}/files?path=${encodeURIComponent(file.path)}`}
@@ -113,9 +113,15 @@ export function FilesCards({
                   ) : null}
                 </p>
                 {file.owner || file.mode ? (
-                  <p className="flex flex-wrap gap-x-2 font-mono text-xs leading-relaxed text-muted-foreground">
+                  <p className="flex min-w-0 flex-wrap gap-x-2 font-mono text-xs leading-relaxed text-muted-foreground">
                     {file.owner ? (
-                      <span className="whitespace-nowrap">{[file.owner, file.group].filter(Boolean).join(":")}</span>
+                      // Owner only when the group has the same name (the usual case), as the table does;
+                      // a long name is cut with … and shown in full on hover.
+                      <HoverHint content={file.group ? `${file.owner}:${file.group}` : file.owner}>
+                        <span className="min-w-0 max-w-full truncate">
+                          {file.group && file.group !== file.owner ? `${file.owner}:${file.group}` : file.owner}
+                        </span>
+                      </HoverHint>
                     ) : null}
                     {file.mode ? (
                       <HoverHint content={file.mode}><span

@@ -11,8 +11,6 @@ import {
   ExternalLink,
   FileText,
   Layers,
-  Loader2,
-  TriangleAlert,
 } from "lucide-react";
 import { PUSH_MODES } from "@/lib/schemas/application-staging";
 
@@ -25,17 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Caution } from "@/components/ui/caution";
 import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
 import { TypeToConfirm } from "@/components/ui/type-to-confirm";
-import { ReasonTooltip } from "@/components/ui/reason-tooltip";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // rsync --delete overwrites production, so the domain must be typed. Callers must pass a key that changes on open.
 export function PushStagingDialog({ appId, production, staging, open, onOpenChange, canBackUp = false }) {
@@ -75,132 +63,115 @@ export function PushStagingDialog({ appId, production, staging, open, onOpenChan
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
-      <AlertDialogContent className="sm:!max-w-2xl">
-        <AlertDialogHeader>
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <ArrowUpFromLine className="size-5" />
-            </span>
-            <AlertDialogTitle>{t("title")}</AlertDialogTitle>
-          </div>
-          <AlertDialogDescription className="pt-1">
-            <span className="font-mono break-words">{staging?.domain}</span>
-            <ArrowRight className="mx-1.5 inline size-3.5 align-[-2px]" aria-hidden />
-            <span className="font-mono font-medium break-words text-foreground">{domain}</span>
-            {staging?.created_at_human ? (
-              <span className="block pt-1 text-xs">{t("copyAge", { age: staging.created_at_human })}</span>
-            ) : null}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <div className="space-y-4">
-          {canBackUp ? (
-            <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3">
-              <Checkbox
-                id="staging-push-backup"
-                checked={backup}
-                onCheckedChange={(value) => setBackup(value === true)}
-                disabled={pending}
-                className="mt-0.5"
-              />
-              <div className="space-y-1">
-                <Label htmlFor="staging-push-backup" className="text-sm font-medium">{t("backupToggle")}</Label>
-                <p className="text-xs leading-5 text-muted-foreground">{backup ? t("backupOn") : t("backupOff")}</p>
-              </div>
-            </div>
-          ) : (
-          <p className="flex items-start gap-2.5 text-sm">
-            <Archive className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            <span>
-              {t.rich("backupFirst", {
-                link: (chunks) => (
-                  <a
-                    href={`/applications/${appId}/backups`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
-                  >
-                    {chunks}
-                    <ExternalLink className="size-3.5" aria-hidden />
-                  </a>
-                ),
-              })}
-            </span>
-          </p>
-          )}
-
-          <div className="space-y-2">
-            <Label>{t("whatToPush")}</Label>
-            <ChoiceField
-              value={mode}
-              onChange={setMode}
-              disabled={pending}
-              variant="card"
-              options={PUSH_MODES.map((value) => ({
-                value,
-                label: t(`modes.${value}.label`),
-                hint: t(`modes.${value}.summary`),
-                icon: MODE_ICONS[value],
-              }))}
-            />
-          </div>
-
-          {mode ? (
-            <p className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-              <span>{t(`modes.${mode}.consequence`)}</span>
-            </p>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      icon={ArrowUpFromLine}
+      tone="destructive"
+      title={t("title")}
+      description={
+        <>
+          <span className="font-mono break-words">{staging?.domain}</span>
+          <ArrowRight className="mx-1.5 inline size-3.5 align-[-2px]" aria-hidden />
+          <span className="font-mono font-medium break-words text-foreground">{domain}</span>
+          {staging?.created_at_human ? (
+            <span className="block pt-1 text-xs">{t("copyAge", { age: staging.created_at_human })}</span>
           ) : null}
-
-          {replacesDatabase ? (
-            <SafetyCopySwitch
-              id="staging-push-safety-copy"
-              checked={safetyCopy}
-              onCheckedChange={setSafetyCopy}
-              disabled={pending}
-              label={t("safetyCopyLabel")}
-              hint={t("safetyCopyHint")}
-            />
-          ) : null}
-          {replacesDatabase && !safetyCopy ? (
-            <Caution tone="destructive" size="md">
-              <p>{t("noCopyWarning")}</p>
-            </Caution>
-          ) : null}
-
-          <p className="text-xs leading-5 text-muted-foreground">
-            {t(replacesDatabase && !safetyCopy ? "whileRunningNoCopy" : "whileRunning")}
-          </p>
-
-          <TypeToConfirm
-            id="staging-push-confirm"
-            value={domain}
-            copyLabel={t("copyDomain")}
-            confirm={confirm}
-            onChange={setConfirm}
+        </>
+      }
+      cancelLabel={t("cancel")}
+      confirmLabel={pending ? t(canBackUp && backup ? "pushingWithBackup" : "pushing") : t("submit")}
+      confirmReason={blocker}
+      pending={pending}
+      onConfirm={push}
+      className="sm:!max-w-2xl"
+    >
+      {canBackUp ? (
+        <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3">
+          <Checkbox
+            id="staging-push-backup"
+            checked={backup}
+            onCheckedChange={(value) => setBackup(value === true)}
             disabled={pending}
-            matches={matches}
+            className="mt-0.5"
           />
+          <div className="space-y-1">
+            <Label htmlFor="staging-push-backup" className="text-sm font-medium">{t("backupToggle")}</Label>
+            <p className="text-xs leading-5 text-muted-foreground">{backup ? t("backupOn") : t("backupOff")}</p>
+          </div>
         </div>
+      ) : (
+        <p className="flex items-start gap-2.5 text-sm">
+          <Archive className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <span>
+            {t.rich("backupFirst", {
+              link: (chunks) => (
+                <a
+                  href={`/applications/${appId}/backups`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
+                >
+                  {chunks}
+                  <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+              ),
+            })}
+          </span>
+        </p>
+      )}
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{t("cancel")}</AlertDialogCancel>
-          <ReasonTooltip reason={blocker}>
-            <AlertDialogAction
-              onClick={(event) => {
-                event.preventDefault();
-                push();
-              }}
-              disabled={Boolean(blocker) || pending}
-              variant="destructive"
-            >
-              {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-              {pending ? t(canBackUp && backup ? "pushingWithBackup" : "pushing") : t("submit")}
-            </AlertDialogAction>
-          </ReasonTooltip>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <div className="space-y-2">
+        <Label>{t("whatToPush")}</Label>
+        <ChoiceField
+          value={mode}
+          onChange={setMode}
+          disabled={pending}
+          variant="card"
+          options={PUSH_MODES.map((value) => ({
+            value,
+            label: t(`modes.${value}.label`),
+            hint: t(`modes.${value}.summary`),
+            icon: MODE_ICONS[value],
+          }))}
+        />
+      </div>
+
+      {mode ? (
+        <Caution tone="warning" size="md">
+          <p>{t(`modes.${mode}.consequence`)}</p>
+        </Caution>
+      ) : null}
+
+      {replacesDatabase ? (
+        <SafetyCopySwitch
+          id="staging-push-safety-copy"
+          checked={safetyCopy}
+          onCheckedChange={setSafetyCopy}
+          disabled={pending}
+          label={t("safetyCopyLabel")}
+          hint={t("safetyCopyHint")}
+        />
+      ) : null}
+      {replacesDatabase && !safetyCopy ? (
+        <Caution tone="destructive" size="md">
+          <p>{t("noCopyWarning")}</p>
+        </Caution>
+      ) : null}
+
+      <p className="text-xs leading-5 text-muted-foreground">
+        {t(replacesDatabase && !safetyCopy ? "whileRunningNoCopy" : "whileRunning")}
+      </p>
+
+      <TypeToConfirm
+        id="staging-push-confirm"
+        value={domain}
+        copyLabel={t("copyDomain")}
+        confirm={confirm}
+        onChange={setConfirm}
+        disabled={pending}
+        matches={matches}
+      />
+    </ConfirmDialog>
   );
 }

@@ -52,7 +52,7 @@ export function HandoverCard({ status, canManage }) {
     <Card className="gap-0 overflow-hidden py-0">
       <CardContent className="space-y-3 px-5 py-4">
         <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-warning/25 to-warning/[0.08] ring-warning/25 text-warning">
             <ArrowRightLeft className="size-4.5" aria-hidden />
           </span>
           <div className="min-w-48 flex-1 space-y-1">

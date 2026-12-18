@@ -61,8 +61,8 @@ export default async function AdminDoctorPage() {
           <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-e1">
             <span
               className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-xl",
-                doctor.healthy ? "bg-success/10" : "bg-destructive/10",
+                "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset",
+                doctor.healthy ? "from-success/20 to-success/[0.06] ring-success/20 text-success" : "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive",
               )}
             >
               {doctor.healthy ? (

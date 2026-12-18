@@ -41,7 +41,7 @@ function TypeTile({ type, dimmed, size = "h-9 w-14" }) {
   return (
     <span
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary",
+        "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary",
         dimmed && "opacity-50",
       )}
     >
@@ -214,28 +214,31 @@ export function SiteTypePicker({ types = [], value, onChange, searchPlaceholder,
 
   if (selectedType) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
-        <TypeTile type={selectedType} size="h-8 w-12" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{selectedType.title}</span>
+      // Krishna, 17 Dec: on a phone the button squeezed the name to "From Git …" and the line
+      // under it to two words a row. The name and Change share the top row; the line below
+      // gets the whole width, and the name wraps instead of being cut.
+      <div className="flex items-start gap-3 rounded-xl border bg-muted/30 p-3">
+        <TypeTile type={selectedType} size="h-8 w-10 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <span className="min-w-0 pt-1.5 font-medium break-words">{selectedType.title}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+              onClick={() => {
+                setQuery("");
+                onChange("");
+              }}
+            >
+              {tg("change")}
+            </Button>
+          </div>
           {selectedType.tagline ? (
-            <span className="block text-xs text-muted-foreground">
-              {selectedType.tagline}
-            </span>
+            <p className="mt-0.5 text-xs text-pretty text-muted-foreground">{selectedType.tagline}</p>
           ) : null}
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          onClick={() => {
-            setQuery("");
-            onChange("");
-          }}
-        >
-          {tg("change")}
-        </Button>
+        </div>
       </div>
     );
   }
@@ -385,7 +388,7 @@ export function SiteTypePicker({ types = [], value, onChange, searchPlaceholder,
             <Link
               key={fix.href}
               href={fix.href}
-              className="flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
+              className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
             >
               {fix.href === "/databases" ? (
                 <Database className="size-3.5 shrink-0" />

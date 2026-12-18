@@ -8,7 +8,7 @@ export default function Loading() {
       <SkSummary buttons={0} />
       <div className="flex gap-2">
         <Skeleton className="h-9 w-56" />
-        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-9 w-full max-w-64" />
         <Skeleton className="ml-auto h-9 w-24" />
       </div>
       <div className="space-y-3">
@@ -18,7 +18,7 @@ export default function Loading() {
             <div className="flex-1 space-y-2">
               <Skeleton className="h-3.5 w-56" />
               <Skeleton className="h-3 w-40" />
-              <Skeleton className="h-3 w-64" />
+              <Skeleton className="h-3 w-full max-w-64" />
             </div>
           </div>
         ))}

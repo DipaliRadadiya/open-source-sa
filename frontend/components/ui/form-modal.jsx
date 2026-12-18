@@ -1,5 +1,6 @@
 import { Children } from "react";
 import { cn } from "@/lib/utils";
+import { PointList, isPointText } from "@/components/ui/point-list";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +16,8 @@ const ICON_TONES = {
   primary: "bg-primary/10 text-primary",
   success: "bg-success/10 text-success",
   destructive: "bg-destructive/10 text-destructive",
+  warning: "bg-warning/15 text-warning",
+  muted: "bg-muted text-muted-foreground",
 };
 
 export function FormModal({
@@ -22,6 +25,7 @@ export function FormModal({
   onOpenChange,
   icon: Icon,
   iconTone = "primary",
+  iconClassName,
   title,
   description,
   children,
@@ -32,12 +36,15 @@ export function FormModal({
   initialFocus,
   onCloseAutoFocus,
 }) {
-  const hasBody = Children.toArray(children).length > 0;
+  // A list of points belongs in the body, under the heading, not beside the icon.
+  const points = isPointText(description);
+  const hasBody = points || Children.toArray(children).length > 0;
 
   const inner = (
     <>
       <DialogHeader className="shrink-0 space-y-0 border-b py-4 pe-10 ps-6 text-left">
-        <div className="flex items-center gap-3">
+        {/* Icon at the top beside a description that wraps; centred on a title alone. */}
+        <div className={cn("flex gap-3", points || !description ? "items-center" : "items-start")}>
           {Icon ? (
             <span
               className={cn(
@@ -45,18 +52,23 @@ export function FormModal({
                 ICON_TONES[iconTone] ?? ICON_TONES.primary,
               )}
             >
-              <Icon className="size-5" />
+              <Icon className={cn("size-5", iconClassName)} />
             </span>
           ) : null}
           <div className="min-w-0 space-y-1">
             <DialogTitle className="break-words">{title}</DialogTitle>
-            <DialogDescription className="break-words">{description}</DialogDescription>
+            {points ? null : <DialogDescription className="break-words">{description}</DialogDescription>}
           </div>
         </div>
       </DialogHeader>
 
       {hasBody ? (
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
+          {points ? (
+            <DialogDescription asChild>
+              <PointList text={description} />
+            </DialogDescription>
+          ) : null}
           {children}
         </div>
       ) : null}

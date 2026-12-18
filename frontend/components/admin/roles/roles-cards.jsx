@@ -1,7 +1,7 @@
 import { roleName, roleDescription } from "@/lib/roles/role-label";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { CardFact, CardFacts, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { RoleRowActions } from "@/components/admin/roles/role-row-actions";
 import { accessCounts } from "@/lib/roles/granted-count";
 
@@ -31,14 +31,12 @@ export function RolesCards({ roles }) {
             </div>
           </div>
 
-          <CardFacts>
-            <CardFact label={t("columns.permissions")}>
-              <Badge variant="secondary">
-                {t("accessCount", accessCounts(role))}
-              </Badge>
-            </CardFact>
-            <CardFact label={t("columns.created")} value={role.created_at_human} />
-          </CardFacts>
+          <CardFactCells
+            items={[
+              { key: "permissions", label: t("columns.permissions"), children: <Badge variant="secondary">{t("accessCount", accessCounts(role))}</Badge> },
+              { key: "created", label: t("columns.created"), children: role.created_at_human },
+            ]}
+          />
         </CardListItem>
       ))}
     </CardList>

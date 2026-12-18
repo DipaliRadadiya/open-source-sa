@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Info, Loader2, Trash2, TriangleAlert } from "lucide-react";
+import { FileLock2, Info, Loader2, Trash2, TriangleAlert } from "lucide-react";
 
 import { installIonCube, removeIonCube } from "@/lib/api/php";
 import { apiMessage } from "@/lib/api/error-message";
 import { isInFlight } from "@/lib/runtime/in-flight";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { Caution } from "@/components/ui/caution";
@@ -71,96 +71,100 @@ export function IonCubeCard({ version, ioncube, canManage, failed = false }) {
     }
   }
 
+  const action = canAct ? (
+    <ReasonTooltip reason={canManage ? null : DENIED}>
+      {installed ? (
+        <Button
+          variant="destructive"
+          onClick={() => setConfirmOpen(true)}
+          disabled={!canManage || busy || installing}
+        >
+          <Trash2 className="size-4" />
+          {t("remove")}
+        </Button>
+      ) : (
+        <Button onClick={install} disabled={!canManage || busy || installing}>
+          {busy || installing ? <Loader2 className="size-4 animate-spin" /> : null}
+          {installFailed ? tp("versions.retry") : t("install")}
+        </Button>
+      )}
+    </ReasonTooltip>
+  ) : null;
+
+  // Same heading as the Extensions and Settings tabs: icon and title, the description, the action.
   return (
-    <Card className="@container gap-0 py-0">
-      <CardContent className="flex flex-col gap-4 px-5 py-4 @2xl:flex-row @2xl:items-start @2xl:justify-between">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{t("title")}</span>
-            {installing ? (
-              <Badge variant="warning" className="font-normal">
-                {tp("versions.statusInstalling")}
-              </Badge>
-            ) : installed ? (
-              <Badge variant="success" className="font-normal">
-                {t("installed")}
-              </Badge>
-            ) : supported ? (
-              <Badge variant="muted" className="font-normal">
-                {t("notInstalled")}
-              </Badge>
-            ) : null}
-            {installed && ioncube.loader_version ? (
-              <span className="font-mono text-xs text-muted-foreground">
-                {t("loaderVersion", { version: ioncube.loader_version })}
-              </span>
-            ) : null}
-          </div>
+    <Card className="@container">
+      <CardHeader>
+        <CardTitle icon={FileLock2} as="h2">{t("title")}</CardTitle>
+        <CardDescription className="@max-sm/card-header:col-span-full">{t("subtitle")}</CardDescription>
+        {action ? (
+          <CardAction className="@max-sm/card-header:col-start-1 @max-sm/card-header:row-span-1 @max-sm/card-header:row-start-3 @max-sm/card-header:mt-3 @max-sm/card-header:justify-self-start">
+            {action}
+          </CardAction>
+        ) : null}
+      </CardHeader>
 
-          <p className="text-xs leading-relaxed text-muted-foreground">{t("subtitle")}</p>
-
-          {external ? (
-            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 size-3.5 shrink-0" />
-              {t("external", { version })}
-            </p>
-          ) : !supported && !installed ? (
-            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-warning">
-              <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-              {t("unsupported", { version })}
-            </p>
-          ) : installing ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">{t("installing")}</p>
-          ) : installFailed ? (
-            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-destructive">
-              <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-              <span>
-                {ioncube.message ?? t("installFailed")}
-                {ioncube.reference ? (
-                  <span className="ml-1.5 font-mono whitespace-nowrap text-muted-foreground">{ioncube.reference}</span>
-                ) : null}
-              </span>
-            </p>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {installing ? (
+            <Badge variant="warning" className="font-normal">
+              {tp("versions.statusInstalling")}
+            </Badge>
+          ) : installed ? (
+            <Badge variant="success" className="font-normal">
+              {t("installed")}
+            </Badge>
+          ) : supported ? (
+            <Badge variant="muted" className="font-normal">
+              {t("notInstalled")}
+            </Badge>
           ) : null}
-
-          {canAct && canManage && !installed && !installing ? (
-            <div className="space-y-2 pt-2">
-              <SafetyCopySwitch
-                id={`ioncube-safety-copy-${version}`}
-                compact
-                checked={safetyCopy}
-                onCheckedChange={setSafetyCopy}
-                disabled={busy}
-                label={tc("keepSettingsCopy")}
-              />
-              {!safetyCopy ? (
-                <Caution tone="destructive">
-                  <p>{tc("keepSettingsCopyOff")}</p>
-                </Caution>
-              ) : null}
-            </div>
+          {installed && ioncube.loader_version ? (
+            <span className="font-mono text-xs text-muted-foreground">
+              {t("loaderVersion", { version: ioncube.loader_version })}
+            </span>
           ) : null}
         </div>
 
-        {canAct ? (
-          <div className="shrink-0">
-            <ReasonTooltip reason={canManage ? null : DENIED}>
-              {installed ? (
-                <Button
-                  variant="destructive"
-                  onClick={() => setConfirmOpen(true)}
-                  disabled={!canManage || busy || installing}
-                >
-                  <Trash2 className="size-4" />
-                  {t("remove")}
-                </Button>
-              ) : (
-                <Button onClick={install} disabled={!canManage || busy || installing}>
-                  {busy || installing ? <Loader2 className="size-4 animate-spin" /> : null}
-                  {installFailed ? tp("versions.retry") : t("install")}
-                </Button>
-              )}
-            </ReasonTooltip>
+        {external ? (
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+            <Info className="mt-0.5 size-3.5 shrink-0" />
+            {t("external", { version })}
+          </p>
+        ) : !supported && !installed ? (
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-warning">
+            <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+            {t("unsupported", { version })}
+          </p>
+        ) : installing ? (
+          <p className="text-xs leading-relaxed text-muted-foreground">{t("installing")}</p>
+        ) : installFailed ? (
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-destructive">
+            <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              {ioncube.message ?? t("installFailed")}
+              {ioncube.reference ? (
+                <span className="ml-1.5 font-mono whitespace-nowrap text-muted-foreground">{ioncube.reference}</span>
+              ) : null}
+            </span>
+          </p>
+        ) : null}
+
+        {canAct && canManage && !installed && !installing ? (
+          <div className="space-y-2">
+            <SafetyCopySwitch
+              id={`ioncube-safety-copy-${version}`}
+              compact
+              checked={safetyCopy}
+              onCheckedChange={setSafetyCopy}
+              disabled={busy}
+              label={tc("keepSettingsCopy")}
+            />
+            {!safetyCopy ? (
+              <Caution tone="destructive">
+                <p>{tc("keepSettingsCopyOff")}</p>
+              </Caution>
+            ) : null}
           </div>
         ) : null}
       </CardContent>

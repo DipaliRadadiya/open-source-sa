@@ -1,6 +1,10 @@
 "use client";
 
 import { HeadIcon } from "@/components/ui/head-icon";
+import { ROW_ICON, ROW_TEXT } from "@/components/data-table/row-actions";
+import { DataTable } from "@/components/ui/data-table";
+import { RefreshButton } from "@/components/data-table/refresh-button";
+import { CardFactCells } from "@/components/data-table/card-list";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -25,7 +29,6 @@ import {
 import { apiMessage } from "@/lib/api/error-message";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { scrollToFirstError } from "@/lib/forms/scroll-to-first-error";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Caution } from "@/components/ui/caution";
@@ -99,18 +102,38 @@ export function RegistriesCard({ initialRegistries, canManage }) {
     </ReasonTooltip>
   );
 
+  const rowProps = (registry) => ({
+    registry,
+    canManage,
+    testing: testing === registry.id,
+    onTest: () => test(registry),
+    onEdit: () => setDialog({ registry }),
+    onDelete: () => setConfirm(registry),
+  });
+  const columns = [
+    { id: "registry", header: t("columns.registry"), meta: { className: "w-[45%]" }, cell: registryCell("identity") },
+    { id: "status", header: t("columns.status"), meta: { className: "w-[35%] whitespace-normal" }, cell: registryCell("status") },
+    { id: "usedBy", header: t("columns.usedBy"), cell: registryCell("usedBy") },
+    { id: "actions", header: () => <span className="sr-only">{t("moreActions", { name: "" })}</span>, meta: { className: "w-px text-right" }, cell: registryCell("actions") },
+  ];
+
   return (
     <>
       <Card className="gap-0 overflow-hidden py-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5">
-          <div className="flex min-w-0 items-start gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-3.5">
+          <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
             <HeadIcon icon={KeyRound} />
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-tight">{t("listTitle")}</h2>
+              <h2 className="flex min-h-9 items-center text-[15px] font-semibold tracking-tight">{t("listTitle")}</h2>
               <p className="text-sm text-muted-foreground">{t("hint")}</p>
             </div>
           </div>
-          {initialRegistries.length > 0 ? addButton : null}
+          {initialRegistries.length > 0 ? (
+            <div className="ms-auto flex shrink-0 items-center gap-2">
+              <RefreshButton />
+              {addButton}
+            </div>
+          ) : null}
         </div>
 
         <CardContent className="px-5 py-0">
@@ -137,19 +160,18 @@ export function RegistriesCard({ initialRegistries, canManage }) {
               {addButton}
             </div>
           ) : (
-            <div className="divide-y">
-              {initialRegistries.map((registry) => (
-                <RegistryRow
-                  key={registry.id}
-                  registry={registry}
-                  canManage={canManage}
-                  testing={testing === registry.id}
-                  onTest={() => test(registry)}
-                  onEdit={() => setDialog({ registry })}
-                  onDelete={() => setConfirm(registry)}
-                />
-              ))}
-            </div>
+            <>
+              {/* As Central's registries (Krishna, 17 Dec): cards below the table width, a table
+                  with Registry, Status and Used by above it. */}
+              <div className="space-y-3 py-4 lg:hidden">
+                {initialRegistries.map((registry) => (
+                  <RegistryCard key={registry.id} {...rowProps(registry)} />
+                ))}
+              </div>
+              <div className="-mx-5 hidden border-t lg:block [&_table]:min-w-[54rem]">
+                <DataTable bare roomy columns={columns} data={initialRegistries} rowId={(registry) => String(registry.id)} meta={{ rowProps }} />
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -196,97 +218,125 @@ function RegistryLogo({ provider, className = "size-4" }) {
 
 function RegistryStatus({ registry }) {
   const t = useTranslations("docker.registries");
-
-  if (registry.status === "connected") {
-    return (
-      <p className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
-        <CheckCircle2 className="size-3.5" />
-        {registry.status_title}
-      </p>
-    );
-  }
-  if (registry.status === "failed") {
-    return (
-      <p className="inline-flex items-center gap-1.5 text-xs text-destructive">
-        <XCircle className="size-3.5 shrink-0" />
-        {registry.status_title}
-        {registry.last_test_error ? <span>· {t(`errors.${registry.last_test_error}`)}</span> : null}
-      </p>
-    );
-  }
+  const tone =
+    registry.status === "connected"
+      ? "text-success"
+      : registry.status === "failed"
+        ? "text-destructive"
+        : "text-muted-foreground";
+  const Icon = registry.status === "connected" ? CheckCircle2 : registry.status === "failed" ? XCircle : Clock;
+  // One wrapping sentence beside its icon, so a long failure reason never splits word by word.
   return (
-    <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <Clock className="size-3.5" />
-      {registry.status_title}
+    <p className={`flex items-start gap-1.5 text-start text-xs whitespace-normal ${tone}`}>
+      <Icon className="mt-px size-3.5 shrink-0" aria-hidden />
+      <span className="min-w-0">
+        {registry.status_title}
+        {registry.status === "failed" && registry.last_test_error ? ` · ${t(`errors.${registry.last_test_error}`)}` : null}
+      </span>
     </p>
   );
 }
 
-function RegistryRow({ registry, canManage, testing, onTest, onEdit, onDelete }) {
+function useRegistryParts({ registry, canManage, testing, onTest, onEdit, onDelete }) {
   const t = useTranslations("docker.registries");
   const provider = providerForAddress(registry.registry);
 
-  return (
-    <DisabledReasonProvider denied={!canManage}>
-      <div className="flex flex-wrap items-start justify-between gap-3 py-3.5">
-        <div className="flex min-w-64 flex-1 gap-3">
-          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
-            <RegistryLogo provider={provider} />
-          </span>
-          <div className="min-w-0 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="min-w-0 text-sm font-medium break-all">{registry.name}</span>
-              <Badge variant="secondary" className="font-normal">
-                {t(`providers.${provider}.label`)}
-              </Badge>
-              <span className="truncate font-mono text-xs text-muted-foreground">{registry.registry}</span>
-              <span className="truncate font-mono text-xs text-muted-foreground">· {registry.username}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <RegistryStatus registry={registry} />
-              <span className="text-xs text-muted-foreground">
-                {registry.applications_count
-                  ? t("usedBySites", { count: registry.applications_count })
-                  : t("usedByNone")}
-              </span>
-            </div>
-          </div>
+  const identity = (
+    <div className="flex min-w-0 gap-3 whitespace-normal">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
+        <RegistryLogo provider={provider} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex min-h-8 items-center">
+          <span className="min-w-0 text-sm font-medium break-all">{registry.name}</span>
         </div>
+        <p className="-mt-1 min-w-0 text-xs break-words text-muted-foreground">
+          {t(`providers.${provider}.label`)} · <span className="font-mono">{registry.registry}</span> ·{" "}
+          <span className="font-mono">{registry.username}</span>
+        </p>
+      </div>
+    </div>
+  );
+  const usedBy = (
+    <span className="text-sm text-muted-foreground">
+      {registry.applications_count ? t("usedBySites", { count: registry.applications_count }) : t("usedByNone")}
+    </span>
+  );
+  const test = (
+    <Button variant="ghost" className={ROW_TEXT} disabled={!canManage || testing} aria-busy={testing} onClick={onTest}>
+      {testing ? <Loader2 className="size-3.5 animate-spin" /> : <PlugZap className="size-3.5" />}
+      {t("test")}
+    </Button>
+  );
+  const menu = canManage ? (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className={ROW_ICON} aria-label={t("moreActions", { name: registry.name })}>
+              <MoreHorizontal className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{t("moreActions", { name: registry.name })}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onSelect={onEdit}>
+          <Pencil className="size-4" />
+          {t("edit")}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+          <Trash2 className="size-4" />
+          {t("remove")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null;
+  const actions = (
+    <div className="flex shrink-0 items-center justify-end gap-2">
+      {test}
+      {menu}
+    </div>
+  );
+  return { identity, status: <RegistryStatus registry={registry} />, usedBy, actions, test, menu };
+}
 
-        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:ps-11 sm:ms-auto sm:justify-end">
-          <Button variant="outline" size="sm" disabled={!canManage || testing} aria-busy={testing} onClick={onTest}>
-            {testing ? <Loader2 className="size-3.5 animate-spin" /> : <PlugZap className="size-3.5" />}
-            {t("test")}
-          </Button>
-          {canManage ? (
-          <DropdownMenu>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="size-8" aria-label={t("moreActions", { name: registry.name })}>
-                    <MoreHorizontal className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-              </TooltipTrigger>
-              <TooltipContent>{t("moreActions", { name: registry.name })}</TooltipContent>
-            </Tooltip>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onSelect={onEdit}>
-                <Pencil className="size-4" />
-                {t("edit")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-                <Trash2 className="size-4" />
-                {t("remove")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          ) : null}
+function RegistryCard(props) {
+  const t = useTranslations("docker.registries");
+  const { identity, status, usedBy, actions } = useRegistryParts(props);
+  // As the backup cards: Test and ⋯ on the right of the name (under it, on the right, when there is
+  // no room), then the facts running to the card's bottom edge.
+  return (
+    <DisabledReasonProvider denied={!props.canManage}>
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <div className="min-w-0 flex-1 basis-56">{identity}</div>
+          <div className="ms-auto -me-2">{actions}</div>
         </div>
+        <CardFactCells
+          items={[
+            { key: "status", label: t("columns.status"), children: status },
+            { key: "usedBy", label: t("columns.usedBy"), children: usedBy },
+          ]}
+        />
       </div>
     </DisabledReasonProvider>
   );
+}
+
+function RegistryCell({ part, ...props }) {
+  const parts = useRegistryParts(props);
+  return <DisabledReasonProvider denied={!props.canManage}>{parts[part]}</DisabledReasonProvider>;
+}
+
+// Stable cell renderers; the row's props come through the table's meta.
+const CELLS = {};
+function registryCell(part) {
+  CELLS[part] ??= function RegistryTableCell({ row, table }) {
+    return <RegistryCell part={part} {...table.options.meta.rowProps(row.original)} />;
+  };
+  return CELLS[part];
 }
 
 function fieldError(error, invalid) {
@@ -511,7 +561,7 @@ function RegistryForm({ registry, provider, onBack, onOpenChange, onSaved, tc })
                     href={preset.docsUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     {t(`providers.${provider}.linkLabel`)}
                     <ExternalLink className="size-3" aria-hidden />

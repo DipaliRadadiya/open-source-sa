@@ -49,7 +49,7 @@ test("menus and rows a role cannot use go away whole", () => {
   // Without start/stop rights only the read-only items (logs, config test) are left.
   assert.match(read("components/services/service-actions.jsx"), /const actions = canManage\s*\?/);
   // A reason shown as text must never print the sentinel.
-  assert.match(read("components/backups/backups-cards.jsx"), /blocker && blocker !== DENIED && backup\.status !== "failed"/);
+  assert.match(read("components/backups/backups-cards.jsx"), /\) : blocker && blocker !== DENIED \? \(/);
 });
 
 test("view-only settings, Disk Cleaner and Bot Blocker show values with no save, picker or add field", () => {

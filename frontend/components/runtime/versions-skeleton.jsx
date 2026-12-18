@@ -8,7 +8,7 @@ export function VersionsCardSkeleton({ rows = 3, columns = 4 }) {
       <div className="flex items-start justify-between gap-4 px-4 pt-4 pb-4">
         <div className="space-y-2">
           <Skeleton className="h-4 w-36" />
-          <Skeleton className="h-3 w-72 max-w-full" />
+          <Skeleton className="h-3 w-full max-w-72" />
         </div>
         <Skeleton className="h-8 w-32 rounded-lg" />
       </div>
@@ -31,7 +31,7 @@ export function VersionsCardSkeleton({ rows = 3, columns = 4 }) {
         ))}
       </div>
       <div className="border-t bg-muted/20 px-4 py-3">
-        <Skeleton className="h-3 w-96 max-w-full" />
+        <Skeleton className="h-3 w-full max-w-96" />
       </div>
     </div>
   );

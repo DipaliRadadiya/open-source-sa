@@ -58,7 +58,7 @@ function LiveStatus({ failed, reason, updatedAt, timeZone }) {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span
         className={cn(
-          "inline-flex h-[1.375rem] items-center gap-1.5 rounded-[2px] border px-2 font-mono text-xs font-medium tracking-[0.08em] uppercase",
+          "inline-flex h-[1.375rem] items-center gap-1.5 rounded-[2px] border px-2 text-xs font-medium",
           failed
             ? "border-destructive/45 bg-destructive/10 text-destructive"
             : "border-success/45 bg-success/10 text-success",
@@ -75,7 +75,7 @@ function LiveStatus({ failed, reason, updatedAt, timeZone }) {
         {failed ? t("offline") : t("live")}
       </span>
       {updatedAt ? (
-        <span className="font-mono text-xs tracking-[0.08em] tabular-nums text-muted-foreground uppercase">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {t("updated", { time: clock(updatedAt) })}
         </span>
       ) : null}
@@ -92,7 +92,7 @@ function LiveStatus({ failed, reason, updatedAt, timeZone }) {
 function SectionHeading({ title, children }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 className="font-mono text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">
+      <h2 className="text-sm font-medium text-muted-foreground">
         {title}
       </h2>
       {children}
@@ -110,7 +110,7 @@ export function LiveMetricsSection({ timeZone, history = [], between = null }) {
       <ConnectionAnnouncement failed={failed} />
 
       <Card className="gap-0 pb-0 [--card-spacing:--spacing(4)]">
-        <CardHeader className="border-b max-sm:grid-cols-1">
+        <CardHeader className="border-b max-sm:grid-cols-1 max-sm:gap-y-3">
           <CardTitle icon={Activity} as="h2">
             {t("liveLabel")}
           </CardTitle>

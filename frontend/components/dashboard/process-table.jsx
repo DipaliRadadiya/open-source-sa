@@ -21,7 +21,7 @@ function UsageCell({ value, tone, label, format }) {
   });
   return (
     <div className="flex items-center gap-2">
-      <span className="w-16 shrink-0 font-medium tabular-nums">{text}</span>
+      <span className="w-12 shrink-0 font-medium tabular-nums @sm/procs:w-16">{text}</span>
       <span
         role="progressbar"
         aria-label={label}
@@ -131,7 +131,7 @@ export function ProcessTable({
       accessorKey: "command",
       header: t("processes.command"),
       enableSorting: false,
-      meta: { className: "w-full min-w-36 max-w-0 @xl/procs:min-w-64 @5xl/procs:w-[32%]" },
+      meta: { className: "w-full min-w-20 max-w-0 @sm/procs:min-w-36 @xl/procs:min-w-64 @5xl/procs:w-[32%]" },
       cell: CommandCell,
     },
     {
@@ -153,7 +153,7 @@ export function ProcessTable({
       accessorFn: (row) => num(row.cpu),
       sortingFn: "basic",
       header: t("processes.cpu"),
-      meta: { className: "w-24 @xl/procs:w-32 xl:w-52 @5xl/procs:w-[21%]" },
+      meta: { className: "w-20 @sm/procs:w-24 @xl/procs:w-32 xl:w-52 @5xl/procs:w-[21%]" },
       cell: CpuCell,
     },
     {
@@ -168,7 +168,8 @@ export function ProcessTable({
       id: "actions",
       header: () => <span className="sr-only">{t("processes.actions")}</span>,
       enableSorting: false,
-      meta: { className: "w-16 text-right" },
+      // Phones: the three visible columns must fit a 237px card (320px screen) without scrolling.
+      meta: { className: "w-10 text-right @sm/procs:w-16" },
       cell: ActionsCell,
     },
   ];

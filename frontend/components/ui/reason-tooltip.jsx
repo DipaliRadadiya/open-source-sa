@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DisabledReasonContext = createContext(null);
@@ -28,17 +28,30 @@ export function DisabledReasonProvider({ reason, denied = false, children }) {
 // Disabled buttons don't fire pointer events, so the span carries them. Popover on touch.
 export function ReasonTooltip({ reason, children, className = "inline-flex" }) {
   const coarse = useCoarsePointer();
+  const [open, setOpen] = useState(false);
 
   if (reason === DENIED) return null;
   if (!reason) return children;
 
   const content = coarse ? (
-    <Popover>
-      <PopoverTrigger asChild>
-        <span tabIndex={0} className={className}>
+    <Popover open={open} onOpenChange={setOpen}>
+      {/* The span is the popover's anchor, opened by a tap (or Enter / Space), not a trigger: a
+          trigger puts aria-expanded / aria-haspopup on a plain span, which it may not carry, as
+          Central fixed. */}
+      <PopoverAnchor asChild>
+        <span
+          tabIndex={0}
+          className={className}
+          onClick={() => setOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            setOpen((was) => !was);
+          }}
+        >
           {children}
         </span>
-      </PopoverTrigger>
+      </PopoverAnchor>
       <PopoverContent side="top" className="w-auto max-w-60 px-3 py-2 text-sm">
         {reason}
       </PopoverContent>

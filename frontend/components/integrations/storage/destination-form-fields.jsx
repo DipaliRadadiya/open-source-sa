@@ -82,10 +82,9 @@ export function DestinationFormFields({
       />
 
       {warning ? (
-        <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs leading-relaxed">
-          <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />
-          <p>{t(warning)}</p>
-        </div>
+        <Caution size="md">
+          <p className="leading-relaxed">{t(warning)}</p>
+        </Caution>
       ) : null}
 
       {fields.map((definition) => (

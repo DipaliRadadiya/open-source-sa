@@ -203,7 +203,7 @@ test("databases on their own share the applications table's columns, actions and
   assert.match(card, /runDatabaseBackupNow\(databaseId\)/);
   assert.match(card, /href=\{`\/backups\/history\?database=\$\{database\.id\}`\}/);
   assert.match(card, /ReasonTooltip reason=\{canManage \? null : DENIED\}/);
-  assert.match(card, /<ListCard from="c900"/);
+  assert.match(card, /<ListCard from="lg"/);
   assert.match(card, /<DatabaseCards \{\.\.\.listProps\} \/>/);
   assert.match(read("app/(app)/backups/page.jsx"), /canManage=\{can\(permissions, "database", "manage"\)\}/);
 });
@@ -230,9 +230,11 @@ test("both backup tables use binding, identical column widths", () => {
 // tablet, and a long badge squeezed "wpsc (Staging)" in the table.
 test("backup cards share one frame: who, four aligned facts, one action row; not set up is a list", () => {
   const parts = read("components/backups/coverage-card-parts.jsx");
-  // Labels and values of a pair sit on shared rows, so a wrapping label never staggers its neighbour.
-  assert.match(parts, /row-span-2 grid grid-rows-subgrid/);
-  assert.match(parts, /mt-auto flex items-center justify-end gap-1 border-t/);
+  // Since 17 Dec the facts are the list cards' edge-to-edge cells (Krishna: same as Central).
+  assert.match(parts, /<CardFactFrame count=\{Children\.toArray\(children\)\.length\}/);
+  assert.match(parts, /<CardFactCell label=\{label\}/);
+  // The buttons sit on the right of the name since 17 Dec, not in a bar under the facts.
+  assert.match(parts, /\{actions \? <div className="ms-auto flex shrink-0 items-center justify-end gap-1">\{actions\}<\/div> : null\}/);
   assert.match(parts, /text-xs break-all text-muted-foreground/);
   for (const f of ["components/backups/coverage-cards.jsx", "components/backups/database-coverage-card.jsx"]) {
     const src = read(f);

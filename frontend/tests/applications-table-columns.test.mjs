@@ -78,53 +78,38 @@ test("each breakpoint's columns divide the table exactly", () => {
   }
 });
 
-test("the least useful columns are the ones that hide on narrower tables", () => {
-  /*
-   * Eight columns do not fit 704px, or even 1120px: sharing the room evenly cut
-   * every value ("Static fil…", "Not pro…") and pushed the Russian, Spanish,
-   * French and Portuguese status pills out of their column. Created goes first
-   * (not actionable, the detail page carries it), then Size and System user (7 Oct).
-   * Both show from xl since 30 Oct (Krishna: System user on 1280 laptops, and Size is
-   * important); Application gives up the room.
-   */
+test("every column shows; the table scrolls sideways instead of hiding any", () => {
   const keys = (set) => {
     const body = table.slice(table.indexOf(`  ${set}: {`), table.indexOf("},", table.indexOf(`  ${set}: {`)));
     return Object.fromEntries([...body.matchAll(/^\s+(\w+): "([^"]+)",$/gm)].map(([, key, value]) => [key, value]));
   };
   for (const set of ["withBackups", "withoutBackups"]) {
     const cols = keys(set);
-    const hidden = Object.entries(cols).filter(([, className]) => className.includes("hidden"));
-    assert.deepEqual(hidden.map(([key]) => key).sort(), ["created", "owner", "size"], set);
-    assert.match(cols.created, /^hidden 2xl:table-cell/);
-    assert.match(cols.owner, /^hidden xl:table-cell/);
-    assert.match(cols.size, /^hidden xl:table-cell/);
+    assert.deepEqual(Object.entries(cols).filter(([, c]) => /(^| )hidden( |$)/.test(c)), [], set);
+    const base = Object.values(cols).reduce((sum, c) => sum + Number(c.match(/^w-\[(\d+)%\]/)[1]), 0);
+    assert.equal(base, 100, `${set}: base widths add up to 100`);
   }
+  assert.match(table, /hidden lg:block \[&_table\]:min-w-\[59rem\]/);
 });
 
 test("Size has room for the longest locale's heading", () => {
-  /*
-   * Spanish "Tamaño" plus the sort arrow needs 93px. At 10% of 704px the
-   * column was 70px and the heading hung 23px outside it — English looked
-   * perfect and two locales were broken, which is why this is measured from
-   * the widest word rather than the shortest. The table is 960px at 1280 and
-   * 1215px at 1536, so 10% and 8% are the floors.
-   */
+  // Spanish "Tamaño" plus the sort arrow needs 93px. The table is at least 59rem (944px) and
+  // about 1215px at 1536, so 10% and 8% are the floors.
   for (const set of ["withBackups", "withoutBackups"]) {
     const body = table.slice(table.indexOf(`  ${set}: {`), table.indexOf("},", table.indexOf(`  ${set}: {`)));
     const size = body.match(/size: "([^"]+)"/)[1];
-    assert.ok(Number(size.match(/(?:^| )xl:w-\[(\d+)%\]/)[1]) >= 10, `${set}: Size too narrow at xl`);
+    assert.ok(Number(size.match(/^w-\[(\d+)%\]/)[1]) * 9.44 >= 93, `${set}: Size too narrow at the minimum width`);
     assert.ok(Number(size.match(/2xl:w-\[(\d+)%\]/)[1]) >= 8, `${set}: Size too narrow at 2xl`);
   }
 });
 
-test("Status fits the widest locale's pill", () => {
-  // German "Fehlgeschlagen" and Russian "Приостановлено" need 162px: 24% of 704, 17% of 960, 14% of
-  // 1215. Since 30 Oct no locale's pill is longer (fr "Redémarre en boucle", 204px, became
-  // "Redémarrage"); a longer word put back here runs into Runs on.
+test("Status is narrow and its pill wraps instead of overflowing; Application keeps a gap before it", () => {
   for (const set of ["withBackups", "withoutBackups"]) {
     const body = table.slice(table.indexOf(`  ${set}: {`), table.indexOf("},", table.indexOf(`  ${set}: {`)));
-    assert.match(body, /status: "w-\[24%\] xl:w-\[17%\] 2xl:w-\[14%\]"/, set);
+    assert.match(body, /status: "w-\[14%\]"/, set);
+    assert.match(body, /name: "w-\[\d+%\] pr-6 /, set);
   }
+  assert.match(table, /\[&>\[data-slot=badge\]\]:whitespace-normal/);
 });
 
 test("every cell that can hold a long value can also shrink", () => {

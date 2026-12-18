@@ -17,7 +17,8 @@ import { Note } from "@/components/ui/note";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { InfoHint } from "@/components/ui/info-hint";
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
-import { DestinationRow } from "@/components/integrations/storage/destination-row";
+import { DestinationCard, DestinationCell } from "@/components/integrations/storage/destination-row";
+import { DataTable } from "@/components/ui/data-table";
 import { ConnectDestinationDialog } from "@/components/integrations/storage/connect-dialog";
 import { EditDestinationDialog } from "@/components/integrations/storage/edit-dialog";
 import { ReplaceCredentialsDialog } from "@/components/integrations/storage/replace-credentials-dialog";
@@ -58,6 +59,26 @@ export function DestinationsCard({ destinations = [], canManage, oauthRedirectUr
     });
   }
 
+  const rowProps = (destination) => ({
+    destination,
+    canManage,
+    testing: testing.isPending(destination.id),
+    result: results[destination.id],
+    usage: usage ? (usage[destination.id] ?? { applications: 0, lastBackup: null }) : null,
+    onTest: () => test(destination),
+    onEdit: () => setEditing(destination),
+    onReplace: () => setReplacing(destination),
+    onDelete: () => removal.open(destination),
+  });
+
+  const columns = [
+    { id: "destination", header: t("row.colDestination"), meta: { className: "w-[36%]" }, cell: cellFor("identity") },
+    { id: "backups", header: t("row.colBackups"), cell: cellFor("backups") },
+    { id: "test", header: t("row.colTest"), cell: cellFor("lastTest") },
+    { id: "added", header: t("row.colAdded"), cell: cellFor("added") },
+    { id: "actions", header: () => <span className="sr-only">{t("row.actions")}</span>, meta: { className: "w-px text-right" }, cell: cellFor("actions") },
+  ];
+
   const addButton = (
     <ReasonTooltip reason={canManage ? null : DENIED}>
       <Button
@@ -80,7 +101,7 @@ export function DestinationsCard({ destinations = [], canManage, oauthRedirectUr
         <div className="flex items-start gap-3">
           <HeadIcon icon={HardDrive} />
           <div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex min-h-9 items-center gap-1.5">
               <h2 className="text-[15px] font-semibold tracking-tight">{t("card.title")}</h2>
               <InfoHint label={t("card.whatTestDoes")}>
                 <p className="text-xs leading-relaxed">{t("card.testExplained")}</p>
@@ -149,22 +170,17 @@ export function DestinationsCard({ destinations = [], canManage, oauthRedirectUr
             </div>
           </div>
         ) : (
-          <div className="divide-y">
-            {destinations.map((destination) => (
-              <DestinationRow
-                key={destination.id}
-                destination={destination}
-                canManage={canManage}
-                testing={testing.isPending(destination.id)}
-                result={results[destination.id]}
-                usage={usage ? (usage[destination.id] ?? { applications: 0, lastBackup: null }) : null}
-                onTest={() => test(destination)}
-                onEdit={() => setEditing(destination)}
-                onReplace={() => setReplacing(destination)}
-                onDelete={() => removal.open(destination)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="space-y-3 py-4 lg:hidden">
+              {destinations.map((destination) => (
+                <DestinationCard key={destination.id} {...rowProps(destination)} />
+              ))}
+            </div>
+            {/* A table where the list is wide, as on Central's storage list (Krishna, 17 Dec). */}
+            <div className="-mx-(--card-spacing) hidden border-t lg:block [&_table]:min-w-[54rem]">
+              <DataTable bare roomy columns={columns} data={destinations} rowId={(destination) => String(destination.id)} meta={{ rowProps }} />
+            </div>
+          </>
         )}
       </CardContent>
 
@@ -213,4 +229,14 @@ export function DestinationsCard({ destinations = [], canManage, oauthRedirectUr
       </ConfirmDialog>
     </Card>
   );
+}
+
+// Stable cell renderers (a new function each render would remount the cell); the row's props come
+// through the table's meta.
+const CELLS = {};
+function cellFor(part) {
+  CELLS[part] ??= function DestinationTableCell({ row, table }) {
+    return <DestinationCell part={part} {...table.options.meta.rowProps(row.original)} />;
+  };
+  return CELLS[part];
 }

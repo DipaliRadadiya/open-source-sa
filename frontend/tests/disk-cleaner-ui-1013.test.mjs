@@ -68,8 +68,9 @@ test("history is a paged table that names what each run cleaned", () => {
   assert.match(runs, /<Table>/);
   assert.match(runs, /run\.categories \?\? \[\]\)\.map/);
   assert.match(runs, /formatBytes\(freed\[key\], format\)/);
-  // Phone gets a stacked list: five columns cut "Freed" off at 390px.
-  assert.match(runs, /<ul className="divide-y border-t @min-\[900px\]\/page:hidden">/);
+  // Phone gets cards (five columns cut "Freed" off at 390px); a single item's size isn't repeated (17 Dec).
+  assert.match(runs, /<CardList className="border-t p-4 sm:grid-cols-1 lg:hidden">/);
+  assert.match(runs, /several && freed\[key\] != null/);
   assert.match(runs, /<DataTablePagination meta=\{meta\} \/>/);
   const page = read("app/(app)/disk-cleaner/page.jsx");
   assert.match(page, /getCleanerRuns\(runsPage, perPage\)/);

@@ -116,9 +116,10 @@ test("History says where a restore came from, and names files only when they dif
   assert.match(history, /revisions\.find\(\(other\) => other\.id === revision\.restored_from_id\)/);
   assert.match(history, /t\("restoredFromGone"\)/);
   assert.match(history, /sameFiles\(revision\) \? null : revision\.file_names\.join\(", "\)/);
-  // The four actions sit on the row when there is room; a phone keeps the menu.
-  assert.match(history, /hidden shrink-0 items-center gap-1 sm:flex/);
-  assert.match(history, /<div className="sm:hidden">/);
+  // As on Central: View and Compare as row icons, Restore and Delete in the ⋯ menu.
+  assert.match(history, /<RowAction icon=\{Eye\} label=\{t\("view"\)\}/);
+  assert.match(history, /<RowAction icon=\{GitCompare\} label=\{t\("compare"\)\}/);
+  assert.doesNotMatch(history, /<div className="sm:hidden">/);
 });
 
 test("a failed reload stays on screen, and Ctrl+S saves", () => {

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { PanelServer } from "@/components/illustrations/steel/panel-server";
 
-const CHIP = "inline-flex h-6 items-center rounded-[2px] px-2 font-mono text-xs font-medium tracking-[0.08em] uppercase ring-1 ring-[var(--hero-line)]";
+const CHIP = "inline-flex h-6 items-center rounded-[2px] px-2 text-xs font-medium ring-1 ring-[var(--hero-line)]";
 
 export async function DashboardHero({
   facts,
@@ -56,7 +56,7 @@ export async function DashboardHero({
             {down ? (
               <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
             ) : (
-              <span aria-hidden className={`size-2 shrink-0 ${health || applications ? "bg-primary" : "bg-muted-foreground"}`} />
+              <span aria-hidden className={`size-2 shrink-0 ${health || applications ? "bg-success" : "bg-muted-foreground"}`} />
             )}
             {title}
           </h1>

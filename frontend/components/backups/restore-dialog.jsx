@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useFormatter } from "next-intl";
-import { History, Loader2 } from "lucide-react";
+import { History } from "lucide-react";
 import { formatBytes } from "@/lib/format/bytes";
 import { restorableTypes } from "@/lib/schemas/backup";
 import { startRestore } from "@/lib/api/backups";
@@ -12,17 +12,7 @@ import { Label } from "@/components/ui/label";
 import { ChoiceField } from "@/components/ui/choice-field";
 import { Caution } from "@/components/ui/caution";
 import { SafetyCopySwitch } from "@/components/backups/safety-copy-switch";
-import { ReasonTooltip } from "@/components/ui/reason-tooltip";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // Callers must pass key={backup?.id}: opening from a row skips onOpenChange, so the typed domain would carry over.
 export function RestoreDialog({ backup, open, onOpenChange, onStarted, subject = "application", database = null }) {
@@ -76,120 +66,85 @@ export function RestoreDialog({ backup, open, onOpenChange, onStarted, subject =
   const blocker = !matches ? t("typeToUnlock") : null;
 
   return (
-    <AlertDialog
+    <ConfirmDialog
       open={open}
       onOpenChange={(next) => {
         if (!next) setSafetyCopy(true);
         onOpenChange?.(next);
       }}
+      icon={History}
+      tone="destructive"
+      title={t("title", { name: backup?.application_name ?? domain })}
+      description={t("descriptionShort")}
+      cancelLabel={t("cancel")}
+      confirmLabel={pending ? t("starting") : t("submit")}
+      confirmReason={blocker}
+      pending={pending}
+      onConfirm={onConfirm}
+      error={failure}
+      className="sm:!max-w-2xl"
     >
-      <AlertDialogContent className="sm:!max-w-2xl">
-        <AlertDialogHeader>
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <History className="size-5" />
-            </span>
-            <AlertDialogTitle>
-              {t("title", { name: backup?.application_name ?? domain })}
-            </AlertDialogTitle>
-          </div>
-          <AlertDialogDescription className="pt-1">
-            {t("descriptionShort")}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <div className="space-y-4">
-          <dl className="grid grid-cols-3 gap-x-4 gap-y-3 rounded-lg border bg-muted/40 p-3">
-            <Fact label={t("facts.taken")} value={backup?.created_at_human ?? ""} />
-            {subject === "database" ? (
-              <Fact label={t("facts.from")} value={backup?.database_name ?? ""} />
-            ) : (
-              <Fact
-                label={t("facts.type")}
-                value={
-                  backup?.type === "full" && allowed.length === 1 && allowed[0] === "filesystem"
-                    ? t("types.filesystem.label")
-                    : (backup?.type_title ?? backup?.type ?? "")
-                }
-              />
-            )}
-            <Fact
-              label={t("facts.size")}
-              value={
-                backup?.size_bytes
-                  ? formatBytes(backup.size_bytes, format)
-                  : t("facts.sizeUnknown")
-              }
-            />
-          </dl>
-          {allowed.length > 1 ? (
-            <div className="space-y-1.5">
-              <Label hint={t("whatToRestoreHint")}>{t("whatToRestore")}</Label>
-              <ChoiceField
-                value={type}
-                onChange={setType}
-                disabled={pending}
-                options={allowed.map((value) => ({
-                  value,
-                  label: t(`types.${value}.label`),
-                  hint: t(`types.${value}.hint`),
-                }))}
-              />
-            </div>
-          ) : null}
-
-          <Caution tone="destructive" size="md">
-            <p>
-              {t("overwriteWarning")}
-              {!safetyCopy ? ` ${t("noCopyWarning")}` : null}
-            </p>
-          </Caution>
-
-          <SafetyCopySwitch
-            id="restore-safety-copy"
-            checked={safetyCopy}
-            onCheckedChange={setSafetyCopy}
-            disabled={pending}
-            label={t("safetyCopyLabel")}
-            hint={t("safetyPromise")}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border bg-muted/40 p-3 sm:grid-cols-3">
+        <Fact label={t("facts.taken")} value={backup?.created_at_human ?? ""} />
+        {subject === "database" ? (
+          <Fact label={t("facts.from")} value={backup?.database_name ?? ""} />
+        ) : (
+          <Fact
+            label={t("facts.type")}
+            value={
+              backup?.type === "full" && allowed.length === 1 && allowed[0] === "filesystem"
+                ? t("types.filesystem.label")
+                : (backup?.type_title ?? backup?.type ?? "")
+            }
           />
-
-          <TypeToConfirm
-            id="restore-confirm"
-            value={domain}
-            copyLabel={t("copyDomain")}
-            confirm={confirm}
-            onChange={setConfirm}
+        )}
+        <Fact
+          label={t("facts.size")}
+          value={backup?.size_bytes ? formatBytes(backup.size_bytes, format) : t("facts.sizeUnknown")}
+        />
+      </dl>
+      {allowed.length > 1 ? (
+        <div className="space-y-1.5">
+          <Label hint={t("whatToRestoreHint")}>{t("whatToRestore")}</Label>
+          <ChoiceField
+            value={type}
+            onChange={setType}
             disabled={pending}
-            matches={matches}
+            options={allowed.map((value) => ({
+              value,
+              label: t(`types.${value}.label`),
+              hint: t(`types.${value}.hint`),
+            }))}
           />
-
-          {failure ? (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-              {failure}
-            </p>
-          ) : null}
         </div>
+      ) : null}
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{t("cancel")}</AlertDialogCancel>
-          <ReasonTooltip reason={blocker}>
-            <AlertDialogAction
-              onClick={(event) => {
-                // Stays open until the request returns.
-                event.preventDefault();
-                onConfirm();
-              }}
-              disabled={Boolean(blocker) || pending}
-              variant="destructive"
-            >
-              {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-              {pending ? t("starting") : t("submit")}
-            </AlertDialogAction>
-          </ReasonTooltip>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      <Caution tone="destructive" size="md">
+        <p>
+          {t("overwriteWarning")}
+          {!safetyCopy ? ` ${t("noCopyWarning")}` : null}
+        </p>
+      </Caution>
+
+      <SafetyCopySwitch
+        id="restore-safety-copy"
+        checked={safetyCopy}
+        onCheckedChange={setSafetyCopy}
+        disabled={pending}
+        label={t("safetyCopyLabel")}
+        hint={t("safetyPromise")}
+      />
+
+      <TypeToConfirm
+        id="restore-confirm"
+        value={domain}
+        copyLabel={t("copyDomain")}
+        confirm={confirm}
+        onChange={setConfirm}
+        disabled={pending}
+        matches={matches}
+      />
+    </ConfirmDialog>
   );
 }
 

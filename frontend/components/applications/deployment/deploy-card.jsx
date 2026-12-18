@@ -223,7 +223,7 @@ export function DeployCard({
                         href={commitHref}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-primary underline-offset-2 hover:underline"
+                        className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 inline-flex items-center gap-1 font-mono text-xs text-primary underline-offset-2 hover:underline"
                       >
                         {commit.slice(0, 10)}
                         <SquareArrowOutUpRight className="size-3" />

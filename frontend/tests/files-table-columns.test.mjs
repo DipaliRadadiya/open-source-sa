@@ -71,12 +71,9 @@ test("name is the widest column at every size", () => {
   }
 });
 
-test("owner gives way below xl instead of squeezing the others", () => {
-  // The column people consult least, and the same trade the applications table
-  // makes — hidden rather than truncated to "my-blo…:my-blo…".
+test("owner shows whenever the table does", () => {
   const owner = columns().find((c) => c.id === "owner");
-  assert.ok(owner.hidden, "owner is hidden below xl");
-  assert.match(owner.cls, /xl:table-cell/, "…and comes back from xl");
+  assert.ok(!owner.hidden, "owner is never hidden in the table");
 });
 
 test("the owner cell can actually truncate", () => {

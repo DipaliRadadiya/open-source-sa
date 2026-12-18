@@ -1,10 +1,11 @@
 "use client";
 
+import { RowAction } from "@/components/data-table/row-actions";
 import { HeadIcon } from "@/components/ui/head-icon";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Ban, Loader2, ShieldX } from "lucide-react";
+import { Ban, Loader2, ShieldX, LockOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -77,7 +78,7 @@ export function BannedAddressesCard({ appId, bans, jailName = null, canManage })
         <div className="flex items-start gap-3">
           <HeadIcon icon={Ban} />
           <div className="min-w-0 space-y-1">
-            <h2 className="text-[15px] font-semibold tracking-tight">{t("title")}</h2>
+            <h2 className="flex min-h-9 items-center text-[15px] font-semibold tracking-tight">{t("title")}</h2>
             <p className="text-sm text-muted-foreground">{t(serverWide ? "subtitleServerWide" : "subtitle")}</p>
           </div>
         </div>
@@ -90,17 +91,13 @@ export function BannedAddressesCard({ appId, bans, jailName = null, canManage })
               <li key={address} className="flex items-center gap-3 px-3 py-2">
                 <ShieldX className="size-4 shrink-0 text-destructive" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-mono text-sm">{address}</span>
-                <ReasonTooltip reason={canManage ? null : DENIED}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!canManage || unbanning === address}
-                    onClick={() => setConfirm(address)}
-                  >
-                    {unbanning === address ? <Loader2 className="size-4 animate-spin" /> : null}
-                    {t("unban")}
-                  </Button>
-                </ReasonTooltip>
+                <RowAction
+                  icon={LockOpen}
+                  label={`${t("unban")} ${address}`}
+                  reason={canManage ? null : DENIED}
+                  busy={unbanning === address}
+                  onClick={() => setConfirm(address)}
+                />
               </li>
             ))}
           </ul>

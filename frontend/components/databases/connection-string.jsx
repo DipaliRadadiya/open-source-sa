@@ -5,10 +5,10 @@ import { CopyButton } from "@/components/ui/copy-button";
 
 // The password is never on screen, only in what Copy puts on the clipboard.
 const PART = {
-  user: "text-sky-700 dark:text-sky-300",
-  host: "text-emerald-700 dark:text-emerald-300",
-  port: "text-amber-700 dark:text-amber-300",
-  rest: "text-violet-700 dark:text-violet-300",
+  user: "text-primary",
+  host: "text-success",
+  port: "text-warning",
+  rest: "text-muted-foreground",
 };
 
 function Coloured({ value }) {
@@ -57,7 +57,7 @@ export function ConnectionString({ value, variant = "block", hint = null, classN
   return (
     <div className={cn("space-y-2 rounded-xl border bg-muted/40 p-3.5", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <p className="text-sm font-medium text-muted-foreground">
           {t("connectionString")}
         </p>
         <CopyButton value={value} label={t("copyString")} text />

@@ -160,6 +160,10 @@ export function RulesCard({
     toggle: t("rules.toggle"),
     rename: t("rules.edit"),
     actions: t("rules.actions"),
+    actionColumn: t("rules.action"),
+    portColumn: t("rules.port"),
+    sourceColumn: t("rules.source"),
+    stateColumn: t("rules.filters.stateLabel"),
   };
 
   async function onToggle(rule) {
@@ -389,7 +393,7 @@ export function RulesCard({
             )
           ) : (
             <div className="@container">
-              <div className="@min-[900px]/page:hidden">
+              <div className="lg:hidden">
                 <RulesCards
                   rules={rules}
                     enabled={enabled}
@@ -403,7 +407,7 @@ export function RulesCard({
                 />
               </div>
 
-              <div className="-mx-(--card-spacing) -mb-(--card-spacing) hidden max-h-[30rem] overflow-auto @min-[900px]/page:-mt-(--card-spacing) @min-[900px]/page:block">
+              <div className="-mx-(--card-spacing) -mb-(--card-spacing) hidden max-h-[30rem] overflow-auto lg:-mt-(--card-spacing) lg:block [&_table]:min-w-[54rem]">
                 <DataTable
                   bare
                   columns={columns}

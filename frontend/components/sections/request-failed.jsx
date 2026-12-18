@@ -23,7 +23,7 @@ export function RequestFailedCard({ kind, method, path, host, status, serverMess
                 {serverMessage}
               </blockquote>
               {debug ? (
-                <p className="mt-2 text-xs text-amber-700 dark:text-amber-500">
+                <p className="mt-2 text-xs text-warning">
                   {t("request.debugWarning")}
                 </p>
               ) : null}

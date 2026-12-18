@@ -1,11 +1,12 @@
 import { useState, useTransition } from "react";
+import { RowAction } from "@/components/data-table/row-actions";
 import { useRouter } from "next/navigation";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import Link from "@/components/ui/app-link";
-import { ShieldOff, Ban, ScrollText, SearchX } from "lucide-react";
+import { ShieldOff, Ban, ScrollText, SearchX, LockOpen } from "lucide-react";
 import { unbanIp, unbanAll } from "@/lib/api/fail2ban";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,9 @@ import { BanIpDialog } from "@/components/fail2ban/ban-ip-dialog";
 import { BannedCards } from "@/components/fail2ban/banned-cards";
 import { useNavTransition } from "@/components/data-table/nav-transition";
 import { RefreshButton } from "@/components/data-table/refresh-button";
+import { Pager } from "@/components/data-table/pager";
+import { PerPageSelect } from "@/components/data-table/per-page-select";
+import { PER_PAGE_OPTIONS } from "@/lib/schemas/user";
 import { apiMessage } from "@/lib/api/error-message";
 import { banAgeSeconds } from "@/lib/fail2ban/ban-age";
 import { HoverHint } from "@/components/ui/hover-hint";
@@ -111,24 +115,20 @@ function ActionsCell({ row, table }) {
   const { canManage, onRequestUnban, unbanning, t } = table.options.meta;
   return (
     <div className="flex justify-end">
-      <ReasonTooltip reason={canManage ? null : DENIED}>
-        <Button
-          variant="destructive"
-          size="sm"
-          className="h-auto max-w-full gap-1 px-2 py-1.5 whitespace-normal"
-          disabled={!canManage || unbanning === row.original.ip}
-          onClick={() => onRequestUnban(row.original)}
-        >
-          <ShieldOff className="size-4" />
-          <span className="min-w-0 break-words">{t("banned.unban")}</span>
-        </Button>
-      </ReasonTooltip>
+      <RowAction
+        icon={LockOpen}
+        label={`${t("banned.unban")} ${row.original.ip}`}
+        reason={canManage ? null : DENIED}
+        busy={unbanning === row.original.ip}
+        onClick={() => onRequestUnban(row.original)}
+      />
     </div>
   );
 }
 
 export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, serverIp = null }) {
   const t = useTranslations("fail2ban");
+  const tp = useTranslations("pagination");
   const nav = useNavTransition();
   const router = useRouter();
   const { refreshAndWait } = useRefresh();
@@ -142,6 +142,8 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
   const [query, setQuery] = useState("");
   const [jailFilter, setJailFilter] = useState("all");
   const [rawPage, setRawPage] = useState(0);
+  // The panel's usual pager and rows-per-page.
+  const [perPage, setPerPage] = useState(PAGE_SIZE);
 
   const needsTools = banned.length > TOOLS_FROM;
   const jailOptions = [...new Set(banned.map((b) => b.jail))].sort();
@@ -153,9 +155,9 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
       (!term || b.ip.toLowerCase().includes(term)),
   );
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / perPage));
   const page = Math.min(rawPage, pageCount - 1);
-  const visible = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const visible = filtered.slice(page * perPage, (page + 1) * perPage);
   const setPage = setRawPage;
 
   async function onUnban(ban) {
@@ -213,8 +215,9 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
   ];
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-3 space-y-0 xl:flex-row xl:items-center xl:justify-between">
+    // No card gap between the head and the list (Krishna, 17 Dec: an empty band sat above the table).
+    <Card className="gap-0">
+      <CardHeader className="flex flex-col gap-3 space-y-0 border-b xl:flex-row xl:items-center xl:justify-between">
         <CardTitle icon={Ban} className="min-w-0 font-semibold">{t("banned.title")}</CardTitle>
         <div className="flex min-w-0 flex-wrap items-center gap-2 xl:justify-end">
           <RefreshButton />
@@ -241,7 +244,7 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-3">
+      <CardContent className={cn("space-y-3 pt-(--card-spacing)", !needsTools && banned.length > 0 && "lg:pt-0")}>
         {needsTools ? (
           <div className="flex flex-col gap-2 sm:flex-row">
             <LocalSearchInput
@@ -278,7 +281,7 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
           <EmptyState compact icon={SearchX} subject={Ban} title={t("banned.noMatches")} />
         ) : (
           <div className="@container">
-            <div className={cn("@min-[900px]/page:hidden", pending && "pointer-events-none opacity-60")}>
+            <div className={cn("lg:hidden", pending && "pointer-events-none opacity-60")}>
               <BannedCards
                 data={visible}
                 canManage={canManage}
@@ -291,8 +294,9 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
 
             <div
               className={cn(
-                "-mx-(--card-spacing) hidden max-h-[26rem] overflow-auto border-t @min-[900px]/page:block",
-                pageCount > 1 ? "border-b" : "-mb-(--card-spacing)",
+                "-mx-(--card-spacing) hidden max-h-[26rem] overflow-auto lg:block [&_table]:min-w-[54rem]",
+                needsTools && "border-t",
+                filtered.length > PER_PAGE_OPTIONS[0] ? "border-b" : "-mb-(--card-spacing)",
               )}
             >
               <DataTable
@@ -308,33 +312,19 @@ export function BannedCard({ banned, jails, canManage, logHref, yourIp = null, s
           </div>
         )}
 
-        {pageCount > 1 ? (
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {t("banned.showing", {
-                from: page * PAGE_SIZE + 1,
-                to: Math.min((page + 1) * PAGE_SIZE, filtered.length),
-                total: filtered.length,
-              })}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page === 0}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                {t("banned.prev")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= pageCount - 1}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                {t("banned.next")}
-              </Button>
-            </div>
+        {filtered.length > PER_PAGE_OPTIONS[0] ? (
+          <div className="flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
+            <PerPageSelect
+              label={tp("perPage")}
+              value={String(perPage)}
+              onValueChange={(next) => {
+                setPerPage(Number(next));
+                setPage(0);
+              }}
+            />
+            {pageCount > 1 ? (
+              <Pager page={page + 1} lastPage={pageCount} total={filtered.length} onPageChange={(n) => setPage(n - 1)} />
+            ) : null}
           </div>
         ) : null}
       </CardContent>

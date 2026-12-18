@@ -1,3 +1,4 @@
+import { ScrollFade } from "@/components/ui/scroll-fade";
 import Link from "@/components/ui/app-link";
 import { getTranslations } from "next-intl/server";
 import { getPermissions } from "@/lib/permissions/get-permissions";
@@ -79,6 +80,7 @@ export default async function DatabaseMonitorPage({ searchParams }) {
 
       <div className="space-y-4">
         {running.length > 1 ? (
+          <ScrollFade>
           <div className={TAB_LINK_GROUP}>
             {running.map((engine) => (
               <Link
@@ -92,6 +94,7 @@ export default async function DatabaseMonitorPage({ searchParams }) {
               </Link>
             ))}
           </div>
+          </ScrollFade>
         ) : null}
 
         <HealthSummary engine={selected} status={status} processes={processes} />

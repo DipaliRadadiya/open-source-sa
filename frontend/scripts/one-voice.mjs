@@ -2,6 +2,11 @@
 
 // English string → why it may be translated differently. locales omitted: the English has several meanings. Listed: only those languages need to inflect it.
 export const MANY_MEANINGS = {
+  "Used by": {
+    locales: ["es"],
+    reason:
+      "Agrees with its noun: a PHP or Node.js version (la versión → Usada por) and a Docker registry (el registro → Usado por).",
+  },
   Starting: {
     locales: ["ja"],
     reason:

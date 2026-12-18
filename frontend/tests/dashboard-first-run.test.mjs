@@ -86,17 +86,19 @@ test("the dashboard shows the checklist on an empty server, the Applications pag
   assert.match(table, /<ApplicationEmptyState/);
 });
 
-test("only the step that can be done now has a button", () => {
-  // Steps 3–5 need an application; a button there would lead nowhere yet.
-  assert.match(start, /\{current \? \(/);
-  assert.match(start, /: !complete \? \(\s*<span[^>]*>\{t\("afterApp"\)\}/);
+test("only the step that can be done now is shown, with its button; the others are marks in the head", () => {
+  // 17 Dec, as on Central's Next steps: one head row of marks, the current step under it, Hide.
+  assert.match(start, /const CURRENT = STEPS\[DONE\];/);
+  assert.match(start, /\{t\(`\$\{CURRENT\}\.title`\)\}/);
+  assert.match(start, /onClick=\{hide\}/);
+  assert.match(start, /window\.localStorage\.setItem\(KEY, "hidden"\)/);
   // A viewer gets no Create and no "no permission" line (Krishna, 23 Nov).
   assert.doesNotMatch(start, /noPermission/);
 });
 
 test("every checklist string exists in every locale", () => {
   const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
-  const keys = ["title", "progress", "afterApp"];
+  const keys = ["title", "hide", "stepOf"];
   for (const step of ["server", "app", "domain", "https", "backups"]) keys.push(`${step}.title`, `${step}.body`);
   for (const locale of locales) {
     const m = JSON.parse(read(`messages/${locale}.json`));

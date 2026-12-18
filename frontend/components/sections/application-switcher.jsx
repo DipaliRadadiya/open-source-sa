@@ -83,7 +83,9 @@ export function ApplicationSwitcher({ application, children, ...triggerProps }) 
   const searching = open && (state.status === "loading" || state.query !== query.trim());
 
   return (
-    <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+    // Modal on a phone: the sidebar is a sheet that locks scrolling outside itself, and the list
+    // opens in a portal outside the sheet, so without its own scroll lock it would not scroll.
+    <Popover modal={isMobile} open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <PopoverTrigger asChild>
         <button type="button" {...triggerProps}>
           {children}
@@ -109,7 +111,7 @@ export function ApplicationSwitcher({ application, children, ...triggerProps }) 
           </span>
         </div>
 
-        <div ref={listRef} className={cn("max-h-80 overflow-y-auto p-1 transition-opacity", searching && shown > 0 && "opacity-60")} role="list" aria-busy={searching || undefined}>
+        <div ref={listRef} className={cn("max-h-[min(20rem,45dvh)] overflow-y-auto overscroll-contain p-1 transition-opacity", searching && shown > 0 && "opacity-60")} role="list" aria-busy={searching || undefined}>
           {state.status === "failed" ? (
             <div className="flex flex-col items-start gap-2 px-2 py-3 text-sm">
               <p className="text-muted-foreground">{t("loadFailed")}</p>
@@ -160,7 +162,14 @@ export function ApplicationSwitcher({ application, children, ...triggerProps }) 
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground">
           {state.status === "ready" && state.total > shown ? <span>{t("showingSome", { shown, total: state.total })}</span> : null}
-          <Link href="/applications" prefetch={false} onClick={close} className="ml-auto shrink-0 font-medium text-primary hover:underline">
+          <Link
+            href="/applications"
+            prefetch={false}
+            onClick={() => {
+              close();
+              if (isMobile) setOpenMobile(false);
+            }}
+            className="ml-auto shrink-0 font-medium text-primary hover:underline">
             {t("viewAll")}
           </Link>
         </div>

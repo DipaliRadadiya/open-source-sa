@@ -176,7 +176,7 @@ export function AppSidebar({ items, initialGroups = {} }) {
       {pendingApplication ? (
         <SidebarGroup className="border-b px-2 pt-2 pb-4" aria-hidden>
           <Skeleton className="mb-1 h-8 w-40" />
-          <Skeleton className="h-20 w-full rounded-[2px] group-data-[collapsible=icon]:h-8" />
+          <Skeleton className="h-20 w-full rounded-2xl group-data-[collapsible=icon]:h-8" />
         </SidebarGroup>
       ) : null}
       {application ? (
@@ -198,7 +198,7 @@ export function AppSidebar({ items, initialGroups = {} }) {
               <SidebarMenuButton
                 asChild
                 tooltip={t("applicationContext.switch")}
-                className={cn(NAV_ITEM_CLASS, "relative h-auto min-h-20 items-start overflow-hidden rounded-[2px] border border-primary/70 bg-card p-3 shadow-none transition-colors hover:border-primary hover:bg-card active:bg-card data-[active=true]:bg-card data-[state=open]:border-primary group-data-[collapsible=icon]:min-h-8! group-data-[collapsible=icon]:p-2!")}
+                className={cn(NAV_ITEM_CLASS, "relative h-auto min-h-20 items-start overflow-hidden rounded-2xl border border-primary/70 bg-card p-3 shadow-none transition-colors hover:border-primary hover:bg-card active:bg-card data-[active=true]:bg-card data-[state=open]:border-primary group-data-[collapsible=icon]:min-h-8! group-data-[collapsible=icon]:p-2!")}
               >
                 <ApplicationSwitcher application={application} aria-label={t("applicationContext.switchNamed", { name: application.name })}>
                   <span className="flex w-full min-w-0 flex-col items-stretch gap-0 text-left">

@@ -1,89 +1,113 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { Check, Lock, Plus, Rocket, X } from "lucide-react";
 import Link from "@/components/ui/app-link";
-import { getTranslations } from "next-intl/server";
-import { ArchiveRestore, Check, Globe, Lock, Plus, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { UsageRing } from "@/components/ui/usage-ring";
+import { Card } from "@/components/ui/card";
 
-const STEPS = [
-  { key: "server", icon: Check },
-  { key: "app", icon: Rocket },
-  { key: "domain", icon: Globe },
-  { key: "https", icon: Lock },
-  { key: "backups", icon: ArchiveRestore },
-];
+// The database is offered while the server is set up, so it is not a step here (Krishna, 17 Dec).
+const STEPS = ["server", "app", "https"];
+const ICONS = { app: Rocket, https: Lock };
 
-export async function GettingStarted({ canCreate = false, ip = null }) {
-  const [t, tApplications] = await Promise.all([
-    getTranslations("serverDashboard.start"),
-    getTranslations("applications"),
-  ]);
-  const done = 1;
+// Krishna, 17 Dec: the full checklist took half the page on a new server. As on Central's server
+// Next steps: one head row (title, the steps as marks, Hide) and only the step to do now under it.
+// Hide is remembered in this browser; the card also goes once the first application exists.
+const KEY = "panel.getting-started";
+const listeners = new Set();
+const subscribe = (onChange) => {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+};
+const readHidden = () => {
+  try {
+    return window.localStorage.getItem(KEY) === "hidden";
+  } catch {
+    return false;
+  }
+};
+function hide() {
+  try {
+    window.localStorage.setItem(KEY, "hidden");
+  } catch {
+    // Storage blocked: hidden until the page is left.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+export function GettingStarted({ done = 1, sslHref = null, canCreate = false, ip = null }) {
+  const t = useTranslations("serverDashboard.start");
+  const tApplications = useTranslations("applications");
+  const tSsl = useTranslations("applications.domains.ssl");
+  const DONE = Math.min(done, STEPS.length - 1);
+  const CURRENT = STEPS[DONE];
+  const Icon = ICONS[CURRENT] ?? Rocket;
+  // null on the server: render nothing there, so a hidden card never flashes in.
+  const hidden = useSyncExternalStore(subscribe, readHidden, () => null);
+  if (hidden !== false) return null;
 
   return (
-    <Card className="[--card-spacing:--spacing(5)]">
-      <CardHeader className="flex items-center gap-4">
-        <UsageRing percent={(done / STEPS.length) * 100} label={t("title")} size={52}>
-          {done}/{STEPS.length}
-        </UsageRing>
-        <div className="min-w-0">
-          <CardTitle icon={Rocket} as="h2">{t("title")}</CardTitle>
-          <CardDescription className="text-sm">{t("progress", { done, total: STEPS.length })}</CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent className="px-0">
-        <ol className="border-t">
-          {STEPS.map(({ key, icon: Icon }, index) => {
-            const complete = index < done;
-            const current = index === done;
-            return (
-              <li
-                key={key}
-                aria-current={current ? "step" : undefined}
-                className={cn(
-                  "relative flex flex-wrap items-start gap-x-4 gap-y-2 border-b px-5 py-4 last:border-b-0",
-                  current && "bg-primary/[0.05]",
-                )}
-              >
-                {current ? <span aria-hidden className="absolute inset-y-0 left-0 w-1 rounded-r bg-primary" /> : null}
-                <span
-                  className={cn(
-                    "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full ring-1",
-                    complete
-                      ? "bg-success text-white ring-success"
-                      : current
-                        ? "bg-primary text-primary-foreground ring-primary"
-                        : "bg-card text-muted-foreground ring-border",
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <div className="min-w-48 flex-1">
-                  <p className={cn("text-sm font-semibold", complete && "text-muted-foreground")}>
-                    <span className="sr-only">{index + 1}. </span>
-                    {t(`${key}.title`)}
-                  </p>
-                  <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
-                    {t(`${key}.body`, { ip: ip ?? "—" })}
-                  </p>
-                </div>
-                {current ? (
-                  canCreate ? (
-                    <Button asChild size="sm">
-                      <Link href="/applications/create" prefetch={false}>
-                        <Plus /> {tApplications("create")}
-                      </Link>
-                    </Button>
-                  ) : null
-                ) : !complete ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">{t("afterApp")}</span>
-                ) : null}
-              </li>
-            );
-          })}
+    <Card className="@container/start gap-0 overflow-hidden py-0">
+      <div className="flex items-center gap-x-4 gap-y-2 border-b py-2 ps-5 pe-2">
+        <h2 className="shrink-0 text-sm font-semibold">{t("title")}</h2>
+        <ol aria-label={t("stepOf", { step: DONE + 1, total: STEPS.length })} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 @max-[44rem]/start:hidden">
+          {STEPS.map((key, index) => (
+            <li key={key} className="flex min-w-0 items-center gap-2 text-sm" aria-current={key === CURRENT ? "step" : undefined}>
+              {index > 0 ? <span aria-hidden className={cn("h-px w-4 shrink-0", index <= DONE ? "bg-success/60" : "bg-border")} /> : null}
+              <Mark done={index < DONE} current={key === CURRENT} number={index + 1} />
+              <span className={key === CURRENT ? "font-semibold" : "text-muted-foreground @max-[52rem]/start:sr-only"}>{t(`${key}.title`)}</span>
+            </li>
+          ))}
         </ol>
-      </CardContent>
+        {/* Narrow: where it is in words instead of the row. */}
+        <span className="hidden min-w-0 flex-1 text-sm text-muted-foreground @max-[44rem]/start:inline">
+          {t("stepOf", { step: DONE + 1, total: STEPS.length })}
+        </span>
+        <Button type="button" variant="ghost" size="sm" className="ms-auto shrink-0 text-muted-foreground" onClick={hide}>
+          <X aria-hidden />
+          <span className="@max-[30rem]/start:sr-only">{t("hide")}</span>
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset self-start from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary @max-[30rem]/start:hidden">
+          <Icon className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="text-sm font-semibold">{t(`${CURRENT}.title`)}</p>
+          <p className="mt-0.5 text-sm text-pretty text-muted-foreground">{t(`${CURRENT}.body`, { ip: ip ?? "—" })}</p>
+        </div>
+        {CURRENT === "app" && canCreate ? (
+          <Button asChild size="sm" className="shrink-0">
+            <Link href="/applications/create" prefetch={false}>
+              <Plus /> {tApplications("create")}
+            </Link>
+          </Button>
+        ) : CURRENT === "https" && sslHref && canCreate ? (
+          <Button asChild size="sm" className="shrink-0">
+            <Link href={sslHref} prefetch={false}>
+              <Lock /> {tSsl("issue")}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
     </Card>
   );
+}
+
+const MARK = "flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold";
+
+function Mark({ done, current, number }) {
+  if (done)
+    return (
+      <span className={cn(MARK, "bg-success/15 text-success")}>
+        <Check className="size-3" aria-hidden />
+      </span>
+    );
+  return <span className={cn(MARK, current ? "bg-primary text-primary-foreground" : "border text-muted-foreground")}>{number}</span>;
 }

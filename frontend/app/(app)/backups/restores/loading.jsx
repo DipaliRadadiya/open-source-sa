@@ -18,7 +18,7 @@ const TOOLBAR = (
 export default function Loading() {
   return (
     <div className="space-y-6" aria-busy="true">
-      <TableSkeleton rows={6} columns={6} toolbar={TOOLBAR} />
+      <TableSkeleton cards rows={6} columns={6} toolbar={TOOLBAR} />
     </div>
   );
 }

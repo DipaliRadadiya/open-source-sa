@@ -13,13 +13,13 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/data-table/empty-state";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { FormModal } from "@/components/ui/form-modal";
 import { RunStatusBadge, useRunDuration } from "@/components/cron-jobs/cronjob-last-run";
 import { timezoneLabel } from "@/lib/format/timezone";
 
 const POLL_MS = 5000;
 
-export function RunHistorySheet({ job, open, onOpenChange, canViewLogs = false }) {
+export function RunHistoryDialog({ job, open, onOpenChange, canViewLogs = false }) {
   const t = useTranslations("cronJobs.history");
   const [state, setState] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -70,62 +70,67 @@ export function RunHistorySheet({ job, open, onOpenChange, canViewLogs = false }
   }, [open, anyRunning, state, request]);
 
   return (
-    <Sheet
+    <FormModal
       open={open}
       onOpenChange={(next) => {
         if (!next) setState(null);
         onOpenChange?.(next);
       }}
-    >
-      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <History className="size-4" aria-hidden />
-            {t("title")}
-          </SheetTitle>
-          <SheetDescription>
-            {state?.timezone ? t("description", { name: job.name, timezone: timezoneLabel(state.timezone) }) : t("descriptionNoZone", { name: job.name })}
-          </SheetDescription>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button type="button" variant="outline" size="sm" disabled={loading} onClick={reload}>
-              {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
-              {t("refresh")}
+      icon={History}
+      title={t("title")}
+      description={
+        state?.timezone
+          ? t("description", { name: job.name, timezone: timezoneLabel(state.timezone) })
+          : t("descriptionNoZone", { name: job.name })
+      }
+      className="sm:max-w-2xl"
+      // Nothing to type here: start on the close button, not on a link or button that looks picked.
+      initialFocus="[data-slot=dialog-close]"
+      footer={
+        <>
+          {canViewLogs && job.log_key ? (
+            <Button asChild variant="ghost" className="me-auto">
+              <Link href={`/logs?source=${encodeURIComponent(job.log_key)}`} target="_blank" rel="noreferrer">
+                <ScrollText className="size-4" aria-hidden />
+                {t("fullLog")}
+                <SquareArrowOutUpRight className="size-3.5 text-muted-foreground" aria-hidden />
+              </Link>
             </Button>
-            {canViewLogs && job.log_key ? (
-              <Button asChild variant="ghost" size="sm">
-                <Link href={`/logs?source=${encodeURIComponent(job.log_key)}`} target="_blank" rel="noreferrer">
-                  <ScrollText className="size-4" aria-hidden />
-                  {t("fullLog")}
-                  <SquareArrowOutUpRight className="size-3.5 text-muted-foreground" aria-hidden />
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        </SheetHeader>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-          {state === null ? (
-            <div className="space-y-3" aria-busy="true">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
-            </div>
-          ) : state.error ? (
-            <Caution tone="destructive" size="md" action={<Button size="sm" variant="outline" onClick={reload}>{t("retry")}</Button>}>
-              <p>{state.error}</p>
-            </Caution>
-          ) : state.runs.length === 0 ? (
-            <EmptyState compact icon={History} badge={null} title={t("empty")} />
-          ) : (
-            <ol className="space-y-3">
-              {state.runs.map((run, index) => (
-                <RunItem key={`${run.started_at ?? ""}-${run.finished_at ?? ""}-${index}`} run={run} />
-              ))}
-            </ol>
-          )}
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            aria-busy={loading || state === null}
+            onClick={() => {
+              if (!loading && state !== null) reload();
+            }}
+          >
+            {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
+            {t("refresh")}
+          </Button>
+        </>
+      }
+    >
+      {state === null ? (
+        <div className="space-y-3" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
         </div>
-      </SheetContent>
-    </Sheet>
+      ) : state.error ? (
+        <Caution tone="destructive" size="md" action={<Button size="sm" variant="outline" onClick={reload}>{t("retry")}</Button>}>
+          <p>{state.error}</p>
+        </Caution>
+      ) : state.runs.length === 0 ? (
+        <EmptyState compact icon={History} badge={null} title={t("empty")} />
+      ) : (
+        <ol className="space-y-3">
+          {state.runs.map((run, index) => (
+            <RunItem key={`${run.started_at ?? ""}-${run.finished_at ?? ""}-${index}`} run={run} />
+          ))}
+        </ol>
+      )}
+    </FormModal>
   );
 }
 

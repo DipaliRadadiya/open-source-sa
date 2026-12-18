@@ -50,7 +50,7 @@ function ToastBody({ message, reference, copyLabel, copiedLabel, actionLabel, on
         <button
           type="button"
           onClick={onAction}
-          className="inline-flex w-fit items-center gap-1.5 rounded-md border bg-background px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex h-7 w-fit items-center gap-1.5 rounded-[var(--radius)] border bg-background px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <RotateCw className="size-3" />
           {actionLabel}

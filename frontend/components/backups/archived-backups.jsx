@@ -66,11 +66,11 @@ export function ArchivedBackups({ backups, canManage, hasFilters, pager }) {
         </ListCard>
       ) : (
         <div className="@container/history">
-          <ListCard from="c900" toolbar={toolbar} footer={pager}>
-            <div className="@min-[900px]/page:hidden">
+          <ListCard from="lg" toolbar={toolbar} footer={pager}>
+            <div className="lg:hidden">
               <BackupsCards {...listProps} />
             </div>
-            <div className="hidden @min-[900px]/page:block">
+            <div className="hidden lg:block [&_table]:min-w-[54rem]">
               <BackupsHistoryTable {...listProps} bare />
             </div>
           </ListCard>

@@ -7,8 +7,8 @@ export default function Loading() {
     <div className="space-y-6" aria-busy="true">
       <div className="h-36 rounded-2xl border border-primary/15 bg-primary/5 p-6">
         <Skeleton className="h-3 w-40" />
-        <Skeleton className="mt-3 h-6 w-72" />
-        <Skeleton className="mt-3 h-3 w-96 max-w-full" />
+        <Skeleton className="mt-3 h-6 w-full max-w-72" />
+        <Skeleton className="mt-3 h-3 w-full max-w-96" />
       </div>
       <div className="grid gap-2 lg:grid-cols-2">
         <SkNote tone="destructive" className="bg-card" />

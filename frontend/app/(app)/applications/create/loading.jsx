@@ -9,7 +9,7 @@ function StepCard({ children }) {
         <Skeleton className="size-7 shrink-0 rounded-full" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-3 w-72 max-w-full" />
+          <Skeleton className="h-3 w-full max-w-72" />
         </div>
       </div>
       <div className="p-5">{children}</div>

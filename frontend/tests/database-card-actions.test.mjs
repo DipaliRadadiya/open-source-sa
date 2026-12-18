@@ -62,15 +62,12 @@ const manageProps = () => ({
   onDelete: (db) => deletes.push(db.id),
 });
 
-test("cards keep only Manage and the overflow trigger in their footer", () => {
+test("cards put the overflow menu beside the name, as on Central, with no footer buttons", () => {
+  // 17 Dec: the name opens the database, so the card has no separate Manage button.
   mount(manageProps(), true);
-  assert.equal(screen.getAllByRole("link", { name: "Manage" }).length, 2);
+  assert.equal(screen.queryAllByRole("link", { name: "Manage" }).length, 0);
   assert.equal(screen.getAllByRole("button", { name: /^Actions:/ }).length, 2);
   assert.equal(screen.queryAllByText(/Install (phpMyAdmin|Adminer)/).length, 0);
-  for (const link of screen.getAllByRole("link", { name: "Manage" })) {
-    assert.equal(link.parentElement.classList.contains("flex-wrap"), false);
-    assert.equal(link.parentElement.parentElement.classList.contains("mt-auto"), true);
-  }
 });
 
 test("install links remain available inside the card menu", async () => {
@@ -95,10 +92,10 @@ test("view-only readers retain Manage but get no install, sign-in or delete acti
   assert.equal(screen.queryAllByRole("button").length, 0);
 });
 
-test("MongoDB offers only Delete, not incompatible database clients", async () => {
+test("MongoDB offers Open and Delete, not incompatible database clients", async () => {
   mount({ ...manageProps(), database: { ...database, engine: "mongodb", driver: "mongo" } });
   await openMenu();
-  assert.deepEqual(screen.getAllByRole("menuitem").map((item) => item.textContent.trim()), [messages.databases.delete.action]);
+  assert.deepEqual(screen.getAllByRole("menuitem").map((item) => item.textContent.trim()), [messages.databases.created.open, messages.databases.delete.action]);
 });
 
 test("a card with no supported secondary action has no empty menu", () => {

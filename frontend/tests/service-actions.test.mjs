@@ -105,7 +105,7 @@ test("config test opens its dialog on click and shows the wait", () => {
   // looked like it did nothing for the whole request.
   const hook = read("components/services/config-test.jsx");
   assert.match(hook, /setOpen\(true\);\s*\n\s*setPending\(true\);/);
-  assert.match(hook, /<Dialog open=\{open\}/);
+  assert.match(hook, /<FormModal\s+open=\{open\}/);
   assert.match(hook, /t\("configTest\.runningTitle"/);
   // Closed before the answer: a late result must not reopen it.
   assert.match(hook, /if \(id !== runId\.current\) return;/);

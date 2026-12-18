@@ -134,7 +134,7 @@ export function DatabaseInstallProgress({
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-2">
-            <pre className="max-h-80 overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">
+            <pre className="max-h-80 overflow-auto rounded-md border border-console-border bg-console p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-console-foreground">
               {progress.output}
             </pre>
           </CollapsibleContent>

@@ -6,9 +6,9 @@ export default function Loading() {
     <div className="space-y-6">
       <div className="space-y-2">
         <Skeleton className="h-7 w-40" />
-        <Skeleton className="h-4 w-80" />
+        <Skeleton className="h-4 w-full max-w-80" />
       </div>
-      <TableSkeleton
+      <TableSkeleton cards
         rows={5}
         columns={7}
         toolbar={

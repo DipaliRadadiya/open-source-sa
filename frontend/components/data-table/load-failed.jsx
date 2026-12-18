@@ -38,7 +38,7 @@ export function LoadFailed({ description, status = null, failure = null, message
           </blockquote>
         ) : null}
         {debug ? (
-          <p className="text-xs text-amber-700 dark:text-amber-500">{t("request.debugWarning")}</p>
+          <p className="text-xs text-warning">{t("request.debugWarning")}</p>
         ) : null}
         {status && status >= 400 && kind !== "rateLimited" ? (
           <p className="pt-0.5 font-mono text-xs text-muted-foreground">

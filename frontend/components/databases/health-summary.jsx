@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations, useFormatter } from "next-intl";
+import { shortVersion } from "@/lib/databases/short-version";
+import { HoverHint } from "@/components/ui/hover-hint";
 import { CircleCheck, CircleHelp, TriangleAlert, CircleAlert, Clock, Database, Info } from "lucide-react";
 import { RefreshButton } from "@/components/data-table/refresh-button";
 import { cn } from "@/lib/utils";
@@ -14,17 +16,17 @@ const RANK = { normal: 0, high: 1, review: 2 };
 const TONE = {
   normal: {
     card: "border-success/30 bg-success/5",
-    tile: "bg-success/10 text-success",
+    tile: "from-success/20 to-success/[0.06] ring-success/20 text-success",
     icon: CircleCheck,
   },
   high: {
     card: "border-warning/40 bg-warning/5",
-    tile: "bg-warning/15 text-warning",
+    tile: "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning",
     icon: TriangleAlert,
   },
   review: {
     card: "border-destructive/30 bg-destructive/5",
-    tile: "bg-destructive/10 text-destructive",
+    tile: "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive",
     icon: CircleAlert,
   },
 };
@@ -41,8 +43,8 @@ export function HealthSummary({ engine, status, processes = [] }) {
     return (
       <Card className="gap-0 overflow-hidden py-0">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+          <div className="flex items-start gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-muted to-muted/40 ring-border text-muted-foreground">
               <CircleHelp className="size-6" aria-hidden />
             </span>
             <div className="min-w-0 space-y-0.5">
@@ -77,7 +79,7 @@ export function HealthSummary({ engine, status, processes = [] }) {
         <div className="flex items-center gap-3">
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-xl",
+              "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset",
               styles.tile,
             )}
           >
@@ -111,8 +113,9 @@ export function HealthSummary({ engine, status, processes = [] }) {
           <span className={CHIP}>
             <Database className="size-3.5 text-muted-foreground" aria-hidden />
             <span className="font-medium">{engine?.engine ? tEngines(engine.engine) : null}</span>
+            {/* "10.11.14", not the server's "10.11.14-MariaDB-0ubuntu0.24.04.1" (Krishna, 17 Dec); the full one on hover. */}
             {engine?.version ? (
-              <span className="font-mono text-muted-foreground">{engine.version}</span>
+              <HoverHint content={engine.version}><span className="font-mono text-muted-foreground">{shortVersion(engine.version)}</span></HoverHint>
             ) : null}
           </span>
           <span className={CHIP}>

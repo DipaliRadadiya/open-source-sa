@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { CardFactGrid, CardFactStacked, CardList, CardListItem } from "@/components/data-table/card-list";
+import { CardFactCells, CardList, CardListItem } from "@/components/data-table/card-list";
 import { CronjobActiveSwitch } from "@/components/cron-jobs/cronjob-active-switch";
 import { CronjobRowActions } from "@/components/cron-jobs/cronjob-row-actions";
 import { CronjobPhpNote } from "@/components/cron-jobs/cronjob-php-note";
@@ -29,7 +29,7 @@ export function CronjobsCards({
   const t = useTranslations("cronJobs");
 
   return (
-    <CardList>
+    <CardList className="sm:grid-cols-1">
       {jobs.map((job) => (
         <CardListItem key={job.id}>
           <div className="flex items-start justify-between gap-2">
@@ -58,25 +58,26 @@ export function CronjobsCards({
             </div>
           </div>
 
-          <CardFactGrid>
-            <CardFactStacked label={t("columns.schedule")}>
-              <CronjobSchedule job={job} presets={schedulePresets} />
-            </CardFactStacked>
-            <CardFactStacked label={timezone ? t("columns.nextRunIn", { timezone: timezoneLabel(timezone) }) : t("columns.nextRun")}>
-              <CronjobNextRun job={job} />
-            </CardFactStacked>
-            {historySupported ? (
-              <CardFactStacked label={t("lastRun.column")}>
-                <CronjobLastRun job={job} />
-              </CardFactStacked>
-            ) : null}
-            <CardFactStacked label={t("columns.runAs")}>
-              <CronjobRunAs job={job} />
-            </CardFactStacked>
-            <CardFactStacked label={t("columns.active")}>
-              <CronjobActiveSwitch job={job} canManage={canManage} prevPage={prevPage} />
-            </CardFactStacked>
-          </CardFactGrid>
+          {/* Central's card facts; `wide` keeps the long schedule two a row until a 56rem card. */}
+          <CardFactCells
+            wide
+            items={[
+              { key: "schedule", label: t("columns.schedule"), children: <CronjobSchedule job={job} presets={schedulePresets} /> },
+              {
+                key: "next",
+                label: (
+                  <>
+                    {t("columns.nextRun")}
+                    {timezone ? <span className="block normal-case tracking-normal">{timezoneLabel(timezone)}</span> : null}
+                  </>
+                ),
+                children: <CronjobNextRun job={job} />,
+              },
+              historySupported ? { key: "last", label: t("lastRun.column"), children: <CronjobLastRun job={job} /> } : null,
+              { key: "runAs", label: t("columns.runAs"), children: <CronjobRunAs job={job} /> },
+              { key: "active", label: t("columns.active"), children: <CronjobActiveSwitch job={job} canManage={canManage} prevPage={prevPage} /> },
+            ]}
+          />
         </CardListItem>
       ))}
     </CardList>

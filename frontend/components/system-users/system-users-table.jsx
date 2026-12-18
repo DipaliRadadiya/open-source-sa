@@ -42,20 +42,22 @@ function UsernameCell({ row, table }) {
   const showBadge = !table.options.meta.canManage && !(row.original.password_known ?? row.original.password);
 
   return (
-    <div className="min-w-0 max-w-56 space-y-0.5 whitespace-normal">
+    <div className="space-y-0.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-medium [overflow-wrap:anywhere]">{row.original.username}</span>
+        <span className="font-medium">{row.original.username}</span>
         {showBadge ? (
           <Badge variant="warning" className="font-normal">
             {t("noPassword")}
           </Badge>
         ) : null}
       </div>
-      <p className="flex items-start gap-1 font-mono text-xs text-muted-foreground">
-        <span className="min-w-0 pt-1 [overflow-wrap:anywhere]">{row.original.home_path}</span>
+      <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+        <span>{row.original.home_path}</span>
         <CopyButton value={row.original.home_path} label={t("detail.copyPath")} className="size-6" />
       </p>
-      <BulkFailure failure={table.options.meta.failures?.[row.original.id]} />
+      <div className="max-w-72 whitespace-normal">
+        <BulkFailure failure={table.options.meta.failures?.[row.original.id]} />
+      </div>
     </div>
   );
 }
@@ -187,7 +189,9 @@ function SystemUsersList({
 
   const columns = [
     ...(canManage ? [{ id: "select", header: SelectHeaderCell, meta: { className: "w-10" }, cell: SelectCell }] : []),
-    { accessorKey: "username", header: () => <Head>{t("columns.username")}</Head>, cell: UsernameCell },
+    // A fixed minimum keeps the name and home folder from breaking a few letters a line; the table
+    // scrolls sideways when the columns don't fit (from 1024px screens, cards below that).
+    { accessorKey: "username", header: () => <Head>{t("columns.username")}</Head>, meta: { className: "min-w-52" }, cell: UsernameCell },
     ...(canManage
       ? [{ id: "password", header: () => <Head>{t("columns.password")}</Head>, cell: PasswordCell }]
       : []),
@@ -199,7 +203,6 @@ function SystemUsersList({
     {
       accessorKey: "created_at_human",
       header: () => <Head>{t("columns.created")}</Head>,
-      meta: { className: "hidden 2xl:table-cell" },
       cell: CreatedCell,
     },
     {
@@ -307,8 +310,8 @@ function SystemUsersList({
           )}
         </ListCard>
       ) : (
-        <ListCard from="c900" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
-          <div className="@min-[900px]/page:hidden">
+        <ListCard from="lg" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
+          <div className="lg:hidden">
             <SystemUsersCards
               users={filtered}
               shells={shells}
@@ -323,7 +326,7 @@ function SystemUsersList({
               failures={failures}
             />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <DataTable
               bare
               roomy

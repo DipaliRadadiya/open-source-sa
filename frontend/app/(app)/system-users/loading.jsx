@@ -49,7 +49,7 @@ function TableRows() {
           <Skeleton className="size-4 rounded" />
           <Name />
           <Skeleton className="h-8 w-28 rounded-md" />
-          <Skeleton className="h-8 w-40 max-w-full rounded-md" />
+          <Skeleton className="h-8 w-full max-w-40 rounded-md" />
           <Switch />
           <Switch />
           <Skeleton className="h-4 w-12" />
@@ -88,11 +88,11 @@ function CardRows() {
             ))}
             <div className="flex items-center justify-between gap-3">
               <Skeleton className="h-3 w-12" />
-              <Skeleton className="h-9 w-48 max-w-full rounded-md" />
+              <Skeleton className="h-9 w-full max-w-48 rounded-md" />
             </div>
             <div className="flex items-center justify-between gap-3">
               <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-8 w-40 max-w-full rounded-md" />
+              <Skeleton className="h-8 w-full max-w-40 rounded-md" />
             </div>
           </div>
         </li>
@@ -105,11 +105,11 @@ export default function Loading() {
   return (
     <div className="space-y-6" aria-busy="true">
       <SkHeader />
-      <ListCard from="c900" toolbar={TOOLBAR}>
-        <div className="@min-[900px]/page:hidden">
+      <ListCard from="lg" toolbar={TOOLBAR}>
+        <div className="lg:hidden">
           <CardRows />
         </div>
-        <div className="hidden @min-[900px]/page:block">
+        <div className="hidden lg:block">
           <TableRows />
         </div>
       </ListCard>

@@ -9,7 +9,7 @@ export function KeyReveal({ token, onDone }) {
   return (
     <div data-slot="notice" className="space-y-4 rounded-xl border border-warning/40 bg-warning/5 p-4">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-warning/25 to-warning/[0.08] ring-warning/25 text-warning">
           <KeyRound className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 space-y-1">

@@ -32,7 +32,7 @@ export function ChoiceField({ value, onChange, options, disabled, name, classNam
               "flex cursor-pointer items-start gap-3 rounded-md px-2 py-1.5 transition-colors",
               !checked && !blocked && !card && "hover:bg-muted/50",
               card && "h-full rounded-lg border p-3",
-              card && checked && "border-primary bg-primary/5 ring-1 ring-primary",
+              card && checked && "border-primary bg-primary/5",
               card && !checked && !blocked && "hover:border-input hover:bg-muted/40",
               (disabled || blocked) && "cursor-not-allowed opacity-60",
             )}

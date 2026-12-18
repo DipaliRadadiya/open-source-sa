@@ -5,7 +5,7 @@ import { TableSkeleton } from "@/components/data-table/table-skeleton";
 const TOOLBAR = (
   <div className="flex items-center justify-between gap-3">
           <div className="flex gap-2">
-            <Skeleton className="h-9 w-64" />
+            <Skeleton className="h-9 w-full max-w-64" />
             <Skeleton className="h-9 w-36" />
           </div>
           <div className="flex gap-2">

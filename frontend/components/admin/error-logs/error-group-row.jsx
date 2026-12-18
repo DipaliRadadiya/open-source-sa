@@ -27,7 +27,7 @@ function RawEntry({ entry }) {
         <CopyButton value={json} label={t("rawCopy")} />
       </div>
       <CollapsibleContent className="pt-1.5">
-        <pre className="whitespace-pre-wrap break-words rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-4 text-zinc-100">
+        <pre className="whitespace-pre-wrap break-words rounded-md border border-console-border bg-console p-3 font-mono text-xs leading-4 text-console-foreground">
           {json}
         </pre>
       </CollapsibleContent>
@@ -57,7 +57,7 @@ export function ErrorGroupRow({ group, now }) {
       <CollapsibleTrigger className="group flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
         <span
           className={cn(
-            "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg",
+            "flex size-7 shrink-0 items-center justify-center rounded-lg",
             meta.chip,
           )}
         >
@@ -65,7 +65,7 @@ export function ErrorGroupRow({ group, now }) {
         </span>
 
         <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-h-7 flex-wrap content-center items-center gap-2">
             <p className="text-sm font-medium leading-tight">
               {isOperation
                 ? t("operationTitle", { operation: group.operationLabel ?? group.operation ?? t("unknownOperation") })
@@ -149,7 +149,7 @@ export function ErrorGroupRow({ group, now }) {
                 ) : null}
 
                 {entry.command ? (
-                  <pre className="overflow-x-auto rounded-md border bg-zinc-950 p-2 font-mono text-xs leading-4 text-zinc-100">
+                  <pre className="overflow-x-auto rounded-md border border-console-border bg-console p-2 font-mono text-xs leading-4 text-console-foreground">
                     {entry.command}
                   </pre>
                 ) : null}

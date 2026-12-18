@@ -19,7 +19,7 @@ export default function Loading() {
           <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 pb-4">
             <div className="space-y-2">
               <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-3 w-80 max-w-full" />
+              <Skeleton className="h-3 w-full max-w-80" />
               <Skeleton className="h-3 w-24" />
             </div>
             <div className="flex gap-2">
@@ -46,7 +46,7 @@ export default function Loading() {
                 </div>
               ))}
             </div>
-            <Skeleton className="mt-4 h-3 w-64 max-w-full" />
+            <Skeleton className="mt-4 h-3 w-full max-w-64" />
           </div>
           <div className="flex items-center justify-between gap-3 border-t bg-muted/30 px-4 py-4">
             <Skeleton className="h-3.5 w-48" />

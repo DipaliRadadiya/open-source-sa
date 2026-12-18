@@ -69,10 +69,12 @@ test("Install sits in the header of the card it acts on, filled when updates wai
   assert.match(card, /\{schedule\?\.enabled && schedule\?\.next_run_human \? schedule\.next_run_human : t\("schedule\.notScheduled"\)\}/);
 });
 
-test("the Redis password's buttons sit beside the field", () => {
+// Since 17 Dec as on Central: the current password and the new one side by side, Remove under them.
+test("the Redis current and new password sit side by side", () => {
   const form = read("components/settings/redis-form.jsx");
-  assert.match(form, /<div className="grid gap-x-6 gap-y-2 @3xl\/section:grid-cols-2 @3xl\/section:items-center">\s*<div className="min-w-0">/);
-  assert.match(form, /<div className="flex shrink-0 flex-wrap items-center gap-2">/);
+  assert.match(form, /<Row label=\{t\("redis.currentPassword"\)\}/);
+  assert.match(form, /label=\{showStored && canManage \? t\("redis.newPassword"\) : t\("redis.password"\)\}/);
+  assert.match(form, /setRemoving\(true\)/);
 });
 
 test("every locale names all eight Redis policies in plain words", () => {

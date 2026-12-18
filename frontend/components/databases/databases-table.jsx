@@ -10,10 +10,8 @@ import { DataTable } from "@/components/ui/data-table";
 import { useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/data-table/empty-state";
 import { SearchInput } from "@/components/data-table/search-input";
-import { ClearFiltersButton } from "@/components/data-table/clear-filters-button";
 import { engineLogo } from "@/lib/databases/engine-logo";
 import { EngineLogo } from "@/components/databases/engine-logo";
-import { FilterX } from "lucide-react";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { ListCard } from "@/components/data-table/list-card";
 import { NavTransitionProvider } from "@/components/data-table/nav-transition";
@@ -151,7 +149,7 @@ function RowActionsCell({ row, table }) {
       installable={table.options.meta.installable}
       showManage={false}
       menu
-      className="flex justify-end"
+      className="flex items-center justify-end gap-1.5"
     />
   );
 }
@@ -266,19 +264,6 @@ function DatabasesList({
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex min-w-48 flex-1 flex-wrap items-center gap-2">
         <SearchInput placeholder={t("searchPlaceholder")} />
-        {onlyUnlinked ? (
-          <span className="flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs">
-            <FilterX className="size-3.5 shrink-0 text-warning" />
-            {t("unlinked.filtered")}
-            <ClearFiltersButton
-              keys={["attached"]}
-              label={t("unlinked.showAll")}
-              variant="link"
-              size="sm"
-              className="h-auto p-0 text-xs font-medium underline-offset-2"
-            />
-          </span>
-        ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <RefreshButton />
@@ -312,8 +297,8 @@ function DatabasesList({
           )}
         </ListCard>
       ) : (
-        <ListCard from="c900" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
-          <div className="@min-[900px]/page:hidden">
+        <ListCard from="lg" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
+          <div className="lg:hidden">
             <DatabasesCards
               databases={data}
               canManage={canManage}
@@ -330,7 +315,7 @@ function DatabasesList({
               onAttach={canManage ? setAttaching : null}
             />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <DataTable
               bare
               roomy

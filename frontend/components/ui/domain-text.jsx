@@ -37,3 +37,25 @@ export function WrappedDomain({ domain, className }) {
     </span>
   );
 }
+
+// A domain followed by its own buttons (copy, open): it may wrap at its dots, but its last label and
+// the buttons stay on one line, so they never end up alone on a line under it.
+export function DomainWithActions({ domain, children, className }) {
+  const parts = String(domain ?? "").split(".");
+  const last = parts.pop();
+  return (
+    <span className={cn("[overflow-wrap:anywhere]", className)}>
+      {parts.length ? (
+        <>
+          <WrappedDomain domain={parts.join(".")} />
+          <wbr />
+        </>
+      ) : null}
+      <span className="whitespace-nowrap">
+        {parts.length ? "." : null}
+        {last}
+        {children}
+      </span>
+    </span>
+  );
+}

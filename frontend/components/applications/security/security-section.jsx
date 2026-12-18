@@ -145,18 +145,18 @@ export function SecuritySection({ appId, application, domain, canManage }) {
                       <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span
                           className={cn(
-                            "mt-0.5 hidden size-9 shrink-0 items-center justify-center rounded-full sm:flex",
+                            "hidden size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset sm:flex",
                             pending
-                              ? "bg-warning/15 text-warning"
+                              ? "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning"
                               : alreadyProtected
-                                ? "bg-success/15 text-success"
-                                : "bg-muted-foreground/10 text-muted-foreground",
+                                ? "from-success/20 to-success/[0.06] ring-success/20 text-success"
+                                : "from-muted to-muted/40 ring-border text-muted-foreground",
                           )}
                         >
                           <Lock className="size-4" />
                         </span>
                         <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2 sm:min-h-9">
                             <span className="font-medium">{t("enable")}</span>
                             <Badge variant={pending ? "warning" : alreadyProtected ? "success" : "muted"}>
                               {pending

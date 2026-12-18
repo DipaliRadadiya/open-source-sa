@@ -234,19 +234,22 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
                 />
               )}
 
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>{t("name")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("namePlaceholder")} autoComplete="off" maxLength={255} disabled={busy} {...field} />
-                    </FormControl>
-                    <FormMessage field={t("name")} />
-                  </FormItem>
-                )}
-              />
+              {/* Adding an existing key keeps its name (it's in the title), so the first thing to do is pick users. */}
+              {sshKey?.names?.[0] ? null : (
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel required>{t("name")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("namePlaceholder")} autoComplete="off" maxLength={255} disabled={busy} {...field} />
+                      </FormControl>
+                      <FormMessage field={t("name")} />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               {mode === "paste" ? (
                 sshKey?.publicKey ? (

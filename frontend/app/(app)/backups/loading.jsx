@@ -55,10 +55,10 @@ function TableRows() {
             </div>
             <Skeleton className="h-3 w-36" />
           </div>
-          <div className={cell("kind")}><Skeleton className="h-4 w-20 max-w-full" /></div>
+          <div className={cell("kind")}><Skeleton className="h-4 w-full max-w-20" /></div>
           <div className={cell("schedule", "space-y-1.5")}>
             <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-3 w-24 max-w-full" />
+            <Skeleton className="h-3 w-full max-w-24" />
             <Skeleton className="h-3 w-12" />
           </div>
           <div className={cell("storage")}><Skeleton className="h-4 w-16" /></div>
@@ -114,7 +114,7 @@ function CardRows() {
       <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
         <div className="space-y-1.5 border-b bg-muted/30 px-4 py-3">
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-3 w-56 max-w-full" />
+          <Skeleton className="h-3 w-full max-w-56" />
         </div>
         <ul className="divide-y">
           {Array.from({ length: NOT_SET_UP }).map((_, i) => (
@@ -135,17 +135,17 @@ export default function Loading() {
       <div className="flex flex-col items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 sm:flex-row sm:items-center sm:gap-4">
         <Skeleton className="size-9 shrink-0 rounded-lg" />
         <div className="w-full min-w-0 flex-1 space-y-2">
-          <Skeleton className="h-4 w-72 max-w-full" />
-          <Skeleton className="h-3.5 w-96 max-w-full" />
+          <Skeleton className="h-4 w-full max-w-72" />
+          <Skeleton className="h-3.5 w-full max-w-96" />
         </div>
         <Skeleton className="h-9 w-full rounded-lg sm:w-36" />
       </div>
       <div className="@container/coverage">
-      <ListCard from="c900" toolbar={TOOLBAR} footer={PAGER}>
-        <div className="@min-[900px]/page:hidden">
+      <ListCard from="lg" toolbar={TOOLBAR} footer={PAGER}>
+        <div className="lg:hidden">
           <CardRows />
         </div>
-        <div className="hidden @min-[900px]/page:block">
+        <div className="hidden lg:block">
           <TableRows />
         </div>
       </ListCard>

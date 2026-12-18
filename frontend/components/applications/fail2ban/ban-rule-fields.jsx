@@ -69,7 +69,10 @@ export function BanRuleFields({
       ) : null}
 
       {numbers ? (
-        <div className="grid gap-x-6 gap-y-5 px-5 py-5 sm:grid-cols-2">
+        // The three numbers in one row where they fit, the sentence they make under them, as on
+        // Central (Krishna, 17 Dec: the third field and the sentence sat squeezed beside each other).
+        <div className="@container/f2b px-5 py-5">
+        <div className="grid gap-x-6 gap-y-5 @xl/f2b:grid-cols-3">
           <div className="min-w-0 space-y-2">
             <Label htmlFor="fail2ban-maxretry">{ts("settings.maxretry")}</Label>
             <Input
@@ -113,7 +116,7 @@ export function BanRuleFields({
               </SelectContent>
             </Select>
           </div>
-          <div className="min-w-0 self-end rounded-lg bg-muted/60 px-3 py-2.5 text-sm leading-relaxed">
+          <div className="min-w-0 rounded-lg bg-muted/60 px-3 py-2.5 text-sm leading-relaxed @xl/f2b:col-span-3">
             {numberProblem
               ? ts("settings.previewInvalid")
               : ts.rich(Number(bantime) < 0 ? "settings.summaryPermanent" : "settings.summary", {
@@ -123,6 +126,7 @@ export function BanRuleFields({
                   strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
                 })}
           </div>
+        </div>
         </div>
       ) : null}
     </div>

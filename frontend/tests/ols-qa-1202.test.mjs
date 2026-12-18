@@ -34,7 +34,7 @@ test("a queued setup no longer promises to start 'in a moment' (it waited 8 min 
 });
 
 test("Magic Login is hidden while the site is paused (it can only reach the 503 page)", () => {
-  assert.match(read("app/(app)/applications/[application]/page.jsx"), /\{canMagicLogin && !application\.is_disabled \? <MagicLoginLauncher/);
+  assert.match(read("app/(app)/applications/[application]/page.jsx"), /application\.status === "active" && canMagicLogin && !application\.is_disabled \? \([\s\S]{0,200}<MagicLoginLauncher/);
   assert.match(read("components/applications/application-row-actions.jsx"), /application\.status === "active" &&\s*!application\.is_disabled;/);
 });
 

@@ -102,22 +102,22 @@ export function ProvisioningCard({ application, canManage = false }) {
       <div className="flex items-start gap-3 border-b px-5 py-4">
         <span
           className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-xl",
-            failed || stalled ? "bg-destructive/10" : "bg-primary/10",
+            "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset",
+            failed || stalled ? "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive" : "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary",
           )}
         >
           {failed || stalled ? (
-            <CircleAlert className="size-6 text-destructive" aria-hidden />
+            <CircleAlert className="size-5 text-destructive" aria-hidden />
           ) : queue ? (
-            <Clock className="size-6 text-primary" aria-hidden />
+            <Clock className="size-5 text-primary" aria-hidden />
           ) : (
-            <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
+            <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
           )}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="font-medium">
+          <p className="flex min-h-9 flex-wrap content-center items-center font-medium">
             {headline}
-            {queue?.place ? <span className="font-normal whitespace-nowrap text-muted-foreground"> · {queue.place}</span> : null}
+            {queue?.place ? <span className="ms-1 font-normal whitespace-nowrap text-muted-foreground">· {queue.place}</span> : null}
           </p>
           {/* The queue lines say it better than the generic "Queued" sentence. */}
           {queue?.place ? null : <p className="text-sm text-muted-foreground">{body}</p>}

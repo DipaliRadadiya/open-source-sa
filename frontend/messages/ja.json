@@ -1217,7 +1217,9 @@
         "title": "バックアップを予約する",
         "body": "ファイルとデータベースを定期的にコピーして、ミスを元に戻せるようにします。"
       },
-      "afterApp": "ステップ2の後"
+      "afterApp": "ステップ2の後",
+      "hide": "非表示",
+      "stepOf": "ステップ {step} / {total}"
     },
     "overview": {
       "label": "サーバーの概要",
@@ -1521,6 +1523,7 @@
     },
     "whatToDo": "対処方法",
     "noAnswer": "サーバーが時間内に応答しませんでした。ページを再読み込みして、完了したか確認してください。",
+    "offline": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
     "serverRestarting": "サーバーがサービスを再起動しています。しばらくしてからもう一度お試しください。"
   },
   "logs": {
@@ -1626,7 +1629,9 @@
     "statusFilter": {
       "errors": "5xx",
       "warnings": "4xx + 5xx"
-    }
+    },
+    "filterSources": "ログを絞り込む…",
+    "noSourceMatch": "「{term}」に一致するログはありません。"
   },
   "services": {
     "title": "サービス",
@@ -1865,11 +1870,7 @@
       "unknownLeft": "不明",
       "search": "アドレスを検索",
       "allJails": "すべての Jail",
-      "showing": "{total} 件中 {from}–{to}",
-      "prev": "前へ",
-      "next": "次へ",
       "noMatches": "一致するアドレスはありません。",
-      "sinceShort": "{at} にブロック",
       "seeLog": "ログを表示",
       "unbanFailed": "{ip} のブロックを解除できませんでした。",
       "unbanAllFailed": "アドレスのブロックを解除できませんでした。"
@@ -2272,12 +2273,10 @@
         "confirmDescription": "! 使用中の {used} が RAM に収まる必要があります\n! 収まらないとプロセスが強制終了されます",
         "confirmCancel": "スワップを維持",
         "confirmSubmit": "スワップをオフにする",
-        "current": "今すぐ",
         "currentValue": "合計 {size} · 使用中 {used}",
         "off": "オフ",
         "gb": "{gb} GB",
         "megabytes": "MB",
-        "memoryTotal": "このサーバーのメモリは {size} です。",
         "custom": "カスタム",
         "recommended": "推奨",
         "save": "スワップを保存",
@@ -2288,8 +2287,6 @@
       "redis": {
         "passwordUnknownShort": "確認できません",
         "passwordHintNone": "パスワードが設定されていません。Redis に到達できる人は誰でも使用できます。",
-        "changePassword": "変更",
-        "changeCancel": "キャンセル",
         "currentPassword": "現在のパスワード",
         "currentPasswordHint": "Redis にツールやアプリを接続するときにこれをコピーしてください。",
         "newPassword": "新しいパスワード",
@@ -2316,7 +2313,6 @@
         "removeSubmit": "パスワードを解除",
         "removed": "Redis のパスワードを解除しました。",
         "removeFailed": "Redis のパスワードを削除できませんでした。",
-        "notRunning": "Redis は実行されていません。",
         "usage": "使用中 {used}",
         "usageOfLimit": "{limit} のうち {used}",
         "saveFailed": "Redis 設定を保存できませんでした。",
@@ -3107,7 +3103,6 @@
       "noUsers": "ユーザーなし",
       "lastExport": "前回のエクスポート",
       "neverExported": "なし",
-      "neverExportedBadge": "エクスポートなし",
       "application": "アプリケーション",
       "notLinked": "未リンク",
       "applicationUnknown": "別のアプリケーション",
@@ -3356,12 +3351,17 @@
       "nameIsFixed": "データベースのユーザー名は作成後に変更できません。新しいユーザーを作成してください。",
       "newPasswordRequiredHint": "MongoDBはユーザーをリネームできないため、アカウントは最初から作り直されます。そのためパスワードの設定が必要です。",
       "passwordUnknown": "このパスワードはパネルでは不明です。このアカウントは別のサーバーから引き継がれました。接続文字列を取得するにはパスワードを変更してください。",
-      "passwordWithheld": "パスワードは非表示 — このロールではデータベースを管理できません。",
       "addFailed": "ユーザーを追加できませんでした。",
       "passwordFailed": "パスワードを変更できませんでした。",
       "saveFailed": "ユーザーを保存できませんでした。",
       "remotePasswordWarning": "パネルはこのユーザーのパスワードを知らないため、1つのアドレスを許可するには新しいパスワードが必要です。その後、このユーザーを使うすべてのアプリケーションを更新してください。",
-      "newPasswordForRemote": "新しいパスワード（1 つのアドレスからのアクセスに必須）"
+      "newPasswordForRemote": "新しいパスワード（1 つのアドレスからのアクセスに必須）",
+      "hostPort": "ホストとポート",
+      "passwordSet": "設定済み",
+      "passwordNotKnown": "不明",
+      "copyPassword": "パスワードをコピー",
+      "copiedString": "{username} の接続文字列をコピーしました。",
+      "actionsFor": "{username} の操作"
     },
     "detail": {
       "charset": "文字セット",
@@ -3717,7 +3717,10 @@
     "noPermission": "現在のロールには Git の管理権限が含まれていません。管理者に依頼して権限を付与してもらってください。",
     "accounts": {
       "title": "接続済みアカウント",
-      "recheck": "すべてのアカウントを再確認"
+      "recheck": "すべてのアカウントを再確認",
+      "status": "状態",
+      "lastChecked": "最終確認",
+      "account": "アカウント"
     },
     "onboarding": {
       "title": "{label} を接続しました",
@@ -5007,6 +5010,7 @@
         "permissions": "権限",
         "delete": "削除",
         "tooMany": "一度に最大 {limit} 件までです。{count} 件選択されています。",
+        "more": "その他",
         "oneFolderOnly": "1 つのアーカイブにまとめるには、すべて同じフォルダ内にある必要があります。",
         "targetFolder": "移動先フォルダ",
         "archiveName": "アーカイブ名",
@@ -7208,7 +7212,9 @@
       "lastBackupFailed": "{when} の最終バックアップは失敗しました",
       "backingUp": "バックアップを実行中です",
       "colBackups": "バックアップ",
-      "colTest": "最終テスト"
+      "colTest": "最終テスト",
+      "colAdded": "追加済み",
+      "colDestination": "保存先"
     },
     "form": {
       "provider": "プロバイダー",
@@ -8464,7 +8470,12 @@
       "noPermission": "現在のロールにはレジストリの管理権限が含まれていません。管理者に権限の付与を依頼してください。",
       "moreActions": "{name} の操作",
       "change": "変更",
-      "nameHint": "パネル内（アプリケーションのコンテナページなど）での、この認証情報の表示名です。"
+      "nameHint": "パネル内（アプリケーションのコンテナページなど）での、この認証情報の表示名です。",
+      "columns": {
+        "registry": "レジストリ",
+        "status": "状態",
+        "usedBy": "使用箇所"
+      }
     },
     "noPermission": "現在のロールには Docker の管理権限が含まれていません。管理者に権限の付与を依頼してください。",
     "nameRule": "英字、数字、ドット、ハイフン、アンダースコアが使えます。先頭は英字か数字にしてください。",

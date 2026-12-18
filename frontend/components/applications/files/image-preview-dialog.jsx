@@ -60,7 +60,7 @@ export function ImagePreviewDialog({ appId, file, open, onOpenChange }) {
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <ImageIcon className="size-5" />
             </span>
             <DialogTitle className="truncate font-mono text-base" title={file?.path}>

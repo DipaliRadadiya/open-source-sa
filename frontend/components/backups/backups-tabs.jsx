@@ -15,7 +15,7 @@ const SECTIONS = [
 ];
 
 const TAB =
-  "relative inline-flex h-auto min-w-0 flex-none items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-background/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:gap-2 sm:px-4 [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative inline-flex h-auto min-w-0 flex-none items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-background/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:gap-2 [&_svg]:size-4 [&_svg]:shrink-0";
 const TAB_ACTIVE =
   "bg-card text-foreground shadow-sm dark:border-input dark:bg-input/30";
 
@@ -27,7 +27,9 @@ export function BackupsTabs() {
     <ScrollFade className="-mx-1 px-1 pb-1">
       <nav
         aria-label={t("tabs.label")}
-        className="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 sm:w-fit sm:grid-cols-[auto_auto_auto_auto]"
+        // One row that scrolls sideways on a phone, as every tab bar (Central's too); the 2×2 grid
+        // read as a set of buttons (Krishna, 17 Dec).
+        className="inline-flex w-fit items-center gap-1 rounded-lg bg-muted p-1"
       >
         {SECTIONS.map(({ key, href, icon: Icon }) => {
           const active = pathname === href;

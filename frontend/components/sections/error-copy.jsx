@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import {
   setGenericErrorMessage,
   setNoAnswerMessage,
+  setOfflineMessage,
   setRateLimitedMessage,
   setServerRestartingMessage,
 } from "@/lib/api/generic-error";
@@ -16,6 +17,7 @@ export function ErrorCopy() {
     setGenericErrorMessage(t("title"));
     setRateLimitedMessage(t("rateLimited.body"));
     setNoAnswerMessage(t("noAnswer"));
+    setOfflineMessage(t("offline"));
     setServerRestartingMessage(t("serverRestarting"));
   }, [t]);
 

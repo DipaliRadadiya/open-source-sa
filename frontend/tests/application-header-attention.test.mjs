@@ -78,20 +78,17 @@ test("a git site's header shows its Git host, as the list does", () => {
   assert.match(page, /provider=\{gitProviderFor\(application, providersByAccountId\(gitAccounts\)\)\}/);
 });
 
-test("on a phone the domain wraps at its dots and the icons follow its last letter", () => {
-  // Krishna, 8 Oct: break-all split "116" and the copy button floated beside the first line.
+test("the header's domain stays on one line, cut with its full text on hover, as Central", () => {
+  // Krishna, 17 Dec: wrapped at its dots it took three lines beside the logo on a phone.
   assert.doesNotMatch(page, /<span className="break-all">\{application\.domain\}<\/span>/);
-  // Shared since 24 Nov (the Clone screen broke a domain mid-label too).
-  const breakable = read("components/ui/breakable-domain.jsx");
-  assert.match(page, /import \{ BreakableDomain \} from "@\/components\/ui\/breakable-domain";/);
-  assert.match(breakable, /export function BreakableDomain\(/);
-  assert.match(breakable, /\{label\}\.<wbr \/>/);
-  assert.match(page, /\{"\\u2060"\}\s*<CopyButton value=\{application\.domain\} className="-my-1 ml-0\.5 inline-flex align-middle" \/>/);
+  assert.match(page, /<HoverHint content=\{application\.domain\}>\s*<span className="truncate">\{application\.domain\}<\/span>/);
+  assert.match(page, /<CopyButton value=\{application\.domain\} className="-my-1 shrink-0" \/>/);
 });
 
 test("Server Sync: the row buttons sit on the first text line", () => {
   const sync = fs.readFileSync(new URL("../components/sync/sync-results.jsx", import.meta.url), "utf8");
-  assert.equal((sync.match(/className="-my-1 size-7"/g) ?? []).length, 2);
+  assert.equal((sync.match(/className="-my-1 size-7"/g) ?? []).length, 1);
+  assert.match(sync, /className=\{cn\(ROW_ICON, "-my-1"\)\}/);
 });
 
 test("Databases list: states in grey text, not yellow badges (Krishna, 8 Oct)", () => {
@@ -166,5 +163,5 @@ test("Dashboard: the banner speaks for the server; the attention count heads its
 test("Backups history tallies: an icon per count, colour only when not zero (8 Oct)", () => {
   const src = read("components/backups/backups-history.jsx");
   assert.match(src, /<Tally icon=\{CircleX\} label=\{t\("counts\.failed"\)\}/);
-  assert.match(src, /active \|\| always \? TALLY_TONE\[tone\] : "bg-muted text-muted-foreground"/);
+  assert.match(src, /active \|\| always \? TALLY_TONE\[tone\] : "from-muted to-muted\/40 ring-border text-muted-foreground"/);
 });

@@ -175,7 +175,7 @@ function NameCell({ row, missingDatabase = false, gitProvider = null, iconDataUr
 
 function StatusCell({ row }) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 [&>[data-slot=badge]]:text-left [&>[data-slot=badge]]:whitespace-normal">
       <ApplicationStatusBadge application={row.original} />
       <RunsOnCell row={row} />
       <ApplicationStatusNotes application={row.original} />
@@ -205,24 +205,27 @@ function Filters({ statusOptions, typeOptions, t }) {
   );
 }
 
-// Column widths in %, per breakpoint. Each set must add up to 100.
+// Column widths in %, per breakpoint. Each set must add up to 100. Every column shows: the table
+// is at least 59rem wide and scrolls sideways on a narrower screen. The Application column keeps a
+// wider gap before Status (pr-6); Status is narrow because its pill is short, and a long
+// translated pill wraps inside its cell instead of running into the next column.
 const COLUMN_WIDTHS = {
   withBackups: {
-    name: "w-[50%] xl:w-[35%] 2xl:w-[35%]",
-    status: "w-[24%] xl:w-[17%] 2xl:w-[14%]",
-    lastBackup: "w-[19%] xl:w-[19%] 2xl:w-[15%]",
-    owner: "hidden xl:table-cell xl:w-[14%] 2xl:w-[11%]",
-    size: "hidden xl:table-cell xl:w-[10%] 2xl:w-[8%]",
-    created: "hidden 2xl:table-cell 2xl:w-[12%]",
-    actions: "w-[7%] xl:w-[5%]",
+    name: "w-[31%] pr-6 2xl:w-[35%]",
+    status: "w-[14%]",
+    lastBackup: "w-[14%] 2xl:w-[15%]",
+    owner: "w-[12%] 2xl:w-[11%]",
+    size: "w-[10%] 2xl:w-[8%]",
+    created: "w-[12%]",
+    actions: "w-[7%] 2xl:w-[5%]",
   },
   withoutBackups: {
-    name: "w-[69%] xl:w-[54%] 2xl:w-[48%]",
-    status: "w-[24%] xl:w-[17%] 2xl:w-[14%]",
-    owner: "hidden xl:table-cell xl:w-[14%] 2xl:w-[15%]",
-    size: "hidden xl:table-cell xl:w-[10%] 2xl:w-[8%]",
-    created: "hidden 2xl:table-cell 2xl:w-[10%]",
-    actions: "w-[7%] xl:w-[5%]",
+    name: "w-[44%] pr-6 2xl:w-[48%]",
+    status: "w-[14%]",
+    owner: "w-[15%]",
+    size: "w-[10%] 2xl:w-[8%]",
+    created: "w-[11%] 2xl:w-[10%]",
+    actions: "w-[6%] 2xl:w-[5%]",
   },
 };
 
@@ -319,9 +322,9 @@ function ApplicationsList({
   }
 
   return (
-    <ListCard from="c900" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
-      <div className="@min-[900px]/page:hidden"><ApplicationsCards applications={applications} canManage={canManage} canOpen={canOpen} canMagicLogin={canMagicLogin} canRemoveSystemUser={canRemoveSystemUser} canManageDocker={canManageDocker} gitProviders={gitProviders} siteTypes={siteTypes} /></div>
-      <div className="hidden @min-[900px]/page:block"><DataTable columns={columns} data={applications} meta={{ canManage, canOpen, canMagicLogin, canRemoveSystemUser, canManageDocker, backupStanding }} fixedLayout bare roomy /></div>
+    <ListCard from="lg" toolbar={toolbar} footer={<DataTablePagination meta={meta} />}>
+      <div className="lg:hidden"><ApplicationsCards applications={applications} canManage={canManage} canOpen={canOpen} canMagicLogin={canMagicLogin} canRemoveSystemUser={canRemoveSystemUser} canManageDocker={canManageDocker} gitProviders={gitProviders} siteTypes={siteTypes} /></div>
+      <div className="hidden lg:block [&_table]:min-w-[59rem]"><DataTable columns={columns} data={applications} meta={{ canManage, canOpen, canMagicLogin, canRemoveSystemUser, canManageDocker, backupStanding }} fixedLayout bare roomy /></div>
     </ListCard>
   );
 }

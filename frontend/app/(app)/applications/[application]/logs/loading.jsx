@@ -15,7 +15,7 @@ export default function Loading() {
           <Skeleton className="h-5 w-20 rounded-full" />
         </div>
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
-          <Skeleton className="h-9 w-72 rounded-lg" />
+          <Skeleton className="h-9 w-full max-w-72 rounded-lg" />
           <div className="ml-auto flex flex-wrap gap-2">
             <Skeleton className="h-9 w-40 rounded-lg" />
             <Skeleton className="h-9 w-32 rounded-lg" />

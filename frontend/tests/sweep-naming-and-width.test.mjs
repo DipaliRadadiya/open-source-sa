@@ -13,19 +13,9 @@ const { locales } = await import("../i18n/routing.js");
 const table = read("components/system-users/system-users-table.jsx");
 const navigation = read("lib/navigation.js");
 
-test("the system users table drops Created before it drops its controls", () => {
-  /*
-   * Measured on the live panel at 1440: nine columns wanted 1222px in a 1118px
-   * box, so Created was cut and Actions — the row menu, the only column that
-   * DOES anything — sat entirely off the right edge. Still reachable by
-   * scrolling, but a table whose controls are past the horizon reads as broken.
-   *
-   * After, measured with the shell's 322px accounted for:
-   *   1440 → 0px over (was 104, Actions OFF)
-   *   1536 → 0px over (was 8, Actions CUT)
-   *   1920 → 0px over, Created returns
-   */
-  assert.match(table, /meta: \{ className: "hidden 2xl:table-cell" \},\s*\n\s*cell: CreatedCell/);
+test("the system users table keeps Created; it scrolls sideways when it does not fit", () => {
+  assert.doesNotMatch(table, /hidden 2xl:table-cell/);
+  assert.match(table, /accessorKey: "created_at_human",\s*header: \(\) => <Head>\{t\("columns.created"\)\}<\/Head>,\s*cell: CreatedCell/);
 });
 
 test("Home stays, because it is not derivable from the username", () => {

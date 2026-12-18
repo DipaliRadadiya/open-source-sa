@@ -17,10 +17,10 @@ export function DeleteDatabaseCard({ database, application = null, canManage }) 
   return (
     <>
       <Card className="flex-row flex-wrap items-center justify-between gap-4 border-destructive/30 px-5 py-4">
-        <div className="flex min-w-48 flex-1 items-center gap-3">
+        <div className="flex min-w-60 flex-1 items-start gap-3">
           <CardIcon icon={TriangleAlert} tone="destructive" />
           <div className="space-y-0.5">
-            <h2 className="text-[15px] font-semibold tracking-tight text-destructive">{t("cardTitle")}</h2>
+            <h2 className="flex min-h-9 items-center text-[15px] font-semibold tracking-tight text-destructive">{t("cardTitle")}</h2>
             <p className="text-sm text-muted-foreground">{t("cardDescription")}</p>
           </div>
         </div>

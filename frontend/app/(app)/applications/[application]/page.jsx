@@ -27,6 +27,7 @@ import { ContainerAccessCard } from "@/components/applications/container-access-
 import { showsContainerAccess } from "@/lib/applications/container-access";
 import { ApplicationRowActions } from "@/components/applications/application-row-actions";
 import { SiteFactsCard } from "@/components/applications/site-facts-card";
+import { HoverHint } from "@/components/ui/hover-hint";
 import { SourceCard } from "@/components/applications/source-card";
 import { ProcessCard } from "@/components/applications/process-card";
 import { DomainsCard } from "@/components/applications/domains-card";
@@ -41,7 +42,6 @@ import { UpdateCardLoader, UpdateCardSkeleton } from "@/components/applications/
 import { UPDATABLE_SITE_TYPES } from "@/lib/applications/app-update";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { MagicLoginLauncher } from "@/components/applications/magic-login-launcher";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ApplicationOriginBadge } from "@/components/applications/application-origin-badge";
@@ -50,7 +50,6 @@ import { SiteTypeLogo } from "@/components/applications/site-type-logo";
 import { PermissionDenied } from "@/components/sections/permission-denied";
 import { firstDeployPending, isSettled } from "@/lib/applications/settled";
 import { applicationIconDataUri } from "@/lib/applications/application-icon";
-import { BreakableDomain } from "@/components/ui/breakable-domain";
 
 export const dynamic = "force-dynamic";
 
@@ -312,6 +311,9 @@ export default async function ApplicationDetailPage({ params }) {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_140%_at_100%_0%,color-mix(in_oklch,var(--primary)_8%,transparent),transparent_60%)]"
         />
         <div className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-5 py-4 @3xl/masthead:flex @3xl/masthead:items-center @3xl/masthead:justify-between">
+          {/* As Central's masthead (Krishna, 17 Dec): the logo centred on the name and domain, the
+              domain on one line (cut off with its full text on hover), the buttons under the name on a
+              phone. */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-card">
               <SiteTypeLogo
@@ -322,7 +324,7 @@ export default async function ApplicationDetailPage({ params }) {
               />
             </span>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <h1 className="min-w-0 text-lg leading-tight font-semibold tracking-tight break-words">{application.name}</h1>
                 <ApplicationStatusBadge application={application} deploying={Boolean(deployTile?.inFlight)} />
                 <ApplicationOriginBadge origin={application.origin} />
@@ -332,19 +334,20 @@ export default async function ApplicationDetailPage({ params }) {
                   </Badge>
                 ) : null}
               </div>
-              <p className="mt-0.5 font-mono text-[13px] leading-5 [overflow-wrap:anywhere]">
+              <p className="flex min-w-0 items-center gap-0.5 font-mono text-[13px] leading-5">
                 {application.status === "active" ? (
-                  <a href={siteUrl} target="_blank" rel="noreferrer" className="text-primary underline-offset-4 hover:underline">
-                    <BreakableDomain domain={application.domain}>
-                      <ExternalLink className="ml-1 inline size-3.5 align-[-2px]" aria-hidden />
-                    </BreakableDomain>
+                  <a href={siteUrl} target="_blank" rel="noreferrer" className="flex min-w-0 items-center text-primary underline-offset-4 hover:underline">
+                    <HoverHint content={application.domain}>
+                      <span className="truncate">{application.domain}</span>
+                    </HoverHint>
+                    <ExternalLink className="ml-1 size-3.5 shrink-0" aria-hidden />
                   </a>
                 ) : (
-                  <BreakableDomain domain={application.domain} />
+                  <HoverHint content={application.domain}>
+                    <span className="min-w-0 truncate">{application.domain}</span>
+                  </HoverHint>
                 )}
-                {/* U+2060 keeps the button from wrapping onto its own line. */}
-                {"\u2060"}
-                <CopyButton value={application.domain} className="-my-1 ml-0.5 inline-flex align-middle" />
+                <CopyButton value={application.domain} className="-my-1 shrink-0" />
               </p>
               {containerFailed ? (
                 <p className="mt-1.5 flex w-fit max-w-full items-start gap-1.5 rounded-md bg-destructive-soft px-2 py-1 text-xs leading-4 [overflow-wrap:anywhere] text-destructive">
@@ -356,16 +359,11 @@ export default async function ApplicationDetailPage({ params }) {
           </div>
 
           <div className="contents @3xl/masthead:flex @3xl/masthead:shrink-0 @3xl/masthead:items-center @3xl/masthead:gap-2">
-            {application.status === "active" ? (
-              <div className="col-span-2 flex flex-wrap gap-2 *:grow @3xl/masthead:*:grow-0">
-                <Button asChild variant="outline">
-                  <a href={siteUrl} target="_blank" rel="noreferrer">
-                    <ExternalLink className="size-4" />
-                    {t("actions.visit")}
-                  </a>
-                </Button>
-                {/* A paused site answers 503 to everyone, so a sign-in link would land on that page. */}
-                {canMagicLogin && !application.is_disabled ? <MagicLoginLauncher appId={id} variant="default" size="default" /> : null}
+            {/* No Visit button: the domain above already opens the site in a new tab.
+                A paused site answers 503 to everyone, so a sign-in link would land on that page. */}
+            {application.status === "active" && canMagicLogin && !application.is_disabled ? (
+              <div className="col-span-2 flex flex-wrap gap-2 pl-13 @3xl/masthead:pl-0">
+                <MagicLoginLauncher appId={id} variant="default" size="default" />
               </div>
             ) : null}
             <div className="col-start-2 row-start-1 self-start @3xl/masthead:self-auto">

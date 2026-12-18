@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRefresh } from "@/hooks/use-refresh";
 import { toast } from "sonner";
 import { useFormatter, useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { FACT_CELL, FACT_FRAME, FACT_GRID, FACT_LABEL } from "@/lib/theme/facts";
 import { getLiveMetrics } from "@/lib/api/server-metrics";
 import { formatBytes, localizeSizeText } from "@/lib/format/bytes";
 import { Caution } from "@/components/ui/caution";
@@ -23,7 +25,6 @@ import { Form, FormField, FormControl } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Row,
-  InfoRow,
   Section,
   SectionActions,
 } from "@/components/settings/setting-row";
@@ -35,6 +36,7 @@ const CUSTOM = "custom";
 export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
   const t = useTranslations("settings.performance");
   const tv = useTranslations("settings.validation");
+  const tDash = useTranslations("serverDashboard");
   const { refreshAndWait } = useRefresh();
   const [pendingValues, setPendingValues] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -124,7 +126,6 @@ export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
             icon={HardDriveDownload}
             title={t("swap.title")}
             description={t("swap.description")}
-            gridClassName="@3xl/section:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
             readOnly={!canManage}
             changedBy={changedBy}
             actions={
@@ -140,36 +141,42 @@ export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
               />
             }
           >
-            <InfoRow
-              label={t("swap.current")}
-              hint={
-                memoryTotal?.human
-                  ? t("swap.memoryTotal", {
-                      size: formatBytes(memoryTotal.bytes, format) ?? localizeSizeText(memoryTotal.human, format),
-                    })
-                  : undefined
-              }
-            >
-              <div className="space-y-1.5">
-                <p className="text-sm tabular-nums">
-                  {swap?.enabled
-                    ? t("swap.currentValue", {
-                        size: formatBytes(swap.size, format) ?? localizeSizeText(swap.size_human, format),
-                        used: formatBytes(swap.used, format) ?? localizeSizeText(swap.used_human, format),
-                      })
-                    : t("swap.none")}
-                </p>
-                {swap?.enabled && swap.size > 0 && typeof swap.used === "number" ? (
-                  <Progress
-                    value={Math.min(100, (swap.used / swap.size) * 100)}
-                    aria-label={t("swap.currentValue", {
-                      size: formatBytes(swap.size, format) ?? localizeSizeText(swap.size_human, format),
-                      used: formatBytes(swap.used, format) ?? localizeSizeText(swap.used_human, format),
-                    })}
-                  />
+            {/* As on Central (Krishna, 17 Dec): what the server has now in framed fact cells across
+                the card, then the size buttons under it at full width. */}
+            <div className={cn("@container/swapfacts", FACT_FRAME)}>
+              <dl className={cn(FACT_GRID, "grid-cols-1", memoryTotal?.human && "@min-[28rem]/swapfacts:grid-cols-2")}>
+                {memoryTotal?.human ? (
+                  <div className={cn(FACT_CELL, "grid content-start gap-1")}>
+                    <dt className={FACT_LABEL}>{tDash("memory")}</dt>
+                    <dd className="text-sm tabular-nums">
+                      {formatBytes(memoryTotal.bytes, format) ?? localizeSizeText(memoryTotal.human, format)}
+                    </dd>
+                  </div>
                 ) : null}
-              </div>
-            </InfoRow>
+                <div className={cn(FACT_CELL, "grid content-start gap-1")}>
+                  <dt className={FACT_LABEL}>{tDash("swap")}</dt>
+                  <dd className="grid gap-2 text-sm tabular-nums">
+                    <span>
+                      {swap?.enabled
+                        ? t("swap.currentValue", {
+                            size: formatBytes(swap.size, format) ?? localizeSizeText(swap.size_human, format),
+                            used: formatBytes(swap.used, format) ?? localizeSizeText(swap.used_human, format),
+                          })
+                        : t("swap.none")}
+                    </span>
+                    {swap?.enabled && swap.size > 0 && typeof swap.used === "number" ? (
+                      <Progress
+                        value={Math.min(100, (swap.used / swap.size) * 100)}
+                        aria-label={t("swap.currentValue", {
+                          size: formatBytes(swap.size, format) ?? localizeSizeText(swap.size_human, format),
+                          used: formatBytes(swap.used, format) ?? localizeSizeText(swap.used_human, format),
+                        })}
+                      />
+                    ) : null}
+                  </dd>
+                </div>
+              </dl>
+            </div>
   
             <FormField
               control={form.control}

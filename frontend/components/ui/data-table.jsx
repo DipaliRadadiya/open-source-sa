@@ -122,6 +122,7 @@ export function DataTable({
                         stickyHeader && "bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]",
                         header.column.columnDef.meta?.className,
                         header.column.columnDef.meta?.headClassName,
+                        "whitespace-nowrap",
                       )}
                       aria-sort={
                         canSort

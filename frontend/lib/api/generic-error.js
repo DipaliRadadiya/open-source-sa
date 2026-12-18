@@ -39,3 +39,13 @@ export function setServerRestartingMessage(next) {
 export function serverRestartingMessage() {
   return serverRestarting;
 }
+
+let offline = "Could not reach the server. Check your connection and try again.";
+
+export function setOfflineMessage(next) {
+  if (typeof next === "string" && next.trim()) offline = next;
+}
+
+export function offlineMessage() {
+  return offline;
+}

@@ -1,4 +1,5 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
+import { parseApiWallClock } from "@/lib/format/api-date";
 import { CircleAlert, CircleCheck, CircleHelp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,9 +67,7 @@ export function AccountHealth({ status, loading }) {
         <StatusText tone={days <= URGENT_DAYS ? "urgent" : "warn"}>
           {days <= 0 ? t("expired") : t("expiresIn", { days })}
         </StatusText>
-      ) : (
-        <StatusText>{status.checked_at ? t("checked") : null}</StatusText>
-      )}
+      ) : null}
     </Line>
   );
 }
@@ -88,4 +87,16 @@ function StatusText({ children, tone }) {
         : "text-muted-foreground";
 
   return <span className={`text-xs ${color}`}>{children}</span>;
+}
+
+// When the account was last checked, in its own column as on Central.
+export function LastChecked({ status, loading }) {
+  const t = useTranslations("git.health");
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 30000 });
+  if (loading) return <Skeleton className="h-3 w-20" />;
+  const at = status?.checked_at ? parseApiWallClock(status.checked_at) : null;
+  if (!at) return <span className="text-sm text-muted-foreground">{status ? "—" : t("notChecked")}</span>;
+  // Clamp for clock skew, or it reads "in 5 seconds".
+  return <span className="text-sm text-muted-foreground">{format.relativeTime(Math.min(at.getTime(), now.getTime()), now)}</span>;
 }

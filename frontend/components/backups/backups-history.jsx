@@ -247,11 +247,11 @@ export function BackupsHistory({
         </ListCard>
       ) : (
         <div className="@container/history">
-        <ListCard from="c900" toolbar={toolbar} footer={pager}>
-          <div className="@min-[900px]/page:hidden">
+        <ListCard from="lg" toolbar={toolbar} footer={pager}>
+          <div className="lg:hidden">
             <BackupsCards {...listProps} />
           </div>
-          <div className="hidden @min-[900px]/page:block">
+          <div className="hidden lg:block [&_table]:min-w-[54rem]">
             <BackupsHistoryTable {...listProps} bare />
           </div>
         </ListCard>
@@ -314,20 +314,22 @@ export function BackupsHistory({
 }
 
 const TALLY_TONE = {
-  primary: "bg-primary/10 text-primary",
-  success: "bg-success-soft text-success",
-  destructive: "bg-destructive-soft text-destructive",
+  primary: "from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary",
+  success: "from-success/20 to-success/[0.06] ring-success/20 text-success",
+  destructive: "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive",
 };
 
 function Tally({ icon: Icon, label, value, tone, spin = false, always = false }) {
   const active = Number(value) > 0;
   return (
-    <div className="rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-e1">
-      <div className="flex items-center gap-3">
+    <div className="@container/tally rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-e1">
+      {/* A narrow tile stacks the icon over the text, as the dashboard tiles do, so a label like
+          "Total backups" stays on one line instead of wrapping beside the icon. */}
+      <div className="flex flex-col items-start gap-2 @[11rem]/tally:flex-row @[11rem]/tally:items-center @[11rem]/tally:gap-3">
         <span
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-xl",
-            active || always ? TALLY_TONE[tone] : "bg-muted text-muted-foreground",
+            "flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset",
+            active || always ? TALLY_TONE[tone] : "from-muted to-muted/40 ring-border text-muted-foreground",
           )}
           aria-hidden
         >

@@ -98,7 +98,7 @@ export function RestoreVersionDialog({
               onClick={() => setSelected(backup.name)}
               className={cn(
                 "flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                active ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:border-input hover:bg-muted/40",
+                active ? "border-primary bg-primary/5" : "hover:border-input hover:bg-muted/40",
               )}
             >
               {/* Drawn like the panel's radio (ChoiceField), so the rows read as a choice. */}

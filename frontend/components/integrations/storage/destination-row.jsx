@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { DENIED, DisabledReasonProvider } from "@/components/ui/reason-tooltip";
+import { ROW_ICON, ROW_TEXT } from "@/components/data-table/row-actions";
 import { GoogleDriveConnect } from "@/components/integrations/storage/google-drive-connect";
 import {
   CheckCircle2,
@@ -14,6 +15,8 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { CardFactCells } from "@/components/data-table/card-list";
 import { describeDestination, hasCredentials, s3ServiceFor } from "@/lib/storage/providers";
 import { formatBytes } from "@/lib/format/bytes";
 import { BACKUP_IN_FLIGHT } from "@/lib/schemas/backup";
@@ -50,7 +53,8 @@ const FAILURE_KEYS = {
   local_path_invalid: "failedLocalPath",
 };
 
-export function DestinationRow({
+// The pieces of one destination, shared by its phone card and its table row.
+function useDestinationParts({
   destination,
   canManage,
   testing,
@@ -106,116 +110,137 @@ export function DestinationRow({
     <StoredVerdict destination={destination} canManage={canManage} onReplace={onReplace} />
   );
 
-  return (
-    <DisabledReasonProvider denied={!canManage}>
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-2 py-3.5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)_auto] lg:gap-6">
-        <div className="flex w-full min-w-0 gap-3 lg:w-auto">
-          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
-            <HardDrive className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 font-medium break-all">{destination.name}</span>
-              {service || destination.provider_title ? (
-                <Badge variant="outline" className="font-normal">
-                  {service ? t(`form.providers.${service}`) : destination.provider_title}
-                </Badge>
-              ) : null}
-              {!secrets ? null : destination.has_credentials ? (
-                <Badge variant="muted">{t("row.credentialsSet")}</Badge>
-              ) : (
-                <>
-                  <Badge variant="warning">{t("row.credentialsMissing")}</Badge>
-                  {canManage ? (
-                    <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={onReplace}>
-                      {t("row.addCredentials")}
-                    </Button>
-                  ) : null}
-                </>
-              )}
-            </div>
-            {location ? <p className="truncate font-mono text-xs text-muted-foreground">{location}</p> : null}
-            {address ? (
-              <p className="truncate font-mono text-xs text-muted-foreground">{address}</p>
-            ) : isS3 ? (
-              <p className="text-xs text-muted-foreground">{t("row.awsDefault")}</p>
-            ) : null}
-            {isS3 ? (
-              <p className="text-xs text-muted-foreground">{destination.config?.region || t("row.regionDefault")}</p>
-            ) : null}
-            {free && total ? (
-              <p className="text-xs text-muted-foreground tabular-nums">{t("row.diskFree", { free, total })}</p>
-            ) : null}
-          </div>
+  const identity = (
+    <>
+      <StorageLogo provider={destination.provider} service={service} />
+      <div className="min-w-0 flex-1 space-y-1">
+        {/* The name centred on the icon; its kind and credentials on their own line, so a wrap never
+            pulls the name off the icon's centre. */}
+        <div className="flex min-h-8 items-center">
+          <span className="min-w-0 font-medium break-all">{destination.name}</span>
         </div>
-
-        <div className="w-full space-y-0.5 ps-11 text-xs lg:w-auto lg:ps-0">
-          <p className="hidden font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase lg:block">{t("row.colBackups")}</p>
-          {usage === null ? (
-            <p className="hidden text-muted-foreground lg:block">—</p>
-          ) : usage.applications > 0 ? (
-            <>
-              <p className="text-foreground">{t("row.usedBy", { count: usage.applications })}</p>
-              <LastBackupLine backup={usage.lastBackup} />
-            </>
+        <div className="-mt-1 flex flex-wrap items-center gap-2 empty:hidden">
+          {service || destination.provider_title ? (
+            <Badge variant="outline" className="font-normal">
+              {service ? t(`form.providers.${service}`) : destination.provider_title}
+            </Badge>
+          ) : null}
+          {!secrets ? null : destination.has_credentials ? (
+            <Badge variant="muted">{t("row.credentialsSet")}</Badge>
           ) : (
-            <p className="text-muted-foreground">{t("row.notUsed")}</p>
+            <>
+              <Badge variant="warning">{t("row.credentialsMissing")}</Badge>
+              {canManage ? (
+                <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={onReplace}>
+                  {t("row.addCredentials")}
+                </Button>
+              ) : null}
+            </>
           )}
         </div>
+        {location ? <p className="truncate font-mono text-xs text-muted-foreground">{location}</p> : null}
+        {address ? (
+          <p className="truncate font-mono text-xs text-muted-foreground">{address}</p>
+        ) : isS3 ? (
+          <p className="text-xs text-muted-foreground">{t("row.awsDefault")}</p>
+        ) : null}
+        {isS3 ? <p className="text-xs text-muted-foreground">{destination.config?.region || t("row.regionDefault")}</p> : null}
+        {free && total ? <p className="text-xs text-muted-foreground tabular-nums">{t("row.diskFree", { free, total })}</p> : null}
+      </div>
+    </>
+  );
 
-        <div className="w-full space-y-0.5 ps-11 lg:w-auto lg:ps-0">
-          <p className="hidden font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase lg:block">{t("row.colTest")}</p>
-          {verdict}
-          {destination.created_at_human ? (
-            <p className="text-xs text-muted-foreground">{t("row.added", { when: destination.created_at_human })}</p>
+  const backups =
+    usage === null ? (
+      <p className="text-muted-foreground">—</p>
+    ) : usage.applications > 0 ? (
+      <>
+        <p className="text-foreground">{t("row.usedBy", { count: usage.applications })}</p>
+        <LastBackupLine backup={usage.lastBackup} />
+      </>
+    ) : (
+      <p className="text-muted-foreground">{t("row.notUsed")}</p>
+    );
+
+  const lastTest = verdict;
+  const added = <p className="text-sm text-muted-foreground">{destination.created_at_human ?? "—"}</p>;
+
+  const actions = (
+    <div className="flex shrink-0 items-center gap-1">
+      <ReasonTooltip reason={!canManage ? DENIED : !destination.has_credentials ? t("row.testNeedsCredentials") : null}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={ROW_TEXT}
+          onClick={onTest}
+          disabled={!canManage || testing || !destination.has_credentials}
+        >
+          <ActionIcon icon={PlugZap} pending={testing} className="size-3.5" />
+          {t("row.test")}
+        </Button>
+      </ReasonTooltip>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button className={ROW_ICON} type="button" variant="ghost" size="icon" aria-label={t("row.actions")}>
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={onEdit} disabled={!canManage}>
+            <Pencil className="size-3.5" />
+            {t("row.edit")}
+          </DropdownMenuItem>
+          {secrets ? (
+            <DropdownMenuItem onSelect={onReplace} disabled={!canManage}>
+              <KeyRound className="size-3.5" />
+              {t("row.replace")}
+            </DropdownMenuItem>
           ) : null}
-        </div>
+          <DropdownMenuItem onSelect={onDelete} disabled={!canManage} variant="destructive">
+            <Trash2 className="size-3.5" />
+            {t("row.delete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
 
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <ReasonTooltip
-            reason={
-              !canManage
-                ? DENIED
-                : !destination.has_credentials
-                  ? t("row.testNeedsCredentials")
-                  : null
-            }
-          >
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onTest}
-              disabled={!canManage || testing || !destination.has_credentials}
-            >
-              <ActionIcon icon={PlugZap} pending={testing} className="size-3.5" />
-              {t("row.test")}
-            </Button>
-          </ReasonTooltip>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label={t("row.actions")}>
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={onEdit} disabled={!canManage}>
-                <Pencil className="size-3.5" />
-                {t("row.edit")}
-              </DropdownMenuItem>
-              {secrets ? (
-                <DropdownMenuItem onSelect={onReplace} disabled={!canManage}>
-                  <KeyRound className="size-3.5" />
-                  {t("row.replace")}
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuItem onSelect={onDelete} disabled={!canManage} variant="destructive">
-                <Trash2 className="size-3.5" />
-                {t("row.delete")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+  return { identity, backups, lastTest, added, actions };
+}
+
+// One cell of the table (`part`: identity, backups, lastTest, added or actions).
+export function DestinationCell({ part, canManage, ...props }) {
+  const parts = useDestinationParts({ canManage, ...props });
+  const content =
+    part === "identity" ? (
+      <div className="flex min-w-0 gap-3 whitespace-normal">{parts.identity}</div>
+    ) : part === "actions" ? (
+      <div className="flex justify-end [&>div]:flex-nowrap">{parts.actions}</div>
+    ) : (
+      <div className={cn("space-y-0.5 whitespace-normal", part === "backups" && "text-xs")}>{parts[part]}</div>
+    );
+  return <DisabledReasonProvider denied={!canManage}>{content}</DisabledReasonProvider>;
+}
+
+// Below the table width, a card as on Central: the destination with Test and ⋯ in the head, then
+// Backups, Last test and Added in framed fact cells.
+export function DestinationCard(props) {
+  const t = useTranslations("storage");
+  const { identity, backups, lastTest, added, actions } = useDestinationParts(props);
+  return (
+    <DisabledReasonProvider denied={!props.canManage}>
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <div className="flex min-w-0 flex-1 basis-56 gap-3">{identity}</div>
+          <div className="ms-auto">{actions}</div>
         </div>
+        <CardFactCells
+          items={[
+            { key: "backups", label: t("row.colBackups"), children: <div className="space-y-0.5 text-xs">{backups}</div> },
+            { key: "test", label: t("row.colTest"), children: <div className="space-y-0.5">{lastTest}</div> },
+            { key: "added", label: t("row.colAdded"), children: added },
+          ]}
+        />
       </div>
     </DisabledReasonProvider>
   );
@@ -227,8 +252,8 @@ function StoredVerdict({ destination, canManage, onReplace }) {
 
   if (!status || status === "never_tested") {
     return (
-      <p className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
-        <CircleHelp className="size-3 shrink-0" />
+      <p className="flex items-start gap-1.5 pt-0.5 text-start text-xs text-muted-foreground">
+        <CircleHelp className="mt-0.5 size-3 shrink-0" />
         {t(hasCredentials(destination.provider) ? "row.neverTested" : "row.neverTestedFolder")}
       </p>
     );
@@ -236,15 +261,15 @@ function StoredVerdict({ destination, canManage, onReplace }) {
 
   if (success) {
     return (
-      <p className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
-        <CheckCircle2 className="size-3 shrink-0 text-success" />
+      <p className="flex items-start gap-1.5 pt-0.5 text-start text-xs text-muted-foreground">
+        <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-success" />
         {when ? t("row.lastTestedOk", { when }) : t("row.testPassed")}
       </p>
     );
   }
 
   return (
-    <p className="flex items-start gap-1.5 pt-0.5 text-xs text-destructive">
+    <p className="flex items-start gap-1.5 pt-0.5 text-start text-xs text-destructive">
       <TriangleAlert className="mt-0.5 size-3 shrink-0" />
       <span>
         {t(`row.${FAILURE_KEYS[destination.last_test_error] ?? "failed"}`, { when: when ?? "" })}
@@ -292,5 +317,27 @@ function ReplaceLink({ onClick }) {
         {t("row.replace")}
       </button>
     </>
+  );
+}
+
+// The brand's logo where there is one (Wasabi, Backblaze B2, Cloudflare R2, DigitalOcean Spaces,
+// Google Drive), as on Central; AWS, other S3, FTP, SFTP and this server keep the drive icon.
+const SERVICE_LOGOS = { b2: "b2", r2: "r2", wasabi: "wasabi", spaces: "spaces" };
+const PROVIDER_LOGOS = { google_drive: "google-drive", google_drive_oauth: "google-drive" };
+
+function StorageLogo({ provider, service }) {
+  const logo = (provider === "s3" ? SERVICE_LOGOS[service] : PROVIDER_LOGOS[provider]) ?? null;
+  if (!logo) {
+    return (
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-foreground" aria-hidden>
+        <HardDrive className="size-4" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background" aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG mark */}
+      <img src={`/storage-providers/${logo}.svg`} alt="" className="size-5" />
+    </span>
   );
 }

@@ -37,7 +37,7 @@ function UpdateOutput({ run, defaultOpen = false }) {
         {run.output_truncated ? (
           <p className="mb-1 text-xs text-muted-foreground">{t("outputTruncated")}</p>
         ) : null}
-        <pre className="max-h-80 overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">
+        <pre className="max-h-80 overflow-auto rounded-md border border-console-border bg-console p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-console-foreground">
           {run.output}
         </pre>
       </CollapsibleContent>
@@ -49,7 +49,7 @@ function Outcome({ chip, tint, Icon, title, children, action }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="flex items-start gap-4 border-b px-5 py-4">
-        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", chip)}>
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset", chip)}>
           <Icon className={cn("size-6", tint)} aria-hidden />
         </span>
         <div className="min-w-0 flex-1 space-y-1">
@@ -91,7 +91,7 @@ export function UpdateProgress({ run, reconnecting = false, slow = false, dryRun
   if (run.status === "succeeded") {
     return (
       <Outcome
-        chip="bg-success/10"
+        chip="from-success/20 to-success/[0.06] ring-success/20 text-success"
         tint="text-success"
         Icon={CircleCheck}
         title={
@@ -119,7 +119,7 @@ export function UpdateProgress({ run, reconnecting = false, slow = false, dryRun
   if (run.status === "failed") {
     return (
       <Outcome
-        chip="bg-destructive/10"
+        chip="from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive"
         tint="text-destructive"
         Icon={CircleX}
         title={t("failed")}

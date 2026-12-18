@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ROW_ICON, ROW_TEXT } from "@/components/data-table/row-actions";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Globe2, Plus, MoreHorizontal, RotateCw, Pencil, Star, Trash2, ShieldAlert, ShieldCheck, ShieldOff, CheckCircle2, CircleDashed, ArrowRight, ExternalLink, Globe } from "lucide-react";
+import { Globe2, Plus, MoreHorizontal, RotateCw, Pencil, Star, Trash2, ShieldAlert, ShieldCheck, ShieldOff, CheckCircle2, CircleDashed, ArrowRight, Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   verifyDomain,
@@ -25,7 +26,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/data-table/empty-state";
 import { RefreshButton } from "@/components/data-table/refresh-button";
 import { CopyButton } from "@/components/ui/copy-button";
-import { WrappedDomain } from "@/components/ui/domain-text";
+import { VisitSiteLink } from "@/components/applications/visit-site-link";
+import { DomainWithActions } from "@/components/ui/domain-text";
 import {
   Tooltip,
   TooltipContent,
@@ -230,14 +232,21 @@ export function DomainsSection({
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @4xl:min-h-8">
-                        <span className="min-w-0 font-mono text-sm">
-                          <WrappedDomain domain={domain.domain} />
+                        {/* Copy and Open stay with the domain's last part, even when it wraps (Krishna, 17 Dec). */}
+                        <DomainWithActions domain={domain.domain} className="min-w-0 font-mono text-sm">
                           <CopyButton
                             value={domain.domain}
                             label={t("copyDomain")}
-                            className="ml-1 inline-flex size-6 align-middle"
+                            className="-my-1 ml-1 inline-flex size-6 align-middle"
                           />
-                        </span>
+                          {domain.dns_verified && domain.type !== "redirect" ? (
+                            <VisitSiteLink
+                              href={`${secured && coverageOf(domain.domain) !== "uncovered" ? "https" : "http"}://${domain.domain}`}
+                              label={t("openSite")}
+                              className="-my-1 align-middle"
+                            />
+                          ) : null}
+                        </DomainWithActions>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="inline-flex">
@@ -323,34 +332,10 @@ export function DomainsSection({
                   </p>
                   </div>
 
-                  <div className="col-start-2 row-start-2 flex shrink-0 items-center gap-0.5 self-center @4xl:col-auto @4xl:row-auto @4xl:justify-end @4xl:gap-1 @4xl:self-center">
-                    <span className="inline-flex size-8 shrink-0 items-center justify-center">
-                      {domain.dns_verified && domain.type !== "redirect" ? (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              asChild
-                              variant="ghost"
-                              size="icon"
-                              className="size-8"
-                            >
-                              <a
-                                href={`${secured && coverageOf(domain.domain) !== "uncovered" ? "https" : "http"}://${domain.domain}`}
-                                target="_blank"
-                                rel="noreferrer noopener"
-                              >
-                                <ExternalLink className="size-4" />
-                                <span className="sr-only">{t("openSite")}</span>
-                              </a>
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>{t("openSite")}</TooltipContent>
-                        </Tooltip>
-                      ) : null}
-                    </span>
+                  <div className="col-start-2 row-start-2 flex shrink-0 items-center gap-0.5 self-center @4xl:col-auto @4xl:row-auto @4xl:justify-end @4xl:gap-1.5 @4xl:self-center">
                     <Button
                       variant="ghost"
-                      size="sm"
+                      className={cn(ROW_TEXT, "@max-4xl:w-8 @max-4xl:px-0")}
                       disabled={isVerifying}
                       onClick={() => onVerify(domain)}
                     >
@@ -365,7 +350,7 @@ export function DomainsSection({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-8"
+                              className={ROW_ICON}
                             >
                               <MoreHorizontal className="size-4" />
                               <span className="sr-only">{t("rowActions")}</span>

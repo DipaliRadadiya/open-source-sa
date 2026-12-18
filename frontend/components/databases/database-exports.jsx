@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { ROW_ICON, ROW_ICON_DANGER } from "@/components/data-table/row-actions";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRefresh } from "@/hooks/use-refresh";
@@ -340,11 +342,11 @@ function ExportRow({ row, canManage, onDelete, slow = false }) {
         ) : null}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1.5">
         {canManage && row.download_url && row.available ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button asChild variant="ghost" size="icon" className="size-8">
+              <Button asChild variant="ghost" size="icon" className={ROW_ICON}>
                 <a href={row.download_url} download aria-label={t("download")}>
                   <Download className="size-4" />
                 </a>
@@ -361,7 +363,7 @@ function ExportRow({ row, canManage, onDelete, slow = false }) {
                 variant="ghost"
                 size="icon"
                 aria-label={t("delete")}
-                className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className={cn(ROW_ICON, ROW_ICON_DANGER)}
                 onClick={onDelete}
               >
                 <Trash2 className="size-4" />

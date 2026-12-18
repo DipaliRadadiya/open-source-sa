@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRefresh } from "@/hooks/use-refresh";
+import { ROW_ICON, RowAction } from "@/components/data-table/row-actions";
 import { useTranslations } from "next-intl";
 import {
   RotateCw,
@@ -12,7 +13,6 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { runServiceAction } from "@/lib/api/services";
 import {
   showActionError,
@@ -124,31 +124,16 @@ export function ServiceActions({ service, canManage, phpVersion, onBusyChange })
 
   return (
     <div className="flex items-center justify-end gap-1.5">
+      {/* As on Central: the main action as an icon tile with its name in the tooltip. */}
       {primary ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span tabIndex={busy ? 0 : -1} className="inline-flex">
-              <Button
-                variant="neutral"
-                size="sm"
-                className={cn(primary === "restart" ? null : ACTION_META[primary].tone)}
-                disabled={busy}
-                onClick={() => trigger(primary)}
-              >
-                {pending === primary ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  (() => {
-                    const Icon = ACTION_META[primary].icon;
-
-                    return <Icon className="size-4" />;
-                  })()
-                )}
-                {t(`actions.${primary}`)}
-              </Button>
-            </span>
-          </TooltipTrigger>
-        </Tooltip>
+        <RowAction
+          icon={ACTION_META[primary].icon}
+          label={`${t(`actions.${primary}`)} ${service.label}`}
+          className={primary === "restart" ? null : ACTION_META[primary].tone}
+          disabled={busy}
+          busy={pending === primary}
+          onClick={() => trigger(primary)}
+        />
       ) : null}
 
       {hasMenu ? (
@@ -159,7 +144,7 @@ export function ServiceActions({ service, canManage, phpVersion, onBusyChange })
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-8"
+                  className={ROW_ICON}
                   aria-label={t("moreActions", { name: service.label })}
                   disabled={busy}
                 >

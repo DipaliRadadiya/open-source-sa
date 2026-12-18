@@ -381,7 +381,7 @@ export function DockerImageSetup({ form, registryOptions = [], mode = "search", 
             <FormLabel required hint={t("imageHint")}>{mode === "manual" ? tm("manualImageLabel") : t("imageLabel")}</FormLabel>
             {chosen ? (
               <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-primary/20 to-primary/[0.06] ring-primary/20 text-[var(--primary-700,var(--primary))] dark:text-primary" aria-hidden>
                   <Box className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1 break-all font-mono text-sm font-medium">{repository}</span>

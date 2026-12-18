@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Lock } from "lucide-react";
+import { Lock, Search, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -28,10 +30,29 @@ function groupSources(sources) {
     .filter((g) => g.items.length > 0);
 }
 
+// A filter over the list once it is long (Krishna, 17 Dec; Central shows one from 8 logs).
+const FILTER_FROM = 8;
+
 export function LogSourceList({ sources, selected, onSelect, now }) {
   const t = useTranslations("logs");
+  const tc = useTranslations("common");
   const format = useFormatter();
   const groups = groupSources(sources);
+  const [term, setTerm] = useState("");
+  const needle = term.trim().toLowerCase();
+  const shownGroups = needle
+    ? groups
+        .map(({ group, items }) => {
+          const groupName = (t.has(`groups.${group}`) ? t(`groups.${group}`) : group).toLowerCase();
+          return {
+            group,
+            items: groupName.includes(needle)
+              ? items
+              : items.filter((source) => `${source.label} ${source.key}`.toLowerCase().includes(needle)),
+          };
+        })
+        .filter((entry) => entry.items.length > 0)
+    : groups;
   const lockedCount = sources.filter((s) => !s.readable).length;
 
   return (
@@ -79,8 +100,41 @@ export function LogSourceList({ sources, selected, onSelect, now }) {
         aria-label={t("sourcesLabel")}
         className="hidden h-full flex-col rounded-xl border bg-card shadow-sm lg:flex"
       >
+        {sources.length >= FILTER_FROM ? (
+          <div className="relative border-b p-2">
+            <Search className="pointer-events-none absolute top-1/2 left-4.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              type="search"
+              value={term}
+              maxLength={80}
+              onChange={(event) => setTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setTerm("");
+              }}
+              placeholder={t("filterSources")}
+              aria-label={t("filterSources")}
+              spellCheck={false}
+              className="h-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {term ? (
+              <button
+                type="button"
+                onClick={() => setTerm("")}
+                aria-label={tc("clearSearch")}
+                className="absolute top-1/2 right-3.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <div className="min-h-0 flex-1 divide-y divide-border/50 overflow-y-auto p-3">
-        {groups.map(({ group, items }) => {
+        {needle && shownGroups.length === 0 ? (
+          <p role="status" className="px-2 py-6 text-center text-sm text-muted-foreground">
+            {t("noSourceMatch", { term: term.trim() })}
+          </p>
+        ) : null}
+        {shownGroups.map(({ group, items }) => {
           const meta = GROUP_META[group] ?? FALLBACK_GROUP;
           const Icon = meta.icon;
           return (

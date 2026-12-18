@@ -171,8 +171,8 @@ export function ServicesPanel({ initialServices, initialCheckedAt, phpVersions, 
         hint={healthy ? healthyLine : null}
         action={<RefreshButton />}
       >
-        <div className="@container/svc">
-        <div className="px-4 pb-4 @min-[900px]/page:hidden">
+        <div>
+        <div className="px-4 pb-4 lg:hidden">
           <ServicesCards
             data={running}
             phpVersions={phpVersions}
@@ -181,7 +181,7 @@ export function ServicesPanel({ initialServices, initialCheckedAt, phpVersions, 
             setRowBusy={setRowBusy}
           />
         </div>
-        <div className="hidden border-t @min-[900px]/page:block">
+        <div className="hidden border-t lg:block [&_table]:min-w-[54rem]">
           <ServicesTable
             data={running}
             phpVersions={phpVersions}
@@ -209,7 +209,7 @@ function Section({ title, hint, action, icon = null, iconTone = "default", child
       <div className={cn("flex gap-3 px-4 pt-4 pb-3", hint ? "items-start" : "items-center")}>
         <HeadIcon icon={icon} tone={iconTone} />
         <div className="min-w-0 flex-1 space-y-1">
-          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+          <h2 className="flex min-h-9 items-center text-[15px] font-semibold tracking-tight">{title}</h2>
           {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
         </div>
         {action}

@@ -452,34 +452,25 @@
  * beat the utility classes on shared slots, so the whole look lives in this one
  * block and the branch can be judged, or dropped, without touching components.
  */
-/* Small uppercase mono labels: table headings. Sidebar groups left this rule on 5 Nov
-   (user feedback: hard to scan); they keep the sidebar's own 13px sans. The breadcrumb left
-   it on 12 Dec (Krishna): no capitals, and the server name read too small at 12px mono. */
+/* Table headings: 14px medium in normal case, as on Central. */
 [data-slot="table-head"] {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 [data-slot="breadcrumb-list"] { font-size: 14px; font-weight: 500; }
 [data-slot="breadcrumb-page"] { color: var(--foreground); }
-/* Chips, not pills: square-ish, mono, uppercase, with a hairline in the state colour. */
+/* Chips, not pills: square-ish, normal case, 12px (as on Central). */
 [data-slot="badge"] {
   border-radius: 2px;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  /* Smaller and edgeless (Krishna, 16 Oct): with a border and fill at 12px a badge read
-     as a steel button sitting next to real ones. */
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  /* Edgeless: with a border and fill a badge read as a button sitting next to real ones. */
+  font-size: 12px;
   /* A floor, not a fixed height: a badge allowed to wrap ("Long-term support (Krypton)" on
      Node.js) was cut to one line's height and its text clipped (Krishna, 15 Oct). */
   height: auto;
-  min-height: 1.25rem;
+  min-height: 1.375rem;
   /* One padding for all, so a `py-1` badge stays the height every badge was when fixed. */
   padding-block: 0.125rem;
-  padding-inline: 0.375rem;
+  padding-inline: 0.4375rem;
   border-color: transparent;
 }
 [data-slot="badge"][data-variant="success"] { background: color-mix(in oklch, var(--success) 12%, transparent); }
@@ -489,8 +480,9 @@
 [data-slot="card"] { box-shadow: var(--card-shadow); }
 /* Every hand-built bordered box (notes, inner panels, option rows, chips) takes the card's corner,
    and a hand-built card frame its shadow too. Unlayered, so it beats the rounded-* utility;
-   shadcn parts (data-slot) keep their own corners. */
-:where(.border:is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-\[2px\]):not([data-slot]:not([data-slot="notice"], [data-slot="caution"], [data-slot="alert"], [data-slot="skeleton-card"], [data-slot="table-container"]), input, textarea, select, kbd)) {
+   shadcn parts (data-slot) keep their own corners, except the ones used as bordered boxes
+   (form rows, collapsible sections, the sidebar's application card). */
+:where(.border:is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-\[2px\]):not([data-slot]:not([data-slot="notice"], [data-slot="caution"], [data-slot="alert"], [data-slot="skeleton-card"], [data-slot="table-container"], [data-slot="form-item"], [data-slot="collapsible"], [data-slot="sidebar-menu-button"]), input, textarea, select, kbd)) {
   border-radius: var(--radius-2xl);
 }
 :where(.border.bg-card:is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-\[2px\]):not([data-slot])) {
@@ -703,7 +695,26 @@
 /* Notifications (Sonner): a bar in the type's colour on the left edge and the icon in a
    square edged in that colour, like the badges and tiles. Sonner injects its own unlayered
    rules with more specific selectors, hence the toaster prefix and the few !important. */
-[data-sonner-toaster] [data-sonner-toast][data-styled="true"] { border-radius: 2px !important; }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] { border-radius: 2px !important; align-items: flex-start !important; }
+/* Icon at the top beside the title, never centred on a wrapped message (as Central); the 2px puts
+   the first text line on the 24px icon's middle. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-content] { padding-top: 2px; }
+/* A notification with an action button: the message takes the full width and the button goes
+   under it, lined up with the text, as the panel's small outline button (Central, 13 Dec). */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) { flex-wrap: wrap; row-gap: 10px; }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) [data-content] { flex: 1 1 calc(100% - 40px); min-width: 0; }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  margin-left: 30px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button]:hover { background: var(--muted) !important; }
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
   margin: 0 !important;
   width: 24px !important;

@@ -29,7 +29,7 @@ export default function Loading() {
           </div>
         ))}
       </div>
-      <TableSkeleton rows={6} columns={6} toolbar={TOOLBAR} />
+      <TableSkeleton cards rows={6} columns={6} toolbar={TOOLBAR} />
     </div>
   );
 }

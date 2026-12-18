@@ -3,18 +3,18 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
 const META = {
-  pass: { Icon: CircleCheck, tint: "text-success", chip: "bg-success/10", pill: "success", card: "" },
+  pass: { Icon: CircleCheck, tint: "text-success", chip: "from-success/20 to-success/[0.06] ring-success/20 text-success", pill: "success", card: "" },
   warn: {
     Icon: TriangleAlert,
     tint: "text-warning",
-    chip: "bg-warning/10",
+    chip: "from-warning/25 to-warning/[0.08] ring-warning/25 text-warning",
     pill: "warning",
     card: "border-warning/30 bg-warning/[0.03]",
   },
   fail: {
     Icon: CircleX,
     tint: "text-destructive",
-    chip: "bg-destructive/10",
+    chip: "from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive",
     pill: "destructive",
     card: "border-destructive/30 bg-destructive/[0.03]",
   },
@@ -28,12 +28,12 @@ export function CheckRow({ check, labels }) {
   return (
     <div className={cn("rounded-2xl border bg-card p-4 shadow-sm transition-colors", meta.card)}>
       <div className="flex items-start gap-4">
-        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", meta.chip)}>
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset", meta.chip)}>
           <Icon className={cn("size-5", meta.tint)} aria-hidden />
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-h-10 flex-wrap content-center items-center gap-2">
             <p className="font-medium leading-tight">{check.title}</p>
             <Badge variant={meta.pill} className="font-normal">
               {labels[check.status]}

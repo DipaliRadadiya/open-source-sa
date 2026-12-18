@@ -9,15 +9,15 @@ export default function Loading() {
 function ListSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
-      <div className="space-y-2"><Skeleton className="h-8 w-40" /><Skeleton className="h-4 w-80" /></div>
-      <TableSkeleton
+      <div className="space-y-2"><Skeleton className="h-8 w-40" /><Skeleton className="h-4 w-full max-w-80" /></div>
+      <TableSkeleton cards
         rows={6}
         columns={6}
         withAvatar
         toolbar={
           <div className="flex items-center justify-between gap-3">
             <div className="flex gap-2">
-              <Skeleton className="h-9 w-64" />
+              <Skeleton className="h-9 w-full max-w-64" />
               <Skeleton className="h-9 w-32" />
               <Skeleton className="h-9 w-32" />
             </div>

@@ -227,7 +227,14 @@ export function CronjobsTable({
     { accessorKey: "expression", header: () => <Head>{t("columns.schedule")}</Head>, cell: ScheduleCell },
     {
       accessorKey: "next_run_at",
-      header: () => <Head>{timezone ? t("columns.nextRunIn", { timezone: timezoneLabel(timezone) }) : t("columns.nextRun")}</Head>,
+      header: () => (
+        <Head>
+          {t("columns.nextRun")}
+          {timezone ? (
+            <span className="ml-1.5 text-xs font-normal tracking-normal normal-case text-muted-foreground">· {timezoneLabel(timezone)}</span>
+          ) : null}
+        </Head>
+      ),
       cell: NextRunCell,
     },
     ...(historySupported ? [{ id: "last_run", header: () => <Head>{t("lastRun.column")}</Head>, cell: LastRunCell }] : []),
@@ -240,8 +247,8 @@ export function CronjobsTable({
     },
   ];
 
-  const cardsClass = "@min-[900px]/page:hidden";
-  const tableClass = "hidden @min-[900px]/page:block";
+  const cardsClass = "lg:hidden";
+  const tableClass = "hidden lg:block [&_table]:min-w-[54rem]";
 
   return (
     <div className="@container">

@@ -1217,7 +1217,9 @@
         "title": "Agende backups",
         "body": "Uma cópia regular de arquivos e banco de dados, para que um erro possa ser desfeito."
       },
-      "afterApp": "Após a etapa 2"
+      "afterApp": "Após a etapa 2",
+      "hide": "Ocultar",
+      "stepOf": "Passo {step} de {total}"
     },
     "overview": {
       "label": "Visão geral do servidor",
@@ -1521,6 +1523,7 @@
     },
     "whatToDo": "O que fazer",
     "noAnswer": "O servidor não respondeu a tempo. Recarregue a página para ver se funcionou.",
+    "offline": "Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.",
     "serverRestarting": "O servidor está reiniciando um serviço. Tente novamente em instantes."
   },
   "logs": {
@@ -1626,7 +1629,9 @@
     "statusFilter": {
       "errors": "5xx",
       "warnings": "4xx + 5xx"
-    }
+    },
+    "filterSources": "Filtrar logs…",
+    "noSourceMatch": "Nenhum log corresponde a “{term}”."
   },
   "services": {
     "title": "Serviços",
@@ -1865,11 +1870,7 @@
       "unknownLeft": "Desconhecido",
       "search": "Buscar endereço",
       "allJails": "Todos os jails",
-      "showing": "{from}–{to} de {total}",
-      "prev": "Anterior",
-      "next": "Próximo",
       "noMatches": "Nenhum endereço corresponde.",
-      "sinceShort": "Banido {at}",
       "seeLog": "Ver log",
       "unbanFailed": "Não foi possível desbanir {ip}.",
       "unbanAllFailed": "Não foi possível desbanir os endereços."
@@ -2272,12 +2273,10 @@
         "confirmDescription": "! {used} em uso precisa caber na RAM\n! Se não couber, processos são encerrados",
         "confirmCancel": "Manter swap",
         "confirmSubmit": "Desativar swap",
-        "current": "Agora",
         "currentValue": "{size} total · {used} em uso",
         "off": "Desligado",
         "gb": "{gb} GB",
         "megabytes": "MB",
-        "memoryTotal": "Este servidor tem {size} de memória.",
         "custom": "Personalizado",
         "recommended": "recomendado",
         "save": "Salvar swap",
@@ -2288,8 +2287,6 @@
       "redis": {
         "passwordUnknownShort": "Não foi possível verificar",
         "passwordHintNone": "Nenhuma senha definida. Qualquer um que alcance o Redis pode usá-lo.",
-        "changePassword": "Alterar",
-        "changeCancel": "Cancelar",
         "currentPassword": "Senha atual",
         "currentPasswordHint": "Copie isso para conectar uma ferramenta ou um app ao Redis.",
         "newPassword": "Nova senha",
@@ -2316,7 +2313,6 @@
         "removeSubmit": "Remover senha",
         "removed": "Senha do Redis removida.",
         "removeFailed": "Não foi possível remover a senha do Redis.",
-        "notRunning": "O Redis não está em execução.",
         "usage": "{used} em uso",
         "usageOfLimit": "{used} de {limit}",
         "saveFailed": "Não foi possível salvar as configurações do Redis.",
@@ -3107,7 +3103,6 @@
       "noUsers": "Sem usuários",
       "lastExport": "Última exportação",
       "neverExported": "Nunca",
-      "neverExportedBadge": "Nunca exportado",
       "application": "Aplicação",
       "notLinked": "Não vinculado",
       "applicationUnknown": "Outra aplicação",
@@ -3356,12 +3351,17 @@
       "nameIsFixed": "O nome de um usuário de banco de dados não pode ser alterado depois de criado. Crie outro usuário.",
       "newPasswordRequiredHint": "O MongoDB não consegue renomear um usuário, então a conta é criada novamente do zero. Por isso é preciso definir uma senha.",
       "passwordUnknown": "O painel não conhece a palavra-passe — esta conta veio de outro servidor. Altere a palavra-passe para obter uma string de ligação.",
-      "passwordWithheld": "Senha oculta — seu papel não pode gerenciar bancos de dados.",
       "addFailed": "Não foi possível adicionar o usuário.",
       "passwordFailed": "Não foi possível alterar a senha.",
       "saveFailed": "Não foi possível salvar o usuário.",
       "remotePasswordWarning": "O painel não sabe a senha deste usuário, então liberar um endereço exige uma nova. Depois, atualize cada aplicação que usa este usuário.",
-      "newPasswordForRemote": "Nova senha (obrigatória para acesso a partir de um endereço)"
+      "newPasswordForRemote": "Nova senha (obrigatória para acesso a partir de um endereço)",
+      "hostPort": "Host e porta",
+      "passwordSet": "Definida",
+      "passwordNotKnown": "Desconhecido",
+      "copyPassword": "Copiar senha",
+      "copiedString": "String de conexão de {username} copiada.",
+      "actionsFor": "Ações para {username}"
     },
     "detail": {
       "charset": "Charset",
@@ -3717,7 +3717,10 @@
     "noPermission": "Seu papel não inclui Git com acesso Gerenciar. Peça a um administrador para concedê-lo.",
     "accounts": {
       "title": "Contas conectadas",
-      "recheck": "Verificar todas as contas novamente"
+      "recheck": "Verificar todas as contas novamente",
+      "status": "Status",
+      "lastChecked": "Última verificação",
+      "account": "Conta"
     },
     "onboarding": {
       "title": "{label} está ligada",
@@ -5007,6 +5010,7 @@
         "permissions": "Permissões",
         "delete": "Excluir",
         "tooMany": "Selecione no máximo {limit} por vez. {count} estão selecionados.",
+        "more": "Mais",
         "oneFolderOnly": "Tudo precisa estar na mesma pasta para entrar em um arquivo.",
         "targetFolder": "Pasta de destino",
         "archiveName": "Nome do arquivo",
@@ -7208,7 +7212,9 @@
       "lastBackupFailed": "Último backup falhou {when}",
       "backingUp": "Um backup está em andamento",
       "colBackups": "Backups",
-      "colTest": "Último teste"
+      "colTest": "Último teste",
+      "colAdded": "Adicionado",
+      "colDestination": "Destino"
     },
     "form": {
       "provider": "Provedor",
@@ -8464,7 +8470,12 @@
       "noPermission": "Seu papel não inclui Registro com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "moreActions": "Ações de {name}",
       "change": "Alterar",
-      "nameHint": "Como esta credencial aparece no painel, por exemplo na página Contentor de uma aplicação."
+      "nameHint": "Como esta credencial aparece no painel, por exemplo na página Contentor de uma aplicação.",
+      "columns": {
+        "registry": "Registo",
+        "status": "Status",
+        "usedBy": "Usado por"
+      }
     },
     "noPermission": "Seu papel não inclui Docker com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
     "nameRule": "Letras, números, pontos, hífenes e sublinhados; comece com uma letra ou número.",

@@ -7,7 +7,9 @@ const read = (p) => readFileSync(p, "utf8");
 
 test("an overview fact wraps on a touch screen instead of being cut (its hint can't open there)", () => {
   const card = read("components/applications/site-facts-card.jsx");
-  assert.match(card, /min-w-0 truncate text-sm font-medium pointer-coarse:whitespace-normal pointer-coarse:break-words/);
+  // Never below its longest word on touch (17 Dec: "WordPres s"); the buttons wrap under it instead.
+  assert.match(card, /min-w-0 truncate text-sm font-medium pointer-coarse:max-w-full pointer-coarse:min-w-auto pointer-coarse:overflow-visible pointer-coarse:whitespace-normal pointer-coarse:break-words/);
+  assert.match(card, /<dd className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">/);
 });
 
 test("app type cards show their description on two lines, not one cut mid-word", () => {

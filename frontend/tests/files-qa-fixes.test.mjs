@@ -185,7 +185,7 @@ test("an empty folder explains itself and offers the way in, without a second bl
 
 test("the phone card never splits a permission string across lines", () => {
   assert.match(cards, /className=\{cn\("whitespace-nowrap", isWorldWritable/);
-  assert.match(cards, /flex flex-wrap gap-x-2 font-mono/);
+  assert.match(cards, /flex min-w-0 flex-wrap gap-x-2 font-mono/);
 });
 
 // ---- Write-flow tests on a live panel (2026-09-23) ----

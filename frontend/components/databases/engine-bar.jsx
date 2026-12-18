@@ -127,7 +127,7 @@ export function EngineBar({ engines = [], connections = [], remoteAccess = [], c
             </Badge>
             <Link
               href="/services"
-              className="text-xs font-medium whitespace-nowrap underline underline-offset-2"
+              className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 text-xs font-medium whitespace-nowrap underline underline-offset-2"
             >
               {t("status.checkServices")}
             </Link>

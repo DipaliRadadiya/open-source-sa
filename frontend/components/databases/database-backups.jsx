@@ -18,12 +18,12 @@ export function DatabaseBackups({ database, read, backups, destinations, backupO
     const notBackedUp = appCoverage === "filesOnly" || appCoverage === "none";
     return (
       <Card className="gap-0 py-0">
-        <CardContent className="flex flex-wrap items-center gap-3 px-5 py-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <CardContent className="flex flex-wrap items-start gap-3 px-5 py-4">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset from-muted to-muted/40 ring-border text-muted-foreground">
             <AppWindow className="size-5" aria-hidden />
           </span>
           <div className="min-w-60 flex-1 space-y-1">
-            <p className="font-semibold">
+            <p className="flex min-h-10 items-center font-semibold">
               {t(notBackedUp ? "backedUpWith.notTitle" : "backedUpWith.title", { application: owner.application_name ?? "" })}
             </p>
             <p className="text-sm text-muted-foreground">

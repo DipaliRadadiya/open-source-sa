@@ -22,10 +22,12 @@ test("SU-1: every change is announced once the list shows it", () => {
   }
 });
 
-test("SU-2/12: the table fits at 1280 — cards below 900px of content, home under the name, shell sized to its title", () => {
+test("SU-2/12: table from 1024px screens, scrolling sideways when it does not fit, home under the name, shell sized to its title", () => {
   const table = su("system-users-table.jsx");
-  assert.match(table, /className="@min-\[900px\]\/page:hidden"/);
-  assert.match(table, /className="hidden @min-\[900px\]\/page:block"/);
+  // Table from 1024px screens, scrolling sideways when it doesn't fit; cards below.
+  assert.match(table, /<ListCard from="lg"/);
+  assert.match(table, /className="lg:hidden"/);
+  assert.match(table, /className="hidden lg:block \[&_table\]:min-w-\[54rem\]"/);
   assert.doesNotMatch(table, /accessorKey: "home_path"/);
   assert.match(su("shell-select.jsx"), /h-8 w-auto max-w-72/);
 });

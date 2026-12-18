@@ -268,8 +268,10 @@ test("the row action column holds its slots", () => {
    * entirely, every button after it shifted left, so "Verify DNS" sat at a
    * different x on each row.
    */
+  // Since 17 Dec the open-site link sits beside the domain (Krishna), so only the menu keeps a slot.
   const slots = section.match(/inline-flex size-8 shrink-0 items-center justify-center/g) ?? [];
-  assert.equal(slots.length, 2, "both the open-site and the menu slot are reserved");
+  assert.equal(slots.length, 1, "the menu slot is reserved");
+  assert.match(section, /<VisitSiteLink\s+href=/);
 });
 
 test("a rejected certificate upload reports at the fields, not in a toast", () => {
@@ -389,9 +391,9 @@ test("a gap surfaces the way to fix it", () => {
 });
 
 
-test("Remove certificate reads as red text, readable on its hover tint", () => {
+test("Remove certificate is a real (soft red) button, not red text", () => {
   const src = fs.readFileSync(path.join(import.meta.dirname, "..", "components/applications/domains/ssl-section.jsx"), "utf8");
-  // Both places it appears (active and failed certificate).
-  const red = /variant="ghost"\s+className="\[--destructive-ink:color-mix\(in_oklch,var\(--destructive\),var\(--foreground\)_22%\)\] text-\(--destructive-ink\) hover:bg-destructive\/10/g;
-  assert.equal((src.match(red) ?? []).length, 2);
+  // Both places it appears (active and failed certificate), as Turn off backups.
+  assert.doesNotMatch(src, /--destructive-ink/);
+  assert.ok((src.match(/variant="destructive"/g) ?? []).length >= 2);
 });

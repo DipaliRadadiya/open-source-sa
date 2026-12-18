@@ -257,7 +257,8 @@ export function ContainerCard({
             >
               <InfoRow label={t("image")}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 truncate rounded-lg border bg-muted/40 px-3 py-2 font-mono text-xs">
+                  {/* The image whole on a phone (the button goes under it), not cut to a few letters. */}
+                  <code className="min-w-0 flex-1 basis-48 rounded-lg border bg-muted/40 px-3 py-2 font-mono text-xs break-all">
                     {application.image || (ownCompose ? t("ownCompose.title") : t("noImage"))}
                   </code>
                   {canManage ? (

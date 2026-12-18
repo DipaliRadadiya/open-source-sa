@@ -1,13 +1,14 @@
 "use client";
 
+import { ROW_TEXT, RowAction } from "@/components/data-table/row-actions";
 import { useState } from "react";
 import { useRefresh } from "@/hooks/use-refresh";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Loader2, Trash2 } from "lucide-react";
+import { ArrowUpCircle, Loader2, Trash2, Star } from "lucide-react";
 import { RuntimeStatusBadge, removeFailed, versionState } from "@/components/runtime/version-status";
 import { SupportCell, UsedByCell, VersionCell } from "@/components/runtime/versions-table";
-import { SUBGRID } from "@/lib/runtime/version-rows";
+import { CARD_ACTIONS, CARD_BODY, CARD_ITEM, CARD_NAME, CARD_NOTES, SUBGRID } from "@/lib/runtime/version-rows";
 
 const WRAP = "h-auto text-left whitespace-normal";
 import { cn } from "@/lib/utils";
@@ -140,9 +141,9 @@ export function VersionSummary({ version, canManage, lifecycleAvailable = false 
   }
 
   return (
-    <li className={cn("relative px-4 py-3", SUBGRID)}>
-      <div className={cn("grid gap-y-2 @3xl/versions:items-center", SUBGRID)}>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <li className={cn("relative px-4 py-3", CARD_ITEM, SUBGRID)}>
+      <div className={cn("grid gap-y-2 @3xl/versions:items-center", CARD_BODY, SUBGRID)}>
+        <div className={cn("flex min-w-0 flex-wrap items-center gap-2", CARD_NAME)}>
           <span className="font-medium">{t("versions.name", { version: version.version })}</span>
           {version.is_default ? (
             <Badge variant="muted" className="font-normal">
@@ -164,7 +165,7 @@ export function VersionSummary({ version, canManage, lifecycleAvailable = false 
 
         <VersionCell label={t("table.colNpm")}>
           {npm ? (
-            <span className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 @3xl/versions:justify-start">
               <span className="font-mono text-xs">
                 {npmBehind
                   ? t("npm.upgrade", { current: npm, latest: npmLatest })
@@ -177,12 +178,13 @@ export function VersionSummary({ version, canManage, lifecycleAvailable = false 
                   reason={canManage ? (notReadyReason ?? null) : DENIED}
                 >
                   <Button
-                    variant="outline"
+                    variant="link"
                     size="sm"
+                    className="h-auto gap-1 p-0 text-xs font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
                     disabled={!canManage || pending || Boolean(notReadyReason) || npmCurrent}
                     onClick={upgradeNpm}
                   >
-                    {running === "npm" ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {running === "npm" ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowUpCircle className="size-3.5" />}
                     <span aria-hidden>{t("table.npmUpdate")}</span>
                     <span className="sr-only">{t("npm.action")}</span>
                   </Button>
@@ -196,16 +198,16 @@ export function VersionSummary({ version, canManage, lifecycleAvailable = false 
 
         <UsedByCell version={version} namespace="node" label={t("table.colUsedBy")} />
 
-        <div className="flex flex-wrap items-center gap-2 @3xl/versions:justify-end">
+        <div className={cn("flex flex-wrap items-center gap-2 @3xl/versions:justify-end", CARD_ACTIONS)}>
           {version.is_default ? null : (
             <ReasonTooltip reason={canManage ? notReadyReason : DENIED}>
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                className={ROW_TEXT}
                 disabled={!canManage || pending || Boolean(notReadyReason)}
                 onClick={makeDefault}
               >
-                {running === "default" ? <Loader2 className="size-4 animate-spin" /> : null}
+                {running === "default" ? <Loader2 className="size-4 animate-spin" /> : <Star className="size-4" />}
                 {t("versions.makeDefault")}
               </Button>
             </ReasonTooltip>
@@ -214,8 +216,8 @@ export function VersionSummary({ version, canManage, lifecycleAvailable = false 
           {nothingToRemove ? (
             <ReasonTooltip reason={canManage ? null : DENIED}>
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                className={ROW_TEXT}
                 disabled={!canManage || pending}
                 onClick={retry}
               >
@@ -226,29 +228,26 @@ export function VersionSummary({ version, canManage, lifecycleAvailable = false 
           ) : null}
           {nothingToRemove ? (
             <ReasonTooltip reason={canManage ? null : DENIED}>
-              <Button variant="ghost" size="sm" disabled={!canManage || pending} onClick={dismiss}>
+              <Button variant="ghost" className={ROW_TEXT} disabled={!canManage || pending} onClick={dismiss}>
                 {running === "dismiss" ? <Loader2 className="size-4 animate-spin" /> : null}
                 {t("versions.dismiss")}
               </Button>
             </ReasonTooltip>
           ) : (
-            <ReasonTooltip reason={removeReason}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive/80 hover:bg-destructive/10 hover:text-destructive"
-                disabled={Boolean(removeReason) || pending}
-                onClick={() => setConfirming(true)}
-              >
-                {t("versions.remove")}
-              </Button>
-            </ReasonTooltip>
+            <RowAction
+              icon={Trash2}
+              danger
+              label={t("versions.remove")}
+              reason={removeReason}
+              disabled={pending}
+              onClick={() => setConfirming(true)}
+            />
           )}
         </div>
       </div>
 
       {removeFailed(version) || (installState && (version.started_at_human || version.output)) ? (
-        <div className="mt-2 space-y-1 text-xs @3xl/versions:col-span-full">
+        <div className={cn("mt-2 space-y-1 text-xs @3xl/versions:col-span-full", CARD_NOTES)}>
           {removeFailed(version) ? (
             <p className="text-destructive">
               {version.message ?? t("versions.removeFailed")}
