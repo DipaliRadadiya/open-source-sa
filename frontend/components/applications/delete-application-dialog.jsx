@@ -86,8 +86,9 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
     return () => controller.abort();
   }, [open, application?.id]);
 
-  const domain = application?.domain ?? "";
-  const matches = confirm.trim() === domain;
+  const domain = application?.domain?.trim() ?? "";
+  const target = domain || application?.name?.trim() || "";
+  const matches = target.length > 0 && confirm.trim() === target;
 
   function handleOpenChange(next) {
     if (!next) {
@@ -186,7 +187,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
       icon={TriangleAlert}
       tone="destructive"
       title={t("title", { name: application?.name ?? "" })}
-      description={t("description", { domain })}
+      description={t("description", { domain: target })}
       cancelLabel={t("cancel")}
       confirmLabel={pending ? t("deleting") : t("submit")}
       confirmDisabled={!matches}
@@ -316,8 +317,8 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
 
         <TypeToConfirm
           id="delete-app-confirm"
-          value={domain}
-          copyLabel={t("copyDomain")}
+          value={target}
+          copyLabel={domain ? t("copyDomain") : undefined}
           confirm={confirm}
           onChange={setConfirm}
         />

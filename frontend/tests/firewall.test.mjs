@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, before, beforeEach, mock, test } from "node:test";
 import { locales } from "../i18n/routing.js";
 import { riskyExposure } from "../lib/firewall/exposure.js";
+import { unreachablePorts } from "../lib/firewall/listening.js";
 import { protectedReasonFor } from "../lib/firewall/protected-rule.js";
 import { isPortOpen, matchRule, quickTileState } from "../lib/firewall/quick-tiles.js";
 import { firewallState } from "../lib/firewall/state.js";
@@ -157,6 +158,21 @@ test("a missing rule list reports the port as closed", () => {
   assert.equal(quickTileState(HTTP), "missing");
   assert.equal(isPortOpen(HTTP), false);
   assert.equal(matchRule(HTTP), undefined);
+});
+
+test("an allow rule only clears warnings for listeners on the covered protocol", () => {
+  const tcp = { port: 80, protocol: "tcp" };
+  const udp = { port: 80, protocol: "udp" };
+  const unspecified = { port: 80 };
+  const warnings = (overrides) => unreachablePorts({
+    enabled: true, listening: [tcp, udp, unspecified], rules: [rule(overrides)],
+  });
+  assert.deepEqual(warnings({}), [udp]);
+  assert.deepEqual(warnings({ protocol: null }), [udp]);
+  assert.deepEqual(warnings({ protocol: "udp", port_from: 79, port_to: 81 }), [tcp, unspecified]);
+  assert.deepEqual(warnings({ protocol: "all" }), []);
+  assert.deepEqual(warnings({ protocol: "all", enabled: false }), [tcp, udp, unspecified]);
+  assert.deepEqual(warnings({ protocol: "all", action: "deny" }), [tcp, udp, unspecified]);
 });
 
 test("a single port is not a range from 0: no SMTP/Docker warning on port 3004", () => {
@@ -320,6 +336,29 @@ test("allowing a private port prefills its protocol and port but not the process
   assert.equal(dialog.getByPlaceholderText(f.add.portsPlaceholder).value, "8125");
   assert.equal(dialog.getByRole("combobox").textContent, "UDP");
   assert.equal(dialog.getByLabelText(f.add.nameLabel).value, "");
+});
+
+test("protected rule edits hide service presets and submit only the description", async () => {
+  addRule({ rule: rule({ protected: true, port_from: 22 }), presets: [HTTP] });
+  assert.ok(!screen.queryByRole("radio", { name: "HTTP" }));
+  assert.equal(screen.getByPlaceholderText(f.add.portsPlaceholder).disabled, true);
+  assert.equal(screen.getByRole("combobox").disabled, true);
+  fireEvent.change(screen.getByLabelText(f.add.nameLabel), { target: { value: "  SSH access  " } });
+  fireEvent.click(button(f.edit.submit));
+  const { put } = globalThis.__firewallApi;
+  await waitFor(() => assert.equal(put.mock.callCount(), 1));
+  assert.deepEqual(put.mock.calls[0].arguments, ["/firewall/rules/1", { description: "SSH access" }]);
+});
+
+test("ordinary rule edits can still switch port and protocol with a service preset", async () => {
+  addRule({ rule: rule({ port_from: 8125, protocol: "udp" }), presets: [HTTP] });
+  fireEvent.click(screen.getByRole("radio", { name: "HTTP" }));
+  fireEvent.click(button(f.edit.submit));
+  const { put } = globalThis.__firewallApi;
+  await waitFor(() => assert.equal(put.mock.callCount(), 1));
+  assert.deepEqual(put.mock.calls[0].arguments, ["/firewall/rules/1", {
+    port_from: 80, port_to: null, protocol: "tcp", action: "allow", source_ip: null, description: "HTTP",
+  }]);
 });
 
 test("duplicate and opposite rules block submission until the source changes", () => {

@@ -88,6 +88,18 @@ describe("getting started", () => {
     assert.equal(screen.getByRole("link", { name: "Create application" }).getAttribute("href"), "/applications/create");
   });
 
+  test("Hide dismisses the current checklist even when browser storage is blocked", (t) => {
+    const blocked = () => { throw new DOMException("Storage blocked", "SecurityError"); };
+    t.mock.method(window.Storage.prototype, "getItem", blocked);
+    t.mock.method(window.Storage.prototype, "setItem", blocked);
+    const view = show(createElement(ui.GettingStarted));
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    assert.ok(!screen.queryByRole("heading", { name: "Get started" }));
+    view.unmount();
+    show(createElement(ui.GettingStarted));
+    assert.ok(screen.getByRole("heading", { name: "Get started" }));
+  });
+
   test("the HTTPS step opens the site's SSL tab and stays hidden after dismissal", () => {
     const sslHref = "/applications/8/domains?tab=ssl";
     const props = { done: 2, canCreate: true, sslHref };

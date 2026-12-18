@@ -113,7 +113,7 @@ export function AddRuleDialog({
   const presetProtocol = (preset) => (protocolChosen ? values.protocol : (preset.protocol ?? "tcp"));
 
   function choosePreset(key) {
-    if (!key) return;
+    if (ruleLocked || !key) return;
     form.setValue("preset", key);
     const next = presets.find((p) => p.key === key);
     if (next?.port != null) {
@@ -146,7 +146,7 @@ export function AddRuleDialog({
         payload.port_to = parsed.to ?? null;
         payload.source_ip = submitted.source_ip?.trim() || null;
         payload.description = submitted.description?.trim() || null;
-        await updateFirewallRule(rule.id, payload);
+        await updateFirewallRule(rule.id, ruleLocked ? { description: payload.description } : payload);
         await refreshAndWait();
         toast.success(t("edit.saved"));
       } else {
@@ -354,7 +354,7 @@ export function AddRuleDialog({
             </div>
           </div>
 
-          {services.length > 0 ? (
+          {!ruleLocked && services.length > 0 ? (
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">{t("add.orPickService")}</p>
               <ToggleGroup

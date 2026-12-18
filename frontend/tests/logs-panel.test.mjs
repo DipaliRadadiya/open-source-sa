@@ -165,6 +165,37 @@ test("clearing an audit log requires confirmation and Live resumes from the star
   assert.deepEqual(params, { after: 0 });
 });
 
+test("application log Reload updates file metadata and reads the selected log only once", async () => {
+  h.api.get.mock.mockImplementation(async (path) => path.endsWith("/logs")
+    ? { data: { logs: [{ ...access, size: 512 }] } }
+    : { data: { log: { lines: ["fresh access entry"] } } });
+  renderApplication();
+  await act(async () => fireEvent.click(button("Reload")));
+  assert.ok(screen.getByText("512 B"));
+  assert.ok(screen.getByText("fresh access entry"));
+  assert.deepEqual(h.api.get.mock.calls.map(({ arguments: [path] }) => path), [
+    "/applications/42/logs/access", "/applications/42/logs",
+  ]);
+});
+
+test("clearing an application log refreshes only metadata until Live reads again", async (t) => {
+  h.api.delete.mock.mockImplementation(async () => ({ data: {} }));
+  h.api.get.mock.mockImplementation(async (path) => path.endsWith("/logs")
+    ? { data: { logs: [{ ...access, size: 0 }] } }
+    : { data: { log: { lines: ["new request"] } } });
+  renderApplication({ canManage: true });
+  fireEvent.click(button("Clear log"));
+  await act(async () => confirmClear(t, screen.getByRole("alertdialog")));
+  assert.deepEqual(h.api.delete.mock.calls[0].arguments, ["/applications/42/logs/access"]);
+  assert.ok(screen.getByText("0 B"));
+  assert.deepEqual(h.api.get.mock.calls.map(({ arguments: [path] }) => path), ["/applications/42/logs"]);
+  assert.ok(screen.getByText("This log is empty"));
+  fireEvent.click(screen.getByRole("switch", { name: "Live" }));
+  await act(async () => fireEvent(document, new Event("visibilitychange")));
+  assert.ok(screen.getByText("new request"));
+  assert.equal(h.api.get.mock.callCount(), 2);
+});
+
 test("a failed application log clear keeps the entries and lets the manager retry", async (t) => {
   h.api.delete.mock.mockImplementation(async () => {
     throw { response: { status: 500, data: { message: "The file is read-only." } } };

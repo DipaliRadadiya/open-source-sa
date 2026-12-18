@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Loader2,
+  ArrowRight,
+  ArrowUpCircle,
   CircleCheck,
   CircleX,
+  FlaskConical,
   RotateCcw,
   WifiOff,
   SquareTerminal,
@@ -12,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ICON_TILE, ICON_TILE_TONES } from "@/components/ui/head-icon";
 import { Progress } from "@/components/ui/progress";
 import {
   Collapsible,
@@ -25,7 +29,7 @@ function UpdateOutput({ run, defaultOpen = false }) {
   if (!run.output) return null;
 
   return (
-    <Collapsible defaultOpen={defaultOpen} className="group/output pt-2">
+    <Collapsible defaultOpen={defaultOpen} className="group/output">
       <CollapsibleTrigger asChild>
         <Button variant="ghost" size="sm" className="-ml-2 h-8 gap-2 px-2">
           <SquareTerminal className="size-4" />
@@ -45,22 +49,39 @@ function UpdateOutput({ run, defaultOpen = false }) {
   );
 }
 
-function Outcome({ chip, tint, Icon, title, children, action }) {
+function Tile({ tone, Icon }) {
+  return (
+    <span className={cn("flex size-9 shrink-0 items-center justify-center", ICON_TILE, ICON_TILE_TONES[tone])} aria-hidden>
+      <Icon className="size-[18px]" />
+    </span>
+  );
+}
+
+// One header row: the outcome on the left, its action on the right; details fold away underneath.
+function Outcome({ tone, Icon, title, body, action, alert = false, children }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <div className="flex items-start gap-4 border-b px-5 py-4">
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ring-inset", chip)}>
-          <Icon className={cn("size-6", tint)} aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1 space-y-1">
-          <h2 className="text-[15px] leading-snug font-semibold tracking-tight">
-            {title}
-          </h2>
-          {children}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
+        <Tile tone={tone} Icon={Icon} />
+        <div className="min-w-48 flex-1 space-y-0.5" role={alert ? "alert" : undefined}>
+          <h2 className="text-[15px] leading-snug font-semibold tracking-tight">{title}</h2>
+          {body ? <p className="text-sm break-words text-muted-foreground">{body}</p> : null}
         </div>
+        <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">{action}</div>
       </div>
-      <div className="flex flex-wrap justify-end gap-2 border-t bg-muted/20 px-5 py-3">{action}</div>
+      {children}
     </Card>
+  );
+}
+
+function Details({ run, reference = null, defaultOpen = false }) {
+  if (!run.output && !reference) return null;
+
+  return (
+    <div className="space-y-2 border-t px-5 py-3">
+      {reference}
+      <UpdateOutput run={run} defaultOpen={defaultOpen} />
+    </div>
   );
 }
 
@@ -68,7 +89,9 @@ export function UpdateProgress({ run, reconnecting = false, slow = false, dryRun
   const t = useTranslations("panelUpdate");
   const [reloadIn, setReloadIn] = useState(15);
   const onFinishRef = useRef(onFinish);
-  const pct = run.total_steps > 0 ? Math.round((run.step_number / run.total_steps) * 100) : 0;
+  // Before the first step the position is unknown, so the bar is indeterminate rather than "Step 0".
+  const stepKnown = run.total_steps > 0 && run.step_number > 0;
+  const pct = stepKnown ? Math.round((run.step_number / run.total_steps) * 100) : 0;
 
   useEffect(() => {
     onFinishRef.current = onFinish;
@@ -91,8 +114,7 @@ export function UpdateProgress({ run, reconnecting = false, slow = false, dryRun
   if (run.status === "succeeded") {
     return (
       <Outcome
-        chip="from-success/20 to-success/[0.06] ring-success/20 text-success"
-        tint="text-success"
+        tone="success"
         Icon={CircleCheck}
         title={
           dryRun
@@ -101,80 +123,130 @@ export function UpdateProgress({ run, reconnecting = false, slow = false, dryRun
               ? t("succeeded", { version: run.to_version })
               : t("succeededNoVersion")
         }
+        body={dryRun ? t("dryRunDoneBody") : t("succeededBody")}
         action={
-          <Button onClick={onFinish}>
-            <RotateCcw className="size-4" />
-            {dryRun ? t("dismiss") : t("reloadCountdown", { seconds: reloadIn })}
-          </Button>
+          dryRun ? (
+            <Button variant="outline" onClick={onFinish}>
+              {t("dismiss")}
+            </Button>
+          ) : (
+            <Button onClick={onFinish}>
+              <RotateCcw className="size-4" />
+              {t("reloadCountdown", { seconds: reloadIn })}
+            </Button>
+          )
         }
       >
-        <p className="text-sm text-muted-foreground">
-          {dryRun ? t("dryRunDoneBody") : t("succeededBody")}
-        </p>
-        <UpdateOutput run={run} />
+        <Details run={run} />
       </Outcome>
     );
   }
 
   if (run.status === "failed") {
+    const outcome = dryRun
+      ? t("dryRunFailedBody")
+      : run.reason === "target_not_newer"
+        ? t("notChanged")
+        : run.rolled_back
+          ? t("rolledBack")
+          : t("notRolledBack");
+
     return (
       <Outcome
-        chip="from-destructive/20 to-destructive/[0.06] ring-destructive/20 text-destructive"
-        tint="text-destructive"
+        tone="destructive"
         Icon={CircleX}
-        title={t("failed")}
+        title={dryRun ? t("dryRunFailed") : t("failed")}
+        body={[run.reason_title, outcome].filter(Boolean).join(" · ")}
+        alert
         action={
           <Button onClick={onFinish} variant="outline">
-            <RotateCcw className="size-4" />
             {t("dismiss")}
           </Button>
         }
       >
-        {run.reason_title ? (
-          <p className="text-sm text-muted-foreground">{run.reason_title}</p>
-        ) : null}
-        <p className="text-sm">
-          {run.reason === "target_not_newer"
-            ? t("notChanged")
-            : run.rolled_back
-              ? t("rolledBack")
-              : t("notRolledBack")}
-        </p>
-        {run.reference ? (
-          <p className="pt-1 font-mono text-xs break-words text-muted-foreground">
-            {t("reference", { reference: run.reference })}
-          </p>
-        ) : null}
-        <UpdateOutput run={run} defaultOpen />
+        <Details
+          run={run}
+          defaultOpen
+          reference={
+            run.reference ? (
+              <p className="font-mono text-xs break-words text-muted-foreground">
+                {t("reference", { reference: run.reference })}
+              </p>
+            ) : null
+          }
+        />
       </Outcome>
     );
   }
 
+  const versions = [run.from_version, run.to_version].filter(Boolean);
+  const note = reconnecting
+    ? dryRun
+      ? t("reconnectingDryRun")
+      : t("reconnecting")
+    : slow
+      ? t("slow")
+      : dryRun
+        ? t("dryRunNote")
+        : t("runningNote");
+
   return (
     <Card className="gap-0 overflow-hidden py-0">
+      <div className="flex min-w-0 flex-wrap items-center gap-3 border-b bg-[var(--card-head)] px-5 py-4">
+        <Tile tone="info" Icon={dryRun ? FlaskConical : ArrowUpCircle} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] leading-snug font-semibold tracking-tight">
+            {dryRun ? t("dryRunRunning") : t("runningTitle")}
+          </h2>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
+            {versions.length ? (
+              <span className="flex flex-wrap items-center gap-x-1.5 font-mono">
+                {versions.map((version, index) => (
+                  <span key={`${index}-${version}`} className="flex items-center gap-x-1.5">
+                    {index > 0 ? <ArrowRight className="size-3.5 shrink-0" aria-hidden /> : null}
+                    {t("versionValue", { version })}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+            {run.started_at_human ? (
+              <span>{t("startedAgo", { when: run.started_at_human })}</span>
+            ) : null}
+          </p>
+        </div>
+      </div>
       <CardContent className="space-y-3 px-5 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+        <div
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm"
+        >
           <span className="flex min-w-0 items-center gap-2 font-medium">
-            <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
-            {run.current_step_title || run.status_title || t("working")}
+            <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
+            <span className="min-w-0 break-words">
+              {run.current_step_title || run.status_title || t("working")}
+            </span>
           </span>
-          {run.total_steps > 0 ? (
+          {stepKnown ? (
             <span className="tabular-nums text-muted-foreground">
               {t("stepCount", { step: run.step_number, total: run.total_steps })}
             </span>
           ) : null}
         </div>
-        <Progress value={pct} className="h-2.5" />
+        <Progress
+          value={pct}
+          indeterminate={!stepKnown}
+          aria-label={t("progressLabel")}
+          className="h-2.5"
+        />
         <p
           className={cn(
             "flex items-start gap-2 text-xs",
             reconnecting ? "text-warning" : "text-muted-foreground",
           )}
         >
-          {reconnecting ? <WifiOff className="mt-0.5 size-3 shrink-0" /> : null}
-          <span>{reconnecting ? t("reconnecting") : slow ? t("slow") : t("downtimeNote")}</span>
+          {reconnecting ? <WifiOff className="mt-0.5 size-3 shrink-0" aria-hidden /> : null}
+          <span>{note}</span>
         </p>
-        <p className="text-xs text-muted-foreground">{t("safeToLeave")}</p>
         <UpdateOutput run={run} />
       </CardContent>
     </Card>

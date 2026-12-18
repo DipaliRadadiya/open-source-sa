@@ -151,12 +151,13 @@ describe("Application actions", () => {
     assert.deepEqual(globalThis.__toasts, [{ kind: "success", message: "Shop is back online." }]);
   });
 
-  async function openDelete(t) {
+  async function openDelete(t, overrides = {}) {
     const databases = [{ id: 1, name: "orders", engine: "mysql" }, { id: 2, name: "stock", engine: "mysql" }];
     t.mock.method(ui.api, "get", async (url) => ({ data: url === "/databases" ? { databases } : { cronjobs: [] } }));
-    const menu = await openActions({ canManage: true, application: { ...site, system_user: { id: 3, username: "store" } } });
+    const application = { ...site, system_user: { id: 3, username: "store" }, ...overrides };
+    const menu = await openActions({ canManage: true, application });
     await act(async () => fireEvent.click(menu.getByRole("menuitem", { name: "Delete application" })));
-    const dialog = await screen.findByRole("alertdialog", { name: "Delete Shop?" });
+    const dialog = await screen.findByRole("alertdialog", { name: `Delete ${application.name}?`.replace(/\s+/g, " ") });
     const checkbox = await within(dialog).findByRole("checkbox", { name: /2 databases/ });
     const input = within(dialog).getByRole("textbox", { name: "Type this to confirm" });
     return { dialog, checkbox, input };
@@ -179,6 +180,31 @@ describe("Application actions", () => {
     await confirm(dialog, "Delete application");
     await waitFor(() => assert.equal(screen.queryByRole("alertdialog"), null));
     assert.deepEqual(remove.mock.calls[0].arguments, ["/applications/7", { params: { remove_files: true } }]);
+  });
+
+  test("deletion without a domain requires the trimmed application name", async (t) => {
+    const remove = t.mock.method(ui.api, "delete");
+    const { dialog, input } = await openDelete(t, { domain: null, name: "  Shop  " });
+    const submit = within(dialog).getByRole("button", { name: "Delete application" });
+    assert.equal(submit.disabled, true);
+    assert.ok(within(dialog).getByText("Shop stops being served"));
+    assert.ok(within(dialog).getByRole("button", { name: messages.common.copy }));
+    assert.equal(input.placeholder, "Shop");
+    fireEvent.change(input, { target: { value: "Other" } });
+    assert.equal(submit.disabled, true);
+    assert.equal(remove.mock.callCount(), 0);
+    fireEvent.change(input, { target: { value: "Shop" } });
+    assert.equal(submit.disabled, false);
+    await confirm(dialog, "Delete application");
+    assert.equal(remove.mock.callCount(), 1);
+  });
+
+  test("deletion stays disabled when neither domain nor name has a confirmation value", async (t) => {
+    const { dialog, input } = await openDelete(t, { domain: "", name: "   " });
+    const submit = within(dialog).getByRole("button", { name: "Delete application" });
+    assert.equal(submit.disabled, true);
+    fireEvent.change(input, { target: { value: "   " } });
+    assert.equal(submit.disabled, true);
   });
 
   test("a partial deletion warns which database could not be removed", async (t) => {

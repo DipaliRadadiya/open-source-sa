@@ -62,7 +62,7 @@ export function RunAsField({ form, systemUsers = [], systemUsersFailed = false }
             <FormItem>
               <FormLabel required hint={t("form.usernameHint")}>{t("form.username")}</FormLabel>
               <FormControl>
-                <Input className="font-mono" autoComplete="off" placeholder="www-data" {...field} />
+                <Input className="font-mono" autoComplete="off" placeholder="deploy" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

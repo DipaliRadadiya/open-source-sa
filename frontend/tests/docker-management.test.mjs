@@ -203,6 +203,19 @@ describe("Networks and volumes", () => {
     assert.ok(!screen.queryByRole("button", { name: messages.docker.volumes.createAction }));
   });
 
+  test("volume sites retain distinct mount paths for the same application and default missing paths", () => {
+    const store = volume("store", { sites: [
+      { id: 8, name: "Shop", path: "/srv/data" },
+      { id: 8, name: "Shop", path: "/srv/archive" },
+      { id: 9, name: "Blog" },
+    ] });
+    assert.deepEqual(store.sites.map((site) => site.path), ["/srv/data", "/srv/archive", ""]);
+    showResources({ only: "volumes", initialVolumes: [store] });
+    const table = within(screen.getByRole("table"));
+    assert.ok(table.getByText("→ /srv/data"));
+    assert.ok(table.getByText("→ /srv/archive"));
+  });
+
   test("volume removal warns about data loss before sending and keeps the dialog open on refusal", async () => {
     const removed = [];
     const message = "A container has just mounted this volume.";

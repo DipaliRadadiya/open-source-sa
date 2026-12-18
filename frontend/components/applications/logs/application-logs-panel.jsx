@@ -80,7 +80,8 @@ export function ApplicationLogsPanel({
     setCurrent(selected);
     setFilters(EMPTY_LOG_FILTERS);
   }
-  const source = sources.find((s) => s.key === current) ?? null;
+  const source = useMemo(() => sources.find((s) => s.key === current) ?? null, [sources, current]);
+  const sourceKey = source?.key ?? null;
   const hasAppOutput = sources.some((s) => s.key.startsWith("application"));
 
   const [lines, setLines] = useState(() => cleanLines(initial?.log?.lines));
@@ -125,13 +126,13 @@ export function ApplicationLogsPanel({
 
   const load = useCallback(
     async ({ silent } = {}) => {
-      if (!source) return;
+      if (!sourceKey) return;
       controller.current?.abort();
       const ctrl = new AbortController();
       controller.current = ctrl;
       if (!silent) setBusy(true);
       try {
-        const { data } = await readApplicationLog(appId, source.key, {
+        const { data } = await readApplicationLog(appId, sourceKey, {
           lines: lineCount,
           grep: debouncedTerm || undefined,
           filters,
@@ -160,7 +161,7 @@ export function ApplicationLogsPanel({
         if (!silent) setBusy(false);
       }
     },
-    [appId, source, lineCount, debouncedTerm, filters, t],
+    [appId, sourceKey, lineCount, debouncedTerm, filters, t],
   );
 
   const firstRun = useRef(true);
@@ -275,7 +276,9 @@ export function ApplicationLogsPanel({
     setClearing(true);
     try {
       await clearApplicationLog(appId, current);
+      controller.current?.abort();
       setLines([]);
+      setFirstLine(null);
       setTruncated(false);
       setSearchCapped(false);
       setConfirmClear(false);

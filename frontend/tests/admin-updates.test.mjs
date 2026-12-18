@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { afterEach, before, beforeEach, test } from "node:test";
 import {
   acknowledgePanelUpdate,
   isPanelUpdateAcknowledged,
@@ -10,7 +10,40 @@ import { releaseNotesText } from "../lib/admin/release-notes-text.js";
 import { beforeDeployWarnings } from "../lib/docker/inspect-warnings.js";
 import { applicationUpdateRunSchema } from "../lib/schemas/application-update.js";
 import { imageInspectResponseSchema } from "../lib/schemas/docker.js";
-import { panelUpdateRunSchema } from "../lib/schemas/panel-update.js";
+import { panelUpdateRunSchema, panelUpdateStateSchema } from "../lib/schemas/panel-update.js";
+import { installDom, loadComponent } from "./support/dom.mjs";
+
+installDom();
+const { createElement } = await import("react");
+const { act, cleanup, render, screen, waitFor, within } = await import("@testing-library/react");
+
+let ui;
+before(async () => {
+  // A distinct entry path gives this file its own bundle; admin-access builds the harness with other stubs.
+  ui = await loadComponent("./tests/support/admin-harness.jsx", {
+    "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+    "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+    "@/lib/api/activity-log": "tests/support/admin-api-stub.js",
+    "@/lib/api/central": "tests/support/admin-api-stub.js",
+    "@/lib/api/docker": "tests/support/first-run-api-stub.js",
+    "@/lib/api/panel-update": "tests/support/admin-api-stub.js",
+    "@/lib/auth/auth-actions": "tests/support/admin-api-stub.js",
+    "next-intl/server": "tests/support/dashboard-intl-stub.js",
+    "next/navigation": "tests/support/next-navigation-stub.js",
+    sonner: "tests/support/sonner-stub.js",
+  });
+});
+
+beforeEach(() => {
+  globalThis.__adminApi = {};
+  globalThis.__toasts = [];
+  window.sessionStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+  delete globalThis.__adminApi;
+});
 
 const freshlyQueued = {
   id: 10,
@@ -224,4 +257,105 @@ test("image inspection accepts responses with and without warning codes", () => 
 test("a running application update retains its current phase title", () => {
   const run = applicationUpdateRunSchema.parse({ id: 4, status: "running", step: "upgrade", step_title: "Running the application's own upgrade" });
   assert.equal(run.step_title, "Running the application's own upgrade");
+});
+
+const passing = (key) => ({ key, passed: true, detail: null });
+const requiredChecks = ["git_checkout", "clean_working_tree", "free_disk", "writable_path"].map(passing);
+const lowMemory = {
+  key: "free_memory",
+  passed: false,
+  advisory: true,
+  detail: "500MB available + 200MB swap, 768MB required",
+  values: { available_mb: 500, swap_mb: 200, required_mb: 768 },
+};
+
+function panelState({ run = null, checks = requiredChecks, updateAvailable = true } = {}) {
+  return panelUpdateStateSchema.parse({
+    installed: { version: "1.0.6", commit_hash: freshlyQueued.from_commit, commit_short: "e8a7efc", branch: "main" },
+    available: { version: "1.0.7", checked: true },
+    update_available: updateAvailable,
+    preflight: { ready: checks.every((c) => c.passed || c.advisory), checks },
+    latest_run: run,
+  });
+}
+
+function showPanel(initialState) {
+  return render(createElement(ui.PanelUpdatePanel, { initialState, title: "Panel Update", subtitle: "" }), {
+    wrapper: ui.AdminProviders,
+  });
+}
+
+const settle = () => act(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
+
+test("an update that finished before the page opened is history, not a fresh success", async () => {
+  const finished = { ...freshlyQueued, id: 7, status: "succeeded", step_number: 16, finished_at_human: "6 hours ago" };
+  showPanel(panelState({ run: finished }));
+  await settle();
+
+  assert.ok(!screen.queryByText(/Updated to version/), "unexpected /Updated to version/");
+  assert.ok(!screen.queryByText(/Reload panel/), "unexpected /Reload panel/");
+  assert.ok(screen.getByRole("button", { name: /Update now/ }));
+  assert.ok(screen.getByText(/last update v1\.0\.6 → v1\.0\.7, 6 hours ago/));
+});
+
+test("an update watched from running to succeeded shows the result and hides the update card", async () => {
+  const running = { ...freshlyQueued, id: 8, status: "running", current_step: "migrate", step_number: 6 };
+  globalThis.__adminApi.fetchPanelUpdateRun = async () =>
+    panelUpdateRunSchema.parse({ ...running, status: "succeeded", step_number: 16 });
+  showPanel(panelState({ run: running }));
+
+  await waitFor(() => assert.ok(screen.getByText("Updated to version 1.0.7")), { timeout: 6000 });
+  assert.ok(screen.getByRole("button", { name: /Reload panel \(\d+s\)/ }));
+  assert.ok(!screen.queryByRole("button", { name: /Update now/ }), "unexpected 'button', { name: /Update now/ }");
+  assert.ok(!screen.queryByText("Update available"), "unexpected 'Update available'");
+});
+
+test("an advisory memory reading is a warning, and a failed required check blocks both runs", async () => {
+  showPanel(panelState({ checks: [...requiredChecks, lowMemory], updateAvailable: false }));
+  await settle();
+
+  assert.ok(screen.getByText("4 of 4 required checks passed · 1 warning"));
+  assert.ok(screen.getByText("Ready for the next update"));
+  assert.ok(screen.getByText("Recommended, not required"));
+  assert.ok(screen.getByText("RAM + swap"));
+  assert.ok(!screen.queryByText(/of 4 ready/), "unexpected /of 4 ready/");
+  cleanup();
+
+  const dirty = { key: "clean_working_tree", passed: false, detail: "1 uncommitted change: app.js" };
+  const blocked = [passing("git_checkout"), dirty, passing("free_disk"), passing("writable_path")];
+  showPanel(panelState({ checks: blocked, updateAvailable: false }));
+  await settle();
+  assert.ok(screen.getByText("Update requirements"));
+  assert.ok(!screen.queryByText("Ready for the next update"), "unexpected 'Ready for the next update'");
+  assert.ok(screen.getByText("Uncommitted local changes found"));
+  assert.ok(!screen.queryByText("No uncommitted local changes"), "unexpected 'No uncommitted local changes'");
+  cleanup();
+
+  showPanel(panelState({ checks: blocked }));
+  await settle();
+  assert.ok(screen.getByText("3 of 4 required checks passed"));
+  assert.equal(screen.getByRole("button", { name: /Dry run/ }).disabled, true);
+  assert.equal(screen.getByRole("button", { name: /Update now/ }).disabled, true);
+  assert.ok(screen.getByText("Resolve the checks above before you can update."));
+});
+
+test("a running dry run never talks about restarts and starts on an indeterminate bar", async () => {
+  const dry = { ...freshlyQueued, id: 9, status: "running", dry_run: true, to_version: null, step_number: 0 };
+  globalThis.__adminApi.fetchPanelUpdateRun = async () =>
+    panelUpdateRunSchema.parse({ ...dry, status: "failed", reason: "health_check", output: "boom" });
+  showPanel(panelState({ run: dry }));
+  await settle();
+
+  const card = screen.getByText("Running dry run").closest("[data-slot=card]");
+  assert.doesNotMatch(card.textContent, /restart|roll/i);
+  assert.doesNotMatch(card.textContent, /Step 0 of/);
+  const bar = within(card).getByRole("progressbar", { name: "Update progress" });
+  assert.equal(bar.getAttribute("data-state"), "indeterminate");
+  assert.ok(card.querySelector("[aria-live=polite]"));
+
+  await waitFor(() => assert.ok(screen.getByText("Dry run failed")), { timeout: 6000 });
+  assert.ok(screen.getByRole("alert").textContent.includes("Dry run failed"));
+  assert.doesNotMatch(screen.getByRole("alert").textContent, /restored|inconsistent/);
 });

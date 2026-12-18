@@ -105,6 +105,7 @@ export function BulkDialogs({ appId, action, paths: selectedPaths, files = [], p
               : t("bulk.deleteSubmit")
         }
         pending={busy}
+        error={error}
         onConfirm={() => run(() => deleteFiles(appId, paths, { permanent }))}
       >
         <ul className="max-h-56 space-y-1 overflow-y-auto rounded-lg border p-2">

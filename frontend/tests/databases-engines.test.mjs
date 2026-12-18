@@ -31,6 +31,20 @@ import { unavailableOnServer } from "../lib/permissions/stack-feature.js";
 import { engineSchema, enginesResponseSchema } from "../lib/schemas/database.js";
 import { setupResponseSchema } from "../lib/schemas/setup.js";
 import { historySeries, sampleTime } from "../lib/server/history-series.js";
+import { installDom, loadComponent } from "./support/dom.mjs";
+
+installDom();
+const { createElement } = await import("react");
+const { renderToString } = await import("react-dom/server");
+const { hydrateRoot } = await import("react-dom/client");
+const { act, fireEvent, screen } = await import("@testing-library/react");
+const { EngineStateHarness } = await loadComponent("tests/support/engine-pick-harness.jsx", {
+  "@/lib/api/databases": "tests/support/engine-pick-api-stub.js",
+  "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+  "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+  "next/navigation": "tests/support/next-navigation-stub.js",
+  sonner: "tests/support/sonner-stub.js",
+});
 
 const translations = locales.map((locale) => [
   locale,
@@ -213,6 +227,61 @@ describe("Engine installation", () => {
     output: "Setting up mariadb-server ...",
     retryable: false,
   };
+
+  const messages = Object.fromEntries(translations).en;
+  const failed = engine("mariadb", {
+    install_status: "failed",
+    install_progress: { ...liveProgress, status: "failed", retryable: true },
+  });
+
+  async function hydrateCards(t, engines, canManage) {
+    const tree = createElement(EngineStateHarness, { messages, engines, canManage });
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(tree);
+    document.body.append(container);
+    const errors = [];
+    let root;
+    t.after(() => {
+      act(() => root.unmount());
+      container.remove();
+    });
+    await act(async () => {
+      root = hydrateRoot(container, tree, { onRecoverableError: (error) => errors.push(error.message) });
+    });
+    assert.deepEqual(errors, []);
+    assert.equal(container.querySelector("button button"), null);
+  }
+
+  test("viewers can inspect failed installation output but cannot retry or open install confirmation", async (t) => {
+    await hydrateCards(t, [failed], false);
+    const retry = screen.queryByRole("button", { name: "Try again" });
+    if (retry) fireEvent.click(retry);
+    assert.equal(screen.queryAllByRole("alertdialog").length, 0);
+    assert.ok(!retry || retry.disabled);
+    fireEvent.click(screen.getByRole("button", { name: "Installation output" }));
+    assert.equal(screen.queryAllByRole("alertdialog").length, 0);
+  });
+
+  test("failed engine cards hydrate with one retry and an independent output toggle", async (t) => {
+    await hydrateCards(t, [failed, engine("mongodb")], true);
+    const purpose = messages.databases.engineList.purpose;
+    assert.equal(screen.getByText(purpose.mariadb).closest("button"), null);
+    assert.ok(screen.getByText(purpose.mongodb).closest("button"));
+    assert.equal(screen.getAllByText("Try again").length, 1);
+    const output = screen.getByRole("button", { name: "Installation output" });
+    assert.equal(output.getAttribute("aria-expanded"), "true");
+    fireEvent.click(output);
+    assert.equal(output.getAttribute("aria-expanded"), "false");
+    assert.equal(screen.queryByRole("alertdialog"), null);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    assert.ok(screen.getByRole("alertdialog", { name: "Install MariaDB?" }));
+  });
+
+  test("managers can still retry a partially installed engine", async (t) => {
+    await hydrateCards(t, [{ ...failed, installed: true, installable: false }], true);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    assert.ok(screen.getByRole("alertdialog", { name: "Install MariaDB?" }));
+  });
 
   test("SQL identity does not depend on a driver field", () => {
     assert.equal(isSqlEngine(engine("mysql", { driver: null })), true);

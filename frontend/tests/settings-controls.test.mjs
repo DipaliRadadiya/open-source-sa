@@ -147,7 +147,7 @@ test("changing retention updates both the reclaimable total and the selectable i
   assert.equal(checkbox(packages.label).getAttribute("aria-checked"), "true");
 });
 
-test("Delete all confirms only the chosen logs and reports a failed cleanup without closing", async (t) => {
+test("Delete all confirms only the chosen logs and shows the failure reference once in the dialog and toast", async (t) => {
   const request = Promise.withResolvers();
   api.cleanDisk.mock.mockImplementation(() => request.promise);
   mount(ui.Cleanup, cleaner);
@@ -167,8 +167,10 @@ test("Delete all confirms only the chosen logs and reports a failed cleanup with
   assert.deepEqual(api.cleanDisk.mock.calls[0].arguments, [["site_logs"], 0]);
   assert.equal(submit.disabled, true);
   assert.ok(dialog.getByText(confirm.working));
-  await act(async () => request.reject({ response: { status: 500, data: { message: "Cleanup failed." } } }));
-  assert.ok(dialog.getByText("Cleanup failed."));
+  await act(async () => request.reject({ response: { status: 500, data: { message: "Cleanup failed.", reference: "ref-42" } } }));
+  const message = "Cleanup failed. · ref-42";
+  assert.equal(dialog.getByText(/Cleanup failed/).textContent, message);
+  assert.deepEqual(globalThis.__toasts, [{ kind: "error", message }]);
   assert.equal(submit.disabled, false);
 });
 

@@ -201,6 +201,30 @@ test("viewers can inspect completed scans and dismissed items without editing th
   assert.equal(screen.queryByRole("button", { name: /Undo dismissing/ }), null);
 });
 
+test("everyone sees the stalled scan warning but only managers can scan again", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
+  async function stall(canManage) {
+    await showPanel({ run: FRESH_RUN.sync, items: [], canManage });
+    await act(async () => t.mock.timers.tick(10 * 60 * 1000 + 1));
+    assert.ok(screen.getByText(dictionaries.en.sync.stalled));
+    return screen.queryAllByRole("button", { name: "Scan again" });
+  }
+
+  const viewerActions = await stall(false);
+  for (const action of viewerActions) await act(async () => fireEvent.click(action));
+  assert.equal(api.post.mock.callCount(), 0);
+  assert.equal(viewerActions.length, 0);
+
+  cleanup();
+  const managerActions = await stall(true);
+  api.post.mock.mockImplementationOnce(async () => ({ data: FRESH_RUN }));
+  await act(async () => fireEvent.click(managerActions.find((action) => !action.disabled)));
+  assert.equal(api.post.mock.callCount(), 1);
+  assert.equal(api.post.mock.calls[0].arguments[0], "/server/sync");
+  assert.equal(api.post.mock.calls[0].arguments[1].mode, "preview");
+  assert.equal(screen.queryByText(dictionaries.en.sync.stalled), null);
+});
+
 test("a scan previews firewall rules and allows a retry when it cannot start", async () => {
   const request = Promise.withResolvers();
   api.post.mock.mockImplementationOnce(() => request.promise);

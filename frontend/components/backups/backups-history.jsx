@@ -107,6 +107,10 @@ export function BackupsHistory({
   }
 
   const queuedIds = queuedApplications(backups, started);
+  if (queuedIds.length < Object.keys(started).length) {
+    setStarted(Object.fromEntries(queuedIds.map((id) => [id, started[id]])));
+  }
+
   const queuedNames = queuedIds
     .map(
       (id) =>

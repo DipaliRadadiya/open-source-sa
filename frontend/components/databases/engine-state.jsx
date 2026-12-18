@@ -126,7 +126,8 @@ function EngineCard({
       ? t("install.oneAtATime")
       : null;
 
-  const clickable = !installing && !useless && !blocked;
+  const showInstall = !installing && !useless && !engine.install_progress;
+  const clickable = showInstall && !blocked;
 
   // Keep the recommendation in sync with the default engine in Setup.
   const recommended =
@@ -185,13 +186,12 @@ function EngineCard({
         </span>
       ) : null}
 
-      {!clickable && !installing && !useless ? (
+      {showInstall && blocked ? (
         <ReasonTooltip reason={blocked}>
           <Button
             variant={failed ? "outline" : "default"}
             size="sm"
-            disabled={Boolean(blocked)}
-            onClick={onInstall}
+            disabled
           >
             {failed ? t("status.tryAgain") : t("install.submit")}
           </Button>
@@ -265,7 +265,7 @@ function EngineCard({
           label={name}
           slow={slow}
           pollIssue={pollIssue}
-          onRetry={deadEnd || conflicted || busy ? undefined : onInstall}
+          onRetry={canManage && !deadEnd && !conflicted && !busy ? onInstall : undefined}
         />
       ) : null}
 

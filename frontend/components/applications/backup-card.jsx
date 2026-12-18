@@ -17,15 +17,15 @@ import {
   CircleAlert,
   History,
   Loader2,
-  ShieldCheck,
   ShieldOff,
-  PauseCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { runBackupNow } from "@/lib/api/backups";
 import { apiMessage } from "@/lib/api/error-message";
 import { BACKUP_IN_FLIGHT } from "@/lib/schemas/backup";
+import { classify } from "@/lib/backups/coverage-state";
 import { isBackupQueued, newestBackupId } from "@/lib/backups/queued";
+import { COVERAGE_STATE } from "@/components/backups/status-meta";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,7 @@ export function BackupCard({
   databases = null,
 }) {
   const t = useTranslations("applications.backups");
+  const coverage = useTranslations("backups.coverage.status");
   const format = useFormatter();
   const container = showsContainerAccess(application);
   const { refreshAndWait } = useRefresh();
@@ -54,9 +55,13 @@ export function BackupCard({
   const [queuedAfter, setQueuedAfter] = useState(null);
   const [stalled, setStalled] = useState(false);
 
-  const busy = backups.some((backup) => BACKUP_IN_FLIGHT.includes(backup.status));
-  const queued = isBackupQueued(backups, queuedAfter);
+  const regularBackups = backups.filter((backup) => !backup.is_safety);
+  const [lastBackup] = regularBackups;
+  const busy = regularBackups.some((backup) => BACKUP_IN_FLIGHT.includes(backup.status));
+  const queued = isBackupQueued(regularBackups, queuedAfter);
   const inProgress = busy || queued;
+
+  if (queuedAfter !== null && !queued) setQueuedAfter(null);
 
   useEffect(() => {
     if (!queued || stalled) return undefined;
@@ -64,25 +69,16 @@ export function BackupCard({
     return () => clearTimeout(id);
   }, [queued, stalled]);
 
-  const state = !target
-    ? "unprotected"
-    : !target.enabled || target.frequency === "manual"
-      ? "paused"
-      : "protected";
-
-  const meta = {
-    protected: { icon: ShieldCheck, variant: "success" },
-    paused: { icon: PauseCircle, variant: "warning" },
-    unprotected: { icon: ShieldOff, variant: "destructive" },
-  }[state];
-  const Icon = meta.icon;
+  const state = classify(target, lastBackup);
+  const meta = COVERAGE_STATE[state];
+  const Icon = state === "unprotected" ? ShieldOff : meta.icon;
 
   async function backUpNow() {
     setStarting(true);
     setStalled(false);
     try {
       await runBackupNow(applicationId);
-      setQueuedAfter(newestBackupId(backups));
+      setQueuedAfter(newestBackupId(regularBackups));
       await refreshAndWait();
       toast.success(t("started"));
     } catch (error) {
@@ -107,7 +103,7 @@ export function BackupCard({
           ) : (
             <Badge variant={meta.variant} className="gap-1.5 font-normal">
               <Icon className="size-3" />
-              {t(`state.${state}`)}
+              {state === "failing" ? coverage("failing") : t(`state.${state}`)}
             </Badge>
           )}
         </CardTitle>
@@ -147,15 +143,15 @@ export function BackupCard({
             <div className="flex items-center gap-3 px-(--card-spacing) py-3">
               <History className="size-4 shrink-0 text-muted-foreground" />
               <dt className="flex-1 font-medium">{t("lastRun")}</dt>
-              {target && backups[0]?.status === "failed" && backups[0]?.created_at_human ? (
-                <dd className="text-right font-medium text-destructive">{t("lastFailed", { when: backups[0].created_at_human })}</dd>
+              {target && lastBackup?.status === "failed" && lastBackup.created_at_human ? (
+                <dd className="text-right font-medium text-destructive">{t("lastFailed", { when: lastBackup.created_at_human })}</dd>
               ) : (
                 <dd className="text-right text-muted-foreground">
                   {!target?.last_run_at_human ? t("never") : noneKept ? t("noneKept") : target.last_run_at_human}
                 </dd>
               )}
             </div>
-            {target?.next_run_at_human && state === "protected" ? (
+            {target?.next_run_at_human && (state === "protected" || state === "failing") ? (
               <Row icon={CalendarArrowUp} label={t("nextRun")}>{target.next_run_at_human}</Row>
             ) : null}
             {target ? (

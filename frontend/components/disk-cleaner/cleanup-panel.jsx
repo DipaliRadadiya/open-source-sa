@@ -108,9 +108,9 @@ export function CleanupPanel({ categories, keepDays, canManage, measuredAt }) {
       setConfirming(false);
       setSelected(new Set());
     } catch (err) {
-      const reference = err.response?.data?.reference;
-      setError([apiMessage(err, t("clean.failed")), reference].filter(Boolean).join(" · "));
-      toast.error(apiMessage(err, t("clean.failed")));
+      const message = apiMessage(err, t("clean.failed"));
+      setError(message);
+      toast.error(message);
     } finally {
       setPending(false);
     }

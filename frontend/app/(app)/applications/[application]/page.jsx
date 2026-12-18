@@ -124,7 +124,7 @@ export default async function ApplicationDetailPage({ params }) {
       ? getBackupTarget(id)
       : Promise.resolve({ target: null, failed: false }),
     settled && canSeeBackups
-      ? getApplicationBackups(id, { per_page: 1 })
+      ? getApplicationBackups(id, { per_page: 5 })
       : Promise.resolve({ backups: [] }),
     settled && canSeeDatabases
       ? getApplicationDatabases(id)

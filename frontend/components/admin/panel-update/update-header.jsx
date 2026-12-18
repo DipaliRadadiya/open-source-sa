@@ -70,7 +70,8 @@ export function UpdateHeader({ state, divided = false, actions = null }) {
         <Icon className={cn("size-5", tint)} aria-hidden />
       </span>
 
-      <div className="min-w-48 flex-1 basis-0 space-y-1.5 sm:flex-none sm:basis-auto">
+      {/* Capped at the row so long metadata wraps instead of pushing the card wider. */}
+      <div className="max-w-full min-w-48 flex-1 basis-0 space-y-1.5 sm:flex-none sm:basis-auto">
         <h2 className={cn("text-xs font-semibold", tint)}>
           {tone === "update"
             ? t("statusAvailable")
@@ -96,7 +97,14 @@ export function UpdateHeader({ state, divided = false, actions = null }) {
         ) : null}
 
         {meta.length ? (
-          <p className="text-sm break-words text-muted-foreground">{meta.join(" · ")}</p>
+          <p className="flex min-w-0 flex-wrap gap-x-1.5 text-sm text-muted-foreground">
+            {meta.map((item, index) => (
+              <span key={item} className="min-w-0 break-words">
+                {index > 0 ? "· " : null}
+                {item}
+              </span>
+            ))}
+          </p>
         ) : null}
       </div>
 

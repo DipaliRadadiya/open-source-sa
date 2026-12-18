@@ -375,6 +375,44 @@ describe("Coverage and setup", () => {
     assert.equal(button(labels.backUpNow).disabled, false);
   });
 
+  test("deleting a newly observed backup does not requeue it on the overview", async () => {
+    const labels = messages.applications.backups;
+    const view = show(ui.BackupCard, {
+      applicationId: application.id, target, backups: [], canManage: true, href: "/applications/8/backups",
+    });
+    fireEvent.click(button(labels.backUpNow));
+    assert.ok(await screen.findByText(labels.queuedNote));
+    view.rerender({ backups: [archive] });
+    assert.equal(button(labels.backUpNow).disabled, false);
+    view.rerender({ backups: [] });
+    assert.ok(!screen.queryByText(labels.queuedNote));
+    assert.equal(button(labels.backUpNow).disabled, false);
+  });
+
+  test("overview coverage follows the latest regular backup without hiding the schedule or overriding running and paused states", () => {
+    const labels = messages.applications.backups;
+    const scheduled = { ...target, next_run_at_human: "in an hour" };
+    const view = show(ui.BackupCard, {
+      applicationId: application.id, target: scheduled, href: "/applications/8/backups",
+      backups: [{ ...archive, id: 44, is_safety: true }, failed, archive],
+    });
+    assert.equal(screen.queryByText(backups.coverage.status.failing)?.dataset.variant, "destructive");
+    assert.ok(screen.getByText("Failed yesterday"));
+    assert.ok(screen.getByText(scheduled.next_run_at_human));
+    assert.ok(!screen.queryByText(labels.state.protected));
+
+    view.rerender({ backups: [{ ...failed, is_safety: true }, archive] });
+    assert.ok(screen.getByText(labels.state.protected));
+    assert.ok(!screen.queryByText("Failed yesterday"));
+    view.rerender({ backups: [{ ...archive, id: 44, status: "running" }, failed] });
+    assert.ok(screen.getByText(labels.state.running));
+    for (const change of [{ enabled: false }, { frequency: "manual" }]) {
+      view.rerender({ target: { ...scheduled, ...change }, backups: [failed] });
+      assert.ok(screen.getByText(labels.state.paused));
+      assert.ok(!screen.queryByText(labels.nextRun));
+    }
+  });
+
   const setup = { open: true, applicationId: application.id, applicationName: application.name, destinations: [destination], options };
 
   test("a Docker application without volumes explains the unavailable choice and offers config instead", async () => {
@@ -473,6 +511,35 @@ describe("Backup history", () => {
     assert.ok(await screen.findByText(/Backup queued for Shop/));
     assert.deepEqual(requests, [["POST", "/backups/43/retry"]]);
     assert.equal(table.getByRole("button", { name: backups.history.retry }).disabled, true);
+  });
+
+  test("history forgets a deleted retry but keeps a filtered application's retry pending", async () => {
+    const blog = { id: 9, name: "Blog", domain: "blog.example" };
+    const other = { ...failed, id: 45, application_id: blog.id, application_name: blog.name, application_domain: blog.domain };
+    const view = show(ui.BackupsHistory, {
+      ...history, canRun: true, hasFilters: true, applications: [application, blog], backups: [failed],
+    });
+    const retry = () => within(screen.getByRole("table")).getByRole("button", { name: backups.history.retry });
+    async function confirmRetry() {
+      fireEvent.click(retry());
+      await settle();
+      await act(async () => fireEvent.click(button(backups.history.retryConfirm.confirm)));
+    }
+
+    await confirmRetry();
+    assert.ok(await screen.findByText(/Backup queued for Shop\./));
+    view.rerender({ backups: [other] });
+    await confirmRetry();
+    assert.ok(await screen.findByText(/Backup queued for Shop, Blog\./));
+    assert.deepEqual(requests, [["POST", "/backups/43/retry"], ["POST", "/backups/45/retry"]]);
+
+    view.rerender({ backups: [{ ...archive, id: 46 }, failed] });
+    assert.ok(screen.getByText(/Backup queued for Blog\./));
+    view.rerender({ backups: [failed] });
+    assert.equal(retry().disabled, false);
+    assert.ok(screen.getByText(/Backup queued for Blog\./));
+    view.rerender({ backups: [other] });
+    assert.equal(retry().disabled, true);
   });
 
   test("a stuck run can only be cleared when the API marks it clearable", () => {

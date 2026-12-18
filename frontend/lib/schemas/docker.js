@@ -37,7 +37,15 @@ export const dockerVolumeSchema = z.object({
   size: z.string().nullish(),
   containers: z.number().default(0),
   container_names: z.array(z.string()).default([]),
-  sites: z.array(z.object({ id: z.number(), name: z.string() })).default([]),
+  sites: z
+    .array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        path: z.string().default(""),
+      }),
+    )
+    .default([]),
   in_use: z.boolean(),
   dangling: z.boolean(),
   application_id: z.number().nullish(),

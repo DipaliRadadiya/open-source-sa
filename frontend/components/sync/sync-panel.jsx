@@ -98,6 +98,7 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
   }, [runId]);
 
   async function begin(mode, options = {}) {
+    if (!canManage) return;
     setStarting(true);
     try {
       const { data } = await startSync({
@@ -204,17 +205,19 @@ export function SyncPanel({ run: initialRun, items: initialItems, ignores: initi
       {stalled ? (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 text-sm text-warning">
           {t("stalled")}
-          <Button
-            variant="link"
-            size="sm"
-            className="h-auto p-0 text-sm text-warning"
-            onClick={() => begin("preview")}
-            disabled={starting}
-          >
-            {starting ? <Loader2 className="size-3.5 animate-spin" /> : null}
-            <RefreshCw className="size-3.5" aria-hidden />
-            {t("actions.rescan")}
-          </Button>
+          {canManage ? (
+            <Button
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-sm text-warning"
+              onClick={() => begin("preview")}
+              disabled={starting}
+            >
+              {starting ? <Loader2 className="size-3.5 animate-spin" /> : null}
+              <RefreshCw className="size-3.5" aria-hidden />
+              {t("actions.rescan")}
+            </Button>
+          ) : null}
         </p>
       ) : null}
 

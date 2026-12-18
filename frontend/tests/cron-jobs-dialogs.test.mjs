@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, before, beforeEach, test } from "node:test";
 import { readFileSync } from "node:fs";
+import { locales } from "../i18n/routing.js";
 import { installDom, loadComponent } from "./support/dom.mjs";
 
 installDom();
@@ -129,6 +130,21 @@ test("create: a valid job is sent trimmed with the picked system user, then clos
     args: [{ name: "Nightly backup", command: "/usr/bin/backup --all", expression: "0 3 * * *", active: true, system_user_id: 2 }],
   }]);
   assert.deepEqual(globalThis.__toasts, [{ kind: "success", message: c.toast.created }]);
+});
+
+test("create: the other-user hint points to panel System Users and gives a regular username example", async () => {
+  mountCreate();
+  await choose(runAs(), c.form.otherUser);
+  const username = field("username");
+  fireEvent.click(within(username.labels[0]).getByRole("button", { name: messages.common.whatIsThis }));
+  assert.ok(await screen.findByText(c.form.usernameHint));
+  assert.equal(username.placeholder, "deploy");
+  for (const locale of locales) {
+    const translated = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
+    const hint = translated.cronJobs.form.usernameHint;
+    assert.doesNotMatch(hint, /root|www-data/i, locale);
+    assert.ok(hint.includes(translated.systemUsers.title), locale);
+  }
 });
 
 test("create: another system user is typed, checked, and sent by name", async () => {

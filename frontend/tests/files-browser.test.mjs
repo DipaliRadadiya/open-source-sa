@@ -112,6 +112,24 @@ test("bulk deletion confirms only visible selections and can move them to the tr
   assert.equal(screen.queryByRole("alertdialog"), null);
 });
 
+test("a refused bulk delete shows the path error in the open confirmation and allows retry", async (t) => {
+  const message = "The selected files include a protected path.";
+  const remove = t.mock.method(h.api, "delete", async () => {
+    throw { response: { status: 422, data: { errors: { paths: [message] } } } };
+  });
+  const onOpenChange = t.mock.fn();
+  render(view(h.BulkDialogs, { action: "delete", paths: [file.path, "site/config.php"], onOpenChange }));
+  const dialog = within(screen.getByRole("alertdialog"));
+  const submit = dialog.getByRole("button", { name: files.bulk.deleteSubmitForever });
+  const later = Date.now() + 1000;
+  t.mock.method(Date, "now", () => later);
+  await act(async () => fireEvent.click(submit));
+  assert.equal(remove.mock.callCount(), 1);
+  assert.equal(onOpenChange.mock.callCount(), 0);
+  assert.equal(dialog.getByRole("alert").textContent, message);
+  assert.equal(submit.disabled, false);
+});
+
 test("mixed permissions cannot be saved until the user chooses a mode", async (t) => {
   const update = t.mock.method(h.api, "put", async () => ({ data: {} }));
   const selection = [file, { ...file, path: "site/private.php", mode: "600" }];

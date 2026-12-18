@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Lock, Plus, Rocket, X } from "lucide-react";
 import Link from "@/components/ui/app-link";
@@ -29,14 +29,6 @@ const readHidden = () => {
     return false;
   }
 };
-function hide() {
-  try {
-    window.localStorage.setItem(KEY, "hidden");
-  } catch {
-    // With storage blocked, the dismissal lasts only until navigation.
-  }
-  listeners.forEach((listener) => listener());
-}
 
 export function GettingStarted({ done = 1, sslHref = null, canCreate = false, ip = null }) {
   const t = useTranslations("serverDashboard.start");
@@ -45,9 +37,20 @@ export function GettingStarted({ done = 1, sslHref = null, canCreate = false, ip
   const DONE = Math.min(done, STEPS.length - 1);
   const CURRENT = STEPS[DONE];
   const Icon = ICONS[CURRENT] ?? Rocket;
+  const [dismissed, setDismissed] = useState(false);
   // Wait for local storage to avoid flashing a dismissed card during hydration.
   const hidden = useSyncExternalStore(subscribe, readHidden, () => null);
-  if (hidden !== false) return null;
+  if (dismissed || hidden !== false) return null;
+
+  function hide() {
+    try {
+      window.localStorage.setItem(KEY, "hidden");
+    } catch {
+      setDismissed(true);
+      return;
+    }
+    listeners.forEach((listener) => listener());
+  }
 
   return (
     <Card className="@container/start gap-0 overflow-hidden py-0">
