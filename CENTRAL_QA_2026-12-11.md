@@ -7,7 +7,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
@@ -140,3 +140,18 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: the card list says "Can't be used for auto-recharge", but it can still be made the default; the customer can then get stuck unable to change cards or turn auto-recharge off.
   - Where: `saved-cards.jsx:362–425`; backend `SetDefaultSavedCard.php`.
   - Fix: always allow turning auto-recharge off and changing the card, whatever the default card is.
+
+- [ ] **CF-47. 🟡 WordPress blueprint list calls a theme/plugin added by link "Uploaded".**
+  - What happens: in a blueprint's details ("+2 more"), an item added by HTTPS link and an uploaded .zip both show "Uploaded". The editor shows them correctly.
+  - Where: `components/blueprints/blueprint-preview.jsx:41–48, 67–74` sets `own: true` for both and drops `link_source`; `components/blueprints/blueprint-list.jsx:160` shows the same badge.
+  - Fix: keep the source and show "Link" for links, "Uploaded" for .zip files.
+
+- [ ] **CF-48. 🟡 WP Toolkit shows "Also rewrite .htaccess" on Nginx servers.**
+  - What happens: the "Flush permalinks" option is offered on every server, but only Apache reads `.htaccess`; on Nginx it does nothing (tested: no file before or after).
+  - Where: `components/applications/wp-toolkit/upkeep-card.jsx:149–157`, `messages/en.json` (the `.htaccess` option text).
+  - Fix: show the option only when the server's web server is Apache.
+
+- [ ] **CF-49. 🟡 WP Toolkit says "Plugin deleted" when "Keep files" was ticked.**
+  - What happens: deleting a plugin with "Keep files" only deactivates it (correct), but the message says "Akismet deleted." and the plugin is still in the list.
+  - Where: `components/applications/wp-toolkit/items-tab.jsx:258–265` and its `messages/en.json` text.
+  - Fix: with "Keep files", say "Akismet deactivated, files kept."
