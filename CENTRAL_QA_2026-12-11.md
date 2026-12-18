@@ -7,7 +7,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
@@ -180,3 +180,23 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: the page says "You get $10.00 in credits". It doesn't say it is free credit, or that it is added by a daily check (02:30 UTC) after the friend pays $10. When a friend has already paid, the referrer sees nothing pending.
   - Where: the frontend referral page texts (all 8 languages); the backend already returns `waiting_reason` and the next check time.
   - Fix: "You get $10.00 in free credits within a day after they pay $10.00 or more", and show "1 reward pending, added on {date}" when a friend has paid.
+
+- [ ] **CF-51. 🟠 Docker servers say WP Toolkit "installs automatically, usually within an hour"; it never does.**
+  - What happens: WP Toolkit is deliberately not available on Docker servers (`app/Enums/ServerStack.php:19–22`, `app/Services/Addon/AddonEntitlement.php:35–38`), but the WP Toolkit servers list shows a Docker server as "Not started yet: installation begins automatically, usually within an hour."
+  - Where: backend `app/Http/Controllers/API/V1/WpToolkit/WpToolkitInstallationController.php:25–35` lists every server; `app/Http/Resources/WpToolkit/WpToolkitInstallationResource.php:30–42` sends no "not supported" state; frontend `components/addons/wp-toolkit/wpt-servers.jsx:352–353`, `messages/en.json:12739, 12753`.
+  - Fix: send an `unsupported` state for Docker servers and show "Not available on Docker servers".
+
+- [ ] **CF-52. 🟠 A WordPress site on a Docker server says "Not a WordPress site".**
+  - What happens: the site is WordPress (container recipe); WP Toolkit only supports standard WordPress sites, but the page and the API say "Not a WordPress site".
+  - Where: `app/(app)/organizations/[organization]/servers/[server]/applications/[application]/wp-toolkit/page.jsx:47, 77–94`, `messages/en.json:14306–14307`; backend `app/Actions/WpToolkit/RunWpToolkitCommand.php:95–98`.
+  - Fix: "WP Toolkit works on standard WordPress sites, not on Docker WordPress."
+
+- [ ] **CF-53. 🟡 Any organization member can read the owner's full blueprints.**
+  - What happens: a member who can't even see the applications list can read every blueprint with its plugins, themes and settings (no passwords or secrets in them).
+  - Where: backend `routes/v1/wordpress-blueprints.php:30–34` (membership only), `OrganizationWordpressBlueprintController.php:20–28`, `WordpressBlueprintResource.php:22–39`.
+  - Fix: allow the list only to members who can create applications (or view WP Toolkit).
+
+- [ ] **CF-54. 🟡 Add-on buy screen says "Rest by card" when only $1 is missing.**
+  - What happens: with $8 in the wallet and a $9 add-on, the offer says "Paid from credits; a card covers the rest", but checkout takes all $9 from credits (the allowed $1 below zero).
+  - Where: `components/addons/addon-pricing.jsx:65, 218–220`; checkout uses the allowance in `lib/schemas/premium-care.js:112–117`.
+  - Fix: use the same rule as checkout in the offer text.
