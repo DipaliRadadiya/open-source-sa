@@ -89,20 +89,21 @@ it('installs it with the services, and gives the panel master a reload grace', f
         ->and(installerFn('write_panel_fpm_master'))->toContain("[global]\nprocess_control_timeout = 30s\n");
 });
 
-it('makes needrestart skip PHP-FPM and the web server, and nothing else', function () {
+it('makes needrestart skip PHP-FPM, the web server and its own apply-updates helper, and nothing else', function () {
     $file = $this->root.'/nr.conf';
     File::put($file, UpdateRestarts::needrestartConf('panel'));
 
     // needrestart reads its conf.d with Perl `do`, then matches each unit against every key.
     $perl = 'our %nrconf; do $ARGV[0]; die $@ if $@; '
         .'for my $u (@ARGV[1..$#ARGV]) { my $skip = grep { $u =~ /$_/ && !$nrconf{override_rc}{$_} } keys %{$nrconf{override_rc}}; print "$u=", ($skip ? "skip" : "restart"), "\n" }';
-    exec('perl -e '.escapeshellarg($perl).' '.escapeshellarg($file).' panel-fpm.service php8.4-fpm.service php8.3-fpm.service nginx.service apache2.service lshttpd.service redis-server.service ssh.service panel-fpmx.service otherpanel-fpm.service 2>&1', $out, $code);
+    exec('perl -e '.escapeshellarg($perl).' '.escapeshellarg($file).' panel-fpm.service php8.4-fpm.service php8.3-fpm.service nginx.service apache2.service lshttpd.service panel-apply-updates.service redis-server.service ssh.service panel-fpmx.service otherpanel-fpm.service otherpanel-apply-updates.service 2>&1', $out, $code);
 
     expect($code)->toBe(0, implode("\n", $out))
         ->and($out)->toBe([
             'panel-fpm.service=skip', 'php8.4-fpm.service=skip', 'php8.3-fpm.service=skip',
-            'nginx.service=skip', 'apache2.service=skip', 'lshttpd.service=skip',
+            'nginx.service=skip', 'apache2.service=skip', 'lshttpd.service=skip', 'panel-apply-updates.service=skip',
             'redis-server.service=restart', 'ssh.service=restart', 'panel-fpmx.service=restart', 'otherpanel-fpm.service=restart',
+            'otherpanel-apply-updates.service=restart',
         ]);
 });
 

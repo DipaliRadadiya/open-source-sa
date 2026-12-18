@@ -48,6 +48,9 @@ class UpdateRestarts
             \$nrconf{override_rc}{qr(^\\Q{$slug}-fpm.service\\E$)} = 0;
             \$nrconf{override_rc}{qr(^php[0-9.]+-fpm\\.service$)} = 0;
             \$nrconf{override_rc}{qr(^(nginx|apache2|lshttpd)\\.service$)} = 0;
+            # Never the helper itself: it waits for apt to finish, so a synchronous restart from inside apt
+            # would make each wait for the other (dpkg lock held for up to the helper's 2 hours).
+            \$nrconf{override_rc}{qr(^\\Q{$slug}-apply-updates.service\\E$)} = 0;
 
             CONF;
     }

@@ -5733,6 +5733,9 @@ keep_web_from_needrestart() {
 $nrconf{override_rc}{qr(^\Q@SLUG@-fpm.service\E$)} = 0;
 $nrconf{override_rc}{qr(^php[0-9.]+-fpm\.service$)} = 0;
 $nrconf{override_rc}{qr(^(nginx|apache2|lshttpd)\.service$)} = 0;
+# Never the helper itself: it waits for apt to finish, so a synchronous restart from inside apt
+# would make each wait for the other (dpkg lock held for up to the helper's 2 hours).
+$nrconf{override_rc}{qr(^\Q@SLUG@-apply-updates.service\E$)} = 0;
 NRCONF
     then
         ok "needrestart leaves PHP-FPM and the web server to one refresh after updates"
