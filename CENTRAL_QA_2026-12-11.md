@@ -6,8 +6,8 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
@@ -95,6 +95,16 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - Where: `app/Services/Server/OssClient.php:517–538` drops the panel's code and message for every 5xx answer (returns `502 oss_error`); the WP Toolkit and Log Monitoring pages then show their generic texts.
   - Fix: when the panel's code is `addon_licence_unavailable`, pass its message through (e.g. `503 addon_licence_unavailable`) and show it on both pages with a "Try again" button. Keep "no licence / expired" (`addon_licence_required`) as it is today.
 
+- [ ] **CB-26. 🟠 A referred user gets the $10 sign-up credit before verifying their email, and can spend it.**
+  - What happens: signing up through a referral link adds $10 free credit at sign-up, before the email is verified. Tested live 18 Dec: an account with a never-verified email got the $10 and spent $9 of it at once. Anyone can create many fake accounts through one referral link, each with $10 to spend.
+  - Where: `app/Actions/Auth/RegisterUser.php` calls `app/Actions/Referral/ApplySignupReferral.php::apply()` at sign-up (lines 62–66 add the credit).
+  - Fix: keep creating the referral row at sign-up, but add the $10 only when the email is verified (on the "email verified" event). Google/GitHub sign-ups are already verified, so they can stay as they are.
+
+- [ ] **CB-27. 🟡 The referral reward e-mail says free credit pays for managed servers; it doesn't.**
+  - What happens: the e-mail says "Free credits are used before your paid credits, for managed servers, add-ons and everything else you pay for", but the wallet and billing use paid credits only for managed servers.
+  - Where: `lang/en/referral.php:16` (`use`), same key in the other 7 languages.
+  - Fix: e.g. "Free credits are used before your paid credits for add-ons and plans. Managed servers use paid credits only."
+
 ---
 
 ## Central frontend · Krishna / Mukesh / Bhavik
@@ -165,3 +175,8 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: deleting a plugin with "Keep files" only deactivates it (correct), but the message says "Akismet deleted." and the plugin is still in the list.
   - Where: `components/applications/wp-toolkit/items-tab.jsx:258–265` and its `messages/en.json` text.
   - Fix: with "Keep files", say "Akismet deactivated, files kept."
+
+- [ ] **CF-50. 🟡 Refer & Earn page doesn't say when the reward arrives or what kind of credit it is.**
+  - What happens: the page says "You get $10.00 in credits". It doesn't say it is free credit, or that it is added by a daily check (02:30 UTC) after the friend pays $10. When a friend has already paid, the referrer sees nothing pending.
+  - Where: the frontend referral page texts (all 8 languages); the backend already returns `waiting_reason` and the next check time.
+  - Fix: "You get $10.00 in free credits within a day after they pay $10.00 or more", and show "1 reward pending, added on {date}" when a friend has paid.
