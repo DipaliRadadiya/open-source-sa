@@ -6,8 +6,8 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27, CB-28, CB-29, CB-30 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58 |
 | OSS panel | Dipali / Krishna | — none |
 
 ---
@@ -104,6 +104,21 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: the e-mail says "Free credits are used before your paid credits, for managed servers, add-ons and everything else you pay for", but the wallet and billing use paid credits only for managed servers.
   - Where: `lang/en/referral.php:16` (`use`), same key in the other 7 languages.
   - Fix: e.g. "Free credits are used before your paid credits for add-ons and plans. Managed servers use paid credits only."
+
+- [ ] **CB-28. 🟠 Admin: a WP Toolkit (or Hosting Care) expiry after 2038 shows a raw database error.**
+  - What happens: Users → a customer → Add-ons → WP Toolkit → set an expiry like 2097-02-01 → save fails with a raw `SQLSTATE[22007]` database error on screen (Error Monitor logs a QueryException). The column is `TIMESTAMP` (max 2038-01-19) and nothing checks the range.
+  - Where: `database/migrations/2026_10_31_100001_create_wordpress_toolkit_addons_table.php:24` (TIMESTAMP), `app/Http/Requests/Admin/WpToolkit/UpdateAdminUserWpToolkitRequest.php:37` (`'date'` only), `app/Actions/Admin/WpToolkit/UpdateWpToolkitAddon.php:39–56`; same pattern for Hosting Care: `UpdateAdminUserPremiumHostingCareRequest.php:39`, `UpdatePremiumHostingCarePack.php:39–56`, migration `2026_11_02_100001_…:40`.
+  - Fix: validate the UTC date is before 2038-01-19 with a translated 422 on `expires_at` (or move the column to `DATETIME` in a new migration if longer dates are wanted); mirror the limit in `frontend/lib/schemas/admin-wp-toolkit.js` / `admin-hosting-care.js`; for unexpected 5xx show the generic translated error, never the exception text (`frontend/lib/api/server-fetch.js:145`, `handle-validation-error.js:24`).
+
+- [ ] **CB-29. 🟠 Admin menu shows "Transactions" to a role that can't open it.**
+  - What happens: an admin role with View on `transactions` but not `users.transactions` sees Transactions in the sidebar; the page says "You don't have access to this page" (the API correctly answers 403). Broken link, not an access leak.
+  - Where: `app/Actions/Admin/Menu/BuildAdminMenu.php:25–36` checks only the item's own permission; `routes/v1/admin/user.php:26` needs `users.transactions` too.
+  - Fix: list Transactions only when the role also has `users.transactions` view; say in the role editor that Transactions needs both.
+
+- [ ] **CB-30. 🟠 Admin: the Ban dialog asks for a reason that is never saved.**
+  - What happens: Users → Ban → the reason typed is sent but dropped; the activity entries `user.banned` / `user.unbanned` have no reason.
+  - Where: frontend `components/admin/users/user-action-dialog.jsx:50–72, 165–186`, `lib/admin/user-actions.js:70–84`; backend `app/Http/Requests/Admin/User/UpdateUserStatusRequest.php:24–27` (accepts `action` only), `AdminUserController.php:100–102`, `app/Actions/Admin/User/ChangeUserStatus.php:38, 73–79`.
+  - Fix: either remove the reason field (send `{action}` only), or accept `reason` and store it in the ban activity entry for admins.
 
 ---
 
@@ -215,3 +230,8 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - What happens: every "sensitive" log uses the same warning text, which describes the auth/firewall logs, not certificate events.
   - Where: `components/servers/logs/log-viewer.jsx:264–273`, `messages/en.json:12538`; title from `components/applications/logs/clear-log.jsx:82–83`.
   - Fix: a neutral warning with the log's name, or a text per log source.
+
+- [ ] **CF-58. 🟡 Admin referrals: "Referred users" and "Top referrers" count different groups without saying so.**
+  - What happens: Referred users lists only existing accounts (9); Top referrers counts every referral row including deleted accounts (11 sign-ups). No payout difference, only the numbers don't match.
+  - Where: `components/admin/referrals/top-referrers.jsx:130–149`; backend `app/Actions/Admin/Referral/ListTopReferrers.php:19–25` vs `ReferredUserStats.php:18–27`.
+  - Fix: label the column "All-time sign-ups (includes deleted accounts)" (translated), or count the same way in both.
