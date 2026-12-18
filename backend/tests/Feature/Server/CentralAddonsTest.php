@@ -163,6 +163,7 @@ it('maps every kind of answer to its status and code', function (array $process,
         ->assertJsonPath('code', $code);
 })->with([
     'not purchased' => [['', '{"status":"error","code":"licence_required","message":"no purchase"}', 1], 403, 'addon_licence_required'],
+    'licence not checkable' => [['', '{"status":"error","code":"licence_check_failed","message":"the licence could not be checked right now"}', 1], 503, 'addon_licence_unavailable'],
     'wp-cli refused' => [['', '{"status":"error","message":"wp plugin list: Error: not a WordPress install"}', 1], 422, 'addon_command_failed'],
     'not JSON' => [['PHP Fatal error: oops', '', 255], 502, 'addon_bad_output'],
 ]);

@@ -11,6 +11,7 @@ use RuntimeException;
  *
  *   addon_not_installed      404  the binary is not on this server
  *   addon_licence_required   403  the addon says this server has not bought it
+ *   addon_licence_unavailable 503 the addon could not reach Central to check its licence (try again)
  *   addon_site_not_registered 409 Log Monitoring Suite has no record of this site yet
  *   addon_command_failed     422  the addon ran and refused (its own message)
  *   addon_bad_output         502  it answered something that is not its JSON
@@ -36,6 +37,7 @@ class AddonException extends RuntimeException
     private const STATUS = [
         'addon_not_installed' => 404,
         'addon_licence_required' => 403,
+        'addon_licence_unavailable' => 503,
         'addon_site_not_registered' => 409,
         'addon_command_failed' => 422,
         'addon_bad_output' => 502,

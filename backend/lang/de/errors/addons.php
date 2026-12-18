@@ -3,6 +3,7 @@
 return [
     'not_installed' => ':addon ist auf diesem Server nicht installiert.',
     'licence_required' => ':addon wurde für diesen Server nicht gekauft.',
+    'licence_unavailable' => ':addon konnte seine Lizenz gerade nicht bestätigen. Versuchen Sie es in einer Minute erneut.',
     'site_not_registered' => 'Diese Website ist noch nicht bei :addon registriert.',
     'command_failed' => ':addon konnte das nicht ausführen: :message',
     'bad_output' => ':addon hat etwas geantwortet, das das Panel nicht lesen konnte.',

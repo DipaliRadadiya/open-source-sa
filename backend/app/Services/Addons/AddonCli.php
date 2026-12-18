@@ -106,6 +106,12 @@ abstract class AddonCli
 
         $error = $this->decode($result->errorOutput());
 
+        // Not a refusal: the addon could not get an answer from Central, so the caller can
+        // say "try again" to a server that paid instead of "not purchased".
+        if ($error !== null && ($error['code'] ?? null) === 'licence_check_failed') {
+            throw AddonException::of('addon_licence_unavailable', $this->label(), (string) ($error['message'] ?? ''));
+        }
+
         if ($error !== null && ($error['code'] ?? null) === 'licence_required') {
             throw AddonException::of('addon_licence_required', $this->label(), (string) ($error['message'] ?? ''));
         }

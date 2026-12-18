@@ -3,6 +3,7 @@
 return [
     'not_installed' => ':addon はこのサーバーにインストールされていません。',
     'licence_required' => ':addon はこのサーバー用に購入されていません。',
+    'licence_unavailable' => ':addon は現在ライセンスを確認できませんでした。1 分後にもう一度お試しください。',
     'site_not_registered' => 'このアプリケーションはまだ :addon に登録されていません。',
     'command_failed' => ':addon は実行できませんでした: :message',
     'bad_output' => ':addon の応答をパネルが読み取れませんでした。',

@@ -7833,6 +7833,7 @@ The panel's `/magic-login` page reads `#code`, removes it from the address bar, 
 | Status | `code` | Meaning |
 |---|---|---|
 | 403 | `addon_licence_required` | The addon says this server has not bought it |
+| 503 | `addon_licence_unavailable` | The addon could not reach Central to check its licence (network, timeout, Central busy). Not a refusal: try again |
 | 404 | `addon_not_installed` | The binary is not on this server |
 | 409 | `addon_site_not_registered` | Log Monitoring Suite has no record of this site (call `register`) |
 | 422 | `addon_command_failed` | The addon ran and refused; its own error fields are under `addon` (e.g. `addon.message`, Log Monitoring Suite's `addon.field`) |

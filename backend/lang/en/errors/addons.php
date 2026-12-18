@@ -6,6 +6,7 @@
 return [
     'not_installed' => ':addon is not installed on this server.',
     'licence_required' => ':addon has not been purchased for this server.',
+    'licence_unavailable' => ':addon couldn\'t confirm its licence right now. Try again in a minute.',
     'site_not_registered' => 'This application is not registered with :addon yet.',
     'command_failed' => ':addon could not do that: :message',
     'bad_output' => ':addon answered something the panel could not read.',

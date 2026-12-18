@@ -3,6 +3,7 @@
 return [
     'not_installed' => ':addon इस सर्वर पर इंस्टॉल नहीं है।',
     'licence_required' => ':addon इस सर्वर के लिए खरीदा नहीं गया है।',
+    'licence_unavailable' => ':addon अभी अपना लाइसेंस पुष्टि नहीं कर सका। एक मिनट बाद फिर से कोशिश करें।',
     'site_not_registered' => 'यह एप्लिकेशन अभी :addon में रजिस्टर नहीं है।',
     'command_failed' => ':addon यह नहीं कर सका: :message',
     'bad_output' => ':addon ने ऐसा जवाब दिया जिसे पैनल पढ़ नहीं सका।',
