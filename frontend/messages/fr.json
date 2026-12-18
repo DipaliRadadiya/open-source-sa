@@ -3806,8 +3806,8 @@
       "connected": "{label} connecté.",
       "rejected": "{provider} a refusé ce token. Vérifiez qu'il a été copié en entier et qu'il a accès à vos dépôts.",
       "placeholders": {
-        "token_github": "Personal access token — ghp_… ou github_pat_…",
-        "token_gitlab": "Personal access token — glpat-…",
+        "token_github": "Jeton d'accès personnel — ghp_… ou github_pat_…",
+        "token_gitlab": "Jeton d'accès personnel — glpat-…",
         "token_bitbucket": "API token avec portées",
         "host": "https://gitlab.example.com",
         "workspace": "your-workspace-id"

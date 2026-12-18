@@ -1269,7 +1269,7 @@
     },
     "empty": {
       "title": "Nenhum cron job ainda",
-      "desc": "Agende um comando para executar automaticamente — backups, queue workers ou o scheduler de um framework.",
+      "desc": "Agende um comando para executar automaticamente — backups, workers de fila ou o scheduler de um framework.",
       "filteredTitle": "Nenhum cron job corresponde a estes filtros",
       "filteredDesc": "Tente outro usuário ou status.",
       "clearFilters": "Limpar filtros",
@@ -3806,8 +3806,8 @@
       "connected": "{label} conectada.",
       "rejected": "{provider} rejeitou este token. Verifique se foi copiado por completo e se tem acesso aos seus repositórios.",
       "placeholders": {
-        "token_github": "Personal access token — ghp_… ou github_pat_…",
-        "token_gitlab": "Personal access token — glpat-…",
+        "token_github": "Token de acesso pessoal — ghp_… ou github_pat_…",
+        "token_gitlab": "Token de acesso pessoal — glpat-…",
         "token_bitbucket": "API token com escopos",
         "host": "https://gitlab.example.com",
         "workspace": "your-workspace-id"
@@ -5176,7 +5176,7 @@
       "saving": "Salvando…",
       "empty": {
         "title": "Nenhum worker ainda",
-        "description": "Adicione um queue worker, Horizon ou um comando personalizado para mantê-lo em execução em segundo plano.",
+        "description": "Adicione um worker de fila, Horizon ou um comando personalizado para mantê-lo em execução em segundo plano.",
         "starters": "Ou comece a partir de um modelo",
         "descriptionGeneric": "Adicione um comando que deve continuar rodando em segundo plano. Ele é reiniciado se parar."
       },
@@ -5282,8 +5282,8 @@
         "stopWaitSeconds": "Timeout para parar (segundos)",
         "stopWaitSecondsHint": "Quanto tempo deixar ele terminar o que está fazendo antes de forçar a parada.",
         "conflict": {
-          "queue": "Você já tem um queue worker — o Horizon gerencia o próprio.",
-          "horizon": "Você já tem o Horizon — ele gerencia seus próprios queue workers."
+          "queue": "Você já tem um worker de fila — o Horizon gerencia o próprio.",
+          "horizon": "Você já tem o Horizon — ele gerencia seus próprios workers de fila."
         },
         "user": "Executar como usuário",
         "userHint": "A conta com que este worker é executado — o próprio usuário da aplicação.",
@@ -5310,7 +5310,7 @@
         "kind": "Tipo",
         "kindHint": "Decide como ele é reiniciado. Queue e Horizon são solicitados a terminar o job em andamento primeiro; Personalizado é parado e iniciado.",
         "kinds": {
-          "queue": "Queue worker",
+          "queue": "Worker de fila",
           "horizon": "Horizon",
           "custom": "Personalizado"
         },
