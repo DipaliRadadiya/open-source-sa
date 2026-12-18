@@ -89,6 +89,7 @@ return [
         'checkout_release' => 'The new version could not be applied to the installation directory.',
         'composer_install' => 'PHP dependencies could not be installed.',
         'migrate' => 'The database schema update failed. The database backup taken beforehand is in storage/app/panel-backups.',
+        'disk_low' => 'Free disk space ran low during the update, so it stopped before changing the database. Free at least 2 GB and try again.',
         'seed_permissions' => 'Permissions could not be synced.',
         'resync_site_configs' => 'Application configs could not be refreshed.',
         'configure_services' => 'Services could not be tuned.',

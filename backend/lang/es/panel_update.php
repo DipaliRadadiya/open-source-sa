@@ -76,6 +76,7 @@ return [
         'checkout_release' => 'No se pudo aplicar la nueva versión al directorio de instalación.',
         'composer_install' => 'No se pudieron instalar las dependencias PHP.',
         'migrate' => 'La actualización del esquema falló. La copia previa está en storage/app/panel-backups.',
+        'disk_low' => 'El espacio libre en disco se agotó durante la actualización, así que se detuvo antes de cambiar la base de datos. Libera al menos 2 GB e inténtalo de nuevo.',
         'seed_permissions' => 'No se pudieron sincronizar los permisos.',
         'resync_site_configs' => 'No se pudieron actualizar las configuraciones de las aplicaciones.',
         'configure_services' => 'No se pudieron ajustar los servicios.',

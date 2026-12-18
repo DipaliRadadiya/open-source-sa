@@ -76,6 +76,7 @@ return [
         'checkout_release' => 'Die neue Version konnte nicht angewendet werden.',
         'composer_install' => 'PHP-Abhängigkeiten konnten nicht installiert werden.',
         'migrate' => 'Die Schemaaktualisierung schlug fehl. Die zuvor erstellte Sicherung liegt in storage/app/panel-backups.',
+        'disk_low' => 'Während des Updates wurde der freie Speicherplatz knapp, daher wurde es vor der Änderung der Datenbank angehalten. Gib mindestens 2 GB frei und versuche es erneut.',
         'seed_permissions' => 'Berechtigungen konnten nicht synchronisiert werden.',
         'resync_site_configs' => 'Die Site-Konfigurationen konnten nicht aktualisiert werden.',
         'configure_services' => 'Die Dienste konnten nicht abgestimmt werden.',

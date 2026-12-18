@@ -76,6 +76,7 @@ return [
         'checkout_release' => 'La nouvelle version n’a pas pu être appliquée au répertoire d’installation.',
         'composer_install' => 'Les dépendances PHP n’ont pas pu être installées.',
         'migrate' => 'La mise à jour du schéma a échoué. La sauvegarde préalable se trouve dans storage/app/panel-backups.',
+        'disk_low' => 'L\'espace disque libre est devenu insuffisant pendant la mise à jour : elle s\'est arrêtée avant de modifier la base de données. Libérez au moins 2 Go et réessayez.',
         'seed_permissions' => 'Les permissions n’ont pas pu être synchronisées.',
         'resync_site_configs' => 'Les configurations des applications n\'ont pas pu être actualisées.',
         'configure_services' => 'Les services n\'ont pas pu être réglés.',

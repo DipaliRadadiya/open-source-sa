@@ -113,6 +113,14 @@ class UpdateScript
         // `-wal`/`-shm` files that made the database read-only ("attempt to write a readonly database").
         // `panel:sudoers` is the deliberate exception: it writes /etc/sudoers.d and needs root.
 
+        // The interface the panel is serving now, kept aside while the new one builds. `next build`
+        // empties .next before it writes anything, so a build that fails part way used to leave
+        // panel-frontend with no server.js at all (502 after a "clean" rollback).
+        $next = $frontend.'/.next';
+        $nextPrevious = $frontend.'/.next.panel-previous';
+        // The same floor the preflight asks for, checked again right before the database changes.
+        $minFreeMb = (int) config('panel_update.preflight.min_free_disk_mb', 2048);
+
         $restoreDatabase = $this->restoreDatabase($update, $dryRun);
         $writeRestoreHelper = $this->writeRestoreHelper($update);
 
@@ -158,6 +166,19 @@ class UpdateScript
                 finish failed "\$failed_step" false
                 exit 1
             fi
+            # The interface that was running before, back first: the build may
+            # have emptied .next, and removing the half-built one frees the room
+            # the database restore below needs on a full disk.
+            if [ "\$NEXT_MOVED" = 1 ] && [ -d {$nextPrevious} ]; then
+                {$asUser}rm -rf {$next} && {$asUser}mv {$nextPrevious} {$next} || true
+            fi
+            # A failed `npm ci` or build leaves node_modules half installed. The
+            # running interface does not use it (.next/standalone has its own),
+            # and the next update's `npm ci` installs it again; removing it
+            # frees several hundred MB for the database restore.
+            case "\$failed_step" in
+                frontend_build*) {$asUser}rm -rf {$frontend}/node_modules || true ;;
+            esac
             {$run}{$git} checkout --force {$rollbackTo}
             # Back onto the branch too, when it still points at that commit.
             # A bare commit checkout left the box detached from `main`, and a
@@ -183,6 +204,10 @@ class UpdateScript
             if [ "\$DB_TOUCHED" = "1" ]; then
         {$restoreDatabase}
             fi
+            # The failed release's route and config caches (`optimize`) would
+            # otherwise stay under the old code. Best-effort, like composer.
+            {$asUser}{$php} {$backend}/artisan optimize:clear || true
+            {$asUser}{$php} {$backend}/artisan optimize || true
             # Clear workers and OPcache that may have loaded the failed tree.
             {$run}sudo systemctl restart {$this->service('php_fpm')}
             {$run}sudo systemctl restart {$this->service('frontend')}
@@ -199,6 +224,7 @@ class UpdateScript
         DB_TOUCHED=0
         DB_BACKUP=""
         ORIG_BRANCH=""
+        NEXT_MOVED=0
         {$writeRestoreHelper}
         trap rollback ERR
         set -e
@@ -276,6 +302,15 @@ class UpdateScript
         {$asUser}{$php} {$backend}/artisan config:clear
 
         note migrate
+        # The preflight measured free space before the update started; a disk
+        # that filled up since then would leave no room to restore the database
+        # if a later step failed. Stop here instead, while it is still untouched.
+        # A df that cannot answer does not block the update: the preflight passed.
+        FREE_MB=\$(df -Pm {$backend} 2>/dev/null | awk 'NR == 2 {print \$4}') || FREE_MB=""
+        if [ -n "\$FREE_MB" ] && [ "\$FREE_MB" -lt {$minFreeMb} ]; then
+            STEP=disk_low
+            false
+        fi
         DB_TOUCHED=1
         {$asUser}{$php} {$backend}/artisan migrate --force
 
@@ -477,6 +512,16 @@ class UpdateScript
         BUILD_CGROUP=/sys/fs/cgroup\$(awk -F: '\$1 == "0" {print \$3}' /proc/self/cgroup 2>/dev/null)
         oom_kills() { awk '\$1 == "oom_kill" {print \$2; found=1} END {if (!found) print 0}' "\$BUILD_CGROUP/memory.events" 2>/dev/null || echo 0; }
         BUILD_OOM_BEFORE=\$(oom_kills)
+        # Keep the running interface: a rename, so no extra disk. A copy left
+        # by a run that died is replaced only when there is a .next to replace
+        # it with; with no .next it is the only interface there is, so it stays.
+        if [ -d {$next} ]; then
+            {$asUser}rm -rf {$nextPrevious}
+            {$asUser}mv {$next} {$nextPrevious}
+            NEXT_MOVED=1
+        elif [ -d {$nextPrevious} ]; then
+            NEXT_MOVED=1
+        fi
         {$asUser}env "PATH={$this->nodeBinDir()}:/usr/local/bin:/usr/bin:/bin" "NODE_OPTIONS=--max-old-space-size=\${BUILD_HEAP_MB}" npm --prefix {$frontend} run build || {
             BUILD_RC=\$?
             if [ "\$BUILD_RC" = 137 ] || [ "\$(oom_kills)" -gt "\$BUILD_OOM_BEFORE" ]; then
@@ -536,6 +581,9 @@ class UpdateScript
         QUEUE_RESUMPTION_ATTEMPTED=1
         STEP=restart_services
         {$run}sudo systemctl restart {$this->service('queue')}
+
+        # The new interface answered the health check: the old one is not needed.
+        {$asUser}rm -rf {$nextPrevious} || true
 
         finish succeeded
         BASH;

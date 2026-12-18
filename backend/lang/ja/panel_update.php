@@ -76,6 +76,7 @@ return [
         'checkout_release' => '新しいバージョンをインストールディレクトリに適用できませんでした。',
         'composer_install' => 'PHP の依存関係をインストールできませんでした。',
         'migrate' => 'データベーススキーマの更新に失敗しました。事前のバックアップは storage/app/panel-backups にあります。',
+        'disk_low' => '更新中に空きディスク容量が不足したため、データベースを変更する前に停止しました。2 GB 以上空けてから、もう一度お試しください。',
         'seed_permissions' => '権限を同期できませんでした。',
         'resync_site_configs' => 'アプリケーション設定を更新できませんでした。',
         'configure_services' => 'サービスを調整できませんでした。',
