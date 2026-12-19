@@ -4982,6 +4982,9 @@ install_services() {
     run chmod 750 "$UPDATE_STATE_DIR"
     ok "update state directory: ${UPDATE_STATE_DIR}"
 
+    local extra_ca_line
+    extra_ca_line="$(frontend_extra_ca_line)"
+
     cat >"/etc/systemd/system/${PANEL_SLUG}-frontend.service" <<UNIT
 [Unit]
 Description=Control panel web interface (Next.js)
@@ -5007,7 +5010,7 @@ Environment=HOSTNAME=127.0.0.1
 # The branding secret (write_frontend_secret). Must match FrontendUnit::envFileLine.
 EnvironmentFile=-/etc/${PANEL_SLUG}-frontend.env
 Environment=NODE_ENV=production
-$(frontend_extra_ca_line)
+${extra_ca_line}
 # This account's sudo grant is root-equivalent (see configure_sudoers) and the
 # interface never uses it, so a code-execution bug in Next or a dependency
 # must not be one 'sudo -n sh' away from root. Blocks setuid for this unit only:

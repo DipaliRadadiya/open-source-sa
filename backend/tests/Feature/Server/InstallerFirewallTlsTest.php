@@ -91,7 +91,8 @@ it('makes the interface trust the self-signed certificate, and only that one', f
     }
 
     // The unit the installer writes carries the line.
-    expect(installerFn('install_services'))->toContain('$(frontend_extra_ca_line)');
+    expect(installerFn('install_services'))->toContain('extra_ca_line="$(frontend_extra_ca_line)"')
+        ->and(installerFn('install_services'))->toContain("Environment=NODE_ENV=production\n\${extra_ca_line}\n");
 })->with([
     'self-signed' => ['self-signed', true],
     'Let\'s Encrypt' => ['letsencrypt', false],
