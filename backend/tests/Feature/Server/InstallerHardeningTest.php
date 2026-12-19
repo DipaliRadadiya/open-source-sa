@@ -1577,9 +1577,9 @@ describe('the helpers that replaced duplicated installer code', function () {
     function selfSignedCertificate(): array
     {
         $root = installerTempDir();
-        $run = installerBash(installerRooted(installerFn('make_self_signed_certificate'), $root, ['/etc/ssl/']).'
+        $run = installerBash(installerFn('self_signed_names').installerRooted(installerFn('make_self_signed_certificate'), $root, ['/etc/ssl/']).'
             run() { "$@"; }
-            PANEL_SLUG=panel; PANEL_HOST=panel.example.com
+            PANEL_SLUG=panel; PANEL_HOST=panel.example.com; API_HOST=api.example.com; SINGLE_HOST=0
             make_self_signed_certificate
             make_self_signed_certificate
             cert='.escapeshellarg($root).'/etc/ssl/panel/cert.pem; key='.escapeshellarg($root).'/etc/ssl/panel/key.pem
