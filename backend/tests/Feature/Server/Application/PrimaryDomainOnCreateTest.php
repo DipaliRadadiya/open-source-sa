@@ -156,6 +156,7 @@ it('tells the create form this server address so it can offer a temporary name',
 it('tells the create form the public address behind NAT, so the temporary name is offered', function () {
     // AWS/Lightsail: the route table names only the private address, which the panel rightly
     // refuses to report. The form then got null and hid the own/temporary switch.
+    config(['server.metadata_base' => 'http://169.254.169.254']);
     Cache::flush();
     Process::fake(['*ip -4 route get*' => Process::result('1.1.1.1 via 172.26.0.1 dev ens5 src 172.26.10.75 uid 1000')]);
     Http::fake([

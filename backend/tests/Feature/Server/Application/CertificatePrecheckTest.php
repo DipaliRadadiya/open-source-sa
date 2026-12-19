@@ -400,6 +400,7 @@ describe('test hostnames behind NAT', function () {
     });
 
     it('falls back to the public address the metadata service gives, for a name with none in it', function () {
+        config(['server.metadata_base' => 'http://169.254.169.254']);
         $this->primary->update(['domain' => 'shop.nip.io']);
         Http::fake(['169.254.169.254/latest/meta-data/public-ipv4' => Http::response('198.51.100.7')]);
 

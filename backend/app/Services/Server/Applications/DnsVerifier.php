@@ -38,7 +38,10 @@ class DnsVerifier
         }
 
         $resolved = $this->resolve($domain->domain);
-        $server = $this->serverIp();
+        // The public address, not the route table's: behind NAT (AWS/Lightsail, any floating IP)
+        // the route is private, serverIp() is null, and a name that does point here was never
+        // marked verified.
+        $server = app(ServerPublicIp::class)->detect(fn (): ?string => $this->serverIp());
 
         $domain->update([
             'dns_resolved_ip' => $resolved,

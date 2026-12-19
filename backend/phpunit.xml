@@ -57,6 +57,11 @@
         <env name="SERVER_SSHD_CONFIG_FILE" value="/nonexistent/panel-test-sshd_config"/>
         <!-- NginxDriver writes [::] listens only where this exists: a file every host has, so tests render the same configs on any host. -->
         <env name="SERVER_IPV6_PROBE_FILE" value="/dev/null"/>
+        <!-- The public-address lookup asks the cloud metadata service (169.254.169.254). A test must
+             never reach the real one: on a machine where it does not answer, every domain added
+             waited on its timeouts. Port 9 on loopback refuses at once; tests that exercise the
+             lookup set server.metadata_base themselves and fake it. -->
+        <env name="SERVER_METADATA_BASE" value="http://127.0.0.1:9"/>
         <!-- Off in tests: a cached probe would carry one test's fake server into the next request. ProbeCacheTest turns it on. -->
         <env name="SERVER_PROBE_CACHE_SECONDS" value="0"/>
         <env name="SERVER_APP_SHELL_SYNC" value="false"/>

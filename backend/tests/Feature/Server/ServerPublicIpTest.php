@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Application;
+use App\Services\Server\Applications\DnsVerifier;
 use App\Services\Server\ServerPublicIp;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
@@ -131,4 +133,25 @@ it('prefers the live answers over the saved address, and ignores a private saved
     config(['server.public_ip' => '10.0.0.8']);
 
     expect(app(ServerPublicIp::class)->detect(fn () => null))->toBeNull();
+});
+
+it('marks a domain that points at the public address as verified, behind NAT too', function () {
+    // The route table names only the private address there, so serverIp() is null and an own
+    // domain pointing at this server never showed "DNS verified".
+    Http::fake([
+        '169.254.169.254/latest/api/token' => Http::response('tok'),
+        '169.254.169.254/latest/meta-data/public-ipv4' => Http::response('54.198.38.156'),
+        '*' => Http::response('', 404),
+    ]);
+
+    $verifier = Mockery::mock(DnsVerifier::class)->makePartial();
+    $verifier->shouldReceive('resolve')->andReturn('54.198.38.156', '198.51.100.99');
+    $verifier->shouldReceive('serverIp')->andReturnNull();
+
+    $domain = Application::factory()->create()->domains()->create(['domain' => 'shop.example.com', 'type' => 'primary']);
+
+    expect($verifier->verify($domain)->dns_verified_at)->not->toBeNull();
+
+    // A name pointing somewhere else is still not verified.
+    expect($verifier->verify($domain)->dns_verified_at)->toBeNull();
 });
