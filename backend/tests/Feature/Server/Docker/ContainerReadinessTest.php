@@ -375,16 +375,35 @@ it('does not fail a site on a probe that never ran', function () {
     expect(applyMemos())->toBeNull();
 });
 
-it('leaves one-click apps to their installers, and reports them running', function () {
-    // The file's origin decides, not its text: a ghost row is a one-click. Its check is running +
-    // not bouncing, and passing it is reported as `running`, not null.
+it('leaves a one-click app\'s first install to its installer, and reports it running', function () {
+    // The file's origin decides, not its text: a ghost row is a one-click. Its installer waits for
+    // first boot itself, so the install's apply checks running + not bouncing only, reported `running`.
     $this->application->forceFill(['site_type' => 'ghost'])->save();
     $ran = fakeReadinessBox(['curl' => '000']);
 
-    app(ContainerSupervisor::class)->apply($this->application->fresh(), '/home/memos/memos/public_html');
+    app(ContainerSupervisor::class)->apply($this->application->fresh(), '/home/memos/memos/public_html', install: true);
 
     expect(collect($ran)->contains(fn ($args) => $args[0] === 'curl'))->toBeFalse()
         ->and($this->application->fresh()->container_status)->toBe('running');
+});
+
+it('checks a one-click app on every later apply, so a wrong port is not reported running', function () {
+    // QA: a one-click app's port edited wrong in the Compose editor answered 503 and showed "running".
+    config(['server.docker.readiness.timeout' => 9, 'server.docker.readiness.interval' => 3]);
+    $this->freezeTime();
+    Sleep::fake(syncWithCarbon: true);
+    $this->application->forceFill(['site_type' => 'ghost'])->save();
+    $ran = fakeReadinessBox(['curl' => '000']);
+
+    $e = null;
+    try {
+        app(ContainerSupervisor::class)->apply($this->application->fresh(), '/home/memos/memos/public_html');
+    } catch (ProvisioningFailedException $caught) {
+        $e = $caught;
+    }
+
+    expect(collect($ran)->contains(fn ($args) => $args[0] === 'curl'))->toBeTrue()
+        ->and($e?->reason)->toBe('container_not_answering');
 });
 
 it('hides the log from someone who may not read this site\'s logs', function () {
@@ -579,12 +598,26 @@ it('asks its docker questions under a short ceiling, not the pull timeout', func
 
 /* The image's own HEALTHCHECK, and one-click status. */
 
-it('passes on the image\'s own healthcheck without asking / at all', function () {
-    $ran = fakeReadinessBox(['curl' => '000', 'health' => 'healthy']);
+it('passes on the image\'s own healthcheck once / answers on the site\'s port', function () {
+    $ran = fakeReadinessBox(['curl' => '404', 'health' => 'healthy']);
 
     expect(applyMemos())->toBeNull()
         ->and($this->application->fresh()->container_status)->toBe('running')
-        ->and(collect($ran)->contains(fn ($args) => $args[0] === 'curl'))->toBeFalse();
+        ->and(collect($ran)->filter(fn ($args) => $args[0] === 'curl')->count())->toBe(1);
+});
+
+it('does not take healthy for an answer when nothing answers on the site\'s port', function () {
+    // The healthcheck runs inside the container; a wrong container port leaves it healthy while the
+    // site's port reaches nothing (QA: "site 503, app shows running").
+    config(['server.docker.readiness.timeout' => 9, 'server.docker.readiness.interval' => 3]);
+    $this->freezeTime();
+    Sleep::fake(syncWithCarbon: true);
+    fakeReadinessBox(['curl' => '000', 'health' => 'healthy']);
+
+    $e = applyMemos();
+
+    expect($e)->not->toBeNull()
+        ->and($e->reason)->toBe('container_not_answering');
 });
 
 it('fails an unhealthy container that answers /, with the healthcheck\'s own words', function () {
@@ -622,9 +655,11 @@ it('does not ask / while the healthcheck is still starting, then passes on healt
     // Two asks per try (health, then the restart state): starting for two tries.
     $ran = fakeReadinessBox(['curl' => '200', 'health' => ['starting', 'starting', 'starting', 'starting', 'healthy']]);
 
+    // Not asked while starting (a second requester during first boot can leave a lazy migration
+    // half applied); asked once when healthy, to prove the site's port reaches it.
     expect(applyMemos())->toBeNull()
         ->and($this->application->fresh()->container_status)->toBe('running')
-        ->and(collect($ran)->contains(fn ($args) => $args[0] === 'curl'))->toBeFalse();
+        ->and(collect($ran)->filter(fn ($args) => $args[0] === 'curl')->count())->toBe(1);
 });
 
 it('passes as starting when the healthcheck has no verdict by the deadline but / answers', function () {
@@ -699,6 +734,21 @@ describe('a container whose port is not HTTP', function () {
             ->and($this->application->fresh()->container_status)->toBe('running')
             ->and($this->application->fresh()->last_failure)->toBeNull()
             ->and(collect($ran)->contains(fn ($args) => $args[0] === 'curl'))->toBeFalse();
+    });
+
+    it('does not treat a web image given a database\'s port as a database', function () {
+        // QA: nginx with container port 3306 saved as "running" while the site answered 503. The
+        // port number alone made it "not HTTP"; the image itself says it listens on 80.
+        config(['server.docker.readiness.timeout' => 9, 'server.docker.readiness.interval' => 3]);
+        $this->freezeTime();
+        Sleep::fake(syncWithCarbon: true);
+        $this->application->forceFill(['image' => 'nginx:alpine', 'container_port' => 3306])->save();
+        $ran = fakeReadinessBox(['curl' => '000', 'exposed' => '{"80/tcp":{}}']);
+
+        $e = applyMemos();
+
+        expect($e?->reason)->toBe('container_port_mismatch')
+            ->and(collect($ran)->contains(fn ($args) => $args[0] === 'curl'))->toBeTrue();
     });
 
     it('still stops at a database that exited', function () {

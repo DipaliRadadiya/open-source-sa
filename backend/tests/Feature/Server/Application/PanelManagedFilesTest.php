@@ -76,50 +76,50 @@ beforeEach(function () {
     });
 });
 
-function filesUrl(string $suffix = ''): string
+function panelFilesUrl(string $suffix = ''): string
 {
     return '/api/applications/'.test()->application->id.'/files'.$suffix;
 }
 
 /** Did any command change something on disk? */
-function mutated(array $ran): bool
+function panelFileMutated(array $ran): bool
 {
     return collect($ran)->contains(fn (array $a) => in_array($a[0] ?? '', ['tee', 'mv', 'rm', 'chmod', 'cp'], true));
 }
 
 it('refuses saving compose.yml with a reason, not a 500', function (string $file) {
     $this->actingAs($this->admin)
-        ->putJson(filesUrl('/content'), ['path' => $file, 'content' => "services: {}\n"])
+        ->putJson(panelFilesUrl('/content'), ['path' => $file, 'content' => "services: {}\n"])
         ->assertStatus(422)
         ->assertJsonPath('reason', 'panel_managed')
         ->assertJsonPath('message', __('errors/application.file_panel_managed', ['name' => $file]));
 
-    expect(mutated($this->ran))->toBeFalse();
+    expect(panelFileMutated($this->ran))->toBeFalse();
 })->with(['compose.yml', 'compose.panel.yml']);
 
 it('refuses renaming, deleting and chmod on the panel\'s files', function () {
     $this->actingAs($this->admin)
-        ->putJson(filesUrl('/rename'), ['path' => 'compose.yml', 'target' => 'compose.old.yml'])
+        ->putJson(panelFilesUrl('/rename'), ['path' => 'compose.yml', 'target' => 'compose.old.yml'])
         ->assertStatus(422)->assertJsonPath('reason', 'panel_managed');
 
     $this->actingAs($this->admin)
-        ->deleteJson(filesUrl(), ['path' => 'compose.yml', 'confirm' => true])
+        ->deleteJson(panelFilesUrl(), ['path' => 'compose.yml', 'confirm' => true])
         ->assertStatus(422)->assertJsonPath('reason', 'panel_managed');
 
     $this->actingAs($this->admin)
-        ->deleteJson(filesUrl(), ['path' => 'compose.panel.yml', 'confirm' => true, 'permanent' => true])
+        ->deleteJson(panelFilesUrl(), ['path' => 'compose.panel.yml', 'confirm' => true, 'permanent' => true])
         ->assertStatus(422)->assertJsonPath('reason', 'panel_managed');
 
     $this->actingAs($this->admin)
-        ->putJson(filesUrl('/permissions'), ['path' => 'compose.yml', 'mode' => '666'])
+        ->putJson(panelFilesUrl('/permissions'), ['path' => 'compose.yml', 'mode' => '666'])
         ->assertStatus(422)->assertJsonPath('reason', 'panel_managed');
 
-    expect(mutated($this->ran))->toBeFalse();
+    expect(panelFileMutated($this->ran))->toBeFalse();
 });
 
 it('keeps them out of a bulk delete or move and says why, doing the rest', function () {
     $response = $this->actingAs($this->admin)
-        ->deleteJson(filesUrl(), ['paths' => ['compose.yml', 'notes.txt'], 'count' => 2, 'confirm' => true, 'permanent' => true])
+        ->deleteJson(panelFilesUrl(), ['paths' => ['compose.yml', 'notes.txt'], 'count' => 2, 'confirm' => true, 'permanent' => true])
         ->assertOk();
 
     expect($response->json('failed'))->toContain(['path' => 'compose.yml', 'reason' => 'panel_managed'])
@@ -127,7 +127,7 @@ it('keeps them out of a bulk delete or move and says why, doing the rest', funct
         ->and(collect($this->ran)->contains(fn (array $a) => ($a[0] ?? '') === 'rm' && in_array('/home/dockowner/dock/public_html/notes.txt', $a, true)))->toBeTrue();
 
     $moved = $this->actingAs($this->admin)
-        ->putJson(filesUrl('/rename'), ['paths' => ['compose.yml'], 'target_directory' => 'keep'])
+        ->putJson(panelFilesUrl('/rename'), ['paths' => ['compose.yml'], 'target_directory' => 'keep'])
         ->assertOk();
 
     expect($moved->json('failed'))->toContain(['path' => 'compose.yml', 'reason' => 'panel_managed'])
@@ -138,21 +138,21 @@ it('refuses a folder that holds them when the site is served from a subfolder', 
     $this->application->forceFill(['web_root' => 'app'])->save();
 
     $this->actingAs($this->admin)
-        ->deleteJson(filesUrl(), ['path' => 'app', 'confirm' => true])
+        ->deleteJson(panelFilesUrl(), ['path' => 'app', 'confirm' => true])
         ->assertStatus(422)->assertJsonPath('reason', 'panel_managed');
 
     $this->actingAs($this->admin)
-        ->putJson(filesUrl('/rename'), ['path' => 'app', 'target' => 'app2'])
+        ->putJson(panelFilesUrl('/rename'), ['path' => 'app', 'target' => 'app2'])
         ->assertStatus(422)->assertJsonPath('reason', 'panel_managed');
 
-    expect(mutated($this->ran))->toBeFalse();
+    expect(panelFileMutated($this->ran))->toBeFalse();
 });
 
 it('leaves a file of the same name alone on a site that is not a container', function () {
     $this->application->forceFill(['serving_profile' => 'php', 'site_type' => 'php', 'php_version' => '8.4'])->save();
 
     $this->actingAs($this->admin)
-        ->deleteJson(filesUrl(), ['path' => 'compose.yml', 'confirm' => true, 'permanent' => true])
+        ->deleteJson(panelFilesUrl(), ['path' => 'compose.yml', 'confirm' => true, 'permanent' => true])
         ->assertOk();
 
     expect(collect($this->ran)->contains(fn (array $a) => ($a[0] ?? '') === 'rm'))->toBeTrue();

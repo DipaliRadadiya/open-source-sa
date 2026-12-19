@@ -112,9 +112,12 @@ class ContainerSupervisor
             throw ProvisioningFailedException::fromResult('container_start', $result);
         }
 
-        // A described site (image or pasted file) waits until it answers on its port; a failure is stored
-        // on the site with the reason and container log. One-click installers wait for first boot themselves.
-        if (! $this->panelRendered($application) && (int) $application->app_port > 0) {
+        // The site waits until it answers on its port; a failure is stored on the site with the reason
+        // and container log. Skipped only for a one-click app's first install, whose installer waits for
+        // first boot itself. Every later apply (container settings, Compose editor, enable, a domain
+        // change) is checked like any other site: a one-click app whose port was edited wrong otherwise
+        // showed "running" while the site answered 503.
+        if ((! $this->panelRendered($application) || ! $install) && (int) $application->app_port > 0) {
             $this->readiness()->verify($application, $documentRoot, $this);
 
             return;
@@ -456,8 +459,9 @@ class ContainerSupervisor
             }
         });
 
-        // A redeploy gets the same readiness check as the first deploy, and clears its failure.
-        if (! $this->panelRendered($application) && (int) $application->app_port > 0) {
+        // A redeploy gets the same readiness check as the first deploy, and clears its failure. One-click
+        // apps too: a redeploy is never their installer's first boot.
+        if ((int) $application->app_port > 0) {
             $this->readiness()->verify($application, $documentRoot, $this);
 
             return;

@@ -65,7 +65,7 @@ class ContainerReadinessCheck
         // With no interval (the test suite) the clock may not move, so tries are counted instead.
         $attempts = $interval > 0 ? PHP_INT_MAX : $timeout;
         $pasted = trim((string) $application->compose) !== '';
-        $nonHttp = ! $pasted && $this->speaksOtherProtocol($application);
+        $nonHttp = ! $pasted && $this->speaksOtherProtocol($application) && $this->imageServes($application);
         $seenRunning = 0;
 
         $started = now();
@@ -83,10 +83,18 @@ class ContainerReadinessCheck
             // lazy migration half applied.
             $health = $containers->health($application, $documentRoot);
 
+            // Healthy says the CONTAINER is fine, not that the site's port reaches it: the check runs
+            // inside the container, and in a multi-service file any container counts (a database
+            // sidecar is enough). A wrong container port left a healthy container behind a site
+            // answering 503, reported as running. So an HTTP site is still asked once.
             if ($health === 'healthy') {
-                $this->passed($application);
+                $answer = $nonHttp ? null : $this->probe($application, $port, max(1, min(5, $remaining)));
 
-                return;
+                if ($answer === null || $answer > 0) {
+                    $this->passed($application);
+
+                    return;
+                }
             }
 
             if ($health === 'unhealthy') {
@@ -189,6 +197,19 @@ class ContainerReadinessCheck
      * By port, because through docker-proxy a database that drops the request looks exactly like a
      * web app still booting (accepted connection, empty reply).
      */
+    /**
+     * Whether the image itself says it listens on the container port (or says nothing).
+     *
+     * The non-HTTP shortcut trusts the port number alone; a web image given a database's port
+     * (nginx on 3306) was then judged by "running" only and reported healthy behind a 503.
+     */
+    private function imageServes(Application $application): bool
+    {
+        $declared = $this->declaredPorts($application);
+
+        return $declared === [] || in_array((int) $application->container_port, $declared, true);
+    }
+
     private function speaksOtherProtocol(Application $application): bool
     {
         return in_array(
