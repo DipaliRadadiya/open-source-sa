@@ -62,6 +62,12 @@ class UpdateContainerSettings
                 $failure = $e;
             }
 
+            // A save that applied cleanly clears an earlier save's failure: after a wrong port was put
+            // right, the site served 200 and still reported "verify_serving / container_port_mismatch".
+            if ($failure === null && ($application->failed_step !== null || $application->failed_reason !== null)) {
+                $application->forceFill(['failed_step' => null, 'failed_reason' => null])->save();
+            }
+
             // The old network is unused now. Only after a successful apply: until then the
             // container may still be on it. Never fatal, see release().
             if ($failure === null && $networkChanged && $removePreviousNetwork) {

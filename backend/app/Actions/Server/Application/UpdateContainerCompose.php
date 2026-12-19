@@ -67,6 +67,11 @@ class UpdateContainerCompose
         // `apply()` may have moved `app_port`; reload, as a different object wrote it.
         $application = $application->fresh(['systemUser']);
 
+        // A file that now applies cleanly clears an earlier failed container save (UpdateContainerSettings).
+        if ($application->failed_step !== null || $application->failed_reason !== null) {
+            $application->forceFill(['failed_step' => null, 'failed_reason' => null])->save();
+        }
+
         if ($application->app_port !== $previousPort) {
             // Write, test, then reload (the provisioner's order); unchecked, a failed vhost
             // leaves the old port behind a save that reported success.

@@ -128,6 +128,22 @@ it('saves the network and brings the container up on it', function () {
         ->toBeTrue();
 });
 
+it('clears an earlier failed save once a save applies cleanly', function () {
+    // Live: after a wrong port was put right the site served 200 but still reported
+    // `verify_serving / container_port_mismatch`.
+    fakeDockerBox();
+    $this->application->forceFill(['failed_step' => 'verify_serving', 'failed_reason' => 'container_port_mismatch'])->save();
+
+    $this->withHeaders(containerHeaders())
+        ->putJson(containerUrl(), ['docker_network' => 'ghost-net'])
+        ->assertOk()
+        ->assertJsonPath('application.failed_step', null)
+        ->assertJsonPath('application.failed_reason', null);
+
+    expect($this->application->fresh()->failed_step)->toBeNull()
+        ->and($this->application->fresh()->failed_reason)->toBeNull();
+});
+
 it('refuses an empty container port rather than rendering port 80', function () {
     // A null port used to render as `127.0.0.1:{app_port}:80`, which nothing listens on (502).
     fakeDockerBox();
