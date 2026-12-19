@@ -7,7 +7,7 @@ Last checked: **19 December 2026**, against the code (backend `e59fd723`, fronte
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-19 · CB-10, CB-13, CB-23, CB-27, CB-28, CB-29, CB-30 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64, CF-65, CF-66, CF-67, CF-68, CF-69, CF-70 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64, CF-65, CF-66, CF-67, CF-68, CF-69, CF-70, CF-71 |
 | OSS panel | Dipali / Krishna | — none |
 
 CB-24 and CB-25 are listed under frontend: their backend part is done, only the screen is left.
@@ -218,6 +218,64 @@ CB-24 and CB-25 are listed under frontend: their backend part is done, only the 
   - What happens: the page guesses the offset of the panel's `next_run_at` (`d-m-Y H:i:s` server wall clock + `timezone`). Around a daylight-saving change (US/EU server zones) the countdown and "x ago" can be one hour off. India/UTC servers are not affected.
   - Where: `components/servers/panel/cronjobs/cronjobs.jsx:74–121,885–926`.
   - Fix: OSS now also returns `next_run_at_iso` on each job and `started_at_iso` / `finished_at_iso` on each run (ISO 8601 with offset). Use them when present, fall back to today's logic for older panels.
+
+- [ ] **CF-71. 🟡 Time zone display: smaller items to check (one list).**
+  - Rule everywhere: dates are saved in UTC and shown in the user's profile time zone (Account → Timezone). Schedules that run by the server's clock should say so. Each point below happens for ANY profile/server zone that differs (India is only the example used in testing: +05:30).
+  - **a)** 🟠 Application → Security → bot traffic "Last seen": on a non-UTC server a hit from 5 min ago shows hours in the future (or past). The panel's `last_seen` keeps the server offset, the page reads it as UTC.
+    - Where: `OSS backend/app/Services/Server/Applications/BotTrafficReporter.php:90–94,276–284 (OSS)`, `backend/app/Services/Server/Oss/ApplicationSecurityApi.php:125–142`, `frontend/components/applications/security/bot-traffic-table.jsx:90–94`, `frontend/lib/applications/application-status.js:74–83`
+    - Fix: OSS adds `bots[].last_seen_iso` (oss-api will do it); Central formats that. On older panels show `last_seen_human`.
+  - **b)** Create application (expired-pack text) and Admin → Hosting Care "next expiry" can show a different day than the subscription page.
+    - Where: `backend/app/Http/Resources/WpToolkit/WpToolkitAddonResource.php:39–42`, `backend/app/Http/Resources/PremiumHostingCare/PremiumHostingCarePackResource.php:37–43`, `frontend/lib/applications/create-actions.js:320–331`, `frontend/components/applications/create/monitoring-field.jsx:37–41`, `frontend/components/blueprints/blueprint-field.jsx:67–74`, `frontend/components/admin/hosting-care/hosting-care-summary.jsx:44–50, hosting-care-table.jsx:164–166`
+    - Fix: Show the expiry day the same way everywhere (UTC day, labelled UTC).
+  - **c)** "Last automatic update" (Server → Settings → Updates) jumps by the zone difference after the server's time zone is changed; corrects itself on the next run.
+    - Where: `OSS backend/app/Services/Server/Settings/UpdateSettings.php:156–200 (OSS)`, `frontend/components/servers/settings/updates-card.jsx:366–373`
+    - Fix: OSS side (oss-api); Central: don't convert the `_human` age again. Low priority.
+  - **d)** Fail2ban "banned since": one hour off across a daylight-saving change (US/EU zones only).
+    - Where: `frontend/lib/servers/fail2ban.js:12–28`, `frontend/components/servers/panel/fail2ban/ban-times.jsx:13–26`
+    - Fix: Needs an OSS `age_seconds` per ban (oss-api can add); until then accept.
+  - **e)** Logs: when the server's time zone is unknown, the "last written" tooltip and the toolbar show different times for the same file.
+    - Where: `frontend/lib/format/time-zone.js:23–35`, `frontend/components/applications/logs/log-sources.jsx:77–86, log-viewer.jsx:282–297`, `frontend/components/servers/logs/log-sources.jsx:139–149, log-viewer.jsx:251–262`
+    - Fix: Use one fallback (UTC, labelled); say "timestamps as logged" for the raw lines.
+  - **f)** Admin → Settings → Email schedule "your time" preview uses the browser zone, not the profile, and doesn't say when it is the next day.
+    - Where: `frontend/components/admin/settings/email/setting-field.jsx:62,270,317,327–344`
+    - Fix: Use the profile zone (`useTimeZone()`) and show the day + zone.
+  - **g)** Blueprint "last applied" / application process dates: the year can be missing for one day around New Year.
+    - Where: `frontend/components/blueprints/last-blueprint.jsx:21–35`, `frontend/components/applications/application-process.jsx:27–38`, `frontend/lib/applications/application-status.js:86–95`
+    - Fix: Compare years in the profile zone, or always show the year.
+  - **h)** Server → Settings → General: changing the server time zone has no confirm (OSS now has one).
+    - Where: `frontend/components/servers/settings/general-card.jsx:160–177,247–258`
+    - Fix: Confirm only when the zone changes: "Cron jobs and scheduled restarts on this server will run by the new clock. Backup and Disk Cleaner schedules keep running in UTC. Times in logs already written stay as they are. Change to {zone}?"
+  - **i)** Updates → "Reboot at 02:00" (automatic reboot after security updates) doesn't say it is server time.
+    - Where: `frontend/components/servers/settings/updates-card.jsx:218–242,304–310`
+    - Fix: Add "Server time ({timezone})" next to it.
+  - **j)** Cron jobs on narrow screens (cards): schedule and next run without the zone.
+    - Where: `frontend/components/servers/panel/cronjobs/cronjobs.jsx:221–227,555–596,893–909`
+    - Fix: Show the zone as the desktop column header does ("Next run · {timezone}").
+  - **k)** Fail2ban ban start tooltip / permanent ban start / raw expiry: server time without a zone.
+    - Where: `frontend/components/servers/panel/fail2ban/ban-times.jsx:16–26,44–52`, `frontend/components/servers/panel/fail2ban/fail2ban-bans.jsx:302–303,329–332`
+    - Fix: Label "server time ({zone})".
+  - **l)** Managed servers: power-off / deletion date notices don't say the dates are UTC days.
+    - Where: `frontend/components/billing/managed-unpaid-notice.jsx:11–16,50–51,94–95`
+    - Fix: Label the dates UTC.
+  - **m)** Managed-server charges: the month is a UTC month but rows show the profile time, so a 31 Dec charge can show "1 Jan" under December.
+    - Where: `backend/app/Http/Resources/Billing/ManagedServerChargeResource.php:30,44–45`, `frontend/components/billing/managed-charges.jsx:84–115,140–142,174–175`
+    - Fix: Label the month "UTC".
+  - **n)** Add-on pages: purchase/start dates vs expiry day can differ by one day between pages.
+    - Where: `frontend/components/addons/addon-running-header.jsx:25–27,76–77`, `frontend/components/addons/addon-renew-details.jsx:20–47`, `frontend/components/addons/wp-toolkit/wp-toolkit-detail.jsx:111–113,199`, `frontend/components/addons/premium-care/premium-care-detail.jsx:79–92`, `frontend/components/addons/log-monitoring/log-monitoring-detail.jsx:114–115`, `frontend/components/addons/whitelabel/whitelabel-detail.jsx:96–98`
+    - Fix: Show purchase times in the profile zone; label expiry days UTC everywhere.
+  - **o)** Invoice / receipt PDF: the issued time has no zone.
+    - Where: `frontend/lib/billing/receipt-pdf.js:19–56`, `frontend/components/billing/receipt-view.jsx:226–229,296`
+    - Fix: Add the zone (e.g. "GMT+5:30") to "Issued".
+  - **p)** Emails with dates only (add-on plans, managed servers, Log Monitoring, white-label) don't say UTC (English/UTC is by design).
+    - Where: `backend/app/Notifications/Concerns/DescribesAddonPlan.php:30–44`, `backend/app/Notifications/Server/ManagedServersEmail.php:76–88`, `backend/lang/en/mail.php:52–56,122–134`, `backend/lang/en/servers.php:377–395`
+    - Fix: Add "(UTC)" to deadline dates.
+  - **q)** Disk cleaner schedule doesn't show its time (03:00 UTC) or zone.
+    - Where: `frontend/components/servers/disk-cleaner/schedule-tile.jsx:28–42`, `frontend/components/servers/disk-cleaner/cleaner-schedule.jsx:253–266`
+    - Fix: Show the existing `next_run_at` + `timezone`; no API change.
+  - **r)** Log Monitoring reports: "Time / Last request" (as logged) and "collected" can be on different clocks without saying so.
+    - Where: `frontend/components/applications/log-monitoring/report-views.jsx:332–349`, `frontend/components/applications/log-monitoring/log-monitoring-page.jsx:84–88`
+    - Fix: Label "as logged".
+  - How to check: set Account → Timezone to Asia/Kolkata (or America/New_York) on a server whose time zone is UTC, and the other way round (server Asia/Kolkata, profile UTC); every time on these pages should match the user's clock or be labelled.
 
 ---
 
