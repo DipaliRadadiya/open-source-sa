@@ -679,7 +679,7 @@ run_apt() {
     if (( DRY_RUN )) || [[ -z "$RUN_DIR" ]]; then
         local started=$SECONDS
         say "     → ${label}..."
-        run "$@"
+        run "$@" </dev/null
         ok "${label} ($((SECONDS - started))s)"
         return 0
     fi
@@ -701,7 +701,9 @@ try_apt() {
     status="${RUN_DIR}/apt-status"
     : >"$status"
     progress_start "${label,}" apt_install "$status"
-    "$@" -o APT::Status-Fd=3 3>>"$status" >>"$LOG_FILE" 2>&1 || rc=$?
+    # Never the terminal as apt's input: apt would switch that terminal to raw mode while dpkg runs,
+    # so the ticker's lines would not start at the left edge. The same goes for every apt and dpkg call.
+    "$@" -o APT::Status-Fd=3 3>>"$status" >>"$LOG_FILE" 2>&1 </dev/null || rc=$?
     progress_stop
     if (( rc == 0 )); then
         ok "${label} ($((SECONDS - started))s)"
@@ -804,11 +806,11 @@ apt_install_retry() {
     local from
     APT_FAILURE=""
     from=$(log_size)
-    apt-get install -y "$@" >>"$LOG_FILE" 2>&1 && return 0
+    apt-get install -y "$@" >>"$LOG_FILE" 2>&1 </dev/null && return 0
     if apt_download_failed "$from"; then
         warn "a download failed ($(apt_failure_reason "$from")) — trying once more"
         from=$(log_size)
-        apt-get install -y "$@" >>"$LOG_FILE" 2>&1 && return 0
+        apt-get install -y "$@" >>"$LOG_FILE" 2>&1 </dev/null && return 0
     fi
     APT_FAILURE=$(apt_failure_reason "$from")
     return 1
@@ -2185,7 +2187,7 @@ apt_lock_is_held() {
         done
     fi
 
-    output=$(LC_ALL=C apt-get -o DPkg::Lock::Timeout=0 check 2>&1) && return 1
+    output=$(LC_ALL=C apt-get -o DPkg::Lock::Timeout=0 check 2>&1 </dev/null) && return 1
 
     grep -qiE 'it is held by process|temporarily unavailable' <<<"$output"
 }
@@ -2417,7 +2419,7 @@ add_docker_repository() {
     else
         # dpkg's architecture, not `uname -m`: the repository is indexed by amd64/arm64.
         printf 'deb [arch=%s signed-by=%s] https://download.docker.com/linux/ubuntu %s stable\n' \
-            "$(dpkg --print-architecture)" "$keyring" "$OS_CODENAME" >"$list"
+            "$(dpkg --print-architecture </dev/null)" "$keyring" "$OS_CODENAME" >"$list"
     fi
 
     ok "Docker repository added (${OS_CODENAME})"
@@ -2539,7 +2541,7 @@ install_postfix() {
     local started=$SECONDS
     say "     → Installing local mail (Postfix)..."
     progress_start "installing local mail (Postfix)" apt_install
-    if DEBIAN_FRONTEND=noninteractive apt-get install -y postfix >>"$LOG_FILE" 2>&1; then
+    if DEBIAN_FRONTEND=noninteractive apt-get install -y postfix >>"$LOG_FILE" 2>&1 </dev/null; then
         POSTFIX_STATE="installed"
     else
         POSTFIX_STATE="failed"
@@ -6589,4 +6591,9 @@ main() {
     finish
 }
 
-main "$@"
+# /dev/null as the input of the whole install: nothing here reads the terminal except the stack
+# question, which asks on /dev/tty itself. With the terminal as their input, apt and `sudo -u`
+# (Ubuntu runs sudo with use_pty) switch that terminal to raw mode while they run, so progress
+# lines would not start at the left edge. Under `curl … | bash` bash still reads the rest of this
+# script from its own input: the redirection is only for main.
+main "$@" </dev/null
