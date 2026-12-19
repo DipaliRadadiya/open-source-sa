@@ -157,6 +157,12 @@ class ApplicationLogController extends Controller
             abort(422, __('app_log.errors.clear_shared'));
         }
 
+        // A container's output lives in Docker and a Node app's in the systemd journal: there is
+        // no file of the site's to empty (`journalctl --vacuum` would act on the host's journal).
+        if (($source['kind'] ?? 'file') !== 'file') {
+            abort(422, __('app_log.errors.clear_not_file'));
+        }
+
         $logs->clear($application, $key);
 
         $activity->log('application.log_cleared', $application, ['log' => $key, 'name' => $application->name]);

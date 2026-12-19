@@ -104,6 +104,7 @@ return [
 
     'unsafe_path' => 'Ce chemin n\'est pas autorisé.',
     'file_too_large' => 'Ce fichier est trop volumineux pour l\'éditeur. Téléchargez-le : les téléchargements n\'ont aucune limite de taille.',
+    'file_panel_managed' => ':name est géré par le panneau et est en lecture seule ici. Modifiez l’application dans son éditeur Compose ou dans les paramètres du conteneur, qui appliquent aussi la modification.',
     'file_not_text' => 'Ce fichier ne semble pas être du texte et ne peut pas être ouvert ici.',
     'file_not_previewable' => 'Ce fichier n\'est pas une image, il n\'y a donc rien à afficher. Téléchargez-le pour l\'ouvrir sur votre machine.',
     'file_svg_not_previewable' => 'Les fichiers SVG ne sont pas affichés ici, car un SVG peut contenir du code. Téléchargez-le pour le consulter.',

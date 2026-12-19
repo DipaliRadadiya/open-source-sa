@@ -105,6 +105,7 @@ return [
 
     'unsafe_path' => 'Esa ruta no está permitida.',
     'file_too_large' => 'Ese archivo es demasiado grande para abrirlo en el editor. Descárgalo: las descargas no tienen límite de tamaño.',
+    'file_panel_managed' => ':name lo gestiona el panel y aquí es de solo lectura. Cambie la aplicación en su editor de Compose o en los ajustes del contenedor, que además aplican el cambio.',
     'file_not_text' => 'Ese archivo no parece texto y no se puede abrir aquí.',
     'file_not_previewable' => 'Ese archivo no es una imagen, así que no hay nada que mostrar. Descárgalo para abrirlo en tu equipo.',
     'file_svg_not_previewable' => 'Los archivos SVG no se muestran aquí, porque un SVG puede contener código. Descárgalo para verlo.',

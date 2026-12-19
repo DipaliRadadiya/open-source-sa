@@ -105,6 +105,7 @@ return [
 
     'unsafe_path' => 'That path is not allowed.',
     'file_too_large' => 'That file is too large to open in the editor. Download it instead — downloads have no size limit.',
+    'file_panel_managed' => ':name is managed by the panel and is read-only here. Change the app in its Compose editor or Container settings, which also apply the change.',
     'file_not_text' => 'That file does not look like text and cannot be opened here.',
     'file_not_previewable' => 'That file is not an image, so there is nothing to show. Download it to open it on your own machine.',
     'file_svg_not_previewable' => 'SVG files are not shown here, because an SVG can carry code. Download it to view it.',

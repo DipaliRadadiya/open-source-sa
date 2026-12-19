@@ -694,3 +694,40 @@ describe('v7\'s advanced logs: a line range and field filters', function () {
             ->assertJsonCount(6, 'log.lines');
     });
 });
+
+describe('a log that is not a file', function () {
+    beforeEach(function () {
+        $this->application->forceFill(['serving_profile' => 'docker', 'site_type' => 'docker'])->save();
+    });
+
+    it('says which logs can be cleared, so the screen can leave the button off', function () {
+        fakeLogs();
+
+        $logs = collect($this->actingAs($this->admin)->getJson(logUrl())->json('logs'));
+
+        expect($logs->firstWhere('key', 'container')['clearable'])->toBeFalse()
+            ->and($logs->firstWhere('key', 'access')['clearable'])->toBeTrue();
+    });
+
+    it('refuses to clear a container\'s log with a reason, not a 500', function () {
+        $runs = new ArrayObject;
+        Process::fake(function ($process) use ($runs) {
+            $runs[] = $process->command;
+
+            return Process::result(exitCode: 0);
+        });
+
+        $this->actingAs($this->admin)->deleteJson(logUrl('/container'))
+            ->assertStatus(422)
+            ->assertJsonPath('message', __('app_log.errors.clear_not_file'));
+
+        expect(collect($runs)->contains(fn ($c) => in_array('truncate', $c, true)))->toBeFalse()
+            ->and(ActivityLog::query()->where('action', 'log_cleared')->exists())->toBeFalse();
+    });
+
+    it('has the message in every language', function () {
+        foreach (['de', 'en', 'es', 'fr', 'hi', 'ja', 'pt', 'ru'] as $locale) {
+            expect(__('app_log.errors.clear_not_file', [], $locale))->not->toBe('app_log.errors.clear_not_file');
+        }
+    });
+});

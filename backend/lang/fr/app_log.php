@@ -20,5 +20,6 @@ return [
         'not_downloadable' => 'Ce journal n\'est pas un fichier : la sortie d\'un conteneur est conservée par Docker. Consultez-la à l\'écran.',
         'unknown_source' => 'Ce journal n\'existe pas pour cette application.',
         'clear_shared' => 'Sous OpenLiteSpeed, les détections du pare-feu font partie du journal d\'accès de l’application. Videz plutôt le journal d\'accès.',
+        'clear_not_file' => 'Ce journal est tenu par Docker ou le journal système, pas dans un fichier de l’application, il ne peut donc pas être vidé ici.',
     ],
 ];

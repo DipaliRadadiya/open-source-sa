@@ -51,6 +51,8 @@ class ApplicationLogManager
                     'label' => __('app_log.sources.'.$source['key']),
                     'kind' => $source['kind'],
                     'exists' => $exists,
+                    // What destroy() accepts: a file of the site's own, not a view onto another log.
+                    'clearable' => $file && ! isset($source['marker']),
                 ] + ($file && $exists && ! isset($source['marker'])
                     ? $this->stat($application, $source['path'])
                     // Null, not 0: 0 would read as an empty log. A marked source (OpenLiteSpeed's

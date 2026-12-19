@@ -125,7 +125,12 @@ it('refuses a version that belongs to a different engine', function () {
 
     $response->assertStatus(422)->assertJsonValidationErrors('version');
 
-    expect(DockerDatabase::count())->toBe(0);
+    // The message names the version that was asked for (it once read "no version :version").
+    expect($response->json('errors.version.0'))
+        ->toBe(__('errors/docker.database_version_unknown', ['version' => '8.4', 'engine' => 'postgres']))
+        ->toContain('8.4')
+        ->not->toContain(':version')
+        ->and(DockerDatabase::count())->toBe(0);
 });
 
 /*
@@ -365,6 +370,39 @@ it('removes the data when the delete opted in', function () {
     expect(ActivityLog::where('type', 'docker_database')->where('action', 'deleted')->sole()->properties['data_removed'])
         ->toBeTrue();
 });
+
+/*
+ * MongoDB declares `/data/configdb` beside `/data/db`; the file names only the data path, so Docker
+ * gives the other an anonymous volume. `down` alone left it on disk after every delete.
+ */
+it('takes the image\'s unnamed volumes down with the container, keeping the named one', function (bool $removeData) {
+    [, $id] = createDb(['name' => 'mongo'.($removeData ? 'x' : 'k'), 'engine' => 'mongodb', 'version' => '8']);
+    $volume = DockerDatabase::find($id)->volume();
+
+    $ran = [];
+    Process::fake(function ($process) use (&$ran) {
+        $args = $process->command;
+        while (in_array($args[0] ?? '', ['sudo', '-n'], true)) {
+            array_shift($args);
+        }
+        $ran[] = $args;
+
+        return Process::result(exitCode: 0);
+    });
+
+    $this->withHeaders(dbHeaders())
+        ->deleteJson("/api/docker/databases/{$id}", ['remove_data' => $removeData])
+        ->assertOk();
+
+    $down = collect($ran)->first(fn (array $a) => in_array('down', $a, true));
+    $volumeRemoved = collect($ran)->contains(
+        fn (array $a) => ($a[0] ?? '') === 'docker' && in_array('volume', $a, true) && in_array('rm', $a, true) && in_array($volume, $a, true)
+    );
+
+    // `--volumes` never removes an external volume: the data goes only when asked for.
+    expect($down)->toContain('--volumes')
+        ->and($volumeRemoved)->toBe($removeData);
+})->with(['keep data' => false, 'remove data' => true]);
 
 /*
  * A delete that did not happen on the server is not reported as one (`down` failed, the

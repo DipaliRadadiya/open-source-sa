@@ -123,8 +123,11 @@ class DatabaseContainerManager
     /**
      * Stop it and remove its container.
      *
-     * The volume is `external: true`, so Compose never removes it; the caller removes the data
-     * through the same guarded path a site's volume goes through.
+     * The volume is `external: true`, so Compose never removes it, `--volumes` included; the caller
+     * removes the data through the same guarded path a site's volume goes through. `--volumes` is
+     * for the image's OTHER `VOLUME`s, which the file does not name: MongoDB declares
+     * `/data/configdb` beside `/data/db`, and Docker gives it an anonymous volume that `down` alone
+     * leaves on disk for good (nothing ever mounts an anonymous volume again).
      *
      * A failed `down` while the container is still there throws, keeping the directory and row
      * so a retry still has a compose file to stop it with.
@@ -136,7 +139,7 @@ class DatabaseContainerManager
      */
     public function remove(DockerDatabase $database): void
     {
-        $down = $this->compose($database, ['down', '--remove-orphans'], 'db_down');
+        $down = $this->compose($database, ['down', '--remove-orphans', '--volumes'], 'db_down');
 
         if ($down->failed() && $this->containerRemains($database)) {
             $down = $this->downFromFreshFile($database) ?? $down;
@@ -175,7 +178,7 @@ class DatabaseContainerManager
             return null;
         }
 
-        return $this->compose($database, ['down', '--remove-orphans'], 'db_down');
+        return $this->compose($database, ['down', '--remove-orphans', '--volumes'], 'db_down');
     }
 
     /**

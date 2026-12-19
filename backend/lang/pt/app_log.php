@@ -20,5 +20,6 @@ return [
         'not_downloadable' => 'Este registo não é um ficheiro — a saída de um contentor é guardada pelo Docker. Leia-a no ecrã.',
         'unknown_source' => 'Esse registo não existe para esta aplicação.',
         'clear_shared' => 'No OpenLiteSpeed, as deteções da firewall fazem parte do registo de acesso da aplicação. Limpe antes o registo de acesso.',
+        'clear_not_file' => 'Este registo é mantido pelo Docker ou pelo diário do sistema, não num ficheiro da aplicação, por isso não pode ser limpo aqui.',
     ],
 ];

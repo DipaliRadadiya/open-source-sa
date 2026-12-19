@@ -68,6 +68,7 @@ class StoreDockerDatabaseRequest extends FormRequest
 
                 if (! array_key_exists((string) $this->input('version'), $versions)) {
                     $validator->errors()->add('version', __('errors/docker.database_version_unknown', [
+                        'version' => (string) $this->input('version'),
                         'engine' => (string) $this->input('engine'),
                     ]));
                 }

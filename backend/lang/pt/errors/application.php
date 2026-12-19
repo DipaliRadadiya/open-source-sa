@@ -105,6 +105,7 @@ return [
 
     'unsafe_path' => 'Esse caminho não é permitido.',
     'file_too_large' => 'Esse ficheiro é demasiado grande para abrir no editor. Transfira-o — as transferências não têm limite de tamanho.',
+    'file_panel_managed' => ':name é gerido pelo painel e aqui é só de leitura. Altere a aplicação no editor Compose ou nas definições do contentor, que também aplicam a alteração.',
     'file_not_text' => 'Esse ficheiro não parece ser texto e não pode ser aberto aqui.',
     'file_not_previewable' => 'Esse ficheiro não é uma imagem, por isso não há nada para mostrar. Transfira-o para o abrir no seu computador.',
     'file_svg_not_previewable' => 'Os ficheiros SVG não são mostrados aqui, porque um SVG pode conter código. Transfira-o para o ver.',

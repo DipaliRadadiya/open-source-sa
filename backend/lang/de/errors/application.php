@@ -104,6 +104,7 @@ return [
 
     'unsafe_path' => 'Dieser Pfad ist nicht zulässig.',
     'file_too_large' => 'Diese Datei ist zu groß für den Editor. Laden Sie sie stattdessen herunter — Downloads haben keine Größenbeschränkung.',
+    'file_panel_managed' => ':name wird vom Panel verwaltet und ist hier schreibgeschützt. Ändern Sie die App im Compose-Editor oder in den Container-Einstellungen, die die Änderung auch anwenden.',
     'file_not_text' => 'Diese Datei scheint kein Text zu sein und kann hier nicht geöffnet werden.',
     'file_not_previewable' => 'Diese Datei ist kein Bild, es gibt also nichts anzuzeigen. Laden Sie sie herunter, um sie auf Ihrem Rechner zu öffnen.',
     'file_svg_not_previewable' => 'SVG-Dateien werden hier nicht angezeigt, da ein SVG Code enthalten kann. Laden Sie die Datei herunter, um sie anzusehen.',

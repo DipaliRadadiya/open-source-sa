@@ -639,6 +639,7 @@ class FileBrowser
     public function write(Application $application, string $path, string $content, ?string $expectedVersion = null, bool $keepCopy = true): string
     {
         $target = $this->resolve($application, $path);
+        $this->refusePanelFile($application, $target);
         // Editing, not creating: the path must already be a regular file.
         $this->assertType($application, $target, 'f');
 
@@ -683,6 +684,7 @@ class FileBrowser
     public function restoreBackup(Application $application, string $path, string $name, bool $keepCopy = true): array
     {
         $target = $this->resolve($application, $path);
+        $this->refusePanelFile($application, $target);
         $this->assertType($application, $target, 'f');
 
         $prefix = basename($target).'.bak-';
@@ -868,6 +870,7 @@ class FileBrowser
     public function rename(Application $application, string $path, string $targetPath): void
     {
         $source = $this->resolve($application, $path);
+        $this->refusePanelFile($application, $source);
         $sourceStat = $this->stat($application, $source);
         abort_if($sourceStat === null || ! in_array($sourceStat['type'], ['f', 'd'], true), 404);
 
@@ -940,6 +943,7 @@ class FileBrowser
         abort_if($path === '', 422, __('errors/application.cannot_delete_root'));
 
         $target = $this->resolve($application, $path);
+        $this->refusePanelFile($application, $target);
         $stat = $this->stat($application, $target);
         abort_if($stat === null, 404);
 
@@ -1347,6 +1351,11 @@ class FileBrowser
     public function chmod(Application $application, string $path, string $mode): void
     {
         $target = $this->resolve($application, $path);
+
+        if (in_array($target, $this->panelFiles($application), true)) {
+            $this->refusePanelFile($application, $target);
+        }
+
         $stat = $this->stat($application, $target);
         abort_if($stat === null || ! in_array($stat['type'], ['f', 'd'], true), 404);
 
@@ -1877,6 +1886,70 @@ class FileBrowser
     }
 
     /** Whether $path is $folder itself or somewhere below it. */
+    /**
+     * The panel's own files in a container site's folder: `compose.yml` (the whole container
+     * definition, rendered by the panel or saved from its Compose editor) and `compose.panel.yml`
+     * (the panel's limits, merged over it).
+     *
+     * Both are root's, so the site user's write failed with a bare 500, while a rename or delete
+     * succeeded (the folder is the site user's) and left the panel starting the container from a
+     * file that was gone. Changes belong in the Compose editor or Container settings, which also
+     * apply them. Read stays allowed (`app_file` manage, like `wp-config.php`).
+     *
+     * @return list<string>
+     */
+    private function panelFiles(Application $application): array
+    {
+        if ($application->serving_profile !== 'docker') {
+            return [];
+        }
+
+        $folder = rtrim($application->documentRoot(), '/');
+
+        return [$folder.'/compose.yml', $folder.'/compose.panel.yml'];
+    }
+
+    /** The panel file this path is, or holds (a folder above it), or null. */
+    private function panelFileAt(Application $application, string $target): ?string
+    {
+        foreach ($this->panelFiles($application) as $file) {
+            if (self::isInside($file, $target)) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
+    /** @throws FileRefusedException */
+    private function refusePanelFile(Application $application, string $target, string $field = 'path'): void
+    {
+        $file = $this->panelFileAt($application, $target);
+
+        if ($file !== null) {
+            throw FileRefusedException::because($field, 'panel_managed', 'errors/application.file_panel_managed', ['name' => basename($file)]);
+        }
+    }
+
+    /**
+     * Batch form of refusePanelFile(): drops those paths and reports them as failed.
+     *
+     * @param  array<string, mixed>  $found  keyed by relative path
+     * @param  array<int, array{path: string, reason: string}>  $failed
+     * @return array<string, mixed>
+     */
+    private function withoutPanelFiles(Application $application, array $found, array &$failed): array
+    {
+        foreach (array_keys($found) as $relative) {
+            if ($this->panelFileAt($application, $this->resolve($application, $relative)) !== null) {
+                $failed[] = ['path' => $relative, 'reason' => 'panel_managed'];
+                unset($found[$relative]);
+            }
+        }
+
+        return $found;
+    }
+
     private static function isInside(string $path, string $folder): bool
     {
         $folder = rtrim($folder, '/');
@@ -2034,6 +2107,7 @@ class FileBrowser
 
         $found = $this->statMany($application, $paths);
         $failed = $this->missing($paths, $found);
+        $found = $this->withoutPanelFiles($application, $found, $failed);
 
         $directories = [];
         $files = [];
@@ -2106,6 +2180,11 @@ class FileBrowser
         $found = $this->statMany($application, $paths);
         $failed = $this->missing($paths, $found);
 
+        // A copy leaves the panel's file where it is; a move takes it away.
+        if ($move) {
+            $found = $this->withoutPanelFiles($application, $found, $failed);
+        }
+
         // An occupied destination is refused, not overwritten: same rule as `copy()`/`rename()`, so a bulk
         // move cannot destroy something a single move would have protected.
         $landing = [];
@@ -2169,6 +2248,14 @@ class FileBrowser
 
         $found = $this->statMany($application, $paths);
         $failed = $this->missing($paths, $found);
+
+        // The panel's own file only, not a folder holding it: chmod here is not recursive.
+        foreach (array_keys($found) as $relative) {
+            if (in_array($this->resolve($application, $relative), $this->panelFiles($application), true)) {
+                $failed[] = ['path' => $relative, 'reason' => 'panel_managed'];
+                unset($found[$relative]);
+            }
+        }
 
         // Setgid on a file runs it as the site's group for whoever starts it; only folders take it.
         if (self::setsGroupId($mode)) {
