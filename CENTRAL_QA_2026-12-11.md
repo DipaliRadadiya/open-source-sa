@@ -6,8 +6,8 @@ Last checked: **19 December 2026**, against the code (backend `e59fd723`, fronte
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-19 · CB-10, CB-13, CB-23, CB-26, CB-27, CB-28, CB-29, CB-30 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-43, CF-48, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-19 · CB-10, CB-13, CB-23, CB-27, CB-28, CB-29, CB-30 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64 |
 | OSS panel | Dipali / Krishna | — none |
 
 CB-24 and CB-25 are listed under frontend: their backend part is done, only the screen is left.
@@ -46,12 +46,6 @@ CB-24 and CB-25 are listed under frontend: their backend part is done, only the 
   - Fixed: a power-off that is not confirmed goes back to `due` and is retried.
   - Still open: if another server in the same list is already off, the run uses `expired` for everyone, so the reminder says the failed one is off too.
   - Where: `RunManagedNegativeBalance.php:80–95, 141–152`. Fix together with CB-19 (one stage per server).
-
-- [ ] **CB-26. 🟠 Referral credit is never given when an admin verifies the user.** _(sign-up leak fixed)_
-  - Fixed: the $10 is no longer added at sign-up; it is added when the email is verified (`CreditReferralOnVerified` on the `Verified` event).
-  - Still open: Admin → Users → **Verify** sets `email_verified_at` directly and never fires `Verified`, so the referred user gets nothing. Tested live 19 Dec: verified by admin at 08:33, still $0 and 0 credit rows 28 minutes later.
-  - Where: `app/Actions/Admin/User/ChangeUserStatus.php:27–28`.
-  - Fix: after the admin verify, fire `event(new Verified($user))` (the listener already credits once per user).
 
 - [ ] **CB-27. 🟡 The referral reward e-mail says free credit pays for managed servers; it doesn't.**
   - What happens: the e-mail says "Free credits are used before your paid credits, for managed servers, add-ons and everything else you pay for", but the wallet and billing use paid credits only for managed servers.
@@ -124,16 +118,6 @@ CB-24 and CB-25 are listed under frontend: their backend part is done, only the 
 - [ ] **CF-42. 🟡 "Add a server" form shows even when the plan's server limit is reached.**
   - What happens: the full form is shown; the limit message comes only after submit.
   - Fix: show the limit and a "View plans" button before the form.
-
-- [ ] **CF-43. ⚪ Wallet → Add credits: bad amounts are silently dropped.** _(auto-recharge part fixed)_
-  - Fixed: switch label follows the state, auto-recharge amount errors are clear, Stripe error shown once. Tested live.
-  - Still open: on Wallet → Add credits, pasting "-5" or "1e3" leaves the field empty with Continue disabled and no message; typing "1e3" gives **13**.
-  - Fix: same validation and messages as the auto-recharge amount.
-
-- [ ] **CF-48. 🟡 "Also rewrite .htaccess" is now missing on LAMP and OpenLiteSpeed too.**
-  - What happens (live 19 Dec): the option is hidden on Nginx (correct) but also on LAMP (Apache) and OpenLiteSpeed, which both read `.htaccess`. On OLS the API hard flush works (`POST …/wp-toolkit/rewrite/flush {hard:true}` rewrote the file), only the screen doesn't offer it.
-  - Where: `components/applications/wp-toolkit/upkeep-card.jsx:46–50`: it compares `useCurrentServer()` with the toolkit's server and needs `stack === "lamp"`; on the application page that check fails even on LAMP, and OLS is excluded.
-  - Fix: take the web server from the application/toolkit data and offer the option for Apache and OpenLiteSpeed, not for Nginx.
 
 - [ ] **CF-50. ⚪ Refer & Earn: no "reward pending" when a friend has paid.** _(texts fixed)_
   - Fixed: the page now says free credits, $10 minimum payment and daily 02:30 UTC timing, in all 8 languages.
@@ -209,5 +193,5 @@ CB-24 and CB-25 are listed under frontend: their backend part is done, only the 
 
 ## Fixed since 18 December (removed from the list)
 
-- Tested live on 19 Dec: CB-8 (activity "Install"), CB-15 (Log Monitoring days saved in ~1 s), CB-21 (auto-recharge "$X or less"), CF-17 (card list updates), CF-27 (Docker empty states for view-only members), CF-28 ("Personal · owner"), CF-46 (Indian default card no longer locks), CF-47 (Link vs Uploaded), CF-49 ("deactivated, files kept").
+- Tested live on 19 Dec: CB-8 (activity "Install"), CB-15 (Log Monitoring days saved in ~1 s), CB-21 (auto-recharge "$X or less"), CF-17 (card list updates), CF-27 (Docker empty states for view-only members), CF-28 ("Personal · owner"), CF-43 (wallet/auto-recharge amounts, fixed on sv-central), CF-46 (Indian default card no longer locks), CF-47 (Link vs Uploaded), CF-49 ("deactivated, files kept").
 - Fixed in code (no safe way to trigger live): CB-11 (panel version refresh after update), CB-12 (managed dates on screen + e-mail), CB-14 (e-mail says power on again; screen part moved to CF-41), CB-17 (first e-mail at once), CB-18 (no early delete), CB-20 (no "failed" e-mail on cancel/skip), CB-22 (managed e-mail wording), CF-45 (bank box only for `requires_action`).
