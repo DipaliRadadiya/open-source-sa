@@ -1,14 +1,16 @@
 # ServerAvatar v8 – open issues (Central + OSS panel)
 
-Last checked: **18 December 2026**, against the code and the test site. Only issues that are still open are listed.
+Last checked: **19 December 2026**, against the code (backend `e59fd723`, frontend `cfc11ab8`) and live on main Central. Only issues that are still open are listed; fixed ones were removed (list at the end).
 
 🔴 must fix before launch · 🟠 medium · 🟡 small · ⚪ cosmetic
 
 | Team | Who | Open |
 |---|---|---|
-| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-17, CB-18, CB-19 · CB-8, CB-10, CB-11, CB-12, CB-13, CB-14, CB-15, CB-20, CB-21, CB-22, CB-23, CB-24, CB-25, CB-26, CB-27, CB-28, CB-29, CB-30 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CF-17, CF-24, CF-27, CF-28, CF-40, CF-41, CF-42, CF-43, CF-45, CF-46, CF-47, CF-48, CF-49, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64 |
+| Central backend | Jayshree / Vishal | 🔴 CB-16, CB-19 · CB-10, CB-13, CB-23, CB-26, CB-27, CB-28, CB-29, CB-30 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-43, CF-48, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64 |
 | OSS panel | Dipali / Krishna | — none |
+
+CB-24 and CB-25 are listed under frontend: their backend part is done, only the screen is left.
 
 ---
 
@@ -16,19 +18,11 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 ### 🔴 Must fix before launch: managed servers out of credit
 
-- [ ] **CB-16. 🔴 A managed server can be deleted after the customer has paid.**
-  - What happens: the daily job (`managed:negative-balance`, 06:00 UTC) loads the unpaid servers once, then handles them one by one with provider calls in between. It never checks the credits again, so if the customer adds credits while it runs, the next servers are still powered off or deleted. The data cannot be restored.
-  - Where: `app/Actions/Server/RunManagedNegativeBalance.php` (`execute()` loop); `app/Actions/Server/DeleteUnpaidManagedServer.php` (provider delete before the DB lock, no credit check).
-  - Fix: right before each power-off or delete, read the owner's paid credits and this server's dates again from the database. If credits are above 0 or the dates were cleared, skip the server and clear its countdown.
-
-- [ ] **CB-17. 🔴 The first "credits ran out" e-mail can be missed.**
-  - What happens: the countdown can start at any hour (the hourly charge starts it), but e-mails go out only at 06:00 and only when `days since start % managed_reminder_every_days == 0`. Credits that run out after 06:00 get no e-mail that day, and with the default of 2, none the next day either. The first e-mail can be the "powered off" one.
-  - Where: `app/Actions/Server/SyncManagedNegativeBalance.php` (starts the countdown, sends nothing); `RunManagedNegativeBalance.php` `email()` (`% $every`); `routes/console.php:60`.
-  - Fix: send the first e-mail ("Your credits ran out, add credits by {date}") at once when the countdown starts. Store `last_reminder_sent_at` and count the next reminder from it.
-
-- [ ] **CB-18. 🔴 Empty servers are deleted at once, but the e-mail says "powered off first".**
-  - What happens: on the expiry date a server whose panel reports no sites and no databases is deleted instead of powered off (`RunManagedNegativeBalance.php:60`). The e-mails say "powered off on {date}, after that deleted" (`lang/en/servers.php`, `managed_credits.next.reminder_due` / `reminder_expire`). The customer thinks there is time; the server, and any files on it, is gone.
-  - Fix (pick one): **a) recommended:** treat every server the same, power off on the expiry date and delete on the deletion date (remove the early delete); b) keep it and say so in the e-mail ("Servers with no sites or databases are deleted on {date}").
+- [ ] **CB-16. 🔴 A managed server can still be powered off right after the customer pays.** _(mostly fixed)_
+  - Fixed: each server is reloaded and a payment stops the loop and clears the dates; deletion rechecks credits.
+  - Still open: a payment made while Central asks the provider for the power state is not seen; the power-off is sent anyway. Also the last delete guard only checks that `due_date` is set, not that the current `deletion_date` is really due.
+  - Where: `app/Actions/Server/RunManagedNegativeBalance.php:54–64, 168–186, 207–212`; `app/Actions/Server/DeleteUnpaidManagedServer.php:37–43, 82–89`.
+  - Fix: read credits and dates again after the provider lookups, right before sending power-off; in the delete guard check `deletion_date <= now`.
 
 - [ ] **CB-19. 🔴 With several servers, only the "deleted" e-mail is sent.**
   - What happens: `email()` in `RunManagedNegativeBalance.php` sends "deleted" and returns. If the same run deletes one server and powers off another, the customer never hears that the second is off or when it will be deleted. The reminder also uses one date and one stage for all servers.
@@ -36,9 +30,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 ### Other open items
 
-- [ ] **CB-8. ⚪ Activity log: "Started installing Node.js …" shows Action "Create".**
-  - Where: `app/Support/Activity/ActivityEvents.php:274` maps `node.install_started` to `['nodejs', 'create']`.
-  - Fix: give it its own action (e.g. "Install").
+### Other open items
 
 - [ ] **CB-10. ⚪ A new server fails at the last install step when its IP was used by another account's old server.**
   - What happens: the install finishes on the box, then Central shows "This server is already connected to ServerAvatar". The user can't see or remove the old record that blocks it.
@@ -46,59 +38,20 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - Note: a fix exists on the `cards` branch (older records at the same address are replaced); it is not on `main` yet.
   - Fix: bring the `cards` fix to `main` (commits `3246f2d9`, `7410ce7a`, `3532dc97`, `29547065`). The new install has just proved it controls the box (it reported from that IP with its own one-time token), so the older Ready record at the same IP is marked replaced/disconnected instead of blocking. The old owner keeps the record in their history as "Disconnected: this address now belongs to another server".
 
-- [ ] **CB-11. 🟡 After a panel update, Central shows the old panel version for 2–3 minutes.**
-  - What happens: the update card shows the new version, but the server list, admin server list and server info keep the old one until the background refresh runs.
-  - Where: `RefreshServerInfo` is only run by its scheduled command; the update flow never calls it.
-  - Fix: when the update reports success, refresh that server's info right away.
-
-- [ ] **CB-12. 🟠 Managed servers out of credit: the customer is told only by e-mail.**
-  - What happens: Central sets power-off and delete dates, but only sends an e-mail (`app/Notifications/Server/ManagedServersEmail.php`); no page shows the dates. The e-mail says "add credits by the due date to keep them running", but servers keep running until a later date.
-  - Fix: send the dates to the frontend (screen part: CF-41) and make the e-mail match the real dates.
-
-- [ ] **CB-14. ⚪ The "managed servers were powered off" e-mail doesn't say the user must power them on again.**
-  - What happens: after credits run out, servers are powered off and stay off even after credits are added; the user has to turn them on from the server page. The e-mail only says "Add credits to keep them" (`lang/en/servers.php`, `managed_credits.powered_off` and `next.powered_off`), so a user can add credits and wait for sites that never come back.
-  - Fix: add a line like "After adding credits, power your servers on again from the server page." (and the same in the on-screen notice, CF-41).
-
-- [ ] **CB-15. 🟡 Log Monitoring "Statistics kept": changing the days takes about 3½ minutes.**
-  - What happens: changing 7 → 14 days reinstalls the whole program (download, check, install, restart). The screen shows only "Reinstalling…" for about 3½ minutes, so the user thinks it is stuck.
-  - Where: `app/Services/LogMonitoring/LogMonitoringInstallations.php:73` (`changeRetention` starts a full install).
-  - Fix: the OSS panel now has a fast call: `PUT /api/central/addons/log-monitoring-suite/retention` with `{"retention_days": 14}` (7, 14 or 30). It answers in about a second: `200 {"status":"success","retention_days":14}`. No reinstall, and the statistics are kept. Errors: `404 addon_not_installed`, `409 addon_busy`, `500 addon_settings_failed` (old setting put back). Details in the panel's `API_REFERENCE.md`.
-  - For an older panel without this call (it answers `404` with no `code`), keep today's reinstall.
-
 - [ ] **CB-13. ⚪ Discount code errors don't say what is wrong.** _(billing, `cards` branch)_
   - Still open: an already-used code, and a credit code the account can't use, get only the general "not available" / "cannot be used" message.
   - Fix: a clear message for each case.
 
-- [ ] **CB-20. 🟡 "Auto-recharge failed" e-mail when the customer cancelled it, or it was skipped.**
-  - Where: `app/Actions/Billing/RecordAutoRechargeOutcome.php:31–54`, `CancelAutoRechargePayment.php`; a cancel by the user, or a skip because they topped up by hand, is sent as `auto_failed`.
-  - Fix: send nothing for a cancel/skip, or a short "Auto-recharge payment cancelled" e-mail.
+- [ ] **CB-23. 🟡 Deletion reminder says all waiting servers are "powered off" when one power-off failed.** _(partly fixed)_
+  - Fixed: a power-off that is not confirmed goes back to `due` and is retried.
+  - Still open: if another server in the same list is already off, the run uses `expired` for everyone, so the reminder says the failed one is off too.
+  - Where: `RunManagedNegativeBalance.php:80–95, 141–152`. Fix together with CB-19 (one stage per server).
 
-- [ ] **CB-21. 🟡 Auto-recharge texts say "falls below $X", but the card is charged at "$X or less".**
-  - Where: `lang/en/billing.php` (auto-recharge lines), `lang/en/activity.php:263`; the rule is in `ClaimAutoRechargeCycle.php`.
-  - Fix: say "when your credits are $X or less" (or change the rule to strictly below).
-
-- [ ] **CB-22. 🟡 Managed e-mail says servers "can't be charged", but charging continues while they are off.**
-  - Where: `lang/en/servers.php` `managed_credits.reminder.intro_due`; `ChargeManagedServer.php` keeps charging into debt.
-  - Fix: e.g. "Your paid credits ran out. Charges continue and are taken from your next top-up. Add credits so your balance is above zero by {date}."
-
-- [ ] **CB-23. 🟡 "Powered off" e-mail when the power-off failed.**
-  - Where: `RunManagedNegativeBalance.php:71–74` (provider error → server waits as `expired`), `:113–122` (reminder then says "are powered off").
-  - Fix: only say "powered off" when it really succeeded; retry the failed ones on the next run.
-
-- [ ] **CB-24. 🟠 WP Toolkit says WordPress cron "runs every 5 minutes" when the server job is paused.**
-  - What happens: turning WP-Cron off in WP Toolkit creates the server cron job `wptoolkit-wp-cron-{app id}` (every 5 minutes). If that job is later paused on the Cron Jobs page, WP Toolkit still says a job runs every five minutes, but nothing runs: scheduled posts, e-mails and plugin tasks stop.
-  - Where: `app/Actions/WpToolkit/RunWpToolkitCommand.php:106–150` (`serverCron()` creates/removes the job but its `active` state is never read back); frontend `components/applications/wp-toolkit/security-card.jsx:15` (text).
-  - Fix: when showing the cron status, read the job's `active` flag from the panel's cron list and show "Paused: WordPress scheduled tasks are not running" with a "Turn on" button; turning WP-Cron off again should re-activate a paused job instead of leaving it.
-
-- [ ] **CB-25. 🟡 When an add-on can't check its licence, Central shows a general or wrong error.**
-  - What happens: if the server can't reach Central for the add-on licence check (network, Central busy), the panel now answers `503` with code `addon_licence_unavailable` and the message "WP Toolkit couldn't confirm its licence right now. Try again in a minute." (OSS `13df31366`, add-on builds WP Toolkit `8.0.1-test+558c6a5.p1`, Log Monitoring `1.0.1-test+66c1aaf.p1`). Central hides that message: WP Toolkit shows "The server panel returned an error. Please try again.", and Log Monitoring shows "Couldn't reach the server, so Log Monitoring can't be shown right now", which is wrong: the server is reachable, only its licence check is not. Tested live 18 Dec.
-  - Where: `app/Services/Server/OssClient.php:517–538` drops the panel's code and message for every 5xx answer (returns `502 oss_error`); the WP Toolkit and Log Monitoring pages then show their generic texts.
-  - Fix: when the panel's code is `addon_licence_unavailable`, pass its message through (e.g. `503 addon_licence_unavailable`) and show it on both pages with a "Try again" button. Keep "no licence / expired" (`addon_licence_required`) as it is today.
-
-- [ ] **CB-26. 🟠 A referred user gets the $10 sign-up credit before verifying their email, and can spend it.**
-  - What happens: signing up through a referral link adds $10 free credit at sign-up, before the email is verified. Tested live 18 Dec: an account with a never-verified email got the $10 and spent $9 of it at once. Anyone can create many fake accounts through one referral link, each with $10 to spend.
-  - Where: `app/Actions/Auth/RegisterUser.php` calls `app/Actions/Referral/ApplySignupReferral.php::apply()` at sign-up (lines 62–66 add the credit).
-  - Fix: keep creating the referral row at sign-up, but add the $10 only when the email is verified (on the "email verified" event). Google/GitHub sign-ups are already verified, so they can stay as they are.
+- [ ] **CB-26. 🟠 Referral credit is never given when an admin verifies the user.** _(sign-up leak fixed)_
+  - Fixed: the $10 is no longer added at sign-up; it is added when the email is verified (`CreditReferralOnVerified` on the `Verified` event).
+  - Still open: Admin → Users → **Verify** sets `email_verified_at` directly and never fires `Verified`, so the referred user gets nothing. Tested live 19 Dec: verified by admin at 08:33, still $0 and 0 credit rows 28 minutes later.
+  - Where: `app/Actions/Admin/User/ChangeUserStatus.php:27–28`.
+  - Fix: after the admin verify, fire `event(new Verified($user))` (the listener already credits once per user).
 
 - [ ] **CB-27. 🟡 The referral reward e-mail says free credit pays for managed servers; it doesn't.**
   - What happens: the e-mail says "Free credits are used before your paid credits, for managed servers, add-ons and everything else you pay for", but the wallet and billing use paid credits only for managed servers.
@@ -120,6 +73,11 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - Where: frontend `components/admin/users/user-action-dialog.jsx:50–72, 165–186`, `lib/admin/user-actions.js:70–84`; backend `app/Http/Requests/Admin/User/UpdateUserStatusRequest.php:24–27` (accepts `action` only), `AdminUserController.php:100–102`, `app/Actions/Admin/User/ChangeUserStatus.php:38, 73–79`.
   - Fix: either remove the reason field (send `{action}` only), or accept `reason` and store it in the ban activity entry for admins.
 
+---
+
+## Central frontend · Krishna / Mukesh / Bhavik
+
+### 🔴 Must fix before launch
 
 ---
 
@@ -135,67 +93,52 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 ### Other open items
 
-- [ ] **CF-17. 🟡 Billing: after "Card added.", the card list still shows "No saved cards" for several seconds.**
-  - Where: `add-card-dialog.jsx:148–154`.
-  - Fix: refresh the list (or add the card) as soon as saving succeeds.
+### Other open items
 
-- [ ] **CF-24. ⚪ Server SSH keys panel: "Add" is disabled with no reason when the server has no system users.**
-  - Where: `server-ssh-keys-sheet.jsx:192, 246`.
-  - Fix: say "Create a system user first" with a link (the SSH keys page already does).
+- [ ] **CB-24. 🟠 WP Toolkit still says WordPress cron "runs every 5 minutes" when the server job is paused.** _(backend done, screen left)_
+  - Fixed (backend): the API now returns `server_cron` (`exists`, `active`), and turning WP-Cron off again re-activates a paused job. Tested live.
+  - Still open (screen): WP Toolkit → Tools reads only WordPress cron, still promises the 5-minute job, and has no "Paused" warning or "Turn on" button.
+  - Where: `components/applications/wp-toolkit/security-card.jsx:67–102`, `lib/schemas/wp-toolkit-app.js:91–95`.
+  - Fix: when `server_cron.active` is false, show "Paused: WordPress scheduled tasks are not running" with a Turn on button.
 
-- [ ] **CF-27. ⚪ Docker empty states tell a view-only member to create things.**
-  - Where: `docker-resources.jsx:169, 255`, `docker-databases.jsx:133`.
-  - Fix: show the "Create one…" text only to members who can manage.
+- [ ] **CB-25. 🟡 Log Monitoring hides the "couldn't check licence" message.** _(backend + WP Toolkit done, Log Monitoring screen left)_
+  - Fixed: Central passes `503 addon_licence_unavailable` with the panel's message; WP Toolkit shows "WP Toolkit couldn't confirm its licence right now. Try again in a minute." Tested live.
+  - Still open: Log Monitoring's status answer carries `data.error.code = addon_licence_unavailable`, but the schema drops it, so the page says "Couldn't reach the server…" while the server is reachable.
+  - Where: `lib/schemas/log-monitoring-app.js:9–15`, `lib/applications/log-monitoring.js:26–34`, `components/applications/log-monitoring/log-monitoring-page.jsx:176–186`.
+  - Fix: keep `error` in the schema and show its message with Try again.
 
-- [ ] **CF-28. ⚪ A joined organization still shows the owner's default name "Personal" in two places.**
-  - Where: `dashboard-greeting.jsx:17`, `organization-members.jsx:51`.
-  - Fix: use "Personal · <owner name>", as the switcher now does.
+- [ ] **CF-24. ⚪ Server SSH keys panel: no link to create the missing system user.** _(partly fixed)_
+  - Fixed: the disabled button now says "Add a system user first."
+  - Still open: the sheet has no link/button to create one (the `/ssh` page has it).
+  - Where: `server-ssh-keys-sheet.jsx:290–305, 345–355`.
 
 - [ ] **CF-40. ⚪ Admin discount codes: expired or used-up codes still show "Active".** _(billing, `cards` branch)_
   - Where: `plan-discount-codes.jsx` (badge uses the status only). The button says "Pause code" but its dialog says "It cannot be turned on again".
   - Fix: show "Expired" / "Used up"; call the button "Stop code".
 
-- [ ] **CF-41. 🟠 Managed servers out of credit: show the power-off and delete dates on screen** (wallet / server page), using the dates from CB-12.
-  - Fix: one warning banner on the Wallet page, the server list and each affected server page, e.g. "Your credits ran out. Add credits by {due date}, or these servers are powered off on {expire date} and deleted on {deletion date}." with an **Add credits** button. After power-off: "Powered off, deleted on {deletion date}. After adding credits, power the server on again." (same text as CB-14). Dates shown in the account's time zone.
+- [ ] **CF-41. 🟡 Managed servers out of credit: dates in UTC, and no "power on again" step on screen.** _(mostly fixed)_
+  - Fixed: Wallet, server list and server page show the dates with Add credits. The e-mail now says to power servers on again (old CB-14).
+  - Still open: dates are forced to UTC instead of the account time zone; the powered-off notice doesn't say "After adding credits, power the server on again", and the API's `managed_power_on_needed` flag is not used.
+  - Where: `components/billing/managed-unpaid-notice.jsx:10–16, 34–51, 69–96`, `lib/schemas/managed-unpaid.js`.
 
 - [ ] **CF-42. 🟡 "Add a server" form shows even when the plan's server limit is reached.**
   - What happens: the full form is shown; the limit message comes only after submit.
   - Fix: show the limit and a "View plans" button before the form.
 
-- [ ] **CF-43. ⚪ Wallet and payment display.**
-  - The auto-recharge switch's label for screen readers always says "Turn auto-recharge on" (`auto-recharge-form.jsx:258`). Fix: the label follows the state ("Turn auto-recharge off" when it is on).
-  - Invalid top-up amounts ("-5", "1e3") get the wrong error ("at most 2 decimal places"); the auto-recharge amount error is generic. Give a clear error.
-  - The add-card dialog shows a Stripe error twice (`add-card-dialog.jsx:279, 372–375`). Show it once.
+- [ ] **CF-43. ⚪ Wallet → Add credits: bad amounts are silently dropped.** _(auto-recharge part fixed)_
+  - Fixed: switch label follows the state, auto-recharge amount errors are clear, Stripe error shown once. Tested live.
+  - Still open: on Wallet → Add credits, pasting "-5" or "1e3" leaves the field empty with Continue disabled and no message; typing "1e3" gives **13**.
+  - Fix: same validation and messages as the auto-recharge amount.
 
-- [ ] **CF-45. 🟡 "Your bank needs to confirm a payment" is shown while nothing is needed.**
-  - What happens: the yellow box shows for every auto-recharge payment in progress, not only when the bank asks.
-  - Where: `auto-recharge-form.jsx:223`; backend `GetAutoRechargeSettings.php:56–59` and `AutoRechargeSettingsResource.php` send no payment status.
-  - Fix: backend sends the payment status; show the box only for `requires_action`, otherwise "Payment in progress…".
+- [ ] **CF-48. 🟡 "Also rewrite .htaccess" is now missing on LAMP and OpenLiteSpeed too.**
+  - What happens (live 19 Dec): the option is hidden on Nginx (correct) but also on LAMP (Apache) and OpenLiteSpeed, which both read `.htaccess`. On OLS the API hard flush works (`POST …/wp-toolkit/rewrite/flush {hard:true}` rewrote the file), only the screen doesn't offer it.
+  - Where: `components/applications/wp-toolkit/upkeep-card.jsx:46–50`: it compares `useCurrentServer()` with the toolkit's server and needs `stack === "lamp"`; on the application page that check fails even on LAMP, and OLS is excluded.
+  - Fix: take the web server from the application/toolkit data and offer the option for Apache and OpenLiteSpeed, not for Nginx.
 
-- [ ] **CF-46. 🟡 A card issued in India as the default can lock a non-Indian customer out.**
-  - What happens: the card list says "Can't be used for auto-recharge", but it can still be made the default; the customer can then get stuck unable to change cards or turn auto-recharge off.
-  - Where: `saved-cards.jsx:362–425`; backend `SetDefaultSavedCard.php`.
-  - Fix: always allow turning auto-recharge off and changing the card, whatever the default card is.
-
-- [ ] **CF-47. 🟡 WordPress blueprint list calls a theme/plugin added by link "Uploaded".**
-  - What happens: in a blueprint's details ("+2 more"), an item added by HTTPS link and an uploaded .zip both show "Uploaded". The editor shows them correctly.
-  - Where: `components/blueprints/blueprint-preview.jsx:41–48, 67–74` sets `own: true` for both and drops `link_source`; `components/blueprints/blueprint-list.jsx:160` shows the same badge.
-  - Fix: keep the source and show "Link" for links, "Uploaded" for .zip files.
-
-- [ ] **CF-48. 🟡 WP Toolkit shows "Also rewrite .htaccess" on Nginx servers.**
-  - What happens: the "Flush permalinks" option is offered on every server, but only Apache reads `.htaccess`; on Nginx it does nothing (tested: no file before or after).
-  - Where: `components/applications/wp-toolkit/upkeep-card.jsx:149–157`, `messages/en.json` (the `.htaccess` option text).
-  - Fix: show the option only when the server's web server is Apache.
-
-- [ ] **CF-49. 🟡 WP Toolkit says "Plugin deleted" when "Keep files" was ticked.**
-  - What happens: deleting a plugin with "Keep files" only deactivates it (correct), but the message says "Akismet deleted." and the plugin is still in the list.
-  - Where: `components/applications/wp-toolkit/items-tab.jsx:258–265` and its `messages/en.json` text.
-  - Fix: with "Keep files", say "Akismet deactivated, files kept."
-
-- [ ] **CF-50. 🟡 Refer & Earn page doesn't say when the reward arrives or what kind of credit it is.**
-  - What happens: the page says "You get $10.00 in credits". It doesn't say it is free credit, or that it is added by a daily check (02:30 UTC) after the friend pays $10. When a friend has already paid, the referrer sees nothing pending.
-  - Where: the frontend referral page texts (all 8 languages); the backend already returns `waiting_reason` and the next check time.
-  - Fix: "You get $10.00 in free credits within a day after they pay $10.00 or more", and show "1 reward pending, added on {date}" when a friend has paid.
+- [ ] **CF-50. ⚪ Refer & Earn: no "reward pending" when a friend has paid.** _(texts fixed)_
+  - Fixed: the page now says free credits, $10 minimum payment and daily 02:30 UTC timing, in all 8 languages.
+  - Still open: no pending count or payout date. `waiting_reason` / `next_check_at` exist only on the admin path, not in the customer referral response (`app/Actions/Referral/ShowAccountReferral.php:26–36`).
+  - Fix: backend adds pending count + next date to the customer response; page shows "1 reward pending, added on {date}".
 
 - [ ] **CF-51. 🟠 Docker servers say WP Toolkit "installs automatically, usually within an hour"; it never does.**
   - What happens: WP Toolkit is deliberately not available on Docker servers (`app/Enums/ServerStack.php:19–22`, `app/Services/Addon/AddonEntitlement.php:35–38`), but the WP Toolkit servers list shows a Docker server as "Not started yet: installation begins automatically, usually within an hour."
@@ -223,7 +166,7 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
   - Fix: use each item's status and message from the API ("not copied" with the panel's reason).
 
 - [ ] **CF-56. 🟠 Log Monitoring "Statistics kept" still warns about a reinstall and 5 GB, and shows no "Saved".**
-  - What happens: the change now happens in place in about 1.5 s (CB-15 done), but the screen still says "Saving reinstalls Log Monitoring… Needs 5 GB free", and no success message appears (the `keepDone` toast only runs after a busy install).
+  - What happens: the change now happens in place in about 1.5 s (CB-15 done; still seen live 19 Dec, 7 → 14 → 7 days), but the screen still says "Saving reinstalls Log Monitoring… Needs 5 GB free", and no success message appears (the `keepDone` toast only runs after a busy install).
   - Where: `components/servers/log-monitoring/server-log-monitoring.jsx:163–179, 272–281, 495–501`, `messages/en.json:16835–16836`; backend answer in `LogMonitoringInstallationController.php:49–66` (200 = done in place, 202 = older panel, reinstall).
   - Fix: show the reinstall/5 GB text only for the 202 fallback; on 200 show "Saved".
 
@@ -261,3 +204,10 @@ Last checked: **18 December 2026**, against the code and the test site. Only iss
 
 - [ ] **CF-64. 🟡 Unused code (cleanup).**
   - `lib/applications/worker-actions.js:108–109` `installSupervisor` (route `POST …/workers/install-supervisor`) has no caller; admin Magic Login actions (`lib/applications/magic-login-actions.js:104,109`, admin routes #74–75) and admin stats helpers (`lib/admin/users.js:50`, `lib/admin/referrals.js:36`; `GET /admin/users/stats`, `/admin/users/referred/stats`) are not mounted. Remove or wire up.
+
+---
+
+## Fixed since 18 December (removed from the list)
+
+- Tested live on 19 Dec: CB-8 (activity "Install"), CB-15 (Log Monitoring days saved in ~1 s), CB-21 (auto-recharge "$X or less"), CF-17 (card list updates), CF-27 (Docker empty states for view-only members), CF-28 ("Personal · owner"), CF-46 (Indian default card no longer locks), CF-47 (Link vs Uploaded), CF-49 ("deactivated, files kept").
+- Fixed in code (no safe way to trigger live): CB-11 (panel version refresh after update), CB-12 (managed dates on screen + e-mail), CB-14 (e-mail says power on again; screen part moved to CF-41), CB-17 (first e-mail at once), CB-18 (no early delete), CB-20 (no "failed" e-mail on cancel/skip), CB-22 (managed e-mail wording), CF-45 (bank box only for `requires_action`).
