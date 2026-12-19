@@ -7,7 +7,7 @@ Last checked: **19 December 2026**, against the code (backend `e59fd723`, fronte
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-19 · CB-10, CB-13, CB-23, CB-27, CB-28, CB-29, CB-30 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64, CF-65, CF-66, CF-67, CF-68, CF-69 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64, CF-65, CF-66, CF-67, CF-68, CF-69, CF-70 |
 | OSS panel | Dipali / Krishna | — none |
 
 CB-24 and CB-25 are listed under frontend: their backend part is done, only the screen is left.
@@ -213,6 +213,11 @@ CB-24 and CB-25 are listed under frontend: their backend part is done, only the 
   - What happens: the add-on is active through the end of the expiry day (UTC); renewal is tried the next day (≈01:00 UTC Care, 01:10 UTC Toolkit). The page says "Auto-renew charges … on 19 Dec (UTC)" for an add-on expiring 19 Dec, but the charge happens on 20 Dec.
   - Where: `components/addons/addon-expiry-notice.jsx:40–66`, `components/addons/wp-toolkit/wp-toolkit-detail.jsx:145–148`; backend `app/Actions/WpToolkit/ProcessWpToolkitAddon.php:70–115`, `app/Actions/PremiumHostingCare/ProcessPremiumHostingCarePack.php:69–114`, `routes/console.php:72–74`.
   - Fix: say "Keep credits available; renewal is tried on {expiry + 1 day} UTC", or send a `next_renewal_attempt_at` from the backend.
+
+- [ ] **CF-70. ⚪ Cron jobs: use the new `next_run_at_iso` / `started_at_iso` / `finished_at_iso` for "next run in …" and "last run … ago".**
+  - What happens: the page guesses the offset of the panel's `next_run_at` (`d-m-Y H:i:s` server wall clock + `timezone`). Around a daylight-saving change (US/EU server zones) the countdown and "x ago" can be one hour off. India/UTC servers are not affected.
+  - Where: `components/servers/panel/cronjobs/cronjobs.jsx:74–121,885–926`.
+  - Fix: OSS now also returns `next_run_at_iso` on each job and `started_at_iso` / `finished_at_iso` on each run (ISO 8601 with offset). Use them when present, fall back to today's logic for older panels.
 
 ---
 
