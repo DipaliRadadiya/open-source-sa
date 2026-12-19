@@ -8,6 +8,7 @@ use App\Models\ServerCapability;
 use App\Models\SystemUser;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
@@ -463,6 +464,8 @@ it('records the creation in the activity log', function () {
 it('reports what the server is and can run', function () {
     capableServer(php: true, node: false);
 
+    // The address lookup falls back to the cloud metadata service; never reach it from a test.
+    Http::fake(['*' => Http::response('', 404)]);
     $response = $this->withHeaders(appHeaders())->getJson('/api/server/capabilities');
 
     $response->assertOk();

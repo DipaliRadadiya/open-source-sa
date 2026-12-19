@@ -46,3 +46,24 @@ it('explains a missing network instead of a bare IP failure', function () {
         ->toContain('ip=$(local_route_ip)')
         ->toContain('needs a working internet connection');
 });
+
+/** lookup_public_ip() with `curl` replaced. */
+function lookupPublicIpRun(string $curlBody): string
+{
+    $script = 'set -Eeuo pipefail
+        curl() { '.$curlBody.'; }
+        '.installerFunctions('lookup_public_ip').'
+        echo "result=[$(lookup_public_ip)]"';
+
+    return (string) shell_exec('bash -c '.escapeshellarg($script).' 2>&1');
+}
+
+it('saves the public address for the panel, never a private one', function () {
+    // The panel's last fallback for its own address behind a NAT with no metadata service.
+    expect(lookupPublicIpRun('echo 203.0.113.7'))->toContain('result=[203.0.113.7]')
+        ->and(lookupPublicIpRun('echo 172.26.10.75'))->toContain('result=[]')
+        ->and(lookupPublicIpRun('return 7'))->toContain('result=[]');
+
+    expect(installerFn('resolve_hostnames'))->toContain('PUBLIC_IP=$(lookup_public_ip)')
+        ->and(file_get_contents(base_path('../install.sh')))->toContain('set_env "${dir}/.env" SERVER_PUBLIC_IP "$PUBLIC_IP"');
+});

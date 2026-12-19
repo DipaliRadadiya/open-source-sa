@@ -19,6 +19,10 @@ use Throwable;
  *     when it answers a public address, useless when it answers a private one (the NAT case).
  *  2. **The cloud metadata service.** Link-local (169.254.169.254), so no third party is
  *     contacted. Never use an external "what is my IP" service for a self-hosted panel.
+ *     AWS (EC2 and Lightsail) is asked with an IMDSv2 token first: newer instances refuse the
+ *     plain v1 read with 401 (measured on Lightsail, 2026-12-19).
+ *  3. **The address the installer saved** (`server.public_ip`, SERVER_PUBLIC_IP). For a NAT with
+ *     no metadata service at all; it was true at install time, hence last.
  *
  * Null when neither answers (e.g. behind a hardware NAT it cannot introspect); the caller must
  * render that as "could not determine", not a blank.
@@ -74,13 +78,19 @@ class ServerPublicIp
                 return $routed;
             }
 
-            return $this->fromMetadata();
+            return $this->fromMetadata() ?? $this->fromInstaller();
         });
     }
 
     private function fromMetadata(): ?string
     {
         $timeout = max(1, (int) config('server.metadata_timeout', 2));
+
+        $aws = $this->fromAwsWithToken($timeout);
+
+        if ($aws !== null) {
+            return $aws;
+        }
 
         foreach ($this->sources() as $source) {
             try {
@@ -112,5 +122,51 @@ class ServerPublicIp
         }
 
         return null;
+    }
+
+    /**
+     * AWS IMDSv2: a short-lived token by PUT, then the read with it. Instances that require v2
+     * (Lightsail's default) answer the plain read below with 401.
+     */
+    private function fromAwsWithToken(int $timeout): ?string
+    {
+        $base = rtrim((string) config('server.metadata_base', 'http://169.254.169.254'), '/');
+
+        try {
+            $token = Http::withHeaders(['X-aws-ec2-metadata-token-ttl-seconds' => '60'])
+                ->timeout($timeout)
+                ->connectTimeout($timeout)
+                ->put("{$base}/latest/api/token");
+
+            if (! $token->successful() || trim($token->body()) === '') {
+                return null;
+            }
+
+            $response = Http::withHeaders(['X-aws-ec2-metadata-token' => trim($token->body())])
+                ->timeout($timeout)
+                ->connectTimeout($timeout)
+                ->get("{$base}/latest/meta-data/public-ipv4");
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $response->successful() ? $this->publicIpv4($response->body()) : null;
+    }
+
+    private function fromInstaller(): ?string
+    {
+        return $this->publicIpv4((string) config('server.public_ip', ''));
+    }
+
+    /** A public IPv4 address, or null (an error page, a private or an IPv6 address). */
+    private function publicIpv4(string $candidate): ?string
+    {
+        $candidate = trim($candidate);
+
+        if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false || IpRange::isPrivate($candidate)) {
+            return null;
+        }
+
+        return $candidate;
     }
 }

@@ -626,12 +626,15 @@ row was missing and the panel probed the box once). `web_server` is
 `nginx|apache|openlitespeed`; `mern` is never a value here, because MERN uses
 nginx.
 
-**`server_ip` is the public IP, or `null`.** It is detected from the local
-route table and cached for an hour. It is deliberately `null` — not a private
-address — on a NAT'd instance (most of AWS, GCP, Azure, and anything with a
-floating IP), where the machine cannot see the address the world reaches it on.
-Callers must handle `null` and say "we could not determine this server's
-address" rather than offering a hostname that resolves nowhere. This is a
+**`server_ip` is the public IP, or `null`.** It is found in this order and
+cached for an hour: the local route table; when that is a private address (a
+NAT'd instance: most of AWS incl. Lightsail, GCP, Azure, a floating IP), the
+cloud metadata service (AWS with an IMDSv2 token, then DigitalOcean, Hetzner,
+Google, Azure); then the address the installer saved (`SERVER_PUBLIC_IP`). It is
+never a private address. It is `null` when none of them knows (e.g. an older
+install behind a home router). Callers must handle `null` and say "we could not
+determine this server's address" rather than offering a hostname that resolves
+nowhere. This is a
 *different value* from `facts.ip` on `GET /server/facts` — see that endpoint.
 
 `temporary_domain_suffixes` is every suffix on offer for the throwaway
@@ -5761,7 +5764,7 @@ It is therefore **not** the same value as `capabilities.server_ip` on
 private address. Use `server_ip` when the answer has to be reachable from the
 internet (DNS, certificates, a hostname you hand to a user); use `facts.ip`
 only to show the operator what is on the box's own interface. The same server
-can legitimately report `facts.ip: "10.0.0.5"` and `server_ip: null`.
+can legitimately report `facts.ip: "10.0.0.5"` and a public `server_ip` (or `null`).
 
 ---
 

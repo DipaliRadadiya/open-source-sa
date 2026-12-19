@@ -2674,6 +2674,14 @@ return [
     'metadata_base' => env('SERVER_METADATA_BASE', 'http://169.254.169.254'),
     'metadata_timeout' => (int) env('SERVER_METADATA_TIMEOUT', 2),
 
+    /*
+    | This server's public address as the installer found it (a public lookup service, at install
+    | time). The last fallback of ServerPublicIp, after the route table and the cloud metadata
+    | services: it covers a server behind a NAT that has no metadata service (a home router, an
+    | unknown cloud). Only a public IPv4 is used. Written by install.sh; empty on older installs.
+    */
+    'public_ip' => env('SERVER_PUBLIC_IP'),
+
     'os_release' => env('SERVER_OS_RELEASE', '/etc/os-release'),
 
     // Whole block devices live directly under here; partitions live beneath

@@ -77,6 +77,7 @@ OS_VERSION_ID=""   # 22.04 | 24.04 | 26.04 — set by preflight
 OS_CODENAME=""     # jammy | noble | resolute — set by preflight
 
 DOMAIN=""          # --domain=panel.example.com  (skips nip.io entirely)
+PUBLIC_IP=""       # the address the internet reaches this server on, saved for the panel (SERVER_PUBLIC_IP)
 ADMIN_EMAIL=""     # --email= for Let's Encrypt expiry notices
 WANT_SSL=1         # --no-ssl
 SCHEME="https"     # settled by configure_tls before any URL is written
@@ -1683,8 +1684,28 @@ local_route_ip() {
         | awk '!f{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); f=1}}'
 }
 
+# The address the outside world sees, from a public lookup service, or nothing. Never a private
+# address: behind NAT the services answer the NAT's public side, which is the one we want.
+lookup_public_ip() {
+    local ip="" url
+    for url in https://api.ipify.org https://ifconfig.me/ip https://icanhazip.com; do
+        ip=$(curl -fsS --max-time 5 "$url" 2>/dev/null | tr -d '[:space:]') || ip=""
+        [[ "$ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] && break
+        ip=""
+    done
+    case "$ip" in
+        10.*|127.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|169.254.*) ip="" ;;
+    esac
+    printf '%s' "$ip"
+}
+
 resolve_hostnames() {
     step "Working out the address"
+
+    # Saved for the panel too (SERVER_PUBLIC_IP), as its last way to know its own address when
+    # the server sees only a private one and no cloud metadata service answers (e.g. behind a
+    # home router). Looked up with --domain as well; failure is not fatal here.
+    PUBLIC_IP=$(lookup_public_ip)
 
     if [[ -n "$DOMAIN" ]]; then
         PANEL_HOST="$DOMAIN"
@@ -1698,12 +1719,7 @@ resolve_hostnames() {
 
     # The address the outside world sees (not the interface's, behind NAT). Falls back to the
     # local route when the lookup services are unreachable.
-    local ip="" url
-    for url in https://api.ipify.org https://ifconfig.me/ip https://icanhazip.com; do
-        ip=$(curl -fsS --max-time 5 "$url" 2>/dev/null | tr -d '[:space:]') || ip=""
-        [[ "$ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] && break
-        ip=""
-    done
+    local ip="$PUBLIC_IP"
 
     if [[ -z "$ip" ]]; then
         ip=$(local_route_ip)
@@ -3360,6 +3376,12 @@ write_backend_env() {
         set_env "${dir}/.env" SESSION_DOMAIN "$COOKIE_DOMAIN"
     else
         set_env "${dir}/.env" SESSION_DOMAIN ".${COOKIE_DOMAIN}"
+    fi
+
+    # The panel's last fallback for its own public address (ServerPublicIp), after the route
+    # table and the cloud metadata services.
+    if [[ -n "$PUBLIC_IP" ]]; then
+        set_env "${dir}/.env" SERVER_PUBLIC_IP "$PUBLIC_IP"
     fi
 
     if [[ -n "$REDIS_PASSWORD" ]]; then

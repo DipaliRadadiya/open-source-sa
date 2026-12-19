@@ -84,9 +84,51 @@ it('does not ask twice within the cache window', function () {
 
     $service = app(ServerPublicIp::class);
 
-    expect($service->detect(fn () => null))->toBe('198.51.100.7')
-        ->and($service->detect(fn () => null))->toBe('198.51.100.7');
+    expect($service->detect(fn () => null))->toBe('198.51.100.7');
+
+    $first = count(Http::recorded());
+
+    expect($service->detect(fn () => null))->toBe('198.51.100.7');
 
     // A dashboard poll must not cost a metadata round trip every time.
-    Http::assertSentCount(1);
+    Http::assertSentCount($first);
+});
+
+it('asks AWS with an IMDSv2 token, which Lightsail requires', function () {
+    // Measured on a Lightsail instance (2026-12-19): the plain v1 read answers 401, so the panel
+    // found no public address and the create form hid the temporary-domain switch.
+    Http::fake([
+        '169.254.169.254/latest/api/token' => Http::response('tok-123'),
+        '169.254.169.254/latest/meta-data/public-ipv4' => fn ($request) => $request->hasHeader('X-aws-ec2-metadata-token', 'tok-123')
+            ? Http::response('54.198.38.156')
+            : Http::response('', 401),
+        '*' => Http::response('', 404),
+    ]);
+
+    expect(app(ServerPublicIp::class)->detect(fn () => null))->toBe('54.198.38.156');
+
+    Http::assertSent(fn ($request) => $request->method() === 'PUT'
+        && str_ends_with($request->url(), '/latest/api/token')
+        && $request->hasHeader('X-aws-ec2-metadata-token-ttl-seconds'));
+});
+
+it('falls back to the address the installer saved when no metadata service answers', function () {
+    // A NAT with nothing to ask (a home router, an unknown cloud).
+    Http::fake(fn () => throw new ConnectionException('Connection refused'));
+    config(['server.public_ip' => '203.0.113.44']);
+
+    expect(app(ServerPublicIp::class)->detect(fn () => null))->toBe('203.0.113.44');
+});
+
+it('prefers the live answers over the saved address, and ignores a private saved one', function () {
+    config(['server.public_ip' => '203.0.113.44']);
+    Http::fake(['*' => Http::response('', 404)]);
+
+    // The route table wins: it is what the machine sees now.
+    expect(app(ServerPublicIp::class)->detect(fn () => '198.51.100.20'))->toBe('198.51.100.20');
+
+    Cache::flush();
+    config(['server.public_ip' => '10.0.0.8']);
+
+    expect(app(ServerPublicIp::class)->detect(fn () => null))->toBeNull();
 });

@@ -9,6 +9,8 @@ use App\Models\SystemUser;
 use App\Models\User;
 use App\Services\Applications\SiteTypeManager;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
@@ -137,6 +139,8 @@ it('flags a temporary domain added after creation too', function () {
 });
 
 it('tells the create form this server address so it can offer a temporary name', function () {
+    // The address lookup falls back to the cloud metadata service; never reach it from a test.
+    Http::fake(['*' => Http::response('', 404)]);
     $response = test()->withHeaders(['Authorization' => 'Bearer '.test()->admin->createToken('t3')->plainTextToken])
         ->getJson('/api/server/capabilities')
         ->assertOk();
@@ -147,6 +151,23 @@ it('tells the create form this server address so it can offer a temporary name',
         // A list, so the form can spread new sites across services rather than
         // pointing every install at the same one.
         ->and($response->json('capabilities.temporary_domain_suffixes'))->toContain('nip.io', 'sslip.io');
+});
+
+it('tells the create form the public address behind NAT, so the temporary name is offered', function () {
+    // AWS/Lightsail: the route table names only the private address, which the panel rightly
+    // refuses to report. The form then got null and hid the own/temporary switch.
+    Cache::flush();
+    Process::fake(['*ip -4 route get*' => Process::result('1.1.1.1 via 172.26.0.1 dev ens5 src 172.26.10.75 uid 1000')]);
+    Http::fake([
+        '169.254.169.254/latest/api/token' => Http::response('tok'),
+        '169.254.169.254/latest/meta-data/public-ipv4' => Http::response('54.198.38.156'),
+        '*' => Http::response('', 404),
+    ]);
+
+    test()->withHeaders(['Authorization' => 'Bearer '.test()->admin->createToken('t4')->plainTextToken])
+        ->getJson('/api/server/capabilities')
+        ->assertOk()
+        ->assertJsonPath('capabilities.server_ip', '54.198.38.156');
 });
 
 it('recognises every suffix it offers as temporary', function () {
