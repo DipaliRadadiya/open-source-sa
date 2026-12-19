@@ -1,7 +1,7 @@
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { serverTimeToEpoch } from "@/lib/cron-jobs/schedule";
+import { cronTimeToEpoch } from "@/lib/cron-jobs/schedule";
 import { runDuration } from "@/lib/cron-jobs/run-duration";
 import { HoverHint } from "@/components/ui/hover-hint";
 
@@ -48,7 +48,8 @@ export function CronjobLastRun({ job }) {
   if (!run) return <span className="whitespace-normal text-muted-foreground">{t("notYet")}</span>;
 
   const at = run.finished_at ?? run.started_at;
-  const epoch = serverTimeToEpoch(at, job.timezone);
+  const iso = run.finished_at ? run.finished_at_iso : run.started_at_iso;
+  const epoch = cronTimeToEpoch(iso, at, job.timezone);
   const when = epoch === null ? at : format.relativeTime(Math.min(epoch, now.getTime()), now);
   const took = duration(run.duration_seconds);
 

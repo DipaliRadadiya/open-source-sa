@@ -116,6 +116,8 @@ const runFields = {
   overlapped: z.boolean().optional().default(false),
   started_at: z.string().nullable().optional(),
   finished_at: z.string().nullable().optional(),
+  started_at_iso: z.string().nullable().optional(),
+  finished_at_iso: z.string().nullable().optional(),
   duration_seconds: z.number().nullable().optional(),
 };
 
@@ -145,6 +147,7 @@ export const cronjobSchema = z.object({
   timezone: z.string().optional(),
   next_run_at: z.string().nullable().optional(),
   next_run_at_human: z.string().nullable().optional(),
+  next_run_at_iso: z.string().nullable().optional(),
   log_key: z.string().nullable().optional(),
   last_run: z.object(runFields).nullable().optional(),
   running: z.boolean().optional(),

@@ -4,7 +4,8 @@ import { apiDuration, parseApiDate } from "../lib/format/api-date.js";
 import { backupIsFresh, parseBackupStamp } from "../lib/applications/app-update.js";
 import { since } from "../lib/backups/period.js";
 import { failureReason } from "../lib/files/bulk-result.js";
-import { nextRuns, parseCron, wallClockNow } from "../lib/cron-jobs/schedule.js";
+import { cronTimeToEpoch, nextRuns, parseCron, wallClockNow } from "../lib/cron-jobs/schedule.js";
+import { cronjobSchema } from "../lib/schemas/cronjob.js";
 import { updateHeadline } from "../lib/settings/update-headline.js";
 
 // This box runs on UTC, which hides every one of these bugs. Run each case in a
@@ -97,5 +98,40 @@ describe("cron preview across clock changes", () => {
     const from = wallClockNow("Asia/Kolkata", new Date("2026-12-19T10:00:00Z"));
     const cron = parseCron("0 3 * * *");
     assert.deepEqual(nextRuns(cron, from, 2, "Asia/Kolkata").map(iso), nextRuns(cron, from, 2).map(iso));
+  });
+});
+
+describe("cron times use the API's ISO fields (row 10)", () => {
+  const zone = "America/New_York";
+
+  test("the second 01:30 of a repeated hour is read exactly from its offset", () => {
+    // 1 Nov 2026: 01:30 happens at -04:00 and again at -05:00.
+    const iso = "2026-11-01T01:30:00-05:00";
+    assert.equal(new Date(cronTimeToEpoch(iso, "01-11-2026 01:30:00", zone)).toISOString(), "2026-11-01T06:30:00.000Z");
+  });
+
+  test("an older panel without the ISO field falls back to the d-m-Y text", () => {
+    assert.equal(new Date(cronTimeToEpoch(null, "28-09-2026 10:31:00", "Asia/Kolkata")).toISOString(), "2026-09-28T05:01:00.000Z");
+    assert.equal(new Date(cronTimeToEpoch(undefined, "28-09-2026 10:31:00", "Asia/Kolkata")).toISOString(), "2026-09-28T05:01:00.000Z");
+  });
+
+  test("an ISO value without an offset is not trusted", () => {
+    inZone("Asia/Kolkata");
+    assert.equal(new Date(cronTimeToEpoch("2026-09-28T10:31:00", "28-09-2026 10:31:00", "Asia/Kolkata")).toISOString(), "2026-09-28T05:01:00.000Z");
+  });
+
+  test("nothing usable gives null", () => {
+    assert.equal(cronTimeToEpoch(null, null, zone), null);
+  });
+
+  test("the schema keeps the ISO fields", () => {
+    const job = cronjobSchema.parse({
+      id: 1, name: "a", username: "u", command: "c", expression: "* * * * *", active: true,
+      next_run_at_iso: "2026-07-30T03:00:00+05:30",
+      last_run: { status: "succeeded", started_at_iso: "2026-07-30T02:59:00+05:30", finished_at_iso: "2026-07-30T03:00:00+05:30" },
+    });
+    assert.equal(job.next_run_at_iso, "2026-07-30T03:00:00+05:30");
+    assert.equal(job.last_run.started_at_iso, "2026-07-30T02:59:00+05:30");
+    assert.equal(job.last_run.finished_at_iso, "2026-07-30T03:00:00+05:30");
   });
 });

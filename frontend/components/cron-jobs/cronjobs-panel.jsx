@@ -7,7 +7,7 @@ import { CalendarClock, CircleAlert, SearchX, Plus, Wand2 } from "lucide-react";
 import { Caution } from "@/components/ui/caution";
 import { CopyButton } from "@/components/ui/copy-button";
 import { OTHER_USER } from "@/lib/schemas/cronjob";
-import { serverTimeToEpoch } from "@/lib/cron-jobs/schedule";
+import { cronTimeToEpoch } from "@/lib/cron-jobs/schedule";
 import { Button } from "@/components/ui/button";
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { EmptyState } from "@/components/data-table/empty-state";
@@ -42,7 +42,7 @@ export function CronjobsPanel({
 
   useEffect(() => {
     const due = cronjobs
-      .map((job) => (job.active ? serverTimeToEpoch(job.next_run_at, job.timezone) : null))
+      .map((job) => (job.active ? cronTimeToEpoch(job.next_run_at_iso, job.next_run_at, job.timezone) : null))
       .filter((epoch) => epoch !== null);
     if (due.length === 0) return undefined;
     const wait = Math.min(Math.max(Math.min(...due) - Date.now() + 3000, 5000), 6 * 3600 * 1000);

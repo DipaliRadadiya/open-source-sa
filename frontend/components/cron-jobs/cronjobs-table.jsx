@@ -1,5 +1,5 @@
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { serverTimeToEpoch } from "@/lib/cron-jobs/schedule";
+import { cronTimeToEpoch } from "@/lib/cron-jobs/schedule";
 import { useScheduleText } from "@/components/cron-jobs/schedule-preview";
 import { cn } from "@/lib/utils";
 import { HoverHint } from "@/components/ui/hover-hint";
@@ -63,7 +63,7 @@ export function CronjobNextRun({ job, compact = false }) {
   const { next_run_at: at } = job;
   if (!at) return <span className="text-muted-foreground">—</span>;
 
-  const epoch = serverTimeToEpoch(at, job.timezone);
+  const epoch = cronTimeToEpoch(job.next_run_at_iso, at, job.timezone);
   const human = epoch === null ? job.next_run_at_human : format.relativeTime(Math.max(epoch, now.getTime()), now);
   // The column header names the job's time zone, not the browser's.
   const exact = epoch === null

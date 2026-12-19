@@ -205,6 +205,19 @@ export function describeCron(cron) {
   };
 }
 
+const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/;
+
+// Prefer the API's ISO time (it carries its offset, so it is exact even in
+// the hour a DST change repeats); older panels only send the d-m-Y text,
+// which is read on the job's own clock.
+export function cronTimeToEpoch(iso, text, timeZone) {
+  if (typeof iso === "string" && ISO_WITH_OFFSET.test(iso)) {
+    const epoch = Date.parse(iso);
+    if (Number.isFinite(epoch)) return epoch;
+  }
+  return serverTimeToEpoch(text, timeZone);
+}
+
 export function serverTimeToEpoch(text, timeZone) {
   const m = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(text ?? "");
   if (!m) return null;
