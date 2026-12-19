@@ -190,7 +190,7 @@ describe('the web interface cannot use the panel account\'s sudo', function () {
         @mkdir($root.'/etc/systemd/system', 0777, true);
         @mkdir($root.'/etc/cron.d', 0777, true);
 
-        $run = installerBash(installerRooted(installerFn('install_services'), $root, ['/etc/systemd/', '/etc/cron.d/']).'
+        $run = installerBash(installerFn('frontend_extra_ca_line').installerRooted(installerFn('install_services'), $root, ['/etc/systemd/', '/etc/cron.d/']).'
             run() { :; }
             step() { :; }
             write_frontend_secret() { :; }
