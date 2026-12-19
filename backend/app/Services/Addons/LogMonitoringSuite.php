@@ -6,9 +6,8 @@ use App\Exceptions\Addons\AddonException;
 use App\Models\Application;
 use App\Services\Server\ServerOps;
 use App\Services\Server\WebServers\WebServerManager;
-use Carbon\CarbonImmutable;
+use App\Support\SystemdTimestamp;
 use Illuminate\Support\Facades\Cache;
-use Throwable;
 
 /**
  * Log Monitoring Suite (the `log-monitoring-suite` binary, built from
@@ -181,7 +180,7 @@ class LogMonitoringSuite extends AddonCli
         $fetchService = $this->services()[0];
 
         $shown = $this->serverOps->run(
-            ['systemctl', 'show', $fetchTimer, $pruneTimer, $fetchService, '--property=Id,ActiveState,ExecMainExitTimestamp'],
+            ['systemctl', 'show', $fetchTimer, $pruneTimer, $fetchService, '--property=Id,ActiveState,ExecMainExitTimestamp', SystemdTimestamp::OPTION],
             ['feature' => 'addon', 'addon' => $this->name(), 'op' => 'health'],
             timeout: 15,
         );
@@ -253,20 +252,10 @@ class LogMonitoringSuite extends AddonCli
         return $units;
     }
 
-    /** systemd's `Thu 2026-11-05 09:15:42 UTC`, or nothing for "never". */
+    /** systemd's `Thu 2026-11-05 09:15:42 UTC` (asked for in UTC), or nothing for "never". */
     private function timestamp(string $value): ?string
     {
-        $value = trim($value);
-
-        if ($value === '' || $value === 'n/a') {
-            return null;
-        }
-
-        try {
-            return CarbonImmutable::parse(preg_replace('/^[A-Za-z]{3}\s+/', '', $value))->utc()->toIso8601String();
-        } catch (Throwable) {
-            return null;
-        }
+        return SystemdTimestamp::parse($value)?->toIso8601String();
     }
 
     public function key(Application $application): string

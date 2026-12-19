@@ -3,6 +3,7 @@
 namespace App\Services\Server\Backups;
 
 use App\Models\Backup;
+use App\Support\SystemdTimestamp;
 use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Process;
@@ -75,21 +76,18 @@ class BackupStopCause
         $service = (string) config('panel_update.services.queue', 'panel-queue.service');
 
         try {
-            $result = Process::timeout(10)->run(['systemctl', 'show', $service, '-p', 'ActiveEnterTimestamp', '--value']);
+            $result = Process::timeout(10)->run(['systemctl', 'show', $service, '-p', 'ActiveEnterTimestamp', '--value', SystemdTimestamp::OPTION]);
         } catch (Throwable) {
             return null;
         }
 
-        $value = trim($result->output());
-
-        if (! $result->successful() || $value === '' || $value === 'n/a') {
+        if (! $result->successful()) {
             return null;
         }
 
-        try {
-            return Carbon::parse($value);
-        } catch (Throwable) {
-            return null;
-        }
+        // Not Carbon::parse(): it read the zone abbreviation, and `IST` became +02:00 (see SystemdTimestamp).
+        $at = SystemdTimestamp::parse($result->output());
+
+        return $at === null ? null : Carbon::instance($at);
     }
 }

@@ -10,7 +10,9 @@ use App\Services\Server\ServerOps;
 use App\Services\Server\ServerOpsResult;
 use App\Services\Server\ServerPublicIp;
 use App\Support\IpAddress;
+use App\Support\ServerTimezone;
 use App\Support\SshPort;
+use Carbon\CarbonImmutable;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
@@ -155,8 +157,12 @@ class Fail2banManager
             PREG_SET_ORDER,
         );
 
+        // fail2ban prints the server's wall-clock time with no offset. Read in the server's own zone, not
+        // the app's UTC: on an Asia/Kolkata server a 1-hour ban otherwise showed 6.5 hours ("7 hours") left.
+        $zone = ServerTimezone::get();
+
         foreach ($matches as $match) {
-            $expires = strtotime($match[4]) ?: 0;
+            $expires = self::localTime($match[4], $zone);
 
             $times[$match[1]] = [
                 'banned_at' => $match[2],
@@ -167,6 +173,16 @@ class Fail2banManager
         }
 
         return $times;
+    }
+
+    /** A `Y-m-d H:i:s` in the given zone, as a Unix time (0 when unreadable, i.e. already expired). */
+    private static function localTime(string $value, string $zone): int
+    {
+        try {
+            return CarbonImmutable::createFromFormat('Y-m-d H:i:s', $value, $zone)?->getTimestamp() ?? 0;
+        } catch (\Throwable) {
+            return 0;
+        }
     }
 
     /**

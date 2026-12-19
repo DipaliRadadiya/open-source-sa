@@ -7,6 +7,8 @@ use App\Services\Runtime\InstallTracker;
 use App\Services\Server\Fail2ban\Fail2banManager;
 use App\Services\Server\ServerAddresses;
 use App\Services\Server\ServerPublicIp;
+use App\Support\ServerTimezone;
+use Carbon\CarbonImmutable;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -622,6 +624,47 @@ it('says how long each ban has left to run', function () {
         ->and($ban['seconds_left'])->toBeGreaterThan(1700)
         ->and($ban['seconds_left'])->toBeLessThanOrEqual(1800);
 });
+
+/*
+ * fail2ban prints the server's wall-clock time with no offset. Read as UTC (the app's zone), a 1-hour
+ * ban on an Asia/Kolkata server showed 6.5 hours left ("7 hours" on screen), and on a server behind UTC
+ * it showed as already expiring.
+ */
+it('reads ban times in the server\'s own time zone', function (string $zone) {
+    $dir = sys_get_temp_dir().'/sv-f2b-tz-'.getmypid();
+    @mkdir($dir);
+    file_put_contents($dir.'/timezone', $zone."\n");
+    config(['server.timezone_file' => $dir.'/timezone', 'server.localtime_link' => $dir.'/no-link']);
+    ServerTimezone::forget();
+
+    $local = fn (int $offset): string => CarbonImmutable::now($zone)->addSeconds($offset)->format('Y-m-d H:i:s');
+    $started = $local(-600);
+    $expires = $local(3000);
+
+    Process::fake(function ($process) use ($started, $expires) {
+        $command = $process->command;
+
+        if ($command[0] === 'which') {
+            return Process::result(output: "/usr/bin/fail2ban-client\n");
+        }
+
+        return match (true) {
+            ($command[1] ?? '') === 'ping' => Process::result(output: 'pong'),
+            $command === ['fail2ban-client', 'status'] => Process::result(output: "|- Jail list:\tsshd\n"),
+            in_array('--with-time', $command, true) => Process::result(output: "203.0.113.5 \t{$started} + 3600 = {$expires}\n"),
+            ($command[1] ?? '') === 'get' => Process::result(output: "['203.0.113.5']"),
+            default => Process::result(output: ''),
+        };
+    });
+
+    $ban = f2b('GET', '/api/fail2ban')->json('fail2ban.banned.0');
+
+    // 50 minutes left, whatever the server's zone; the shown times stay the server's own.
+    expect($ban['seconds_left'])->toBeGreaterThan(2950)->toBeLessThanOrEqual(3000)
+        ->and($ban['expires_at'])->toBe($expires);
+
+    ServerTimezone::forget();
+})->with(['Asia/Kolkata', 'America/New_York', 'UTC']);
 
 it('leaves the timings out rather than guessing when fail2ban cannot report them', function () {
     // An older fail2ban answers `--with-time` with plain addresses.
