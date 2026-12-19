@@ -50,6 +50,25 @@ class HealthEndpointCheck implements DoctorCheck
                     || ($e instanceof RequestException && $e->response->serverError()), throw: false)
                 ->get($url);
         } catch (Throwable $e) {
+            // The panel is on the installer's self-signed fallback certificate (Let's Encrypt failed):
+            // it answers, the certificate is what this server does not trust. Asked once more without
+            // verifying, so the check says "works, replace the certificate" instead of "no response".
+            if (str_contains($e->getMessage(), 'cURL error 60')) {
+                try {
+                    $unverified = Http::timeout(10)->connectTimeout(5)->withoutVerifying()->get($url);
+
+                    if ($unverified->successful()) {
+                        return [
+                            'status' => 'warn',
+                            'detail' => __('doctor.details.health_self_signed', ['url' => $url, 'version' => (string) $unverified->json('health.version')]),
+                            'fix' => 'doctor.fixes.health_self_signed',
+                        ];
+                    }
+                } catch (Throwable) {
+                    // Fall through to the original failure.
+                }
+            }
+
             // Guzzle's cURL text ("cURL error 28: Connection timed out after
             // 5001 ms", "Could not resolve host"): the URL and the cause, and
             // nothing secret. It is what tells a firewall from a DNS problem.

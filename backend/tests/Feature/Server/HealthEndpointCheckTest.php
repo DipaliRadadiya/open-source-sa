@@ -2,6 +2,7 @@
 
 use App\Services\Panel\InstalledPanelInfo;
 use App\Services\Server\Doctor\Checks\HealthEndpointCheck;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 
@@ -91,4 +92,27 @@ it('does not retry a version mismatch', function () {
 
     expect(healthCheck()['status'])->toBe('warn');
     Http::assertSentCount(1);
+});
+
+it('says the panel works over a self-signed certificate instead of "no response"', function () use ($healthy) {
+    // The installer's fallback when Let's Encrypt failed: the panel answers, only the certificate is untrusted.
+    Http::fake(function ($request, array $options) use ($healthy) {
+        if (($options['verify'] ?? true) !== false) {
+            throw new ConnectionException('cURL error 60: SSL certificate problem: self-signed certificate');
+        }
+
+        return Http::response($healthy);
+    });
+
+    $result = healthCheck();
+
+    expect($result['status'])->toBe('warn')
+        ->and($result['fix'])->toBe('doctor.fixes.health_self_signed')
+        ->and($result['detail'])->toContain('1.2.3');
+});
+
+it('still fails when it does not answer even without verifying', function () {
+    Http::fake(fn () => throw new ConnectionException('cURL error 60: SSL certificate problem: self-signed certificate'));
+
+    expect(healthCheck()['status'])->toBe('fail');
 });
