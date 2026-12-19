@@ -199,7 +199,10 @@ describe('reading runs out of a log', function () {
 
         $runs = app(CronjobHistory::class)->parse("--- exit=0 at 2026-10-27T03:00:00+00:00\n");
 
-        expect($runs[0]['finished_at'])->toBe('27-10-2026 08:30:00');
+        expect($runs[0]['finished_at'])->toBe('27-10-2026 08:30:00')
+            // The same moment with its offset, so a screen never has to guess the zone.
+            ->and($runs[0]['finished_at_iso'])->toBe('2026-10-27T08:30:00+05:30')
+            ->and($runs[0]['started_at_iso'])->toBeNull();
     });
 
     it('finds nothing in an empty log', function () {

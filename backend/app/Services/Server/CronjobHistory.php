@@ -349,6 +349,9 @@ class CronjobHistory
             'overlapped' => $run['overlapped'],
             'started_at' => $started?->format('d-m-Y H:i:s'),
             'finished_at' => $finished?->format('d-m-Y H:i:s'),
+            // The same moments with their offset (see CronjobResource::next_run_at_iso).
+            'started_at_iso' => $started?->toIso8601String(),
+            'finished_at_iso' => $finished?->toIso8601String(),
             'duration_seconds' => $started && $finished ? max(0, (int) $started->diffInSeconds($finished)) : null,
             'output' => $output,
             'output_truncated' => $truncated,

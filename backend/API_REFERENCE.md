@@ -5535,9 +5535,10 @@ Paginated, filterable. Filters: `filter[system_user_id]`, `filter[application_id
   "timezone": "Europe/Berlin",
   "log_key": "cron-laravel-scheduler",
   "last_run": {"status": "failed", "exit_code": 1, "manual": false, "overlapped": false,
-    "started_at": "29-07-2026 09:55:00", "finished_at": "29-07-2026 09:55:03", "duration_seconds": 3},
+    "started_at": "29-07-2026 09:55:00", "finished_at": "29-07-2026 09:55:03",
+    "started_at_iso": "2026-07-29T09:55:00+00:00", "finished_at_iso": "2026-07-29T09:55:03+00:00", "duration_seconds": 3},
   "running": false,
-  "next_run_at": "29-07-2026 10:00:00", "next_run_at_human": "in 4 minutes",
+  "next_run_at": "29-07-2026 10:00:00", "next_run_at_iso": "2026-07-29T10:00:00+00:00", "next_run_at_human": "in 4 minutes",
   "created_at": "25-07-2026 14:30:00", "created_at_human": "2 weeks ago"
 }], "meta": {"current_page": 1, "per_page": 10, "total": 3, "last_page": 1,
   "usernames": ["root", "siteowner", "www-data"], "cron_running": true}}
@@ -5551,7 +5552,7 @@ Newest first; jobs created in the same second are ordered by `id` (newest first)
 
 The account is `username` (a plain string, always present), not `user`. `system_user` is the linked record and is **absent unless the endpoint loads it**, and null for a job whose account is not a panel-managed system user — a job adopted from an existing crontab is the normal case.
 
-There is **no `human` field** (render the expression client-side or use the schedule presets endpoint). `next_run_at` is computed from the expression against `timezone`, which is the server's timezone and is returned on every row so the frontend never has to assume UTC.
+There is **no `human` field** (render the expression client-side or use the schedule presets endpoint). `next_run_at` is computed from the expression against `timezone`, which is the server's timezone and is returned on every row so the frontend never has to assume UTC. **`next_run_at_iso`** (and `started_at_iso` / `finished_at_iso` on every run) is the same moment as ISO 8601 with its offset: use it for countdowns and "x ago", and to show the time in the viewer's own zone. The `d-m-Y H:i:s` fields are the server's wall clock with no zone, which cannot tell the two copies of an hour a daylight-saving change repeats.
 
 `slug` is the identity on disk (`/etc/cron.d/<slug>`); `log_key` addresses this job's captured output through the logs endpoints.
 

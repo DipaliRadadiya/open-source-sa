@@ -456,6 +456,7 @@ it('reports the next scheduled run in the server timezone', function () {
 
     expect($row['timezone'])->toBe('UTC');
     expect($row['next_run_at'])->toBe('30-07-2026 03:00:00');
+    expect($row['next_run_at_iso'])->toBe('2026-07-30T03:00:00+00:00');
     // The previous scheduled time is deliberately NOT exposed: cron records
     // no execution history, so it would be read as "last run" and lie.
     expect($row)->not->toHaveKey('previous_run_at');
@@ -481,6 +482,8 @@ it('shifts the next run when the server timezone is not UTC', function () {
     expect($row['timezone'])->toBe('Asia/Kolkata');
     // 14:45 IST now, so the next 03:00 IST is tomorrow morning, local time.
     expect($row['next_run_at'])->toBe('30-07-2026 03:00:00');
+    // With its offset: a screen in any zone can place it (21:30 UTC the day before).
+    expect($row['next_run_at_iso'])->toBe('2026-07-30T03:00:00+05:30');
 
     Carbon::setTestNow();
 });
@@ -499,6 +502,7 @@ it('returns no next run for an inactive job', function () {
     $row = collect($response->json('cronjobs'))->firstWhere('slug', 'paused');
 
     expect($row['next_run_at'])->toBeNull();
+    expect($row['next_run_at_iso'])->toBeNull();
     expect($row['next_run_at_human'])->toBeNull();
 });
 

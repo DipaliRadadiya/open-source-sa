@@ -53,6 +53,9 @@ class CronjobResource extends JsonResource
             // Its latest run has started and not ended.
             'running' => $this->when($this->resource->lastRunRead, fn () => ($this->resource->lastRun['status'] ?? null) === 'running'),
             'next_run_at' => $this->nextRunAt()?->format('d-m-Y H:i:s'),
+            // The same moment with its offset. `next_run_at` is the server's wall clock with no zone,
+            // which a screen cannot place in the hour a daylight-saving change repeats.
+            'next_run_at_iso' => $this->nextRunAt()?->toIso8601String(),
             'next_run_at_human' => $this->nextRunAt()?->diffForHumans(),
             'created_at' => $this->created_at?->format('d-m-Y H:i:s'),
             'created_at_human' => $this->created_at?->diffForHumans(),
