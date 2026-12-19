@@ -6,7 +6,9 @@ use App\Models\Database;
 use App\Services\ActivityLogger;
 use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\Sync\Discoverers\DatabaseUserDiscoverer;
+use App\Support\NameList;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Brownfield reconcile: bring existing server databases (from a migrated
@@ -30,6 +32,21 @@ class AdoptDatabases
         $existingOnServer = $engine->listDatabases();
         // Asked once for the whole batch; see adoptUsers().
         $engineUsers = null;
+
+        // A name the server does not have was skipped in silence, so a typo (or a database
+        // dropped after the list was loaded) answered "success" with nothing adopted. Refused
+        // as a whole, before anything is recorded, so a batch is never half-applied.
+        $missing = collect($names)->unique()
+            ->reject(fn (string $name) => in_array($name, $existingOnServer, true))
+            ->values()->all();
+
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'names' => [__('errors/database.adopt_not_found', [
+                    'names' => NameList::summarise($missing, 'errors/database.adopt_not_found_more'),
+                ])],
+            ]);
+        }
 
         $adopted = collect($names)
             ->unique()

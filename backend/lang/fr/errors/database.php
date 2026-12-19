@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'Le mot de passe ne peut pas contenir de sauts de ligne ni d\'autres caractères de contrôle.',
     'root_password_wrong' => 'La connexion en tant que root avec ce mot de passe a échoué. Saisissez le mot de passe root actuel.',
     'root_password_unsupported' => 'Seuls MySQL et MariaDB ont un mot de passe root que le panneau peut enregistrer.',
+    'adopt_not_found' => 'Ces bases de données sont introuvables sur ce serveur : :names. Rien n\'a été ajouté. Actualisez la liste et réessayez.',
+    'adopt_not_found_more' => ':count de plus',
 ];

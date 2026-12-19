@@ -27,7 +27,7 @@ class DeleteDatabaseBackupTarget
 
         if ($target === null) {
             throw ValidationException::withMessages([
-                'database' => [__('backup.errors.not_configured')],
+                'database' => [__('backup.errors.database_not_configured')],
             ]);
         }
 
@@ -46,7 +46,7 @@ class DeleteDatabaseBackupTarget
 
         if ($backups->isNotEmpty() && ! $deleteBackups) {
             throw ValidationException::withMessages([
-                'backup_target' => [__('backup.errors.delete_target_has_backups', ['count' => $backups->count()])],
+                'backup_target' => [__('backup.errors.database_delete_target_has_backups', ['count' => $backups->count()])],
             ]);
         }
 

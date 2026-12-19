@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'The password cannot contain line breaks or other control characters.',
     'root_password_wrong' => 'Signing in as root with this password failed. Enter root\'s current password.',
     'root_password_unsupported' => 'Only MySQL and MariaDB have a root password the panel can store.',
+    'adopt_not_found' => 'These databases were not found on this server: :names. Nothing was added. Refresh the list and try again.',
+    'adopt_not_found_more' => ':count more',
 ];

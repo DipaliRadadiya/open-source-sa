@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'La contraseña no puede contener saltos de línea ni otros caracteres de control.',
     'root_password_wrong' => 'Falló el inicio de sesión como root con esta contraseña. Introduzca la contraseña actual de root.',
     'root_password_unsupported' => 'Solo MySQL y MariaDB tienen una contraseña de root que el panel pueda guardar.',
+    'adopt_not_found' => 'Estas bases de datos no se encontraron en este servidor: :names. No se añadió nada. Actualiza la lista e inténtalo de nuevo.',
+    'adopt_not_found_more' => ':count más',
 ];

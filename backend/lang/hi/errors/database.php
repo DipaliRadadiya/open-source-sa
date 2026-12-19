@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'पासवर्ड में लाइन ब्रेक या अन्य कंट्रोल कैरेक्टर नहीं हो सकते।',
     'root_password_wrong' => 'इस पासवर्ड से root के रूप में साइन इन विफल रहा। root का वर्तमान पासवर्ड दर्ज करें।',
     'root_password_unsupported' => 'केवल MySQL और MariaDB में ऐसा root पासवर्ड होता है जिसे पैनल सहेज सकता है।',
+    'adopt_not_found' => 'ये डेटाबेस इस सर्वर पर नहीं मिले: :names. कुछ भी नहीं जोड़ा गया. सूची रीफ़्रेश करें और फिर से कोशिश करें.',
+    'adopt_not_found_more' => ':count और',
 ];

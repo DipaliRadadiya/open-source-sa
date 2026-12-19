@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'A senha não pode conter quebras de linha nem outros caracteres de controle.',
     'root_password_wrong' => 'O login como root com esta senha falhou. Informe a senha atual de root.',
     'root_password_unsupported' => 'Somente MySQL e MariaDB têm uma senha de root que o painel pode salvar.',
+    'adopt_not_found' => 'Estes bancos de dados não foram encontrados neste servidor: :names. Nada foi adicionado. Atualize a lista e tente novamente.',
+    'adopt_not_found_more' => 'mais :count',
 ];

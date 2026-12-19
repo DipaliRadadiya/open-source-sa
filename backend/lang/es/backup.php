@@ -83,6 +83,8 @@ return [
         'delete_artifact' => 'No se pudo eliminar el archivo del destino de almacenamiento, así que no se borró nada. Compruebe que el destino es accesible e inténtelo de nuevo.',
         'delete_target_running' => 'Todavía se está ejecutando una copia de esta aplicación. Espere a que termine antes de desactivar las copias.',
         'delete_target_has_backups' => 'Esta aplicación todavía tiene copias de seguridad (:count). Confirme que también deben eliminarse, o elimínelas primero.',
+        'database_not_configured' => 'Las copias de seguridad aún no están configuradas para esta base de datos.',
+        'database_delete_target_has_backups' => 'Esta base de datos todavía tiene copias de seguridad (:count). Confirme que también deben eliminarse, o elimínelas primero.',
         'already_running' => 'Ya hay una copia de seguridad en curso para esta aplicación.',
         'dump_database' => 'No se pudo volcar la base de datos, así que no se subió nada.',
         'archive_files' => 'No se pudo crear el archivo; normalmente el servidor se quedó sin espacio en disco.',

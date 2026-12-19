@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'Das Passwort darf keine Zeilenumbrüche oder anderen Steuerzeichen enthalten.',
     'root_password_wrong' => 'Die Anmeldung als root mit diesem Passwort ist fehlgeschlagen. Geben Sie das aktuelle Root-Passwort ein.',
     'root_password_unsupported' => 'Nur MySQL und MariaDB haben ein Root-Passwort, das das Panel speichern kann.',
+    'adopt_not_found' => 'Diese Datenbanken wurden auf diesem Server nicht gefunden: :names. Es wurde nichts hinzugefügt. Aktualisieren Sie die Liste und versuchen Sie es erneut.',
+    'adopt_not_found_more' => ':count weitere',
 ];

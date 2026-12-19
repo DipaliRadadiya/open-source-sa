@@ -32,8 +32,10 @@ class InstalledShells
     }
 
     /**
-     * `LoginShell::catalog()`, less what is not installed. Hidden rather than
-     * flagged, so a picker that renders the list as-is cannot offer one.
+     * `LoginShell::catalog()`, less what is not installed and the legacy `/bin/false`. Hidden
+     * rather than flagged, so a picker that renders the list as-is cannot offer one, and every
+     * screen built on this list (the panel's and Central's) offers the same shells. A user who
+     * already has `/bin/false` keeps it: the user's own `shell_title` still names it.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -41,7 +43,8 @@ class InstalledShells
     {
         return array_values(array_filter(
             LoginShell::catalog(),
-            fn (array $shell): bool => $this->isInstalled($shell['value']),
+            fn (array $shell): bool => $this->isInstalled($shell['value'])
+                && ! LoginShell::from($shell['value'])->isLegacy(),
         ));
     }
 }

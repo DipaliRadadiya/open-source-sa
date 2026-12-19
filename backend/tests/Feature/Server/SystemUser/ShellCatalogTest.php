@@ -40,7 +40,7 @@ it('publishes the shells with a label and a description, not just paths', functi
         ->json('shells');
 
     expect(collect($shells)->pluck('value')->all())
-        ->toBe(['/bin/bash', '/bin/sh', '/usr/bin/zsh', '/usr/sbin/nologin', '/bin/false']);
+        ->toBe(['/bin/bash', '/bin/sh', '/usr/bin/zsh', '/usr/sbin/nologin']);
 
     foreach ($shells as $shell) {
         expect($shell['title'])->not->toBeEmpty()
@@ -57,8 +57,32 @@ it('marks which shells actually allow a login', function () {
         ->keyBy('value');
 
     expect($shells['/bin/bash']['allows_login'])->toBeTrue()
-        ->and($shells['/usr/sbin/nologin']['allows_login'])->toBeFalse()
-        ->and($shells['/bin/false']['allows_login'])->toBeFalse();
+        ->and($shells['/usr/sbin/nologin']['allows_login'])->toBeFalse();
+});
+
+it('does not offer the legacy /bin/false, but a user who has it keeps it', function () {
+    // /bin/false does what No login does. Offered beside it, the panel and Central showed
+    // different lists; now every picker built on this endpoint offers the same shells.
+    $offered = collect($this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson('/api/system-users/shells')->json('shells'))->pluck('value');
+
+    expect($offered)->not->toContain('/bin/false');
+
+    $user = SystemUser::create([
+        'username' => 'legacy', 'home_path' => '/home/legacy', 'shell' => '/bin/false',
+    ]);
+
+    $this->withHeader('Authorization', "Bearer {$this->token}")
+        ->getJson("/api/system-users/{$user->id}")
+        ->assertOk()
+        ->assertJsonPath('system_user.shell', '/bin/false')
+        ->assertJsonPath('system_user.shell_title', __('shell.false.title'))
+        ->assertJsonPath('system_user.shell_allows_login', false);
+
+    // Still accepted when saved: hiding it from the list must not refuse the account's own shell.
+    $this->withHeader('Authorization', "Bearer {$this->token}")
+        ->putJson("/api/system-users/{$user->id}/shell", ['shell' => '/bin/false'])
+        ->assertSuccessful();
 });
 
 it('is not swallowed by the {systemUser} route', function () {
@@ -141,5 +165,5 @@ it('does not offer a shell this server does not have', function () {
     $values = collect($this->withHeader('Authorization', "Bearer {$this->token}")
         ->getJson('/api/system-users/shells')->assertOk()->json('shells'))->pluck('value');
 
-    expect($values->all())->toBe(['/bin/bash', '/bin/sh', '/usr/sbin/nologin', '/bin/false']);
+    expect($values->all())->toBe(['/bin/bash', '/bin/sh', '/usr/sbin/nologin']);
 });

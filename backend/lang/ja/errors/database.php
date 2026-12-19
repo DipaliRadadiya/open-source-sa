@@ -68,4 +68,6 @@ return [
     'root_password_characters' => 'パスワードに改行やその他の制御文字を含めることはできません。',
     'root_password_wrong' => 'このパスワードで root としてサインインできませんでした。root の現在のパスワードを入力してください。',
     'root_password_unsupported' => 'パネルが保存できる root パスワードがあるのは MySQL と MariaDB だけです。',
+    'adopt_not_found' => '次のデータベースはこのサーバーに見つかりませんでした: :names。何も追加されていません。一覧を更新してもう一度お試しください。',
+    'adopt_not_found_more' => 'ほか :count 件',
 ];

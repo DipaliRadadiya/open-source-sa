@@ -519,6 +519,22 @@ it('adopts untracked databases without dropping anything', function () {
     test()->assertDatabaseHas('activity_logs', ['type' => 'database', 'action' => 'imported']);
 });
 
+it('refuses to adopt a database the server does not have, and adopts nothing', function () {
+    fakeDb();
+
+    test()->withHeaders(dbAuth())->postJson('/api/databases/adopt', ['engine' => 'mysql', 'names' => ['no_such_db']])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['names'])
+        ->assertJsonPath('errors.names.0', __('errors/database.adopt_not_found', ['names' => 'no_such_db']));
+
+    // One missing name in a batch refuses the batch: nothing half-adopted.
+    test()->withHeaders(dbAuth())->postJson('/api/databases/adopt', ['engine' => 'mysql', 'names' => ['other_db', 'no_such_db']])
+        ->assertStatus(422);
+
+    expect(Database::where('name', 'other_db')->exists())->toBeFalse();
+    test()->assertDatabaseMissing('activity_logs', ['type' => 'database', 'action' => 'imported']);
+});
+
 /*
 |--------------------------------------------------------------------------
 | What an adopted database was created with

@@ -80,7 +80,7 @@ class DatabaseBackupController extends Controller
         $target = BackupTarget::where('database_id', $database->id)->first();
 
         if ($target === null) {
-            throw ValidationException::withMessages(['database' => [__('backup.errors.not_configured')]]);
+            throw ValidationException::withMessages(['database' => [__('backup.errors.database_not_configured')]]);
         }
 
         if (Restore::inProgressForDatabase($database->id) || DatabaseImport::query()->where('database_id', $database->id)->open()->exists()) {

@@ -29,6 +29,16 @@ enum LoginShell: string
         };
     }
 
+    /**
+     * Kept only for accounts that already have it: `/bin/false` does what No login does, so a
+     * picker that offered both would ask the user to choose between two names for one thing.
+     * Still accepted when saved, so an account that has it can keep it.
+     */
+    public function isLegacy(): bool
+    {
+        return $this === self::FalseShell;
+    }
+
     public function title(): string
     {
         return __('shell.'.$this->key().'.title');

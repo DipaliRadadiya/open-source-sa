@@ -83,6 +83,8 @@ return [
         'delete_artifact' => 'Das Archiv konnte nicht vom Speicherziel entfernt werden, daher wurde nichts gelöscht. Prüfen Sie, ob das Ziel erreichbar ist, und versuchen Sie es erneut.',
         'delete_target_running' => 'Für diese Anwendung läuft noch ein Backup. Warten Sie dessen Ende ab, bevor Sie Backups deaktivieren.',
         'delete_target_has_backups' => 'Diese Anwendung hat noch Backups (:count). Bestätigen Sie, dass diese ebenfalls gelöscht werden sollen, oder löschen Sie sie zuerst.',
+        'database_not_configured' => 'Für diese Datenbank sind noch keine Sicherungen eingerichtet.',
+        'database_delete_target_has_backups' => 'Diese Datenbank hat noch Backups (:count). Bestätigen Sie, dass diese ebenfalls gelöscht werden sollen, oder löschen Sie sie zuerst.',
         'already_running' => 'Für diese Anwendung läuft bereits eine Sicherung.',
         'dump_database' => 'Die Datenbank konnte nicht exportiert werden, daher wurde nichts hochgeladen.',
         'archive_files' => 'Das Archiv konnte nicht erstellt werden — meist ist kein Speicherplatz mehr frei.',

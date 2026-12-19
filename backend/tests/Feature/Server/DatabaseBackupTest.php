@@ -170,6 +170,25 @@ describe('the schedule', function () {
     });
 });
 
+describe('its messages', function () {
+    it('say "database", not "application"', function () {
+        // These messages were shared with a site's backups and read "this application".
+        $this->withHeaders(dbBackupHeaders())->postJson("/api/databases/{$this->db->id}/backups")
+            ->assertStatus(422)->assertJsonFragment(['database' => [__('backup.errors.database_not_configured')]]);
+
+        $this->withHeaders(dbBackupHeaders())->deleteJson("/api/databases/{$this->db->id}/backup-target")
+            ->assertStatus(422)->assertJsonFragment(['database' => [__('backup.errors.database_not_configured')]]);
+
+        dbBackupRow();
+
+        $this->withHeaders(dbBackupHeaders())->deleteJson("/api/databases/{$this->db->id}/backup-target")
+            ->assertStatus(422)->assertJsonFragment(['backup_target' => [__('backup.errors.database_delete_target_has_backups', ['count' => 1])]]);
+
+        expect(__('backup.errors.database_not_configured'))->toContain('database')->not->toContain('application')
+            ->and(__('backup.errors.database_delete_target_has_backups', ['count' => 1]))->toContain('database')->not->toContain('application');
+    });
+});
+
 describe('a run', function () {
     it('dumps that database alone, packs only the dump, and files it under databases/', function () {
         $backup = app(BackupRunner::class)->run(dbBackupTarget());
