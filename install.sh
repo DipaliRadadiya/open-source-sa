@@ -352,6 +352,41 @@ run_retry() {
     run "$@"
 }
 
+# A composer download can stall: the connection stays open and nothing arrives. Composer then
+# waits its whole download limit (COMPOSER_DOWNLOAD_TIMEOUT, 30 min) before run_retry can try
+# again, long enough for Central to give up on the install. This runs the command in its own
+# session and stops it when the session has read and written nothing for COMPOSER_STALL_SECONDS
+# (default 120): a slow download that is still moving keeps going, a stuck one costs two minutes.
+# The retry keeps every file already in composer's cache. Progress is read from /proc/<pid>/io;
+# when it cannot be read the command is never stopped. Same function in the self-updaters
+# (backend/app/Services/Panel/ComposerInstall.php, GUARD).
+composer_stall_guard() {
+    local limit="${COMPOSER_STALL_SECONDS:-120}" every="${COMPOSER_STALL_CHECK:-10}"
+    local pid last="" idle=0 now rc=0
+    setsid -w "$@" &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        sleep "$every"
+        now="$(for p in $(pgrep -s "$pid" 2>/dev/null); do cat "/proc/$p/io" 2>/dev/null; done | awk '/^(rchar|wchar):/ { s += $2; n++ } END { if (n) print s }')" || now=""
+        if [ -n "$now" ] && [ "$now" = "$last" ]; then
+            idle=$((idle + every))
+        else
+            idle=0
+            last="$now"
+        fi
+        if [ "$idle" -ge "$limit" ]; then
+            echo "composer read and wrote nothing for ${idle}s (a stalled download); stopping it to try again" >&2
+            kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+            sleep 2
+            kill -KILL -- "-$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            return 75
+        fi
+    done
+    wait "$pid" || rc=$?
+    return "$rc"
+}
+
 # Keep apt/network noise in the log, but make every long operation visible in the terminal so a
 # download is never mistaken for a stalled installer.
 run_progress() {
@@ -3242,7 +3277,7 @@ setup_backend() {
     # install stopped with "curl error 28". A retry
     # keeps the packages already downloaded (composer's cache) and only fetches what is missing.
     progress_start "installing the API's PHP dependencies" composer
-    run_retry sudo -u "$APP_USER" -H "$PANEL_PHP_BIN" -d "default_socket_timeout=${COMPOSER_DOWNLOAD_TIMEOUT}" "${COMPOSER_BIN:-/usr/local/bin/composer}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d "$dir"
+    run_retry composer_stall_guard sudo -u "$APP_USER" -H "$PANEL_PHP_BIN" -d "default_socket_timeout=${COMPOSER_DOWNLOAD_TIMEOUT}" "${COMPOSER_BIN:-/usr/local/bin/composer}" install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d "$dir"
     progress_stop
     ok "dependencies installed"
 

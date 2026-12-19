@@ -23,6 +23,40 @@ class ComposerInstall
     public const TRIES = 3;
 
     /**
+     * install.sh's composer_stall_guard, byte for byte: stops a composer whose session has read and
+     * written nothing for COMPOSER_STALL_SECONDS (120), so a stalled download costs two minutes
+     * instead of the whole DOWNLOAD_TIMEOUT. A test keeps the two copies equal.
+     */
+    public const GUARD = <<<'BASH'
+composer_stall_guard() {
+    local limit="${COMPOSER_STALL_SECONDS:-120}" every="${COMPOSER_STALL_CHECK:-10}"
+    local pid last="" idle=0 now rc=0
+    setsid -w "$@" &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        sleep "$every"
+        now="$(for p in $(pgrep -s "$pid" 2>/dev/null); do cat "/proc/$p/io" 2>/dev/null; done | awk '/^(rchar|wchar):/ { s += $2; n++ } END { if (n) print s }')" || now=""
+        if [ -n "$now" ] && [ "$now" = "$last" ]; then
+            idle=$((idle + every))
+        else
+            idle=0
+            last="$now"
+        fi
+        if [ "$idle" -ge "$limit" ]; then
+            echo "composer read and wrote nothing for ${idle}s (a stalled download); stopping it to try again" >&2
+            kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+            sleep 2
+            kill -KILL -- "-$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            return 75
+        fi
+    done
+    wait "$pid" || rc=$?
+    return "$rc"
+}
+BASH;
+
+    /**
      * Bash for an update step: up to three tries, and a failure of the last one still trips the
      * script's `trap rollback ERR` under `set -e`.
      *
@@ -38,8 +72,11 @@ class ComposerInstall
         $early = self::TRIES - 1;
         $tries = self::TRIES;
 
+        $guard = self::GUARD;
+
         return <<<BASH
-        COMPOSER_BIN="\$(command -v composer || echo /usr/local/bin/composer)"
+        {$guard}
+                COMPOSER_BIN="\$(command -v composer || echo /usr/local/bin/composer)"
                 COMPOSER_OK=0
                 for COMPOSER_TRY in \$(seq 1 {$early}); do
                     if {$command}; then COMPOSER_OK=1; break; fi
@@ -57,13 +94,14 @@ class ComposerInstall
      */
     public static function once(string $asUser, string $php, string $directory): string
     {
-        return 'COMPOSER_BIN="$(command -v composer || echo /usr/local/bin/composer)"; '
+        return self::GUARD."\n"
+            .'COMPOSER_BIN="$(command -v composer || echo /usr/local/bin/composer)"; '
             .self::command($asUser, $php, $directory);
     }
 
     private static function command(string $asUser, string $php, string $directory): string
     {
-        return $asUser.$php.' -d default_socket_timeout='.self::DOWNLOAD_TIMEOUT
+        return 'composer_stall_guard '.$asUser.$php.' -d default_socket_timeout='.self::DOWNLOAD_TIMEOUT
             .' "$COMPOSER_BIN" install --no-dev --no-interaction --prefer-dist --optimize-autoloader -d '.$directory;
     }
 }
