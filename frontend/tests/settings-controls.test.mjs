@@ -36,6 +36,7 @@ beforeEach((t) => {
     deleteCleanerSchedule: t.mock.fn(),
     updateRedisSettings: t.mock.fn(),
     updateSwapSettings: t.mock.fn(),
+    updateGeneralSettings: t.mock.fn(),
   };
   globalThis.__settingsApi = api;
   globalThis.__toasts = [];
@@ -244,4 +245,52 @@ test("a Delete all schedule suggests an 85% threshold and preserves notification
   assert.deepEqual(api.saveCleanerSchedule.mock.calls[0].arguments, [{
     enabled: true, frequency: "daily", categories: [logs.key], keep_days: 0, threshold_percent: 85, notify: true,
   }]);
+});
+
+const zones = [{ region: "Asia", zones: [{ value: "UTC", label: "UTC" }, { value: "Asia/Kolkata", label: "Kolkata" }] }];
+const general = { hostname: "srv", timezone: "UTC", ntp: true };
+
+function clickAfterGuard(t, element) {
+  // ConfirmDialog ignores clicks in the first moments after it opens.
+  const later = Date.now() + 500;
+  const clock = t.mock.method(Date, "now", () => later);
+  try {
+    fireEvent.click(element);
+  } finally {
+    clock.mock.restore();
+  }
+}
+
+test("changing the server time zone asks first and saves only on confirm", async (t) => {
+  mount(ui.GeneralForm, { general, canManage: true, timezones: zones });
+  fireEvent.click(screen.getByRole("combobox"));
+  fireEvent.click(await screen.findByRole("option", { name: /Kolkata/ }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save server details" })));
+
+  const dialog = await screen.findByRole("alertdialog");
+  assert.match(dialog.textContent, /Backup and Disk Cleaner schedules keep running in UTC/);
+  assert.match(dialog.textContent, /Change to Asia\/Kolkata\?/);
+  assert.equal(api.updateGeneralSettings.mock.callCount(), 0);
+
+  await act(async () => clickAfterGuard(t, within(dialog).getByRole("button", { name: "Change time zone" })));
+  await waitFor(() => assert.equal(api.updateGeneralSettings.mock.callCount(), 1));
+  assert.equal(api.updateGeneralSettings.mock.calls[0].arguments[0].timezone, "Asia/Kolkata");
+});
+
+test("keeping the zone saves nothing; other server changes don't ask", async (t) => {
+  mount(ui.GeneralForm, { general, canManage: true, timezones: zones });
+  fireEvent.click(screen.getByRole("combobox"));
+  fireEvent.click(await screen.findByRole("option", { name: /Kolkata/ }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save server details" })));
+  await act(async () => clickAfterGuard(t, within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Keep current zone" })));
+  await waitFor(() => assert.equal(screen.queryByRole("alertdialog"), null));
+  assert.equal(api.updateGeneralSettings.mock.callCount(), 0);
+  cleanup();
+
+  mount(ui.GeneralForm, { general, canManage: true, timezones: zones });
+  const name = screen.getByRole("textbox", { name: /Server name/ });
+  fireEvent.change(name, { target: { value: "srv2" } });
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save server details" })));
+  await waitFor(() => assert.equal(api.updateGeneralSettings.mock.callCount(), 1));
+  assert.equal(screen.queryByRole("alertdialog"), null);
 });

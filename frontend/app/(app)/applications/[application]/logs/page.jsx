@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/data-table/empty-state";
 import { LoadFailed } from "@/components/data-table/load-failed";
 import { PermissionDenied } from "@/components/sections/permission-denied";
 import { isSettled } from "@/lib/applications/settled";
+import { getServerFacts } from "@/lib/server/get-server-facts";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,9 @@ export default async function ApplicationLogsPage({ params, searchParams }) {
   const canManage = can(appPermissions, "app_log", "manage", "application");
   const settled = isSettled(application);
 
+  // The toolbar says times are the server clock, so show "last written" in it.
+  const facts = await getServerFacts().catch(() => null);
+
   const { logs: sources, failed, status: logsStatus, failure: logsFailure, message: logsMessage } = settled
     ? await getApplicationLogs(id)
     : { logs: [], failed: false, status: null, failure: null };
@@ -95,6 +99,7 @@ export default async function ApplicationLogsPage({ params, searchParams }) {
           initialLines={lines}
           followPrefs={followPrefs}
           canManage={canManage}
+          timeZone={facts?.timezone ?? null}
         />
       )}
     </div>

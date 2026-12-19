@@ -2206,7 +2206,13 @@
       "clockDriftHint": "O NTP está ativo, mas o relógio não sincronizou — tarefas agendadas podem rodar tarde e os logs ficarão com horário errado.",
       "noPermission": "Seu papel não inclui Configuração com acesso de Gerenciamento. Peça a um administrador para concedê-lo.",
       "timezoneSearch": "Buscar fusos horários…",
-      "saveFailed": "Não foi possível salvar as configurações do servidor."
+      "saveFailed": "Não foi possível salvar as configurações do servidor.",
+      "timezoneConfirm": {
+        "title": "Alterar o fuso horário do servidor?",
+        "body": "Os cron jobs e as reinicializações agendadas deste servidor passarão a seguir o novo relógio. Os agendamentos de backups e do Disk Cleaner continuam em UTC. Os horários dos logs já gravados não mudam. Alguns serviços só usam o novo fuso depois de reiniciar. Alterar para {zone}?",
+        "cancel": "Manter o fuso atual",
+        "submit": "Alterar fuso horário"
+      }
     },
     "security": {
       "title": "Acesso via SSH",
@@ -5067,7 +5073,8 @@
           "not_found": "Não está mais lá",
           "exists": "Já existe algo no destino",
           "failed": "O servidor recusou a operação",
-          "into_itself": "Não pode ser movida nem copiada para dentro de si mesma"
+          "into_itself": "Não pode ser movida nem copiada para dentro de si mesma",
+          "panel_managed": "Gerenciado pelo painel. Altere-o no editor do Compose."
         },
         "deleteDescriptionPermanent": "Estes itens são destruídos no servidor imediatamente. Isso não pode ser desfeito.",
         "deleteSubmitForever": "Excluir permanentemente",

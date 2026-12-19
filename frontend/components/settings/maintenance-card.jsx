@@ -8,7 +8,6 @@ import { useRefresh } from "@/hooks/use-refresh";
 import { toast } from "sonner";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { parseApiDate } from "@/lib/format/api-date";
 import {
   DisabledReasonProvider,
   ReasonTooltip,
@@ -433,6 +432,20 @@ const RESTART_VALUE = {
   notNeeded: "tiles.noRestart",
 };
 
+// `at` is the server's wall clock with no offset; `at_iso` carries the offset.
+function rebootInstant(reboot) {
+  const date = reboot?.at_iso ? new Date(reboot.at_iso) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+// Show the reboot in the server's own zone, with the zone named, so it can't be
+// read as the browser's clock.
+function rebootFormat(reboot) {
+  return reboot?.timezone
+    ? { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: reboot.timezone, timeZoneName: "short" }
+    : { dateStyle: "medium", timeStyle: "short" };
+}
+
 function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pendingReboot, pendingRebootFailed, canManage }) {
   const t = useTranslations("settings.maintenance");
   const format = useFormatter();
@@ -443,9 +456,8 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
   const [pending, setPending] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const head = restartHeadline({ pendingReboot, pendingRebootFailed, rebootRequired });
-  // The API sends dates in DD-MM-YYYY order.
-  const bookedAt = parseApiDate(pendingReboot?.at);
-  const bookedAtText = bookedAt ? format.dateTime(bookedAt, { dateStyle: "medium", timeStyle: "short" }) : pendingReboot?.at;
+  const bookedAt = rebootInstant(pendingReboot);
+  const bookedAtText = bookedAt ? format.dateTime(bookedAt, rebootFormat(pendingReboot)) : pendingReboot?.at;
 
   const defaults = {
     enabled: schedule?.enabled ?? false,
@@ -498,11 +510,11 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
       if (minutes === 0) {
         start();
       } else {
-        const at = parseApiDate(data?.reboot?.at);
+        const at = rebootInstant(data?.reboot);
         await refreshAndWait();
         toast.success(
           at
-            ? t("reboot.scheduledAt", { at: format.dateTime(at, { dateStyle: "medium", timeStyle: "short" }) })
+            ? t("reboot.scheduledAt", { at: format.dateTime(at, rebootFormat(data?.reboot)) })
             : t("reboot.scheduled", { minutes }),
         );
       }

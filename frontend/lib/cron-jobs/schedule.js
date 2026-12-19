@@ -108,8 +108,22 @@ export function wallClockNow(timeZone, now = new Date()) {
   );
 }
 
+// A wall time that the zone skips (the hour lost when clocks go forward) has no
+// instant. Ubuntu's cron runs a job due in that gap as soon as the clock jumps,
+// so move it to the first wall minute that exists after the gap.
+function existingWallTime(wall, timeZone) {
+  if (!timeZone) return wall;
+  for (let i = 0; i <= 24 * 60; i++) {
+    const candidate = wall + i * 60000;
+    const epoch = wallToEpoch(candidate, timeZone);
+    if (wallClockNow(timeZone, new Date(epoch)).getTime() === candidate) return candidate;
+  }
+  return wall;
+}
+
 // UTC fields represent wall time in the cron time zone, not a UTC instant.
-export function nextRuns(cron, from, count = 3) {
+// Pass `timeZone` to account for that zone's clock changes.
+export function nextRuns(cron, from, count = 3, timeZone = null) {
   const runs = [];
   if (!cron) return runs;
   const t = new Date(from.getTime());
@@ -136,7 +150,10 @@ export function nextRuns(cron, from, count = 3) {
       t.setUTCMinutes(t.getUTCMinutes() + 1, 0, 0);
       continue;
     }
-    runs.push(new Date(t.getTime()));
+    // A repeated hour (clocks going back) is one wall time, so it is listed once,
+    // matching cron, which doesn't run those jobs twice.
+    const at = existingWallTime(t.getTime(), timeZone);
+    if (runs.at(-1)?.getTime() !== at) runs.push(new Date(at));
     t.setUTCMinutes(t.getUTCMinutes() + 1, 0, 0);
   }
   return runs;
@@ -192,6 +209,10 @@ export function serverTimeToEpoch(text, timeZone) {
   const m = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(text ?? "");
   if (!m) return null;
   const wall = Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]), Number(m[6]));
+  return wallToEpoch(wall, timeZone);
+}
+
+function wallToEpoch(wall, timeZone) {
   let epoch = wall;
   for (let i = 0; i < 2; i++) epoch = wall - (wallClockNow(timeZone, new Date(epoch)).getTime() - epoch);
   return epoch;

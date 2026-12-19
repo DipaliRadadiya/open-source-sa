@@ -83,6 +83,8 @@ export const rebootScheduleSchema = z.object({
 export const rebootStatusSchema = z.object({
   scheduled: z.boolean().default(false),
   at: z.string().nullable().optional(),
+  at_iso: z.string().nullable().optional(),
+  timezone: z.string().nullable().optional(),
   seconds_remaining: z.number().int().nullable(),
   when: z.string().nullable().optional(),
   delay_minutes: z.number().int().nullable().optional(),

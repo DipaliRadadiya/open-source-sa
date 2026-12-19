@@ -8,16 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { parseApiDate } from "@/lib/format/api-date";
 import { typeBadgeClass, typeLabel } from "@/lib/activity-log/labels";
 import { HoverHint } from "@/components/ui/hover-hint";
 
-function toDate(value) {
-  if (!value) return null;
-  let d = new Date(value);
-  if (!Number.isNaN(d.getTime())) return d;
-  d = new Date(String(value).replace(" ", "T"));
-  return Number.isNaN(d.getTime()) ? null : d;
-}
 
 function WhenCell({ row }) {
   const format = useFormatter();
@@ -27,7 +21,7 @@ function WhenCell({ row }) {
       {created_at_human}
     </span>
   );
-  const date = toDate(created_at);
+  const date = parseApiDate(created_at);
   if (!date) return label;
   return (
     <Tooltip>

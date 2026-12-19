@@ -1,13 +1,17 @@
 const STAMP = /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/;
 
-// Browsers parse the API's date format inconsistently.
-export function parseApiDate(value) {
+// The panel sends `DD-MM-YYYY HH:mm:ss` in UTC with no offset. Reading it with
+// `new Date("YYYY-MM-DDTHH:mm:ss")` would treat it as the browser's own clock,
+// so build the instant from its UTC parts instead.
+export function parseApiWallClock(value) {
   const m = String(value ?? "").match(STAMP);
   if (!m) return null;
-  const [, dd, mm, yyyy, hh, min, ss] = m;
-  const date = new Date(`${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}`);
+  const [, dd, mm, yyyy, hh, min, ss] = m.map(Number);
+  const date = new Date(Date.UTC(yyyy, mm - 1, dd, hh, min, ss));
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+export const parseApiDate = parseApiWallClock;
 
 export function apiDuration(start, end) {
   const from = parseApiDate(start);
@@ -26,12 +30,4 @@ export function apiDuration(start, end) {
 
   const hours = Math.floor(minutes / 60);
   return `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
-}
-
-export function parseApiWallClock(value) {
-  const m = String(value ?? "").match(STAMP);
-  if (!m) return null;
-  const [, dd, mm, yyyy, hh, min, ss] = m.map(Number);
-  const date = new Date(Date.UTC(yyyy, mm - 1, dd, hh, min, ss));
-  return Number.isNaN(date.getTime()) ? null : date;
 }

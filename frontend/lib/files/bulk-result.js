@@ -12,7 +12,7 @@ export function bulkResult(data, paths) {
 }
 
 export function failureReason(reason, t) {
-  return ["not_found", "exists", "failed", "into_itself"].includes(reason)
+  return ["not_found", "exists", "failed", "into_itself", "panel_managed"].includes(reason)
     ? t(`bulk.reason.${reason}`)
     : reason;
 }

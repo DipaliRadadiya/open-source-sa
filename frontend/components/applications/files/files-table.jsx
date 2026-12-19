@@ -22,12 +22,7 @@ import { measuredSize, sizeSortKey } from "@/lib/files/folder-sizes";
 import { FileSize } from "@/components/applications/files/file-size";
 import { HoverHint } from "@/components/ui/hover-hint";
 
-function parseApiDate(value) {
-  const m = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(value ?? "");
-  if (!m) return 0;
-  const [, dd, mm, yyyy, hh, min, ss] = m;
-  return new Date(+yyyy, +mm - 1, +dd, +hh, +min, +ss).getTime();
-}
+const modifiedTime = (value) => parseApiWallClock(value)?.getTime() ?? 0;
 
 function withDirsFirst(compare, desc = false) {
   return (rowA, rowB) => {
@@ -39,7 +34,7 @@ function withDirsFirst(compare, desc = false) {
 }
 
 const byName = (a, b) => a.name.localeCompare(b.name);
-const byModified = (a, b) => parseApiDate(a.modified_at) - parseApiDate(b.modified_at);
+const byModified = (a, b) => modifiedTime(a.modified_at) - modifiedTime(b.modified_at);
 
 function SelectCell({ row, table }) {
   const t = useTranslations("applications.files");

@@ -51,7 +51,7 @@ export function useScheduleText(expression, timezone) {
           : t("sentenceRepeat", { time: timeText });
   }
 
-  const runs = nextRuns(cron, wallClockNow(timezone, now), 3).map((run) =>
+  const runs = nextRuns(cron, wallClockNow(timezone, now), 3, timezone).map((run) =>
     format.dateTime(run, { ...UTC, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
   );
 

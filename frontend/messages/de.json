@@ -2206,7 +2206,13 @@
       "clockDriftHint": "NTP ist an, aber die Uhr wurde nicht synchronisiert — geplante Jobs können zu spät laufen und Protokollzeiten sind falsch.",
       "noPermission": "Ihre Rolle enthält nicht „Einstellung“ mit Verwaltungszugriff. Bitten Sie eine Administratorin oder einen Administrator darum.",
       "timezoneSearch": "Zeitzonen suchen…",
-      "saveFailed": "Die Servereinstellungen konnten nicht gespeichert werden."
+      "saveFailed": "Die Servereinstellungen konnten nicht gespeichert werden.",
+      "timezoneConfirm": {
+        "title": "Zeitzone des Servers ändern?",
+        "body": "Cronjobs und geplante Neustarts auf diesem Server laufen dann nach der neuen Uhr. Zeitpläne für Backups und die Datenträgerbereinigung laufen weiter in UTC. Zeiten in bereits geschriebenen Protokollen bleiben unverändert. Einige Dienste verwenden die neue Zone erst nach einem Neustart. Zu {zone} wechseln?",
+        "cancel": "Aktuelle Zone behalten",
+        "submit": "Zeitzone ändern"
+      }
     },
     "security": {
       "title": "Anmelden über SSH",
@@ -5067,7 +5073,8 @@
           "not_found": "Nicht mehr vorhanden",
           "exists": "Am Ziel liegt schon etwas",
           "failed": "Der Server hat es abgelehnt",
-          "into_itself": "Kann nicht in sich selbst verschoben oder kopiert werden"
+          "into_itself": "Kann nicht in sich selbst verschoben oder kopiert werden",
+          "panel_managed": "Wird vom Panel verwaltet. Ändern Sie sie im Compose-Editor."
         },
         "deleteDescriptionPermanent": "Diese werden auf dem Server sofort vernichtet. Das lässt sich nicht zurücknehmen.",
         "deleteSubmitForever": "Endgültig löschen",

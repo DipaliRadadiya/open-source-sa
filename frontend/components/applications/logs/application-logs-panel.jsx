@@ -53,6 +53,7 @@ export function ApplicationLogsPanel({
   initialLines,
   followPrefs = {},
   canManage = false,
+  timeZone = null,
 }) {
   const t = useTranslations("logs");
   const tApp = useTranslations("applications.logs");
@@ -217,7 +218,7 @@ export function ApplicationLogsPanel({
   const group = source ? groupFor(source.key) : undefined;
   const modified = parseModified(source?.modified);
   const writtenAt = modified
-    ? format.dateTime(modified, { dateStyle: "medium", timeStyle: "short" }).replace(/ /g, "\u00a0")
+    ? format.dateTime(modified, { dateStyle: "medium", timeStyle: "short", ...(timeZone ? { timeZone } : {}) }).replace(/ /g, "\u00a0")
     : null;
 
   const visible = useMemo(
@@ -391,7 +392,7 @@ export function ApplicationLogsPanel({
           }
           downloadUrl={source?.kind === "file" ? applicationLogDownloadUrl(appId, source.key) : undefined}
           showDownload={source?.kind === "file"}
-          onClear={canManage && source?.kind === "file" ? () => setConfirmClear(true) : null}
+          onClear={canManage && source?.kind === "file" && source?.clearable !== false ? () => setConfirmClear(true) : null}
           clearing={clearing}
           busy={busy}
           disabled={disabled}

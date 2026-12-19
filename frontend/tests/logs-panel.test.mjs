@@ -309,3 +309,18 @@ test("admin errors show readable names, support ID search and keep reference loo
   fireEvent.change(input, { target: { value: "7122f589-6ba2-47d0-bc00-72e1321f8652" } });
   assert.equal(button("Look up").disabled, false);
 });
+
+test("an application log the backend can't clear has no Clear button", () => {
+  const output = { key: "container", label: "Container output", kind: "file", exists: true, clearable: false };
+  renderApplication({ sources: [output], selected: output.key, canManage: true });
+  assert.equal(screen.queryByRole("button", { name: "Clear log" }), null);
+  cleanup();
+  renderApplication({ sources: [{ ...access, clearable: true }], canManage: true });
+  assert.ok(button("Clear log"));
+});
+
+test("an application log's last write is shown on the server's clock", () => {
+  // 10:00 UTC is 15:30 in Kolkata, next to the toolbar's "server clock" note.
+  renderApplication({ sources: [{ ...access, modified: "19-12-2026 10:00:00" }], timeZone: "Asia/Kolkata" });
+  assert.match(document.body.textContent, /Dec\s19,\s2026,\s3:30\sPM/);
+});

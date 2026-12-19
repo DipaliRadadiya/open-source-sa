@@ -2206,7 +2206,13 @@
       "clockDriftHint": "NTP est activé mais l'horloge n'est pas synchronisée — les tâches peuvent tourner en retard et les heures des journaux seront fausses.",
       "noPermission": "Votre rôle n'inclut pas Paramètres avec l'accès Gérer. Demandez à un administrateur de vous l'accorder.",
       "timezoneSearch": "Rechercher des fuseaux horaires…",
-      "saveFailed": "Les paramètres du serveur n'ont pas pu être enregistrés."
+      "saveFailed": "Les paramètres du serveur n'ont pas pu être enregistrés.",
+      "timezoneConfirm": {
+        "title": "Changer le fuseau horaire du serveur ?",
+        "body": "Les tâches cron et les redémarrages planifiés de ce serveur suivront la nouvelle horloge. Les planifications des sauvegardes et du Nettoyeur de disque restent en UTC. Les heures des journaux déjà écrits ne changent pas. Certains services n'utilisent le nouveau fuseau qu'après leur redémarrage. Passer à {zone} ?",
+        "cancel": "Garder le fuseau actuel",
+        "submit": "Changer de fuseau horaire"
+      }
     },
     "security": {
       "title": "Connexion en SSH",
@@ -5067,7 +5073,8 @@
           "not_found": "N'existe plus",
           "exists": "Quelque chose est déjà à la destination",
           "failed": "Le serveur a refusé",
-          "into_itself": "Impossible de le déplacer ou de le copier dans lui-même"
+          "into_itself": "Impossible de le déplacer ou de le copier dans lui-même",
+          "panel_managed": "Géré par le panneau. Modifiez-le dans l'éditeur Compose."
         },
         "deleteDescriptionPermanent": "Ces éléments sont détruits sur le serveur immédiatement. C'est irréversible.",
         "deleteSubmitForever": "Supprimer définitivement",

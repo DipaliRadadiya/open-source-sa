@@ -158,7 +158,7 @@ export function PrepareDownloadDialog({ backup, initial, open, onOpenChange }) {
           <p className="text-sm">{t("readyBody")}</p>
           {expires ? (
             <p className="text-xs text-muted-foreground">
-              {t("availableUntil", { time: format.dateTime(expires, { timeStyle: "short" }) })}
+              {t("availableUntil", { time: format.dateTime(expires, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }) })}
             </p>
           ) : null}
           {busyFor ? (

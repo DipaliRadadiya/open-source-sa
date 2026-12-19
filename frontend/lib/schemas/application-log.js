@@ -9,6 +9,8 @@ export const applicationLogSourceSchema = z
     exists: z.boolean().default(false),
     size: z.number().nullish(),
     modified: z.string().nullish(),
+    // False where the backend can't empty the source (container output, journals).
+    clearable: z.boolean().nullish(),
   })
   .passthrough();
 

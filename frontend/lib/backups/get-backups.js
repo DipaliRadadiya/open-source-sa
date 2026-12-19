@@ -4,8 +4,8 @@ import { parseApiWallClock } from "@/lib/format/api-date";
 import { PER_PAGE_OPTIONS } from "@/lib/schemas/user";
 import { classify } from "@/lib/backups/coverage-state";
 import { getAllApplications } from "@/lib/applications/get-applications";
+import { since } from "@/lib/backups/period";
 import {
-  BACKUP_PERIODS,
   BACKUP_STATUSES,
   BACKUP_TYPES,
   RESTORE_IN_FLIGHT,
@@ -20,6 +20,9 @@ import {
   databaseBackupTargetsResponseSchema,
 } from "@/lib/schemas/backup";
 import { perPageFrom } from "@/lib/tables/remembered-per-page";
+
+// Callers import `since` from here; it lives in period.js so tests can load it.
+export { since };
 
 const FINISHED_RESTORE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -69,14 +72,6 @@ async function listBackups(path, searchParams) {
   };
 }
 
-export function since(period) {
-  // Dates before year zero produce extended ISO strings the API can't parse.
-  if (!BACKUP_PERIODS.includes(String(period))) return undefined;
-
-  const from = new Date();
-  from.setDate(from.getDate() - Number(period));
-  return from.toISOString().slice(0, 10);
-}
 
 function oneOf(value, allowed) {
   return allowed.includes(String(value)) ? String(value) : undefined;

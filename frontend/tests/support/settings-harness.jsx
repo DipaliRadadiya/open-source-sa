@@ -5,6 +5,7 @@ import { DiskSummary } from "@/components/disk-cleaner/disk-summary";
 import { KeepProvider } from "@/components/disk-cleaner/keep-context";
 
 export { RedisForm } from "@/components/settings/redis-form";
+export { GeneralForm } from "@/components/settings/general-form";
 export { SettingsTabs } from "@/components/settings/settings-tabs";
 export { ScheduleCard } from "@/components/disk-cleaner/schedule-card";
 

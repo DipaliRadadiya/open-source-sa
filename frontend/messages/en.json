@@ -2206,7 +2206,13 @@
       "clockDriftHint": "NTP is on but the clock has not synced — scheduled jobs may run late and log times will be wrong.",
       "noPermission": "Your role does not include Setting with Manage access. Ask an administrator to grant it.",
       "timezoneSearch": "Search timezones…",
-      "saveFailed": "Server settings could not be saved."
+      "saveFailed": "Server settings could not be saved.",
+      "timezoneConfirm": {
+        "title": "Change the server time zone?",
+        "body": "Cron jobs and scheduled restarts on this server will run by the new clock. Backup and Disk Cleaner schedules keep running in UTC. Times in logs already written stay as they are. Some services use the new zone only after they restart. Change to {zone}?",
+        "cancel": "Keep current zone",
+        "submit": "Change time zone"
+      }
     },
     "security": {
       "title": "Signing in over SSH",
@@ -5067,7 +5073,8 @@
           "not_found": "No longer there",
           "exists": "Something is already at the destination",
           "failed": "The server refused it",
-          "into_itself": "Can't be moved or copied into itself"
+          "into_itself": "Can't be moved or copied into itself",
+          "panel_managed": "Managed by the panel. Change it in the Compose editor."
         },
         "deleteDescriptionPermanent": "These are destroyed on the server straight away. This can't be undone.",
         "deleteSubmitForever": "Delete forever",

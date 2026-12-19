@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRefresh } from "@/hooks/use-refresh";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { DisabledReasonProvider } from "@/components/ui/reason-tooltip";
-import { Server, TriangleAlert } from "lucide-react";
+import { Clock, Server, TriangleAlert } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { generalFormSchema } from "@/lib/schemas/settings";
 import { updateGeneralSettings } from "@/lib/api/settings";
@@ -41,7 +43,29 @@ export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
     defaultValues: defaults,
   });
 
-  async function onSubmit(values) {
+  // Changing the zone moves cron jobs and scheduled restarts to the new clock, so ask first.
+  const [zoneChange, setZoneChange] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  function onSubmit(values) {
+    if (values.timezone !== defaults.timezone) {
+      setZoneChange(values);
+      return undefined;
+    }
+    return save(values);
+  }
+
+  async function confirmZoneChange() {
+    setSaving(true);
+    try {
+      await save(zoneChange);
+    } finally {
+      setSaving(false);
+      setZoneChange(null);
+    }
+  }
+
+  async function save(values) {
     try {
       await updateGeneralSettings(values);
       form.reset(values);
@@ -66,7 +90,7 @@ export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
               <SectionActions
                 label={t("save")}
                 isDirty={form.formState.isDirty}
-                pending={form.formState.isSubmitting}
+                pending={form.formState.isSubmitting || saving}
                 onDiscard={() => form.reset(defaults)}
                 canManage={canManage}
               />
@@ -151,6 +175,20 @@ export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
           </Section>
         </form>
       </Form>
+      <ConfirmDialog
+        open={zoneChange !== null}
+        onOpenChange={(open) => {
+          if (!open) setZoneChange(null);
+        }}
+        icon={Clock}
+        tone="warning"
+        title={t("timezoneConfirm.title")}
+        description={t("timezoneConfirm.body", { zone: zoneChange?.timezone ?? "" })}
+        cancelLabel={t("timezoneConfirm.cancel")}
+        confirmLabel={t("timezoneConfirm.submit")}
+        pending={saving}
+        onConfirm={confirmZoneChange}
+      />
     </DisabledReasonProvider>
   );
 }
