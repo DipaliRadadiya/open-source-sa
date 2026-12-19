@@ -7,7 +7,7 @@ Last checked: **19 December 2026**, against the code (backend `e59fd723`, fronte
 | Team | Who | Open |
 |---|---|---|
 | Central backend | Jayshree / Vishal | 🔴 CB-16, CB-19 · CB-10, CB-13, CB-23, CB-27, CB-28, CB-29, CB-30 |
-| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64 |
+| Central frontend | Krishna / Mukesh / Bhavik | 🔴 CF-44 · CB-24, CB-25, CF-24, CF-40, CF-41, CF-42, CF-50, CF-51, CF-52, CF-53, CF-54, CF-55, CF-56, CF-57, CF-58, CF-59, CF-60, CF-61, CF-62, CF-63, CF-64, CF-65, CF-66, CF-67, CF-68, CF-69 |
 | OSS panel | Dipali / Krishna | — none |
 
 CB-24 and CB-25 are listed under frontend: their backend part is done, only the screen is left.
@@ -188,6 +188,31 @@ CB-24 and CB-25 are listed under frontend: their backend part is done, only the 
 
 - [ ] **CF-64. 🟡 Unused code (cleanup).**
   - `lib/applications/worker-actions.js:108–109` `installSupervisor` (route `POST …/workers/install-supervisor`) has no caller; admin Magic Login actions (`lib/applications/magic-login-actions.js:104,109`, admin routes #74–75) and admin stats helpers (`lib/admin/users.js:50`, `lib/admin/referrals.js:36`; `GET /admin/users/stats`, `/admin/users/referred/stats`) are not mounted. Remove or wire up.
+
+- [ ] **CF-65. 🟠 Admin: editing a payment's "Paid on / Refunded on" can save a shifted time.**
+  - What happens: the date is shown in the admin's profile time zone in a `datetime-local` field and converted back to UTC with a guessed offset (today's offset, not the chosen date's). Saving without touching it can move the stored time, e.g. in New York 1 Nov 2026 01:25 (the repeated hour) saves as 05:25Z instead of 06:25Z, and a time in the skipped hour (8 Mar 02:30) becomes 01:30.
+  - Where: `components/admin/users/payment-sheet.jsx:65–72,108,187–188`, `lib/schemas/admin-user-billing.js:183–189,248–286`, `lib/dates/zoned-time.js:37–64`; backend `app/Actions/Admin/User/UpdateUserPayment.php:55–58`.
+  - Fix: if the field was not changed, send the original value back unchanged; when changed, convert with the offset of the selected date, and refuse a time that doesn't exist in that zone.
+
+- [ ] **CF-66. 🟡 "Your IP is banned, ends in …" shows the wrong time on Fail2ban, System users and SSH pages.**
+  - What happens: the panel sends `expires_at` as the server's local time without a zone (`2026-12-19 11:00:00`); the page reads it with `new Date()` in the browser's zone. With 1 hour really left: an India browser on a UTC server shows "now" (expired), a UTC browser on an India server shows "6 h 30". The ban itself works correctly.
+  - Where: `app/Support/Server/VisitorBan.php:91–179`, `components/servers/panel/system-users/system-user-date.js:3–9`, `components/servers/panel/fail2ban/visitor-ban-notice.jsx:28–29,66–71`.
+  - Fix: use the panel's `seconds_left` (correct on any server since OSS `f1a209863`): expiry = now + seconds_left. No new OSS field needed.
+
+- [ ] **CF-67. 🟡 Fail2ban "install seems stuck" warning shows at once for users east of UTC.**
+  - What happens: `install.started_at` is UTC text without a zone; the page reads it as browser-local time and compares with now. In India a just-started install counts as 330 minutes old and immediately shows the stuck warning.
+  - Where: `lib/servers/fail2ban.js:9–10,31–38`, `components/servers/panel/fail2ban/fail2ban-install.jsx:17–18,55–64`.
+  - Fix: read it as UTC with the existing `parsePanelDate` (or `Date.UTC`).
+
+- [ ] **CF-68. 🟡 Date filters can pick the wrong day (transactions, credit history, backups/restores).**
+  - What happens: rows show dates in the profile time zone, but the filter uses UTC days, and the date picker builds dates at the browser's midnight. Example: India user, record at 20 Dec 01:30 (their time) = 19 Dec 20:00 UTC → not found when filtering "20 Dec"; the current day can't be picked before 05:30. A UTC-profile user in an India browser sees the caption one day earlier.
+  - Where: `components/data-table/date-filter.jsx:17–70`, `date-range-filter.jsx:16–85`; `components/admin/transactions/transactions-table.jsx:111–340`, `components/admin/users/user-credit-history.jsx:33–125`; `lib/servers/backup-lists.js:23–49`, `components/servers/backups/server-backups-history.jsx:677–689`, `server-restores.jsx:316–328`.
+  - Fix: turn the chosen day (in the profile zone) into a UTC start/end time before querying, and build captions from the date parts, not the browser's midnight.
+
+- [ ] **CF-69. 🟡 WP Toolkit / Premium Hosting Care: "renews on {date}" shows the last active day, not the renewal day.**
+  - What happens: the add-on is active through the end of the expiry day (UTC); renewal is tried the next day (≈01:00 UTC Care, 01:10 UTC Toolkit). The page says "Auto-renew charges … on 19 Dec (UTC)" for an add-on expiring 19 Dec, but the charge happens on 20 Dec.
+  - Where: `components/addons/addon-expiry-notice.jsx:40–66`, `components/addons/wp-toolkit/wp-toolkit-detail.jsx:145–148`; backend `app/Actions/WpToolkit/ProcessWpToolkitAddon.php:70–115`, `app/Actions/PremiumHostingCare/ProcessPremiumHostingCarePack.php:69–114`, `routes/console.php:72–74`.
+  - Fix: say "Keep credits available; renewal is tried on {expiry + 1 day} UTC", or send a `next_renewal_attempt_at` from the backend.
 
 ---
 
