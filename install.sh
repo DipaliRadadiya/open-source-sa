@@ -5007,6 +5007,7 @@ Environment=HOSTNAME=127.0.0.1
 # The branding secret (write_frontend_secret). Must match FrontendUnit::envFileLine.
 EnvironmentFile=-/etc/${PANEL_SLUG}-frontend.env
 Environment=NODE_ENV=production
+$(frontend_extra_ca_line)
 # This account's sudo grant is root-equivalent (see configure_sudoers) and the
 # interface never uses it, so a code-execution bug in Next or a dependency
 # must not be one 'sudo -n sh' away from root. Blocks setuid for this unit only:
@@ -5165,6 +5166,22 @@ find_ssh_port() {
     printf '22\n'
 }
 
+# SSH, 80 and 443, before the certificate is requested: Let's Encrypt checks the name over port
+# 80, and on a server whose ufw is already on (Vultr's Ubuntu images) the request otherwise timed
+# out and the panel fell back to a self-signed certificate. Rules are added but ufw is never
+# enabled here: enabling a firewall on someone's server as a side effect of an install is how
+# people lose SSH. Idempotent; configure_firewall reports and records them at the end.
+open_web_ports() {
+    command -v ufw >/dev/null 2>&1 || return 0
+
+    local ssh_port
+    ssh_port="$(find_ssh_port)"
+
+    run ufw allow "${ssh_port}/tcp"
+    run ufw allow 80/tcp
+    run ufw allow 443/tcp
+}
+
 configure_firewall() {
     step "Checking the firewall"
 
@@ -5176,8 +5193,8 @@ configure_firewall() {
     local ssh_port
     ssh_port="$(find_ssh_port)"
 
-    # Rules are added but ufw is never enabled here. Enabling a firewall on
-    # someone's server as a side effect of an install is how people lose SSH.
+    # Already added by open_web_ports before the certificate; again here costs nothing and keeps
+    # this step complete on its own.
     run ufw allow "${ssh_port}/tcp"
     run ufw allow 80/tcp
     run ufw allow 443/tcp
@@ -5198,14 +5215,36 @@ configure_firewall() {
 
 # ─── TLS ─────────────────────────────────────────────────────────────────────
 
+# The interface unit's trust line. On the self-signed fallback the interface's own server must
+# trust that one certificate, or every page it renders fails on DEPTH_ZERO_SELF_SIGNED_CERT calling
+# the API and the panel answers 500. Node adds it to its trust store; a real certificate issued
+# later is trusted anyway, and panel:frontend-unit keeps the line.
+frontend_extra_ca_line() {
+    if [[ "${TLS_STATE:-none}" == "self-signed" ]]; then
+        printf 'Environment=NODE_EXTRA_CA_CERTS=/etc/ssl/%s/cert.pem' "$PANEL_SLUG"
+    else
+        printf '# NODE_EXTRA_CA_CERTS: set only on the self-signed certificate fallback.'
+    fi
+}
+
+# The names the self-signed certificate is for: the panel's and, with two hosts, the API's. The
+# interface's own server calls the API by its name, so a certificate naming only the panel failed
+# its hostname check even when trusted.
+self_signed_names() {
+    local names="DNS:${PANEL_HOST}"
+    (( SINGLE_HOST )) || names+=",DNS:${API_HOST}"
+    printf '%s' "$names"
+}
+
 # Self-signed certificate used by the fallbacks when Let's Encrypt fails: ten years, for the
-# panel's name, at the path the vhost files already point to.
+# panel's names, at the path the vhost files already point to.
 make_self_signed_certificate() {
     mkdir -p "/etc/ssl/${PANEL_SLUG}"
     run openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
         -keyout "/etc/ssl/${PANEL_SLUG}/key.pem" \
         -out "/etc/ssl/${PANEL_SLUG}/cert.pem" \
-        -subj "/CN=${PANEL_HOST}"
+        -subj "/CN=${PANEL_HOST}" \
+        -addext "subjectAltName=$(self_signed_names)"
 }
 
 # The Apache half of the self-signed fallback: a separate file and site, so a later certbot run
@@ -6534,6 +6573,8 @@ main() {
     # calling https on a server answering http.
     configure_web_server
     phase 6 "Setting up HTTPS"
+    # Ports first: the certificate request needs port 80 reachable through an active ufw.
+    open_web_ports
     configure_tls
     phase 7 "Setting up the panel"
     setup_backend
