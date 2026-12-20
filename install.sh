@@ -2541,17 +2541,15 @@ panel_php_packages() {
     # imagick (WordPress image editor), imap (Mautic) and gmp (Nextcloud) match what v7 installs.
 }
 
-# What writing the third-party sources needs before the refresh: curl, gpg, the CA bundle and
-# add-apt-repository. Ubuntu's cloud images ship them all; a missing one costs one extra refresh.
+# What writing the third-party sources needs before the refresh: curl, gpg and the CA bundle.
+# Ubuntu's cloud images ship them all; a missing one costs one extra refresh. Not
+# add-apt-repository: PHP's source is a file written here like the others since the PPA went.
 install_source_tools() {
     local missing=()
 
     command -v curl >/dev/null 2>&1 || missing+=(curl)
     command -v gpg >/dev/null 2>&1 || missing+=(gnupg)
     [[ -f /etc/ssl/certs/ca-certificates.crt ]] || missing+=(ca-certificates)
-    if [[ "$PANEL_PHP_SAPI" == "fpm" && "$OS_VERSION_ID" != "26.04" ]]; then
-        command -v add-apt-repository >/dev/null 2>&1 || missing+=(software-properties-common)
-    fi
 
     (( ${#missing[@]} )) || return 0
 

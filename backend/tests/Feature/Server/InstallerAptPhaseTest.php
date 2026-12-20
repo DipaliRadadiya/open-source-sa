@@ -317,7 +317,9 @@ describe('the package step', function () {
 
         expect($present['out'])->toBe('done')
             ->and($missing['out'])->toContain('APT Refreshing system package lists apt-get update -qq')
-            ->and($missing['out'])->toContain('APT Installing gnupg software-properties-common apt-get install -y gnupg software-properties-common');
+            ->and($missing['out'])->toContain('APT Installing gnupg apt-get install -y gnupg')
+            // PHP's source is a file now; nothing calls add-apt-repository.
+            ->and($missing['out'])->not->toContain('software-properties-common');
     });
 });
 
