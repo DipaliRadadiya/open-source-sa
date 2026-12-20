@@ -69,6 +69,7 @@ class SwitchPhpRepository extends Command
     private function explain(string $reason): string
     {
         return match ($reason) {
+            'inspect_failed' => 'the panel could not look at the server\'s apt sources',
             'codename_unknown' => 'the Ubuntu release could not be read from /etc/os-release',
             'key_download_failed' => 'packages.sury.org\'s signing key could not be downloaded',
             'key_unexpected' => 'the downloaded signing key is not the pinned one',

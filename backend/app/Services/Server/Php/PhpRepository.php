@@ -39,6 +39,9 @@ class PhpRepository
     /** A PPA build's version: `8.4.28-2+ubuntu24.04.1+deb.sury.org+1`. sury.org's own read `+debsuryorg`. */
     private const PPA_BUILD = '/\+ubuntu[0-9.]+\+deb\.sury\.org\+/';
 
+    /** The reference of a lookup that could not run, for the operator to quote. */
+    private ?string $inspectReference = null;
+
     public function __construct(private ServerOps $serverOps) {}
 
     /**
@@ -57,6 +60,14 @@ class PhpRepository
         ];
 
         $ppa = $this->ppaFiles();
+
+        // Could not look: a failure to report, never "nothing to do" (a sudo refusal or a spawn
+        // failure leaves no output, which would read exactly like a server without the PPA).
+        if ($ppa === null) {
+            $this->log('warning', 'php.repository_switch_failed', ['reason' => 'inspect_failed', 'reference' => $this->inspectReference]);
+
+            return [...$outcome, 'status' => self::FAILED, 'reason' => 'inspect_failed', 'reference' => $this->inspectReference];
+        }
 
         if ($ppa !== []) {
             $switched = $this->switchSources($ppa);
@@ -93,9 +104,11 @@ class PhpRepository
      * (key inline) on 24.04, `.list` plus a key in trusted.gpg.d on 22.04. install.sh's
      * retire_ondrej_ppa matches the same names. `.save` copies are not read by apt and stay.
      *
-     * @return array<int, string>
+     * Null when find never ran (sudo refused it, or it could not be started): unknown, not empty.
+     *
+     * @return array<int, string>|null
      */
-    public function ppaFiles(): array
+    public function ppaFiles(): ?array
     {
         $result = $this->serverOps->run(
             ['find', $this->config('sources_dir'), $this->config('trusted_dir'), '-maxdepth', '1', '-type', 'f', '-name', 'ondrej*php*'],
@@ -103,6 +116,14 @@ class PhpRepository
             // A missing trusted.gpg.d makes find exit 1 after listing the other directory.
             expectedExitCodes: [1],
         );
+
+        // Not `answered`: find exits 1 with a message for a missing directory and still lists the
+        // other one. What matters is that it ran at all.
+        if ($result->exitCode() === null || $result->denied) {
+            $this->inspectReference = $result->reference;
+
+            return null;
+        }
 
         $files = array_filter(
             array_map('trim', preg_split('/\R/', $result->output()) ?: []),
@@ -132,8 +153,9 @@ class PhpRepository
         $list = $this->config('list');
         $line = sprintf("deb [signed-by=%s] %s %s main\n", $keyring, $this->config('url'), $codename);
 
-        $hadKeyring = $this->exists($keyring);
-        $hadList = $this->exists($list);
+        // Unknown counts as present: a rollback never deletes a file it could not prove it created.
+        $hadKeyring = $this->exists($keyring) !== false;
+        $hadList = $this->exists($list) !== false;
 
         $key = $this->trustedKey();
 
@@ -412,12 +434,19 @@ class PhpRepository
 
     private function suryConfigured(): bool
     {
-        return $this->exists($this->config('list'));
+        return $this->exists($this->config('list')) === true;
     }
 
-    private function exists(string $path): bool
+    /** Null when `test` never ran: unknown, which a rollback must read as "it was there". */
+    private function exists(string $path): ?bool
     {
-        return $this->serverOps->run(['test', '-f', $path], $this->context('exists'), expectedExitCodes: [1])->ok;
+        $result = $this->serverOps->run(['test', '-f', $path], $this->context('exists'), expectedExitCodes: [1]);
+
+        if ($result->exitCode() === null || $result->denied) {
+            return null;
+        }
+
+        return $result->exitCode() === 0;
     }
 
     /** The release's codename from /etc/os-release; null rather than a guess. */

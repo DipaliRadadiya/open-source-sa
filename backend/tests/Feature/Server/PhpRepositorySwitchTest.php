@@ -2,6 +2,7 @@
 
 use App\Services\Panel\UpdateScript;
 use Illuminate\Support\Facades\Process;
+use Symfony\Component\Process\Exception\RuntimeException as SymfonyRuntimeException;
 
 /*
  * The ondrej/php PPA is deprecated (Label "PPA for PHP (deprecated)", Dec 2026) and stopped
@@ -58,6 +59,7 @@ function phpRepoBox(array $files = [], array $installed = [], array $sury = [], 
         'gpg' => $options['gpg'] ?? gpgShowKeys(),
         'curl_fails' => $options['curl_fails'] ?? false,
         'mv_fails' => $options['mv_fails'] ?? false,
+        'cannot_start' => $options['cannot_start'] ?? [],
         'codename' => $options['codename'] ?? 'noble',
         'log' => [],
         'env' => [],
@@ -69,6 +71,11 @@ function phpRepoBox(array $files = [], array $installed = [], array $sury = [], 
         $box['log'] = [...$box['log'], $line];
         $files = $box['files'];
         $suryOn = isset($files[SURY_LIST]);
+
+        // What a panel account meets in a directory it cannot enter: the process never starts.
+        if (in_array($cmd[0], $box['cannot_start'], true)) {
+            throw new SymfonyRuntimeException('proc_open(): posix_spawn() failed: Permission denied');
+        }
 
         $answer = match (true) {
             $cmd[0] === 'find' => (function () use ($files, $cmd) {
@@ -372,6 +379,26 @@ it('does nothing on a server already on sury.org, or one that never had the PPA'
     'a fresh install' => [[SURY_LIST => "deb ...\n", SURY_KEYRING => 'key']],
     'OpenLiteSpeed: PHP from LiteSpeed' => [['/etc/apt/sources.list.d/litespeed.list' => "deb ...\n"]],
 ]);
+
+it('reports a server it could not look at, instead of calling it done', function () {
+    // Found live: run by hand from a directory the panel account cannot enter, every command
+    // failed to start, find printed nothing, and the switch called a server with the PPA done.
+    $box = phpRepoBox(
+        files: [PPA_SOURCES => "Types: deb\n"],
+        installed: ['php8.4-fpm' => ppaBuild('8.4.28-2')],
+        sury: ['php8.4-fpm' => suryBuild('8.4.29-1')],
+        options: ['cannot_start' => ['find', 'test']],
+    );
+
+    $this->artisan('runtimes:switch-php-repository')
+        ->expectsOutputToContain('could not look at the server')
+        ->doesntExpectOutputToContain('Nothing to do')
+        ->assertFailed();
+
+    expect($box['files'])->toHaveKey(PPA_SOURCES)
+        ->and(ranLike($box, 'apt-get'))->toBe([])
+        ->and(ranLike($box, 'curl'))->toBe([]);
+});
 
 it('runs on every panel update, after migrate, and never fails the update', function () {
     $steps = array_flip(UpdateScript::STEPS);
