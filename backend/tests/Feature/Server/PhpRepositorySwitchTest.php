@@ -110,12 +110,12 @@ function phpRepoBox(array $files = [], array $installed = [], array $sury = [], 
 
                 return Process::result();
             })(),
+            // dpkg's own status: `hi` for a package the operator held, `ii` otherwise.
             $cmd[0] === 'dpkg-query' => Process::result(output: implode('', array_map(
-                fn ($package, $version) => "ii \t{$package}\t{$version}\n",
+                fn ($package, $version) => (in_array($package, $box['held'], true) ? 'hi' : 'ii')." \t{$package}\t{$version}\n",
                 array_keys($box['installed']),
                 $box['installed'],
             ))),
-            $cmd === ['apt-mark', 'showhold'] => Process::result(output: implode("\n", $box['held'])."\n"),
             $cmd[0] === 'apt-cache' => (function () use ($box, $cmd, $suryOn) {
                 $package = $cmd[2];
                 $version = $box['sury'][$package] ?? null;

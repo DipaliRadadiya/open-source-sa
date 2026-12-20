@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  *     that installs PHP from where it did;
  *  3. then the packages the PPA built are brought to sury.org's current build. That step is what
  *     actually delivers the security fixes: the panel's automatic updates cover Ubuntu's own
- *     packages only. Held packages are left alone.
+ *     packages only. Packages the operator held are left alone.
  *
  * Idempotent: with the PPA gone it only upgrades what is still on a PPA build, which is nothing
  * once that has run.
@@ -305,14 +305,8 @@ class PhpRepository
      */
     private function upgradePpaBuilds(): array
     {
-        $before = $this->ppaBuilds();
-
-        if ($before === []) {
-            return [[], null];
-        }
-
-        $held = $this->held();
-        $packages = array_values(array_diff(array_keys($before), $held));
+        // Held packages are not in installed() at all: dpkg marks them `hi`, not `ii`.
+        $packages = array_keys($this->ppaBuilds());
 
         if ($packages === []) {
             return [[], null];
@@ -375,7 +369,10 @@ class PhpRepository
     }
 
     /**
-     * Installed packages (dpkg status `ii`), package => version.
+     * Installed packages the operator has not held, package => version.
+     *
+     * dpkg's status says both: `ii` is installed, `hi` installed and held (what `apt-mark hold`
+     * sets), so a held package is simply not here and nothing upgrades it.
      *
      * @return array<string, string>
      */
@@ -397,14 +394,6 @@ class PhpRepository
         }
 
         return $installed;
-    }
-
-    /** @return array<int, string> */
-    private function held(): array
-    {
-        $result = $this->serverOps->run(['apt-mark', 'showhold'], $this->context('held'));
-
-        return array_values(array_filter(array_map('trim', preg_split('/\R/', $result->output()) ?: [])));
     }
 
     /** Does apt's policy for the package list sury.org as a source of a candidate? */

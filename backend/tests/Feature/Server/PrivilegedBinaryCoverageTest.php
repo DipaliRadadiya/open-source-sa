@@ -21,7 +21,9 @@
  * (`ip route`, pool files under /etc/php), so elevating them would widen sudoers for nothing.
  */
 // `apt-config` reads apt.conf.d, which is world-readable: no root needed.
-const RUNS_UNPRIVILEGED = ['ip', 'grep', 'apt-config'];
+// `gpg --show-keys` reads a signing key the panel just downloaded into its own temporary
+// directory, with a throwaway home (PhpRepository): nothing it touches needs root.
+const RUNS_UNPRIVILEGED = ['ip', 'grep', 'apt-config', 'gpg'];
 
 it('elevates every binary the code actually runs', function () {
     $allowed = array_merge(
