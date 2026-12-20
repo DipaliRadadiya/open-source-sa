@@ -24,6 +24,10 @@ import {
   SectionActions,
 } from "@/components/settings/setting-row";
 
+function rootPasswordAllowed(security) {
+  return security?.password_authentication === true && security.permit_root_login === "yes";
+}
+
 export function SshForm({
   security,
   canManage,
@@ -59,10 +63,7 @@ export function SshForm({
     ) {
       risks.push("rootOff");
     }
-    if (
-      values.permit_root_login === "yes" &&
-      defaults.permit_root_login !== "yes"
-    ) {
+    if (rootPasswordAllowed(values) && !rootPasswordAllowed(defaults)) {
       risks.push("rootPassword");
     }
     if (security?.save_enforces_ssh_access) risks.push("enforcesAccess");
@@ -95,9 +96,10 @@ export function SshForm({
 
   const risks = pendingValues ? consequencesOf(pendingValues) : [];
   const submitting = saving || form.formState.isSubmitting;
+  const disabledReason = canManage ? null : t("noPermission");
 
   return (
-    <DisabledReasonProvider denied={!canManage}>
+    <DisabledReasonProvider reason={disabledReason}>
       <Form {...form}>
         <form noValidate onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}>
           <Section
@@ -117,7 +119,7 @@ export function SshForm({
               />
             }
           >
-            {security?.permit_root_login === "yes" ? (
+            {rootPasswordAllowed(security) ? (
               <div className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
                 <p>{t("rootPasswordWarning")}</p>
@@ -131,6 +133,7 @@ export function SshForm({
                 <Row
                   wide
                   label={t("signIn.label")}
+                  disabledReason={disabledReason}
                   info={t("signIn.hint")}
                   error={validationMessage(
                     tv,
@@ -155,7 +158,7 @@ export function SshForm({
                         hint: t("signIn.option.key.hint"),
                         // Checking the draft would disable this option on selection.
                         disabledReason:
-                          security?.has_ssh_key === false &&
+                          canManage && security?.has_ssh_key === false &&
                           defaults.password_authentication
                             ? t("signIn.option.key.noKey")
                             : null,
@@ -172,6 +175,7 @@ export function SshForm({
                 <Row
                   wide
                   label={t("rootLogin.label")}
+                  disabledReason={disabledReason}
                   info={t("rootLogin.hint")}
                 >
                   <ChoiceField

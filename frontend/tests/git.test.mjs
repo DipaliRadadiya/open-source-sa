@@ -17,6 +17,14 @@ const { Providers, ConnectDialog, DisconnectDialog, api } = await loadComponent(
   "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
   sonner: "tests/support/sonner-stub.js",
 });
+const { AccountsCard } = await loadComponent("components/integrations/git/accounts-card.jsx", {
+  "@/lib/api/client": "tests/support/git-client-stub.js",
+  "@/components/branding-provider": "tests/support/shell-stubs.js",
+  "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+  "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+  "next/navigation": "tests/support/next-navigation-stub.js",
+  sonner: "tests/support/sonner-stub.js",
+});
 afterEach(() => {
   cleanup();
   api.post.mock.resetCalls();
@@ -248,6 +256,22 @@ test("Git provider marks include the light and dark assets in the expected color
 const token = { name: "token", label: "Access token", type: "password", required: true };
 const github = { name: "github", title: "GitHub", fields: [token] };
 const gitlab = { name: "gitlab", title: "GitLab", fields: [token, gitlabHost] };
+
+test("the empty Git card gives viewers a permission explanation and only managers setup steps", () => {
+  const { empty, noPermission } = dictionaries.en.git;
+  const { rerender } = render(createElement(AccountsCard, { canManage: false }), { wrapper: Providers });
+  assert.ok(screen.getByText(empty.title));
+  for (const text of [empty.description, empty.stepsTitle, empty.step1, empty.step2, empty.step3]) {
+    assert.ok(!screen.queryByText(text), text);
+  }
+  assert.ok(screen.getByText(noPermission));
+  assert.ok(!screen.queryByRole("button"));
+
+  rerender(createElement(AccountsCard, { canManage: true, providers: [github] }));
+  assert.equal(screen.queryByText(noPermission), null);
+  assert.ok(screen.getByText(empty.step1));
+  assert.ok(screen.getByRole("button", { name: "Connect GitHub" }));
+});
 
 function connect(initialProvider, props = {}) {
   render(createElement(ConnectDialog, { providers: [github, gitlab], open: true, initialProvider, ...props }), {

@@ -991,7 +991,7 @@
     "databaseUsernameReserved": "Esse nome pertence ao servidor de banco de dados. Escolha outro.",
     "databaseHost": "Digite um endereço IPv4 como 203.0.113.5, ou um intervalo como 203.0.113.0/24.",
     "phpSizeUnit": "Use um número com unidade, como 128M, 1G ou 512K.",
-    "phpMemoryMin": "Use pelo menos 16M — com menos, o PHP não consegue iniciar a maioria das aplicações.",
+    "phpMemoryMin": "Use pelo menos 32M — com menos, o PHP não consegue iniciar a maioria das aplicações.",
     "phpMemoryMax": "Isso é mais memória do que este servidor tem.",
     "postBelowUpload": "Deve ser pelo menos o tamanho máximo de envio, ou os envios entre os dois valores falham.",
     "prependOutsideSite": "Use um arquivo dentro da pasta desta aplicação.",
@@ -2225,7 +2225,7 @@
         "hint": "Root pode tudo, então os ataques miram nele.",
         "option": {
           "yes": {
-            "label": "Sim, com senha ou chave",
+            "label": "Sim, com qualquer método de login permitido",
             "hint": "Não recomendado."
           },
           "prohibit-password": {
@@ -5196,7 +5196,8 @@
         "notMeasured": "Não medido"
       },
       "exactBytes": "{bytes, plural, one {# byte} other {# bytes}}",
-      "dockerNote": "Edite <code>compose.yml</code> na página <link>Arquivo compose</link>. As alterações feitas aqui se perdem na próxima atualização, e os dados do contêiner ficam em volumes Docker, não aqui."
+      "dockerNote": "Os arquivos compose gerenciados pelo painel são somente leitura aqui. Edite <code>compose.yml</code> na página <link>Arquivo compose</link>. Os dados dos contêineres ficam em volumes do Docker.",
+      "readOnly": "Somente leitura"
     },
     "workers": {
       "pageTitle": "Workers",
@@ -5535,10 +5536,11 @@
       "detectNothingYet": "Nada foi capturado ainda.",
       "detect": {
         "title": "O que foi capturado",
-        "subtitle": "Requisições que teriam sido bloqueadas. Nada foi recusado.",
+        "subtitle": "Requisições sinalizadas pelo firewall. As marcadas como Bloqueado foram recusadas; as demais só foram registradas.",
         "count": "{count, plural, one {# requisição} other {# requisições}}",
         "empty": "Nada foi capturado ainda. A lista preenche conforme os visitantes chegam.",
-        "unreadable": "Não foi possível ler. Suas configurações não foram afetadas."
+        "unreadable": "Não foi possível ler. Suas configurações não foram afetadas.",
+        "blocked": "Bloqueado"
       },
       "detectUnknown": "Não foi possível ler o que foi capturado; confira a lista abaixo antes de mudar para bloquear."
     },
@@ -5960,14 +5962,15 @@
         "pathHint": "Por exemplo /login ou /admin/login.",
         "answerLabel": "Resposta a uma senha incorreta",
         "answers": {
-          "error": "Um erro (401, 403 ou 422)",
+          "error": "Um erro (401, 403, 422 ou 429)",
           "page": "A página de início de sessão outra vez"
         },
-        "answerHint": "Um início de sessão correto nunca é contado.",
         "errors": {
           "required": "Informe primeiro o endereço da página de login.",
           "invalid": "Comece por / e use só letras, números e - _ . /"
-        }
+        },
+        "answerHintError": "Só esses erros contam, então um acesso correto nunca conta.",
+        "answerHintPage": "Conta cada acesso que mostra a página de início de sessão outra vez. Escolha esta opção só se um acesso correto sair dessa página."
       },
       "rules": {
         "title": "Regras de bloqueio",
@@ -6545,7 +6548,8 @@
       "imageSection": "Imagem",
       "saveImage": "Salvar registro",
       "settingsSection": "Rede e limites",
-      "pulling": "Obtendo e reimplantando…"
+      "pulling": "Obtendo e reimplantando…",
+      "registriesUnavailable": "As credenciais do registro só ficarão disponíveis aqui quando a configuração terminar."
     },
     "compose": {
       "title": "Arquivo compose",
@@ -6565,7 +6569,11 @@
         "ports": "Portas abertas só neste servidor — os visitantes chegam à app pelo domínio",
         "mounts": "Montagens ficam na pasta desta aplicação"
       },
-      "tickFirst": "Marque primeiro a caixa acima para confirmar."
+      "tickFirst": "Marque primeiro a caixa acima para confirmar.",
+      "portGuidance": "Edite o arquivo compose para publicar apenas uma porta para o serviço que recebe o tráfego da Web.",
+      "savedRetry": "Arquivo compose salvo. Para aplicá-lo, selecione “Tentar configuração novamente” no painel.",
+      "savedOnly": "Arquivo compose salvo, mas não aplicado.",
+      "saveOnlyHint": "O arquivo será salvo sem reiniciar nenhum contêiner."
     },
     "nodeVersion": {
       "title": "Alterar a versão do Node",
@@ -7718,7 +7726,10 @@
       "types": {
         "full": "Arquivos e banco de dados",
         "filesystem": "Apenas arquivos",
-        "database": "Apenas banco de dados"
+        "database": "Apenas banco de dados",
+        "volumes_config": "Volumes, Compose e configuração",
+        "volumes": "Volumes",
+        "config": "Compose e configuração"
       },
       "sizePending": "Ainda não",
       "sizeNone": "Sem arquivo",

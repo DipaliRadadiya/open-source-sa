@@ -160,6 +160,24 @@ describe("Networks and volumes", () => {
     renderPanel(DockerResourcesPanel, { initialNetworks: [], initialVolumes: [], canManage: true, ...props });
   }
 
+  for (const [kind, method] of [["network", "createNetwork"], ["volume", "createVolume"]]) {
+    test(`a duplicate ${kind} name stays on the Name field after a message-only 422`, async () => {
+      const message = `A ${kind} called shop already exists.`;
+      globalThis.__dockerApi[method] = async () => { throw { response: { status: 422, data: { message } } }; };
+      showResources({ only: `${kind}s` });
+      const name = messages.docker[`${kind}s`].createAction;
+      fireEvent.click(screen.getByRole("button", { name }));
+      const dialog = within(screen.getByRole("dialog"));
+      const input = dialog.getByRole("textbox", { name: /Name/ });
+      fireEvent.change(input, { target: { value: "shop" } });
+      await act(async () => fireEvent.click(dialog.getByRole("button", { name })));
+      assert.equal(input.getAttribute("aria-invalid"), "true");
+      assert.ok(input.getAttribute("aria-describedby").split(" ").includes(dialog.getByText(message).id));
+      assert.equal(input.value, "shop");
+      assert.deepEqual(globalThis.__toasts, []);
+    });
+  }
+
   test("built-in networks are listed separately and have no actions menu", () => {
     showResources({
       only: "networks",

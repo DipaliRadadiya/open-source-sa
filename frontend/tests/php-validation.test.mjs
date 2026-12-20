@@ -67,8 +67,8 @@ const sizeError = (value) => {
   return result.success ? null : result.error.issues[0].message;
 };
 
-test("memory takes a size with a unit, from 16M up — not -1, 0 or a bare number of bytes", () => {
-  for (const value of ["128M", "1G", "16384K", "16M"]) {
+test("memory takes a size with a unit, from 32M up — not -1, 0 or a bare number of bytes", () => {
+  for (const value of ["128M", "1G", "32768K", "32M"]) {
     assert.equal(sizeError(value), null, value);
   }
   for (const value of ["128 M", "128MB", "1.5G", "M", "-2"]) {
@@ -77,7 +77,15 @@ test("memory takes a size with a unit, from 16M up — not -1, 0 or a bare numbe
   for (const value of ["-1", "0", "64", "268435456"]) {
     assert.notEqual(sizeError(value), null, value);
   }
-  assert.equal(sizeError("8M"), "phpMemoryMin");
+  for (const value of ["8M", "16M", "24M", "32767K"]) {
+    assert.equal(sizeError(value), "phpMemoryMin", value);
+  }
+});
+
+test("a saved memory limit below 32M does not block unrelated PHP settings", () => {
+  const schema = phpSettingsFormSchemaFor(1024 * MB, "", "16M");
+  assert.equal(schema.safeParse({ ...poolSettings, memory_limit: "16M", max_input_time: 120 }).success, true);
+  assert.equal(schema.safeParse({ ...poolSettings, memory_limit: "24M" }).success, false);
 });
 
 test("memory above the server and post below upload are refused", () => {

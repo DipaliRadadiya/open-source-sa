@@ -32,7 +32,7 @@ export function RebootRequiredBanner({ canManage }) {
 
   return (
     <div className="relative flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-warning/30 bg-background px-4 py-2.5 text-sm text-foreground before:pointer-events-none before:absolute before:inset-0 before:bg-warning/15 before:content-[''] md:items-center md:justify-center md:py-2">
-      <span className="flex min-w-0 flex-1 items-start gap-2 md:flex-none md:items-center">
+      <span className="flex min-w-0 max-w-full items-start gap-2 md:items-center">
         <RotateCcw className="mt-0.5 size-4 shrink-0 text-warning md:mt-0" aria-hidden />
         <span className="min-w-0">
           <span className="font-medium">{t("message")}</span>{" "}
@@ -41,7 +41,7 @@ export function RebootRequiredBanner({ canManage }) {
       </span>
 
       {canManage ? (
-        <span className="flex basis-full items-center gap-2 ps-6 md:basis-auto md:ps-0">
+        <span className="flex min-w-0 basis-full flex-wrap items-center gap-2 ps-6 md:basis-auto md:ps-0">
           <Button
             variant="destructive"
             size="sm"

@@ -991,7 +991,7 @@
     "databaseUsernameReserved": "That name belongs to the database server. Choose another.",
     "databaseHost": "Enter an IPv4 address like 203.0.113.5, or a range like 203.0.113.0/24.",
     "phpSizeUnit": "Use a number with a unit, like 128M, 1G or 512K.",
-    "phpMemoryMin": "Use at least 16M — less than that and PHP can't start most applications.",
+    "phpMemoryMin": "Use at least 32M — less than that and PHP can't start most applications.",
     "phpMemoryMax": "That is more memory than this server has.",
     "postBelowUpload": "Must be at least the largest upload size, or uploads between the two fail.",
     "prependOutsideSite": "Use a file inside this application's folder.",
@@ -2225,7 +2225,7 @@
         "hint": "Root can do anything, so attacks aim at it.",
         "option": {
           "yes": {
-            "label": "Yes, with a password or a key",
+            "label": "Yes, with any allowed sign-in method",
             "hint": "Not recommended."
           },
           "prohibit-password": {
@@ -5196,7 +5196,8 @@
         "notMeasured": "Not measured"
       },
       "exactBytes": "{bytes, plural, one {# byte} other {# bytes}}",
-      "dockerNote": "Edit <code>compose.yml</code> on the <link>Compose File</link> page. Changes made here are lost on the next update, and the container's data is in Docker volumes, not here."
+      "dockerNote": "The panel’s Compose files are read-only here. Edit <code>compose.yml</code> on the <link>Compose File</link> page. Container data is stored in Docker volumes.",
+      "readOnly": "Read-only"
     },
     "workers": {
       "pageTitle": "Workers",
@@ -5535,10 +5536,11 @@
       "detectNothingYet": "Nothing has been caught yet.",
       "detect": {
         "title": "What it caught",
-        "subtitle": "Requests that would have been blocked. Nothing was refused.",
+        "subtitle": "Requests the firewall flagged. Ones marked Blocked were refused; the others were only recorded.",
         "count": "{count, plural, one {# request} other {# requests}}",
         "empty": "Nothing has been caught yet. The list fills in as visitors arrive.",
-        "unreadable": "This could not be read. Your settings are unaffected."
+        "unreadable": "This could not be read. Your settings are unaffected.",
+        "blocked": "Blocked"
       },
       "detectUnknown": "Couldn't read what has been caught, so check the list below before you switch to blocking."
     },
@@ -5960,14 +5962,15 @@
         "pathHint": "For example /login or /admin/login.",
         "answerLabel": "A wrong password gets",
         "answers": {
-          "error": "An error (401, 403 or 422)",
+          "error": "An error (401, 403, 422 or 429)",
           "page": "The login page again"
         },
-        "answerHint": "A correct sign-in is never counted.",
         "errors": {
           "required": "Enter the login page address first.",
           "invalid": "Start with / and use only letters, numbers and - _ . /"
-        }
+        },
+        "answerHintError": "Only these errors count, so a correct sign-in never does.",
+        "answerHintPage": "Every sign-in that shows the login page again counts. Choose this only if a correct sign-in leaves the login page."
       },
       "rules": {
         "title": "Ban rules",
@@ -6545,7 +6548,8 @@
       "imageSection": "Image",
       "saveImage": "Save registry",
       "settingsSection": "Network and limits",
-      "pulling": "Pulling and redeploying…"
+      "pulling": "Pulling and redeploying…",
+      "registriesUnavailable": "Registry credentials are unavailable here until setup is complete."
     },
     "compose": {
       "title": "Compose File",
@@ -6565,7 +6569,11 @@
         "ports": "Ports open on this server only — visitors reach the app through its domain",
         "mounts": "Mounts stay inside this application's folder"
       },
-      "tickFirst": "Tick the box above to confirm first."
+      "tickFirst": "Tick the box above to confirm first.",
+      "portGuidance": "Edit the Compose file to publish exactly one port for the service that handles web traffic.",
+      "savedRetry": "Compose file saved. Select “Retry setup” on the dashboard to apply it.",
+      "savedOnly": "Compose file saved but not applied.",
+      "saveOnlyHint": "Saving stores the file without restarting any containers."
     },
     "nodeVersion": {
       "title": "Change Node version",
@@ -7718,7 +7726,10 @@
       "types": {
         "full": "Files and database",
         "filesystem": "Files only",
-        "database": "Database only"
+        "database": "Database only",
+        "volumes_config": "Volumes, compose and config",
+        "volumes": "Volumes",
+        "config": "Compose and config"
       },
       "sizePending": "Not yet",
       "sizeNone": "No file",

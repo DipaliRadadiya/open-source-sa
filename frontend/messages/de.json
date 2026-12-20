@@ -991,7 +991,7 @@
     "databaseUsernameReserved": "Dieser Name gehört dem Datenbankserver. Wählen Sie einen anderen.",
     "databaseHost": "Geben Sie eine IPv4-Adresse wie 203.0.113.5 oder einen Bereich wie 203.0.113.0/24 ein.",
     "phpSizeUnit": "Eine Zahl mit Einheit verwenden, zum Beispiel 128M, 1G oder 512K.",
-    "phpMemoryMin": "Mindestens 16M verwenden — darunter kann PHP die meisten Anwendungen nicht starten.",
+    "phpMemoryMin": "Mindestens 32M verwenden — darunter kann PHP die meisten Anwendungen nicht starten.",
     "phpMemoryMax": "Das ist mehr Arbeitsspeicher, als dieser Server hat.",
     "postBelowUpload": "Muss mindestens so groß wie die größte Upload-Größe sein, sonst schlagen Uploads dazwischen fehl.",
     "prependOutsideSite": "Eine Datei im Ordner dieser Anwendung verwenden.",
@@ -2225,7 +2225,7 @@
         "hint": "Root darf alles, deshalb zielen Angriffe darauf.",
         "option": {
           "yes": {
-            "label": "Ja, mit Passwort oder Schlüssel",
+            "label": "Ja, mit jeder erlaubten Anmeldemethode",
             "hint": "Nicht empfohlen."
           },
           "prohibit-password": {
@@ -5196,7 +5196,8 @@
         "notMeasured": "Nicht gemessen"
       },
       "exactBytes": "{bytes, plural, one {# Byte} other {# Byte}}",
-      "dockerNote": "Bearbeiten Sie <code>compose.yml</code> auf der Seite <link>Compose-Datei</link>. Änderungen hier gehen beim nächsten Update verloren, und die Daten des Containers liegen in Docker-Volumes, nicht hier."
+      "dockerNote": "Die vom Panel verwalteten Compose-Dateien sind hier schreibgeschützt. Bearbeiten Sie <code>compose.yml</code> auf der Seite <link>Compose-Datei</link>. Containerdaten liegen in Docker-Volumes.",
+      "readOnly": "Schreibgeschützt"
     },
     "workers": {
       "pageTitle": "Worker",
@@ -5535,10 +5536,11 @@
       "detectNothingYet": "Bisher wurde nichts erfasst.",
       "detect": {
         "title": "Was erfasst wurde",
-        "subtitle": "Anfragen, die blockiert worden wären. Abgewiesen wurde nichts.",
+        "subtitle": "Von der Firewall markierte Anfragen. Als „Blockiert“ markierte wurden abgewiesen, die übrigen nur protokolliert.",
         "count": "{count, plural, one {# Anfrage} other {# Anfragen}}",
         "empty": "Bisher wurde nichts erfasst. Die Liste füllt sich, sobald Besucher kommen.",
-        "unreadable": "Das konnte nicht gelesen werden. Ihre Einstellungen sind davon unberührt."
+        "unreadable": "Das konnte nicht gelesen werden. Ihre Einstellungen sind davon unberührt.",
+        "blocked": "Blockiert"
       },
       "detectUnknown": "Was erfasst wurde, konnte nicht gelesen werden. Prüfen Sie die Liste unten, bevor Sie auf Blockieren umstellen."
     },
@@ -5960,14 +5962,15 @@
         "pathHint": "Zum Beispiel /login oder /admin/login.",
         "answerLabel": "Ein falsches Passwort bekommt",
         "answers": {
-          "error": "Einen Fehler (401, 403 oder 422)",
+          "error": "Einen Fehler (401, 403, 422 oder 429)",
           "page": "Wieder die Anmeldeseite"
         },
-        "answerHint": "Eine richtige Anmeldung wird nie gezählt.",
         "errors": {
           "required": "Geben Sie zuerst die Adresse der Anmeldeseite ein.",
           "invalid": "Mit / beginnen und nur Buchstaben, Ziffern und - _ . / verwenden"
-        }
+        },
+        "answerHintError": "Nur diese Fehler zählen, eine richtige Anmeldung also nie.",
+        "answerHintPage": "Jede Anmeldung, die wieder die Anmeldeseite zeigt, zählt. Wählen Sie das nur, wenn eine richtige Anmeldung die Anmeldeseite verlässt."
       },
       "rules": {
         "title": "Sperrregeln",
@@ -6545,7 +6548,8 @@
       "imageSection": "Image",
       "saveImage": "Registry speichern",
       "settingsSection": "Netzwerk und Limits",
-      "pulling": "Wird geladen und neu ausgerollt…"
+      "pulling": "Wird geladen und neu ausgerollt…",
+      "registriesUnavailable": "Registry-Anmeldedaten sind hier erst nach Abschluss der Einrichtung verfügbar."
     },
     "compose": {
       "title": "Compose-Datei",
@@ -6565,7 +6569,11 @@
         "ports": "Ports nur auf diesem Server offen — Besucher erreichen die App über ihre Domain",
         "mounts": "Mounts bleiben im Ordner dieser Anwendung"
       },
-      "tickFirst": "Bestätigen Sie zuerst das Kästchen oben."
+      "tickFirst": "Bestätigen Sie zuerst das Kästchen oben.",
+      "portGuidance": "Bearbeiten Sie die Compose-Datei so, dass der Dienst für den Webverkehr genau einen Port veröffentlicht.",
+      "savedRetry": "Compose-Datei gespeichert. Wählen Sie im Dashboard „Einrichtung erneut versuchen“, um sie anzuwenden.",
+      "savedOnly": "Compose-Datei gespeichert, aber nicht angewendet.",
+      "saveOnlyHint": "Die Datei wird gespeichert, ohne Container neu zu starten."
     },
     "nodeVersion": {
       "title": "Node-Version ändern",
@@ -7718,7 +7726,10 @@
       "types": {
         "full": "Dateien und Datenbank",
         "filesystem": "Nur Dateien",
-        "database": "Nur Datenbank"
+        "database": "Nur Datenbank",
+        "volumes_config": "Volumes, Compose und Konfiguration",
+        "volumes": "Volumes",
+        "config": "Compose und Konfiguration"
       },
       "sizePending": "Noch nicht",
       "sizeNone": "Keine Datei",

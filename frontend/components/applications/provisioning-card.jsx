@@ -17,6 +17,7 @@ import { StepList } from "@/components/applications/step-list";
 import { listOperations } from "@/lib/api/operations";
 import { operationsResponseSchema } from "@/lib/schemas/operation";
 import { queueText } from "@/lib/operations/queue-line";
+import { isComposePortFailure } from "@/lib/docker/compose-port";
 
 const POLL_MS = 4000;
 
@@ -36,6 +37,7 @@ export function ProvisioningCard({ application, canManage = false }) {
   const stepLabel = (step) => provisionStepLabel(step, t);
 
   const tOps = useTranslations("operations");
+  const tCompose = useTranslations("applications.compose");
   const queued = application.status === "pending";
   const [queueRow, setQueueRow] = useState(null);
   const loadQueue = () =>
@@ -83,8 +85,9 @@ export function ProvisioningCard({ application, canManage = false }) {
       : t("settingUp");
 
   const body = failed
-    ? (application.failed_reason_title ??
-       t("failedAt", { step: stepLabel(application.failed_step) }))
+    ? (isComposePortFailure(application.failed_reason)
+        ? tCompose("portGuidance")
+        : application.failed_reason_title ?? t("failedAt", { step: stepLabel(application.failed_step) }))
     : stalled
       ? t("stalledBody")
       : application.status === "provisioning"

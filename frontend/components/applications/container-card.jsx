@@ -11,6 +11,7 @@ import { Network, KeyRound, RefreshCw, Gauge, FileCode, Package, HardDrive } fro
 import Link from "@/components/ui/app-link";
 import { containerSettingsFormSchema } from "@/lib/schemas/docker";
 import { listDockerNetworks, pullContainerImage, updateContainerSettings } from "@/lib/api/docker";
+import { isComposePortFailure } from "@/lib/docker/compose-port";
 import { moveOutcome, offersKeepChoice, ownNetworkName } from "@/lib/docker/previous-network";
 import { apiMessage } from "@/lib/api/error-message";
 import { handleValidationError } from "@/lib/api/handle-validation-error";
@@ -48,6 +49,7 @@ export function ContainerCard({
   ownCompose = false,
 }) {
   const t = useTranslations("applications.container");
+  const tCompose = useTranslations("applications.compose");
   const tImage = useTranslations("applications.dockerImage");
   const inspected = useImageInspection(application.image, application.registry_id);
   const detectedPort =
@@ -108,6 +110,7 @@ export function ContainerCard({
       network.name === defaults.docker_network,
   );
 
+  const registriesUnavailable = application.status !== "active" && registries.length === 0;
   const missingRegistry =
     imageDefaults.registry_id !== NO_REGISTRY &&
     !registries.some(
@@ -280,7 +283,11 @@ export function ContainerCard({
               <FormField
                 control={imageForm.control}
                 name="registry_id"
-                render={({ field }) => (
+                render={({ field }) => registriesUnavailable ? (
+                  <InfoRow label={t("registry")}>
+                    <p className="text-xs text-muted-foreground">{t("registriesUnavailable")}</p>
+                  </InfoRow>
+                ) : (
                   <Row
                     label={t("registry")}
                     hint={
@@ -358,7 +365,7 @@ export function ContainerCard({
           </>
         ) : ownCompose ? (
           <Note icon={FileCode} title={t("ownCompose.title")}>
-            {t("ownCompose.body")}{" "}
+            {isComposePortFailure(application.failed_reason) ? tCompose("portGuidance") : t("ownCompose.body")}{" "}
             <Link href={`/applications/${application.id}/compose`} className={linkClass}>
               {t("ownCompose.link")}
             </Link>

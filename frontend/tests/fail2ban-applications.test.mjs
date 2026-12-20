@@ -163,3 +163,14 @@ test("a viewer can see that the site is unprotected but cannot set up Fail2ban",
   assert.ok(screen.getByText(empty.body));
   assert.equal(screen.queryByRole("button", { name: empty.action }), null);
 });
+
+test("the wrong-password choices name every status the filter counts and when a correct sign-in could count", () => {
+  const codes = rule.LOGIN_ANSWERS.error.match(/\d{3}/g);
+  for (const code of codes) assert.match(messages.applications.fail2ban.loginRule.answers.error, new RegExp(code));
+  renderPanel({ config: { jail_name: "panel-site-x", jail_content: JAIL, filter_content: rule.loginFilter("/login", "page") } });
+  const hint = () => document.getElementById("fail2ban-login-answer-hint")?.textContent;
+  assert.equal(hint(), messages.applications.fail2ban.loginRule.answerHintPage);
+  cleanup();
+  renderPanel({ config: { jail_name: "panel-site-x", jail_content: JAIL, filter_content: rule.loginFilter("/login", "error") } });
+  assert.equal(hint(), messages.applications.fail2ban.loginRule.answerHintError);
+});

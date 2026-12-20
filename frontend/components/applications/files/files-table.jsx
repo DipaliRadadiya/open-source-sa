@@ -40,6 +40,7 @@ function SelectCell({ row, table }) {
   const t = useTranslations("applications.files");
   const { selected, onToggle } = table.options.meta;
   const file = row.original;
+  if (file.panelManaged) return null;
   return (
     <Checkbox
       checked={selected.includes(file.path)}
@@ -54,8 +55,9 @@ function SelectCell({ row, table }) {
 function SelectAllHeader({ table }) {
   const t = useTranslations("applications.files");
   const { selected, onToggleAll } = table.options.meta;
-  const rows = table.getRowModel().rows.map((row) => row.original.path);
-  const all = rows.length > 0 && rows.every((path) => selected.includes(path));
+  const rows = table.getRowModel().rows.filter((row) => !row.original.panelManaged).map((row) => row.original.path);
+  if (!rows.length) return null;
+  const all = rows.every((path) => selected.includes(path));
   const some = !all && rows.some((path) => selected.includes(path));
   return (
     <Checkbox
@@ -278,7 +280,12 @@ export function FilesTable({
       accessorKey: "name",
       header: t("columns.name"),
       meta: { className: "w-[29%] px-4" },
-      cell: NameCell,
+      cell: ({ row, table }) => (
+        <>
+          <NameCell row={row} table={table} />
+          {row.original.panelManaged ? <span className="text-xs text-muted-foreground">{t("readOnly")}</span> : null}
+        </>
+      ),
       sortingFn: withDirsFirst(byName, isDesc("name")),
     },
     {

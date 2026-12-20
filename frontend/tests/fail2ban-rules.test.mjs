@@ -201,7 +201,7 @@ test("login rules and application summaries preserve their placeholders in every
   for (const locale of locales) {
     const m = messages[locale];
     const f = m.applications.fail2ban;
-    for (const key of ["pathLabel", "pathHint", "answerLabel", "answerHint"]) assert.ok(f.loginRule[key], `${locale} ${key}`);
+    for (const key of ["pathLabel", "pathHint", "answerLabel", "answerHintError", "answerHintPage"]) assert.ok(f.loginRule[key], `${locale} ${key}`);
     assert.ok(f.loginRule.answers.error && f.loginRule.answers.page && f.loginRule.errors.required && f.loginRule.errors.invalid, locale);
     assert.ok(f.rules.title && f.rules.description && f.rules.errors.maxretry && f.rules.errors.findtime && f.files.toggle, locale);
     for (const key of ["setupBody", "onNoRule", "onWordPress", "onCustom"]) assert.ok(f.state[key], `${locale} ${key}`);

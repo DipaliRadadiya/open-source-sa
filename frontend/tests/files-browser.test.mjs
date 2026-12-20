@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, before, test } from "node:test";
 import { installDom, loadComponent } from "./support/dom.mjs";
+import { filesRoot } from "../lib/files/server-path.js";
 
 installDom();
 const { createElement } = await import("react");
@@ -34,13 +35,77 @@ function view(Component, props, root) {
 const button = (name) => screen.getByRole("button", { name });
 const file = { name: "index.php", path: "site/index.php", type: "file", size: 1850, mode: "644" };
 
+test("Docker panel files stay readable but cannot be edited, renamed, chmodded or deleted", async (t) => {
+  const compose = { name: "compose.yml", type: "file", size: 48 };
+  const limits = { ...compose, name: "compose.panel.yml" };
+  t.mock.method(h.api, "get", async (url) => url.endsWith("/archive-jobs")
+    ? { data: { data: [] } }
+    : { data: { path: compose.name, content: "services: {}", version: "v1", backups: [{ name: "old" }] } });
+  await act(async () => {
+    render(view(h.FilesPanel, {
+      initialPath: "", initialFiles: [compose, limits, file], canManage: true, servingProfile: "docker",
+    }));
+  });
+  const table = within(screen.getByRole("table"));
+  for (const entry of [compose, limits]) {
+    const row = within(table.getByText(entry.name).closest("tr"));
+    assert.ok(row.queryByText("Read-only"), entry.name);
+    assert.ok(row.getByRole("link", { name: files.actions.download }));
+    assert.equal(screen.queryByRole("checkbox", { name: `Select ${entry.name}` }), null);
+    fireEvent.contextMenu(table.getByText(entry.name));
+    const menu = within(await screen.findByRole("menu"));
+    for (const name of [files.actions.rename, files.actions.permissions, files.actions.delete]) {
+      assert.equal(menu.queryByRole("menuitem", { name }), null, name);
+    }
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  }
+  fireEvent.click(table.getByRole("checkbox", { name: files.bulk.selectAll }));
+  assert.ok(screen.getByText("1 selected"));
+  fireEvent.click(table.getByRole("button", { name: compose.name }));
+  const editor = await screen.findByRole("textbox", { name: compose.name });
+  assert.equal(editor.readOnly, true);
+  assert.ok(screen.getByText(files.editor.readOnly));
+  assert.equal(screen.queryByRole("button", { name: /^Save/ }), null);
+  assert.equal(screen.queryByRole("button", { name: files.restore.action }), null);
+  assert.equal(document.getElementById("file-safety-copy"), null);
+});
+
+test("a Docker panel file opened directly is read-only, unlike same-named user files", async (t) => {
+  const entry = { name: "compose.yml", type: "file", size: 48 };
+  t.mock.method(h.api, "get", async (url) => url.endsWith("/archive-jobs")
+    ? { data: { data: [] } }
+    : { data: { path: entry.name, content: "services: {}" } });
+  for (const [servingProfile, initialPath, readOnly] of [["docker", "", true], ["docker", "examples", false], ["php", "", false]]) {
+    await act(async () => {
+      render(view(h.FilesPanel, { servingProfile, initialPath, initialFiles: [entry], openName: entry.name, canManage: true }));
+    });
+    assert.equal(screen.getByRole("textbox", { name: entry.name }).readOnly, readOnly, `${servingProfile}:${initialPath}`);
+    cleanup();
+  }
+});
+
+test("Docker protects the actual web root, not another compose.yml higher in the tree", async () => {
+  const root = filesRoot({ document_root: "/home/shop/public_html/src/app", web_root: "/src/app/" });
+  const compose = { name: "compose.yml", type: "file" };
+  for (const [initialPath, entry, protectedPath] of [
+    ["", compose, false], ["", { name: "src", type: "dir" }, true], ["src/app", compose, true],
+  ]) {
+    await act(async () => {
+      render(view(h.FilesPanel, { initialPath, initialFiles: [entry], canManage: true, servingProfile: "docker" }, root));
+    });
+    const table = within(screen.getByRole("table"));
+    assert.equal(Boolean(table.queryByRole("checkbox", { name: `Select ${entry.name}` })), !protectedPath, entry.name);
+    cleanup();
+  }
+});
+
 test("a viewer can copy the full server path but cannot select, edit, download or upload files", async (t) => {
   const writeText = t.mock.fn(async () => {});
   navigator.clipboard = { writeText };
   await act(async () => {
     render(view(h.FilesPanel, {
       initialPath: "site", initialFiles: [file], openName: file.name, canManage: false,
-    }, "/home/shop/public_html"));
+    }, filesRoot({ document_root: "/home/shop/public_html" })));
   });
   const table = within(screen.getByRole("table"));
   assert.ok(table.getByText(file.name));

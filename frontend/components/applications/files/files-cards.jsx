@@ -40,7 +40,7 @@ export function FilesCards({
             )}
           >
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              {canManage ? (
+              {canManage && !file.panelManaged ? (
                 <Checkbox
                   className="shrink-0"
                   checked={selected.includes(file.path)}
@@ -96,6 +96,7 @@ export function FilesCards({
                   )
                 )}
                 <p className="text-xs leading-relaxed text-muted-foreground">
+                  {file.panelManaged ? `${t("readOnly")} · ` : null}
                   {file.type !== "dir" ? (
                     <FileSize bytes={file.size} className="whitespace-nowrap tabular-nums" />
                   ) : measured ? (

@@ -11,9 +11,9 @@ import {
   BACKUP_IN_FLIGHT,
   BACKUP_PERIODS,
   BACKUP_STATUSES,
-  BACKUP_TYPES,
   RESTORE_IN_FLIGHT,
 } from "@/lib/schemas/backup";
+import { backupTypeOptions } from "@/lib/backups/type-label";
 import { clearStuckBackup, retryBackup } from "@/lib/api/backups";
 import { isRetryable } from "@/lib/backups/retry-eligibility";
 import { newestBackupId, queuedApplications } from "@/lib/backups/queued";
@@ -195,7 +195,7 @@ export function BackupsHistory({
           paramKey="type"
           label={t("columns.type")}
           allLabel={t("allTypes")}
-          options={BACKUP_TYPES.map((value) => ({ value, label: t(`types.${value}`) }))}
+          options={backupTypeOptions(t)}
           className="min-w-0 flex-1 sm:w-auto sm:min-w-36 sm:flex-none sm:shrink-0"
         />
         <div className="sm:ml-auto">

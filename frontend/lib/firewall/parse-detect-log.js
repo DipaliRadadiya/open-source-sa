@@ -1,6 +1,8 @@
 const LINE =
   /^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) ([^"]*?) (\S+)" (\d{3}) (\S+) "([^"]*)" "([^"]*)"/;
 
+const ACTION = / action=(blocked|detected)\s*$/;
+
 const MONTHS = {
   Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
   Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
@@ -28,6 +30,7 @@ export function parseDetectLog(lines) {
       target: m[4],
       status: Number(m[6]),
       userAgent: m[9] === "-" ? "" : m[9],
+      action: ACTION.exec(raw)?.[1] ?? null,
     });
   }
   return out.reverse();

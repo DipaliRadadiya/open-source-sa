@@ -514,4 +514,18 @@ describe("Backup list requests", () => {
     assert.equal(server.request.searchParams["filter[state]"], "failing");
     assert.equal(server.request.searchParams["filter[type]"], undefined);
   });
+
+  test("backup, archive, restore and coverage queries forward Docker types but reject unknown types", async () => {
+    for (const query of [
+      queries.getBackups,
+      (params) => queries.getBackups({ ...params, archived: true }),
+      queries.getRestores,
+      queries.getBackupCoverage,
+    ]) {
+      for (const type of ["volumes_config", "volumes", "config", "unknown"]) {
+        await query({ type });
+        assert.equal(server.request.searchParams["filter[type]"], type === "unknown" ? undefined : type);
+      }
+    }
+  });
 });

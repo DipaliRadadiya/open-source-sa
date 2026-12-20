@@ -76,12 +76,14 @@ export function FileActionItems({
 
       {canWrite ? (
         <>
-          <MenuItemHint hint={permReason}>
-            <Item disabled={!canWrite || symlink} onSelect={() => onAction("rename", file)}>
-              <PencilLine className="size-4" />
-              {t("actions.rename")}
-            </Item>
-          </MenuItemHint>
+          {!file.panelManaged ? (
+            <MenuItemHint hint={permReason}>
+              <Item disabled={!canWrite || symlink} onSelect={() => onAction("rename", file)}>
+                <PencilLine className="size-4" />
+                {t("actions.rename")}
+              </Item>
+            </MenuItemHint>
+          ) : null}
           <MenuItemHint hint={permReason}>
             <Item disabled={!canWrite || symlink} onSelect={() => onAction("copy", file)}>
               <Copy className="size-4" />
@@ -102,19 +104,23 @@ export function FileActionItems({
               </Item>
             </MenuItemHint>
           ) : null}
-          <MenuItemHint hint={permReason}>
-            <Item disabled={!canWrite || symlink} onSelect={() => onAction("permissions", file)}>
-              <Lock className="size-4" />
-              {t("actions.permissions")}
-            </Item>
-          </MenuItemHint>
-          <Separator />
-          <MenuItemHint hint={canWrite ? null : DENIED}>
-            <Item variant="destructive" disabled={!canWrite} onSelect={() => onAction("delete", file)}>
-              <Trash2 className="size-4" />
-              {t("actions.delete")}
-            </Item>
-          </MenuItemHint>
+          {!file.panelManaged ? (
+            <>
+              <MenuItemHint hint={permReason}>
+                <Item disabled={!canWrite || symlink} onSelect={() => onAction("permissions", file)}>
+                  <Lock className="size-4" />
+                  {t("actions.permissions")}
+                </Item>
+              </MenuItemHint>
+              <Separator />
+              <MenuItemHint hint={canWrite ? null : DENIED}>
+                <Item variant="destructive" disabled={!canWrite} onSelect={() => onAction("delete", file)}>
+                  <Trash2 className="size-4" />
+                  {t("actions.delete")}
+                </Item>
+              </MenuItemHint>
+            </>
+          ) : null}
         </>
       ) : null}
     </>

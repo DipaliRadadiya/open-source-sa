@@ -32,11 +32,12 @@ import { LoadFailed } from "@/components/data-table/load-failed";
 import { MenuItemHint } from "@/components/data-table/menu-item-hint";
 import { AddSshKeyDialog } from "@/components/ssh/add-ssh-key-dialog";
 import { RemoveSshKeyDialog } from "@/components/ssh/remove-ssh-key-dialog";
+import { SshNotEnforced } from "@/components/system-users/ssh-not-enforced";
 
 const SHOWN = 2;
 const ALL = "all";
 
-export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter = null, openAdd = false, canManage, canOpenFirewall, login }) {
+export function SshManagement({ keyRows, keysRead, users, usersRead, sshEnforced, userFilter = null, openAdd = false, canManage, canOpenFirewall, login }) {
   const t = useTranslations("ssh");
   const keys = useMemo(() => groupSshKeys(keyRows), [keyRows]);
   const known = users.some((u) => u.id === userFilter);
@@ -55,7 +56,7 @@ export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter 
 
   const filteredUser = users.find((u) => u.id === filter) ?? null;
   const shown = filter ? keys.filter((key) => key.users.some((owner) => owner.id === filter)) : keys;
-  const loginOff = (id) => users.find((u) => u.id === id)?.ssh_access === false;
+  const loginOff = (id) => sshEnforced === true && users.find((u) => u.id === id)?.ssh_access === false;
   const addReason = !usersRead.failed && users.length === 0 ? t("needUser") : null;
 
   const addButton = canManage ? (
@@ -103,7 +104,9 @@ export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter 
 
   return (
     <div className="space-y-4">
-      {filteredUser && filteredUser.ssh_access === false ? (
+      {sshEnforced === false && users.length ? (
+        <SshNotEnforced />
+      ) : filteredUser && loginOff(filteredUser.id) ? (
         <Caution
           size="md"
           action={
@@ -171,6 +174,7 @@ export function SshManagement({ keyRows, keysRead, users, usersRead, userFilter 
               open
               sshKey={dialog.key}
               users={users}
+              sshEnforced={sshEnforced}
               defaultUserIds={!dialog.key && filter ? [filter] : []}
               canOpenFirewall={canOpenFirewall}
               login={login}

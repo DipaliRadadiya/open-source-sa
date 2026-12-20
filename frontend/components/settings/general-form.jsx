@@ -78,7 +78,7 @@ export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
   }
 
   return (
-    <DisabledReasonProvider denied={!canManage}>
+    <DisabledReasonProvider reason={canManage ? null : t("noPermission")}>
       <Form {...form}>
         <form noValidate onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}>
           <Section
@@ -159,6 +159,7 @@ export function GeneralForm({ general, canManage, timezones = [], changedBy }) {
                       <Switch
                         checked={field.value}
                         onCheckedChange={field.onChange}
+                        readOnly={!canManage}
                         disabled={!canManage}
                       />
                     </FormControl>

@@ -176,6 +176,55 @@ async function refreshJobs() {
   await act(async () => fireEvent(document, new Event("visibilitychange")));
 }
 
+test("slow active jobs polls skip timer and visibility ticks and recover after a 422", async (context) => {
+  context.mock.timers.enable({ apis: ["setInterval"] });
+  await showJobs([deployment]);
+  const slow = Promise.withResolvers();
+  api.get.mock.mockImplementationOnce(() => slow.promise);
+  await act(async () => context.mock.timers.tick(5000));
+  assert.ok(api.get.mock.calls[1].arguments[1].params.finished_after);
+  await act(async () => context.mock.timers.tick(15000));
+  await refreshJobs();
+  assert.equal(api.get.mock.callCount(), 2);
+
+  await act(async () => slow.reject({ response: { status: 422 } }));
+  await act(async () => context.mock.timers.tick(5000));
+  assert.equal(api.get.mock.callCount(), 3);
+  assert.deepEqual(api.get.mock.calls[2].arguments[1].params, { active: 1 });
+});
+
+test("a slow jobs history request survives menu toggles without overlapping the next poll", async (context) => {
+  context.mock.timers.enable({ apis: ["setInterval"] });
+  await showJobs([]);
+  const slow = Promise.withResolvers();
+  const history = context.mock.fn(() => slow.promise);
+  api.get.mock.mockImplementation((_path, { params }) => params?.active ? { data: { operations: [] } } : history());
+  await openJobs("Background jobs");
+  await act(async () => context.mock.timers.tick(15000));
+  await openJobs("Background jobs");
+  await openJobs("Background jobs");
+  assert.equal(history.mock.callCount(), 1);
+
+  await act(async () => slow.resolve({ data: { operations: [deployment] } }));
+  assert.ok(screen.getByText("Deployment · Shop"));
+  await act(async () => context.mock.timers.tick(5000));
+  assert.equal(history.mock.callCount(), 2);
+});
+
+test("a job that disappears during a menu poll is announced from fresh history without a parallel request", async () => {
+  await showJobs([deployment]);
+  const slow = Promise.withResolvers();
+  api.get.mock.mockImplementationOnce(() => slow.promise);
+  await openJobs("1 job running");
+  api.get.mock.mockImplementation(async (_path, { params }) => ({
+    data: { operations: params?.active ? [] : [{ ...deployment, state: "done" }] },
+  }));
+  await refreshJobs();
+  assert.equal(api.get.mock.callCount(), 3);
+  await act(async () => slow.resolve({ data: { operations: [deployment] } }));
+  assert.deepEqual(globalThis.__toasts, [{ kind: "success", message: "Deployment · Shop finished" }]);
+});
+
 test("the jobs menu shows an empty history when nothing ran", async () => {
   await showJobs([]);
   await openJobs("Background jobs");

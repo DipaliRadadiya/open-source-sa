@@ -250,6 +250,26 @@ test("a Delete all schedule suggests an 85% threshold and preserves notification
 const zones = [{ region: "Asia", zones: [{ value: "UTC", label: "UTC" }, { value: "Asia/Kolkata", label: "Kolkata" }] }];
 const general = { hostname: "srv", timezone: "UTC", ntp: true };
 
+test("viewers get a permission reason on disabled server and memory settings", async () => {
+  for (const [component, props, getFields] of [
+    [ui.GeneralForm, { general, timezones: zones }, () => [screen.getByDisplayValue("srv"), screen.getByRole("combobox")]],
+    [ui.RedisForm, { redis }, () => [screen.getByDisplayValue("256mb"), screen.getByRole("combobox")]],
+    [SwapForm, { swap: { enabled: false, size: 0 } }, () => [screen.getByText(messages.settings.performance.swap.custom)]],
+  ]) {
+    mount(component, { ...props, canManage: false });
+    for (const field of getFields()) {
+      assert.equal(field.disabled, true);
+      const trigger = field.closest('[tabindex="0"]');
+      assert.ok(trigger, "A disabled setting needs a focusable reason");
+      fireEvent.focus(trigger);
+      assert.equal((await screen.findByRole("tooltip")).textContent, messages.settings.common.noPermission);
+      fireEvent.blur(trigger);
+    }
+    assert.equal(screen.queryByRole("switch"), null);
+    cleanup();
+  }
+});
+
 function clickAfterGuard(t, element) {
   // ConfirmDialog ignores clicks in the first moments after it opens.
   const later = Date.now() + 500;

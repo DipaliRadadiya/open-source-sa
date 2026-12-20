@@ -468,6 +468,10 @@ function CreateDialog({ kind, onOpenChange, onCreated }) {
       await (kind === "network" ? createDockerNetwork(name) : createDockerVolume(name));
       await onCreated(name);
     } catch (error) {
+      if (error.response?.status === 422 && !error.response.data?.errors?.name) {
+        form.setError("name", { message: apiMessage(error, t("failed")) });
+        return;
+      }
       handleValidationError(error, form, { fallback: t("failed") });
     }
   }

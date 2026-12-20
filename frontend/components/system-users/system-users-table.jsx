@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "@/components/ui/app-link";
 import { SearchX, Server, Plus, Users, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +24,7 @@ import { PasswordReveal } from "@/components/system-users/password-reveal";
 import { CopyButton } from "@/components/ui/copy-button";
 import { SystemUserRowActions } from "@/components/system-users/system-user-row-actions";
 import { CreateSystemUserDialog } from "@/components/system-users/create-system-user-dialog";
+import { SshNotEnforced } from "@/components/system-users/ssh-not-enforced";
 import { SystemUsersCards } from "@/components/system-users/system-users-cards";
 import { BulkDeleteDialog } from "@/components/system-users/bulk-delete-dialog";
 import { BulkFailure } from "@/components/system-users/bulk-failure";
@@ -246,20 +246,7 @@ function SystemUsersList({
     <div className="space-y-4">
       {/* A null value means the AllowGroups check hasn't run. */}
       {canManage && sshEnforced === false && data.length ? (
-        <Caution
-          size="md"
-          action={
-            canOpenSecurity ? (
-              <Button asChild size="sm" variant="outline" className="h-8">
-                <Link href="/settings/security" prefetch={false}>
-                  {t("sshNotEnforced.action")}
-                </Link>
-              </Button>
-            ) : null
-          }
-        >
-          <p>{t("sshNotEnforced.body")}</p>
-        </Caution>
+        <SshNotEnforced canOpenSecurity={canOpenSecurity} />
       ) : null}
 
       {bulkResult && keptCount > 0 ? (
@@ -351,7 +338,7 @@ function SystemUsersList({
       ) : null}
 
       {canManage ? (
-        <CreateSystemUserDialog open={createOpen} onOpenChange={setCreateOpen} initialShells={shells} />
+        <CreateSystemUserDialog open={createOpen} onOpenChange={setCreateOpen} initialShells={shells} sshEnforced={sshEnforced} />
       ) : null}
     </div>
   );

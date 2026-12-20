@@ -899,6 +899,16 @@ describe("Database imports and exports", () => {
     return file;
   }
 
+  test("a queued import waits until the worker starts checking the file", () => {
+    const view = showImport({ imports: [{ ...imported, status: "queued", step: null }] });
+    assert.ok(!screen.queryByText(imp.steps.checking), "checking is shown before a worker starts");
+    assert.equal(screen.getByRole("listitem", { current: "step" }).textContent, imp.status.queued);
+    assert.ok(screen.getByText(imp.steps.uploading));
+    view.rerender({ imports: [{ ...imported, status: "running", step: "checking" }] });
+    assert.equal(screen.queryByText(imp.status.queued), null);
+    assert.equal(screen.getByRole("listitem", { current: "step" }).textContent, imp.steps.checking);
+  });
+
   test("import polling waits for Retry-After on a 429 before checking progress again", async (t) => {
     t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     api.getImports = t.mock.fn(async () => ({ data: { imports: [imported] } }));

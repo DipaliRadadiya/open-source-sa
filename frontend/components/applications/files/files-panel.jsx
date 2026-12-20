@@ -37,6 +37,8 @@ import { SelectionBar } from "@/components/applications/files/selection-bar";
 import { BulkDialogs } from "@/components/applications/files/bulk-dialogs";
 import { BulkResultPanel } from "@/components/applications/files/bulk-result-panel";
 import { joinPath } from "@/lib/files/path-helpers";
+import { isPanelManagedPath } from "@/lib/files/server-path";
+import { useServerPath } from "@/components/applications/files/files-root-context";
 import { canOpenFile } from "@/lib/files/openable";
 import { isImageFile } from "@/lib/files/file-icon";
 import { hiddenToggleHref } from "@/lib/files/hidden-href";
@@ -58,10 +60,13 @@ export function FilesPanel({
   webConfigHref = null,
 }) {
   const t = useTranslations("applications.files");
-  const opened = openName
-    ? (initialFiles ?? []).find((f) => f.name === openName && f.type !== "dir")
-    : null;
-  const openedFile = opened ? { ...opened, path: joinPath(initialPath ?? "", opened.name) } : null;
+  const { webRoot } = useServerPath();
+  const path = initialPath ?? "";
+  const files = (initialFiles ?? []).map((file) => {
+    const target = joinPath(path, file.name);
+    return { ...file, path: target, panelManaged: isPanelManagedPath(target, servingProfile, webRoot) };
+  });
+  const openedFile = openName ? files.find((file) => file.name === openName && file.type !== "dir") : null;
   const [action, setAction] = useState(() =>
     openedFile && canManage && canOpenFile(openedFile.name)
       ? { type: isImageFile(openedFile.name) ? "preview" : "edit", file: openedFile }
@@ -93,9 +98,6 @@ export function FilesPanel({
     setHighlightPath(target);
     highlightTimeout.current = setTimeout(() => setHighlightPath(null), 2000);
   }
-
-  const path = initialPath ?? "";
-  const files = (initialFiles ?? []).map((f) => ({ ...f, path: joinPath(path, f.name) }));
 
   const [selected, setSelected] = useState([]);
   const [bulkAction, setBulkAction] = useState(null);
@@ -155,7 +157,8 @@ export function FilesPanel({
   const folderSizes = { ...sizes.data, loading: sizes.loading };
 
   function onAction(type, file) {
-    setAction({ type, file });
+    // Site-wide search and shortcuts can open files outside the current listing.
+    setAction({ type, file: { ...file, panelManaged: isPanelManagedPath(file.path, servingProfile, webRoot) } });
   }
 
   function closeAction() {

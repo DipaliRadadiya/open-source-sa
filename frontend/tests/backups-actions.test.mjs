@@ -9,18 +9,22 @@ const { createElement } = await import("react");
 const { act, cleanup, fireEvent, render, screen, waitFor, within } = await import("@testing-library/react");
 const messages = JSON.parse(readFileSync(new URL("../messages/en.json", import.meta.url), "utf8"));
 const { common, backups } = messages;
-let ui, requests, reply;
+let ui, navigation, requests, reply;
 
 before(async () => {
-  ui = await loadComponent("tests/support/application-backups-harness.jsx", {
+  const stubs = {
     "@/lib/api/client": "tests/support/backups-api-stub.js",
     "@/lib/api/environment": "tests/support/restore-api-stub.js",
     "@/lib/api/files": "tests/support/restore-api-stub.js",
     "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
-    "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
     "next/navigation": "tests/support/next-navigation-stub.js",
     sonner: "tests/support/sonner-stub.js",
+  };
+  ui = await loadComponent("tests/support/application-backups-harness.jsx", {
+    ...stubs,
+    "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
   });
+  navigation = await loadComponent("tests/support/backups-navigation-harness.js", stubs);
 });
 
 beforeEach(() => {
@@ -456,6 +460,23 @@ describe("Backup history", () => {
     counts: { total: 2, verified: 1, failed: 1, running: 0 },
   };
 
+  test("the type filters offer Docker backups even on pages with no container rows", async () => {
+    for (const [Component, props, label] of [
+      [ui.BackupsHistory, history, backups.history.columns.type],
+      [ui.RestoresList, { restores: [] }, backups.restores.columns.type],
+      [navigation.ArchivedBackups, { backups: [] }, backups.history.columns.type],
+      [navigation.CoverageCard, { coverage: { rows: [], total: 0, protected: 0 }, destinations: [] }, backups.coverage.columns.type],
+    ]) {
+      const view = show(Component, props);
+      fireEvent.keyDown(screen.getByRole("combobox", { name: label }), { key: "ArrowDown" });
+      const options = within(await screen.findByRole("listbox")).getAllByRole("option").map((item) => item.textContent);
+      for (const type of ["Files and database", "Volumes, compose and config", "Volumes", "Compose and config"]) {
+        assert.ok(options.includes(type), `${Component.name}: missing ${type}`);
+      }
+      view.unmount();
+    }
+  });
+
   test("viewers can read the failure and safety badge but have no archive actions", () => {
     show(ui.BackupsHistory, {
       ...history, canRestore: false, canRun: false, backups: [failed, { ...archive, is_safety: true, has_database: false }],
@@ -662,6 +683,32 @@ describe("Queued application backups", () => {
   const labels = backups.application;
   const props = { application, target, backups: [], destinations: [destination], canManage: true, canTurnOff: true };
   afterEach(() => window.sessionStorage.clear());
+
+  test("the first manual backup closes setup and shows the queue before refresh completes", async (t) => {
+    const pending = Promise.withResolvers();
+    const refresh = t.mock.method(navigation.getRouter(), "refresh", () => pending.promise);
+    reply = (method) => method === "POST" ? { status: 202, data: {} } : { data: { backup_target: { is_due: false } } };
+    const view = show(navigation.BackupsPanel, {
+      ...props, application: { ...application, serving_profile: "docker" }, target: null, backupOptions: options,
+    });
+    fireEvent.click(button(labels.setUp));
+    fireEvent.click(screen.getByRole("switch", { name: backups.form.automatic }));
+    fireEvent.click(button(backups.setup.submit));
+    const run = await screen.findByRole("button", { name: backups.setup.backUpNow });
+    try {
+      await act(async () => fireEvent.click(run));
+      assert.deepEqual(requests.at(-1), ["POST", "/applications/8/backups"]);
+      assert.equal(refresh.mock.callCount(), 1);
+      assert.ok(!screen.queryByRole("dialog"), "setup is still open after the 202");
+      assert.ok(screen.getByText(labels.queuedNote));
+      assert.equal(JSON.parse(window.sessionStorage.getItem("sv:backup-queued:application:8")).after, 0);
+    } finally {
+      await act(async () => pending.resolve());
+    }
+    view.rerender({ target, backups: [archive] });
+    assert.equal(screen.queryByText(labels.queuedNote), null);
+    assert.equal(window.sessionStorage.getItem("sv:backup-queued:application:8"), null);
+  });
 
   test("the queue survives a reload for this application only, and a deleted new backup stays cleared", async () => {
     const first = show(ui.BackupsPanel, props);

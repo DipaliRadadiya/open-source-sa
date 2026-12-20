@@ -5,9 +5,9 @@ import { PER_PAGE_OPTIONS } from "@/lib/schemas/user";
 import { classify } from "@/lib/backups/coverage-state";
 import { getAllApplications } from "@/lib/applications/get-applications";
 import { since } from "@/lib/backups/period";
+import { BACKUP_FILTER_TYPES } from "@/lib/backups/type-label";
 import {
   BACKUP_STATUSES,
-  BACKUP_TYPES,
   RESTORE_IN_FLIGHT,
   RESTORE_STATUSES,
   backupResponseSchema,
@@ -58,7 +58,7 @@ async function listBackups(path, searchParams) {
         "filter[archived]": searchParams.archived === true ? 1 : searchParams.archived === false ? 0 : undefined,
         "filter[engine]": searchParams.engine,
         "filter[status]": oneOf(searchParams.status, BACKUP_STATUSES),
-        "filter[type]": oneOf(searchParams.type, BACKUP_TYPES),
+        "filter[type]": oneOf(searchParams.type, BACKUP_FILTER_TYPES),
         "filter[from]": since(searchParams.period),
       },
   });
@@ -95,7 +95,7 @@ export async function getRestores(searchParams = {}) {
       "filter[application_id]": searchParams.application,
       "filter[database_id]": searchParams.database,
       "filter[status]": oneOf(searchParams.status, RESTORE_STATUSES),
-      "filter[type]": oneOf(searchParams.type, BACKUP_TYPES),
+      "filter[type]": oneOf(searchParams.type, BACKUP_FILTER_TYPES),
       "filter[from]": since(searchParams.period),
     },
   });
@@ -188,7 +188,7 @@ export async function getBackupCoverage(searchParams = {}) {
         per_page: await perPage(searchParams.per_page),
         search: searchParams.search || undefined,
         ...coverageStateParams(searchParams.state),
-        "filter[type]": oneOf(searchParams.type, BACKUP_TYPES),
+        "filter[type]": oneOf(searchParams.type, BACKUP_FILTER_TYPES),
       },
     }),
     getAllApplications(),

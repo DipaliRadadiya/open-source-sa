@@ -91,7 +91,7 @@ export default async function ApplicationFirewallPage({ params }) {
             categories={categories}
             modes={modes}
             canManage={canManage}
-            detectCount={detectRows.length}
+            detectCount={detectRows.filter((row) => row.action !== "blocked").length}
             detectFailed={detectFailed}
           />
           {watching ? (

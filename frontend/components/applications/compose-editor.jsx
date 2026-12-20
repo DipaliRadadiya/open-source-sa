@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { FileCode2, FolderLock, Loader2, Network, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
 import { saveContainerCompose } from "@/lib/api/docker";
 import { apiMessage } from "@/lib/api/error-message";
+import { isComposePortFailure } from "@/lib/docker/compose-port";
 import { containerRedeployInFlight } from "@/lib/applications/settled";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Caution } from "@/components/ui/caution";
+
+function appliesOnSave(application) {
+  return application?.status === "active" && !application.is_disabled;
+}
 
 export function ComposeEditor({
   application,
@@ -35,6 +40,7 @@ export function ComposeEditor({
   const [generated, setGenerated] = useState(initialGenerated);
 
   const dirty = contents !== initialCompose;
+  const applies = appliesOnSave(application);
   const redeploying = containerRedeployInFlight(application);
   const tr = useTranslations("applications.redeploy");
 
@@ -42,13 +48,18 @@ export function ComposeEditor({
     setSaving(true);
     setErrors([]);
     try {
-      await saveContainerCompose(application.id, contents);
+      const { data } = await saveContainerCompose(application.id, contents);
+      const updated = data?.application;
       // Refresh before the toast: a compose save can change the image and port shown above.
       await refreshAndWait();
-      toast.success(t("saved"));
+      toast.success(t(appliesOnSave(updated) ? "saved" : updated?.status === "failed" ? "savedRetry" : "savedOnly"));
       setGenerated(false);
       setAcknowledged(false);
     } catch (error) {
+      if (isComposePortFailure(error.response?.data?.reason)) {
+        setErrors([t("portGuidance")]);
+        return;
+      }
       const fieldErrors = error.response?.data?.errors?.compose;
 
       setErrors(
@@ -155,7 +166,7 @@ export function ComposeEditor({
         <CardFooter className="flex-wrap items-center justify-between gap-3 border-t">
           <p className="flex max-w-prose items-start gap-2 text-xs leading-5 text-muted-foreground">
             <RefreshCw className="mt-0.5 size-3.5 shrink-0" />
-            {t("safety")}
+            {t(applies ? "safety" : "saveOnlyHint")}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {dirty ? (
@@ -205,7 +216,7 @@ export function ComposeEditor({
               onClick={save}
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-              {t("save")}
+              {applies ? t("save") : tc("saveFooter.save")}
             </Button>
           </div>
         </CardFooter>

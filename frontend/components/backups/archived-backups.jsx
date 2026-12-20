@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Archive } from "lucide-react";
-import { BACKUP_PERIODS, BACKUP_TYPES } from "@/lib/schemas/backup";
+import { BACKUP_PERIODS } from "@/lib/schemas/backup";
+import { backupTypeOptions } from "@/lib/backups/type-label";
 import { BackupsCards } from "@/components/backups/backups-cards";
 import { BackupsHistoryTable } from "@/components/backups/backups-history-table";
 import { FacetSelect } from "@/components/data-table/facet-select";
@@ -32,7 +33,7 @@ export function ArchivedBackups({ backups, canManage, hasFilters, pager }) {
         paramKey="type"
         label={th("columns.type")}
         allLabel={th("allTypes")}
-        options={BACKUP_TYPES.map((value) => ({ value, label: th(`types.${value}`) }))}
+        options={backupTypeOptions(th)}
         className="w-full sm:w-auto sm:min-w-36 sm:shrink-0"
       />
       <div className="flex items-center gap-3 sm:contents">

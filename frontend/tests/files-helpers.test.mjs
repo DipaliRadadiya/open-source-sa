@@ -127,11 +127,15 @@ describe("File permissions", () => {
 
 describe("Paths and archive names", () => {
   test("the File Manager's folder is document_root without web_root", () => {
-    assert.equal(filesRoot({ document_root: "/home/qa/qa-php/public_html", web_root: null }), "/home/qa/qa-php/public_html");
-    assert.equal(filesRoot({ document_root: "/home/qa/qa-php/public_html", web_root: "" }), "/home/qa/qa-php/public_html");
-    assert.equal(filesRoot({ document_root: "/home/u/laravel/public_html/public", web_root: "public" }), "/home/u/laravel/public_html");
-    assert.equal(filesRoot({ document_root: "/home/u/craft/public_html/web", web_root: "/web/" }), "/home/u/craft/public_html");
-    assert.equal(filesRoot({ document_root: "/home/u/a/public_html/x/y", web_root: "x/y" }), "/home/u/a/public_html");
+    for (const [documentRoot, webRoot, root, relative] of [
+      ["/home/qa/qa-php/public_html", null, "/home/qa/qa-php/public_html", ""],
+      ["/home/qa/qa-php/public_html", "", "/home/qa/qa-php/public_html", ""],
+      ["/home/u/laravel/public_html/public", "public", "/home/u/laravel/public_html", "public"],
+      ["/home/u/craft/public_html/web", "/web/", "/home/u/craft/public_html", "web"],
+      ["/home/u/a/public_html/x/y", "x/y", "/home/u/a/public_html", "x/y"],
+    ]) {
+      assert.deepEqual(filesRoot({ document_root: documentRoot, web_root: webRoot }), { root, webRoot: relative });
+    }
   });
 
   test("an unknown folder copies the relative path rather than a wrong one", () => {

@@ -23,7 +23,7 @@ export default async function SettingsLayout({ children }) {
   const { data } = await getSettings();
 
   const badges = {
-    security: data?.security?.permit_root_login === "yes" ? "warning" : null,
+    security: data?.security?.permit_root_login === "yes" && data?.security?.password_authentication === true ? "warning" : null,
     maintenance: data?.updates?.reboot_required ? "info" : null,
   };
 

@@ -58,6 +58,8 @@ export function OperationsIndicator({ canOpenApplications = false }) {
   const known = useRef(null);
   const announced = useRef(new Set());
   const lastPoll = useRef(null);
+  const pollingActive = useRef(false);
+  const historyRequest = useRef(null);
 
   const label = useCallback((operation) => jobLabel(t, operation), [t]);
 
@@ -66,6 +68,13 @@ export function OperationsIndicator({ canOpenApplications = false }) {
     const parsed = operationsResponseSchema.safeParse(data);
     return parsed.success ? parsed.data.operations : null;
   }, []);
+
+  const fetchHistory = useCallback(() => {
+    historyRequest.current ??= fetchList(false).finally(() => {
+      historyRequest.current = null;
+    });
+    return historyRequest.current;
+  }, [fetchList]);
 
   const say = useCallback(
     (operation) => {
@@ -82,7 +91,9 @@ export function OperationsIndicator({ canOpenApplications = false }) {
 
   const announce = useCallback(
     async (gone) => {
-      const recent = await fetchList(false).catch(() => null);
+      // A menu request started before the job disappeared may still show it as running.
+      if (historyRequest.current) await historyRequest.current.catch(() => null);
+      const recent = await fetchHistory().catch(() => null);
       if (!recent) return;
       setAll(recent);
       for (const previous of gone) {
@@ -91,16 +102,17 @@ export function OperationsIndicator({ canOpenApplications = false }) {
         say(now);
       }
     },
-    [fetchList, say],
+    [fetchHistory, say],
   );
 
   useEffect(() => {
     let stopped = false;
 
     async function tick() {
-      if (document.hidden) return;
+      if (document.hidden || pollingActive.current) return;
       const sentAt = apiStampUtc(new Date(Date.now() - CLOCK_MARGIN_MS));
       const since = lastPoll.current;
+      pollingActive.current = true;
       try {
         const rows = await fetchList(true, since);
         if (stopped || !rows) return;
@@ -120,6 +132,8 @@ export function OperationsIndicator({ canOpenApplications = false }) {
         setActive(running);
       } catch (error) {
         if (since && error?.response?.status === 422) lastPoll.current = null;
+      } finally {
+        pollingActive.current = false;
       }
     }
 
@@ -137,16 +151,18 @@ export function OperationsIndicator({ canOpenApplications = false }) {
     if (!open) return undefined;
     let stopped = false;
     const load = () =>
-      fetchList(false)
+      fetchHistory()
         .then((rows) => !stopped && rows && setAll(rows))
         .catch(() => !stopped && setAll((current) => current ?? []));
     load();
-    const id = setInterval(load, POLL_MS);
+    const id = setInterval(() => {
+      if (!historyRequest.current) load();
+    }, POLL_MS);
     return () => {
       stopped = true;
       clearInterval(id);
     };
-  }, [open, fetchList]);
+  }, [open, fetchHistory]);
 
   const running = active.length;
   const rows = all ?? active;

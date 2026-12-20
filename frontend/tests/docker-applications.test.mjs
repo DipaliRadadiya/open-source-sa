@@ -181,7 +181,7 @@ describe("Compose files", () => {
 
   function editor(props = {}) {
     render(wrap(createElement(ComposeEditor, {
-      application: { id: 9 }, canManage: true, initialCompose, initialGenerated: false, ...props,
+      application: { id: 9, status: "active" }, canManage: true, initialCompose, initialGenerated: false, ...props,
     })));
     return screen.getByRole("textbox", { name: copy.title });
   }
@@ -197,7 +197,10 @@ describe("Compose files", () => {
 
   test("replacing a generated Compose file requires both an edit and acknowledgement", async () => {
     const sent = [];
-    globalThis.__dockerApi.saveCompose = async (...args) => sent.push(args);
+    globalThis.__dockerApi.saveCompose = async (...args) => {
+      sent.push(args);
+      return { data: { application: { status: "active", is_disabled: false } } };
+    };
     const file = editor({ initialGenerated: true });
     assert.equal(saveButton().disabled, true);
     fireEvent.change(file, { target: { value: edited } });
@@ -210,6 +213,40 @@ describe("Compose files", () => {
     assert.deepEqual(sent, [[9, edited]]);
     assert.equal(globalThis.__refreshes, 1);
     assert.deepEqual(globalThis.__toasts, [{ kind: "success", message: copy.saved }]);
+  });
+
+  test("saving a failed setup stores Compose for Retry setup without promising a restart", async () => {
+    const application = { id: 9, status: "failed", is_disabled: false };
+    globalThis.__dockerApi.saveCompose = async () => ({ data: { application } });
+    const file = editor({ application });
+    assert.ok(!screen.queryByText(copy.safety));
+    fireEvent.change(file, { target: { value: edited } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: messages.common.saveFooter.save })));
+    assert.match(globalThis.__toasts[0].message, /saved.*Retry setup/i);
+    assert.doesNotMatch(globalThis.__toasts[0].message, /was applied|recreated/);
+  });
+
+  test("a site paused during editing uses the returned application to report a save without applying", async () => {
+    globalThis.__dockerApi.saveCompose = async () => ({ data: { application: { status: "active", is_disabled: true } } });
+    const file = editor();
+    fireEvent.change(file, { target: { value: edited } });
+    await act(async () => fireEvent.click(saveButton()));
+    assert.match(globalThis.__toasts[0].message, /saved.*not applied/i);
+    assert.doesNotMatch(globalThis.__toasts[0].message, /Retry setup|recreated/);
+  });
+
+  test("a rejected Compose port mapping explains the one-port fix instead of a missing field", async () => {
+    globalThis.__dockerApi.saveCompose = async () => {
+      throw { response: { status: 422, data: {
+        reason: "compose_port_ambiguous", message: "Set Container port to the port inside the container.", rolled_back: true,
+      } } };
+    };
+    const file = editor();
+    fireEvent.change(file, { target: { value: edited } });
+    await act(async () => fireEvent.click(saveButton()));
+    assert.match(document.body.textContent, /publish exactly one port/i);
+    assert.doesNotMatch(document.body.textContent, /Set Container port/);
+    assert.equal(file.value, edited);
   });
 
   test("a rejected Compose save keeps the edits and shows each validation error until reverted", async () => {
@@ -232,7 +269,7 @@ describe("Compose files", () => {
   });
 
   test("a running redeploy blocks Compose saves and explains why", async () => {
-    const file = editor({ application: { id: 9, container_redeploy: { in_flight: true } } });
+    const file = editor({ application: { id: 9, status: "active", container_redeploy: { in_flight: true } } });
     fireEvent.change(file, { target: { value: edited } });
     assert.equal(saveButton().disabled, true);
     fireEvent.focus(saveButton().parentElement);
@@ -298,6 +335,32 @@ describe("Generated credentials", () => {
 });
 
 describe("Container ports", () => {
+  for (const reason of ["compose_port_missing", "compose_port_ambiguous"]) {
+    test(`${reason} directs the user to publish exactly one port in the Compose file`, () => {
+      render(createElement(ContainerCardHarness, {
+        messages, canManage: true, ownCompose: true,
+        application: { id: 9, status: "failed", failed_reason: reason, origin: { kind: "compose" } },
+      }));
+      assert.match(document.body.textContent, /publish exactly one port/i);
+      assert.equal(screen.getByRole("link", { name: messages.applications.container.ownCompose.link }).getAttribute("href"), "/applications/9/compose");
+      assert.equal(screen.queryByText(messages.applications.container.containerPort), null);
+    });
+  }
+
+  test("a failed site's unloaded registries are not described as empty or deleted", () => {
+    const c = messages.applications.container;
+    const card = (status) => createElement(ContainerCardHarness, {
+      messages, canManage: true, ownCompose: true, registries: [],
+      application: { id: 9, status, registry_id: 4 },
+    });
+    const { rerender } = render(card("failed"));
+    assert.ok(!screen.queryByText(c.noRegistries));
+    assert.doesNotMatch(document.body.textContent, /Deleted credential/);
+    assert.match(document.body.textContent, /registry credentials.*unavailable/i);
+    rerender(card("active"));
+    assert.ok(screen.getByText(c.noRegistries));
+  });
+
   function renderCard({ port, detected, canManage = true }) {
     globalThis.__dockerApi = {
       inspect: async () => ({

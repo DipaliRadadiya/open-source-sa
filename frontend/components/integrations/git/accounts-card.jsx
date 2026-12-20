@@ -18,6 +18,7 @@ import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { IconTooltip } from "@/components/ui/icon-tooltip";
 import { AccountCard, AccountCell, checkRepositoryAccess } from "@/components/integrations/git/account-row";
 import { DataTable } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/data-table/empty-state";
 import { ProviderLogo } from "@/components/integrations/git/provider-logo";
 import { ConnectDialog } from "@/components/integrations/git/connect-dialog";
 import { EditDialog } from "@/components/integrations/git/edit-dialog";
@@ -163,7 +164,9 @@ export function AccountsCard({ accounts = [], providers = [], canManage, provide
         </div>
 
         <CardContent className="px-5 py-0">
-          {accounts.length === 0 ? (
+          {accounts.length === 0 && !canManage ? (
+            <EmptyState icon={GitBranch} title={t("empty.title")} description={t("noPermission")} />
+          ) : accounts.length === 0 ? (
             <div className="grid gap-6 py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-10">
               <div className="flex flex-col items-center gap-4 text-center md:items-start md:text-left">
                 <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">

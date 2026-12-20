@@ -26,7 +26,7 @@ function RowLabel({ as: As, label, hint, info, required }) {
   );
 }
 
-export function Row({ label, hint, info, error, children, className, wide = false, toggle = false, required = false }) {
+export function Row({ label, hint, info, error, children, className, wide = false, toggle = false, required = false, disabledReason }) {
   if (toggle) {
     return (
       <FormItem data-setting-row="" className={cn(TOGGLE, wide && "col-span-full", className)}>
@@ -42,7 +42,9 @@ export function Row({ label, hint, info, error, children, className, wide = fals
     <FormItem data-setting-row="" className={cn(ROW, wide && "col-span-full", className)}>
       <RowLabel as={FormLabel} label={label} hint={hint} info={info} required={required} />
       <div className="space-y-1.5">
-        {children}
+        {disabledReason ? (
+          <ReasonTooltip reason={disabledReason} className="block">{children}</ReasonTooltip>
+        ) : children}
         <FormMessage>{error}</FormMessage>
       </div>
     </FormItem>

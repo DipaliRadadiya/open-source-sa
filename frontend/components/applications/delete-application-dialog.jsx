@@ -57,7 +57,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
   }, [open, systemUserId, canRemoveSystemUser, application?.id]);
 
   useEffect(() => {
-    if (!open || !application?.id) return undefined;
+    if (!open || !application?.id || isDocker) return undefined;
 
     const controller = new AbortController();
     getDatabasesForApplication(application.id, { signal: controller.signal })
@@ -69,7 +69,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
       .catch(() => setDatabases([]));
 
     return () => controller.abort();
-  }, [open, application?.id]);
+  }, [open, application?.id, isDocker]);
 
   // Deleting a site also deletes its cron jobs, even if the user can't list them.
   useEffect(() => {
@@ -125,7 +125,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
     try {
       const { data } = await deleteApplication(application.id, {
         removeFiles: removeFiles && !orphaned,
-        removeDatabases: databases.length > 0 && removeDatabases,
+        removeDatabases: !isDocker && databases.length > 0 && removeDatabases,
         removeDockerResources:
           canManageDocker && dockerResourceNames.length > 0 && removeDockerResources,
         removeDockerImages: canManageDocker && isDocker ? removeDockerImages : null,
@@ -257,7 +257,7 @@ export function DeleteApplicationDialog({ application, open, onOpenChange, after
           </div>
         ) : null}
 
-        {databases.length ? (
+        {!isDocker && databases.length ? (
           <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3">
             <Checkbox
               id="delete-app-databases"

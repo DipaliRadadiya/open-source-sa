@@ -207,13 +207,35 @@ test("viewers see key details but cannot open the add dialog or a management men
 });
 
 test("filtering by a user with SSH off shows only their keys and links to their account", () => {
-  showKeys({ userFilter: sam.id });
+  showKeys({ userFilter: sam.id, sshEnforced: true });
   const table = within(screen.getByRole("table"));
   assert.ok(table.getByText("Desktop"));
   assert.equal(table.queryByText("Laptop"), null);
   assert.ok(screen.getByText(/SSH login is off for sam, so their keys/));
   assert.equal(screen.getByRole("link", { name: "Open System Users" }).getAttribute("href"), "/system-users?search=sam");
   assert.ok(table.getByRole("link", { name: /SSH login is off for sam/ }));
+});
+
+test("unenforced SSH switches never mark a filtered user's keys as unusable", () => {
+  showKeys({ userFilter: sam.id, sshEnforced: false });
+  assert.ok(!screen.queryByText(/SSH login is off/));
+  assert.ok(!screen.queryByRole("link", { name: /SSH login is off/ }));
+  assert.ok(screen.getByText(dictionaries.en.systemUsers.sshNotEnforced.body));
+});
+
+test("an added key reports unenforced SSH switches instead of the API's access-off warning", async () => {
+  api.post.mock.mockImplementationOnce(async () => ({ data: {
+    results: [{ status: "added", system_user: sam, warnings: ["ssh_access_off"] }],
+    warnings: ["ssh_port_closed"],
+  } }));
+  showKeys({ userFilter: sam.id, openAdd: true, sshEnforced: false });
+  fireEvent.change(screen.getByRole("textbox", { name: /Label/ }), { target: { value: "Laptop" } });
+  fireEvent.change(screen.getByRole("textbox", { name: /Public key/ }), { target: { value: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add to 1 user" }));
+  const dialog = within(await screen.findByRole("dialog", { name: dictionaries.en.ssh.addedTitle }));
+  assert.ok(!dialog.queryByText(/SSH login is off/));
+  assert.ok(dialog.getByText(dictionaries.en.systemUsers.sshNotEnforced.body));
+  assert.ok(dialog.getByText(dictionaries.en.ssh.portClosed));
 });
 
 test("adding a key is disabled with a reason until a system user exists", async () => {
@@ -289,6 +311,44 @@ function showSignIn(security) {
   render(createElement(SshForm, { security, canManage: true }), { wrapper: Providers });
   return screen.getByRole("radio", { name: "With an SSH key only" });
 }
+
+test("the root password warning requires both password authentication and unrestricted root login", () => {
+  for (const [permit_root_login, password_authentication, expected] of [
+    ["yes", false, false], ["yes", true, true], ["prohibit-password", true, false], ["no", true, false],
+  ]) {
+    showSignIn({ permit_root_login, password_authentication });
+    assert.equal(Boolean(screen.queryByText(dictionaries.en.settings.security.rootPasswordWarning)), expected);
+    cleanup();
+  }
+});
+
+test("unrestricted root login does not promise a password when only SSH keys are allowed", () => {
+  showSignIn({ permit_root_login: "yes", password_authentication: false });
+  const root = screen.getByRole("radio", { name: dictionaries.en.settings.security.rootLogin.option.yes.label });
+  assert.equal(root.getAttribute("aria-checked"), "true");
+  assert.doesNotMatch(root.closest("label").textContent, /with a password/i);
+});
+
+test("enabling password login when root is already permitted warns before saving", async () => {
+  showSignIn({ permit_root_login: "yes", password_authentication: false });
+  fireEvent.click(screen.getByRole("radio", { name: "With a password or an SSH key" }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save SSH settings" })));
+  assert.equal(api.put.mock.callCount(), 0);
+  assert.ok(within(screen.getByRole("alertdialog")).getByText(dictionaries.en.settings.security.confirm.rootPassword));
+});
+
+test("viewers can focus the disabled SSH port and sign-in choices for a permission explanation", async () => {
+  render(createElement(SshForm, { security: { port: 2222 }, canManage: false }), { wrapper: Providers });
+  for (const control of [screen.getByDisplayValue("2222"), screen.getByRole("radio", { name: "With an SSH key only" })]) {
+    assert.equal(control.disabled, true);
+    const trigger = control.closest('[tabindex="0"]');
+    assert.ok(trigger, "A disabled control needs a focusable reason");
+    fireEvent.focus(trigger);
+    assert.equal((await screen.findByRole("tooltip")).textContent, dictionaries.en.settings.common.noPermission);
+    fireEvent.blur(trigger);
+  }
+  assert.equal(screen.queryByRole("button", { name: "Save SSH settings" }), null);
+});
 
 test("a server with no keys explains why password login cannot be switched off", () => {
   const keyOnly = showSignIn({ has_ssh_key: false, password_authentication: true });

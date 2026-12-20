@@ -402,3 +402,13 @@ test("a pasted key enables login until the new account's SSH switch is set manua
   assert.equal(login.getAttribute("aria-checked"), "false");
   assert.ok(screen.getByText("SSH login is off, so this key won't work yet."));
 });
+
+test("a new user's key hint explains when the SSH switch is not enforced", async () => {
+  api.get.mock.mockImplementationOnce(async () => ({ data: { shells: [] } }));
+  await act(async () => { show(CreateSystemUserDialog, { open: true, sshEnforced: false }); });
+  fireEvent.change(screen.getByRole("textbox", { name: /SSH public key/ }), { target: { value: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA" } });
+  fireEvent.click(screen.getByRole("button", { name: "More options" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Allow SSH login" }));
+  assert.ok(!screen.queryByText(dictionaries.en.systemUsers.create.keyLoginOff));
+  assert.ok(screen.getByText(dictionaries.en.systemUsers.sshNotEnforced.body));
+});

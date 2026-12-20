@@ -46,7 +46,7 @@ export function SetupBackupsDialog({
   onStarted,
 }) {
   const t = useTranslations("backups.setup");
-  const { refreshAndWait } = useRefresh();
+  const { refresh, refreshAndWait } = useRefresh();
   const [saved, setSaved] = useState(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [running, setRunning] = useState(false);
@@ -151,9 +151,9 @@ export function SetupBackupsDialog({
       await (database ? runDatabaseBackupNow(saved.id) : runBackupNow(saved.id));
       markBackupStarted();
       onStarted?.();
-      await refreshAndWait();
       toast.success(t("started"));
       close();
+      refresh();
     } catch (error) {
       toast.error(apiMessage(error, t("startFailed")));
     } finally {

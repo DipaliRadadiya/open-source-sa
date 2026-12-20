@@ -41,6 +41,7 @@ export default async function SshPage({ searchParams }) {
         keysRead={strip(keys)}
         users={users.data?.system_users ?? []}
         usersRead={strip(users)}
+        sshEnforced={users.data?.meta?.ssh_access_enforced ?? null}
         userFilter={Number.parseInt(sp?.user, 10) || null}
         openAdd={sp?.add === "1"}
         canManage={can(permissions, "system_user", "manage")}

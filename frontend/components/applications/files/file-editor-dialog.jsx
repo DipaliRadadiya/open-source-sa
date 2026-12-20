@@ -112,7 +112,7 @@ export function FileEditorDialog({ appId, file, canManage, open, onOpenChange, h
   }, [appId, file.path, tooLarge]);
 
   const dirty = loaded !== null && contents !== loaded.content;
-  const canEdit = canManage;
+  const canEdit = canManage && !file.panelManaged;
 
   async function save() {
     if (!dirty || saving || stale) return;

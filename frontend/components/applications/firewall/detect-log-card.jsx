@@ -43,6 +43,9 @@ export async function DetectLogCard({ rows = [], failed = false }) {
                     {row.method}
                   </Badge>
                   <span className="min-w-48 flex-1 break-all font-mono text-xs">{row.target}</span>
+                  {row.action === "blocked" ? (
+                    <Badge variant="destructive" className="shrink-0 font-normal">{t("blocked")}</Badge>
+                  ) : null}
                 </div>
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                   <span className="font-mono">{row.ip}</span>

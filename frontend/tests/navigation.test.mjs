@@ -137,6 +137,29 @@ test("the restart confirmation names the service", () => {
   assert.equal(messages.services.confirm.restart.title, "Restart {name}?");
 });
 
+test("the restart notice can shrink beside the sidebar and wrap long translated actions on phones", async () => {
+  const { RestartNotice } = await loadComponent("tests/support/operations-poll-shell.jsx", {
+    "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+    "@/lib/api/client": "tests/support/operations-client-stub.js",
+  });
+  for (const locale of ["en", "de", "pt", "ru"]) {
+    const dictionary = messagesFor(locale);
+    const { message, waitForInstalls, action, options } = dictionary.rebootBanner;
+    const view = render(createElement(RestartNotice, { locale, messages: dictionary }));
+    const text = screen.getByText(message).parentElement;
+    assert.ok(text.contains(screen.getByText(waitForInstalls)));
+    assert.ok(text.classList.contains("min-w-0"));
+    const row = text.parentElement;
+    assert.ok(row.classList.contains("min-w-0"));
+    assert.doesNotMatch(row.className, /(?:^|\s)(?:\w+:)?(?:flex-none|shrink-0)(?:\s|$)/);
+    assert.ok(row.parentElement.classList.contains("flex-wrap"));
+    const actions = screen.getByRole("button", { name: action }).parentElement;
+    assert.ok(actions.contains(screen.getByRole("link", { name: options })));
+    assert.ok(actions.classList.contains("flex-wrap"));
+    view.unmount();
+  }
+});
+
 test("goes to the end of the list, not back to page 1", () => {
   assert.equal(outOfRangeHref("page=3", 2), "?page=2");
   assert.equal(outOfRangeHref("page=9", 4), "?page=4");

@@ -8,6 +8,6 @@ const FilesRootContext = createContext(null);
 export const FilesRootProvider = FilesRootContext.Provider;
 
 export function useServerPath() {
-  const root = useContext(FilesRootContext);
-  return { root, toServerPath: (path) => serverPath(root, path) };
+  const { root, webRoot } = useContext(FilesRootContext) ?? {};
+  return { root, webRoot, toServerPath: (path) => serverPath(root, path) };
 }

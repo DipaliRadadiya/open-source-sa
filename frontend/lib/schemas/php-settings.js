@@ -62,7 +62,11 @@ const sizeWithUnit = z
   .regex(/^\d+[KMG]$/i, "phpSizeUnit")
   .refine((value) => phpSizeToBytes(value) > 0, "phpSizeUnit");
 
-const MIN_MEMORY = 16 * 1024 * 1024;
+const MIN_MEMORY = 32 * 1024 * 1024;
+
+function memoryLimitSchema(stored) {
+  return sizeWithUnit.refine((value) => value === stored || phpSizeToBytes(value) >= MIN_MEMORY, "phpMemoryMin");
+}
 
 export const applicationPhpSchema = z
   .object({
@@ -151,7 +155,7 @@ function optionalCount(max, message) {
 
 export const phpSettingsFormSchema = z.object({
   php_version: z.string().min(1, "requiredField"),
-  memory_limit: sizeWithUnit.refine((value) => phpSizeToBytes(value) >= MIN_MEMORY, "phpMemoryMin"),
+  memory_limit: memoryLimitSchema(),
   upload_max_filesize: sizeWithUnit,
   post_max_size: sizeWithUnit,
   max_execution_time: z.coerce.number({ error: "rangeSeconds3600" }).int("rangeSeconds3600").min(0, "rangeSeconds3600").max(3600, "rangeSeconds3600"),
@@ -226,14 +230,15 @@ export const phpSettingsFormSchema = z.object({
 });
 
 // post_max_size must be >= upload limit or PHP drops $_POST.
-export function phpSettingsFormSchemaFor(totalMemoryBytes = 0, applicationPath = "") {
+export function phpSettingsFormSchemaFor(totalMemoryBytes = 0, applicationPath = "", storedMemoryLimit) {
   const root = String(applicationPath ?? "").replace(/\/+$/, "");
-  return phpSettingsFormSchema.superRefine((values, ctx) => {
+  const schema = phpSettingsFormSchema.extend({ memory_limit: memoryLimitSchema(storedMemoryLimit) });
+  return schema.superRefine((values, ctx) => {
     const prepend = values.auto_prepend_file ?? "";
     if (prepend.startsWith("/") && (!root || !prepend.startsWith(`${root}/`))) {
       ctx.addIssue({ code: "custom", path: ["auto_prepend_file"], message: "prependOutsideSite" });
     }
-    if (totalMemoryBytes > 0 && phpSizeToBytes(values.memory_limit) > totalMemoryBytes) {
+    if (values.memory_limit !== storedMemoryLimit && totalMemoryBytes > 0 && phpSizeToBytes(values.memory_limit) > totalMemoryBytes) {
       ctx.addIssue({ code: "custom", path: ["memory_limit"], message: "phpMemoryMax" });
     }
     if (phpSizeToBytes(values.post_max_size) < phpSizeToBytes(values.upload_max_filesize)) {

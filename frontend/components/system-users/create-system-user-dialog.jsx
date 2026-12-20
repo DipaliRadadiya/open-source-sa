@@ -37,7 +37,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialShells = [] }) {
+export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialShells = [], sshEnforced }) {
   const [shells, setShells] = useState(initialShells);
   useEffect(() => {
     if (!open) return undefined;
@@ -240,7 +240,11 @@ export function CreateSystemUserDialog({ open, onOpenChange, onCreated, initialS
               </FormControl>
               {hasKey ? (
                 <p className={cn("text-xs", keyLogin ? "text-muted-foreground" : "text-warning")}>
-                  {keyLogin ? t("create.keyLoginOn") : t("create.keyLoginOff")}
+                  {keyLogin
+                    ? t("create.keyLoginOn")
+                    : sshEnforced === false && !noLoginShell
+                      ? t("sshNotEnforced.body")
+                      : t("create.keyLoginOff")}
                 </p>
               ) : null}
               <FormMessage field={t('create.publicKey')} />

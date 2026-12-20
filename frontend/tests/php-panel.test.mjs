@@ -59,6 +59,18 @@ describe("Application PHP settings", () => {
     return trigger;
   }
 
+  test("custom PHP memory shows the 32M minimum before saving, including on OpenLiteSpeed", async () => {
+    show(panel.PhpPanel, { appId: 9, php: { ...php, isolation_supported: false } });
+    await custom(text.fields.memory);
+    const input = screen.getByRole("textbox", { name: text.fields.memory });
+    for (const value of ["15M", "24M", "32M"]) {
+      fireEvent.change(input, { target: { value } });
+      await act(async () => fireEvent.blur(input));
+      assert.equal(Boolean(screen.queryByText(/Use at least 32M/)), value !== "32M", value);
+    }
+    for (const locale of locales) assert.match(translations[locale].validation.phpMemoryMin, /32M/, locale);
+  });
+
   test("negative PHP time limits stay as typed and report the field's range on blur", async () => {
     showPhp();
     fireEvent.mouseDown(screen.getByRole("tab", { name: text.tabs.advanced }), { button: 0 });

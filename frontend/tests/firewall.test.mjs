@@ -393,3 +393,14 @@ test("a rule refused without field errors keeps the draft and reports the server
   assert.equal(screen.getByLabelText(f.add.nameLabel).value, "Web panel");
   assert.equal(button(f.add.submit).disabled, false);
 });
+
+test("the web firewall log keeps whether each flagged request was blocked or only recorded", async () => {
+  const { parseDetectLog } = await import("../lib/firewall/parse-detect-log.js");
+  const line = (path, action) =>
+    `203.0.113.9 - - [19/Dec/2026:02:20:40 +0530] "GET ${path} HTTP/2.0" 403 153 "-" "curl/8" waf=scanner action=${action}`;
+  const rows = parseDetectLog([line("/a", "detected"), line("/b", "blocked"), line("/c", "").replace(" action=", "")]);
+  assert.deepEqual(rows.map((row) => [row.target, row.action]), [["/c", null], ["/b", "blocked"], ["/a", "detected"]]);
+  const en = JSON.parse(readFileSync("messages/en.json", "utf8")).applications.firewall.detect;
+  assert.doesNotMatch(en.subtitle, /nothing was refused/i);
+  assert.ok(en.blocked);
+});

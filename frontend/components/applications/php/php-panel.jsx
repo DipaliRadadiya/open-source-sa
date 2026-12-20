@@ -380,7 +380,7 @@ function DedicatedPhpPanel({ appId, php, phpRange = null, siteTypeTitle = "", ap
   };
 
   const form = useForm({
-    resolver: zodResolver(phpSettingsFormSchemaFor(php.memory?.total ?? 0, applicationPath)),
+    resolver: zodResolver(phpSettingsFormSchemaFor(php.memory?.total ?? 0, applicationPath, settings.memory_limit)),
     mode: "onBlur",
     defaultValues: defaults,
   });

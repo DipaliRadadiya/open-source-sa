@@ -63,7 +63,7 @@ export function BanRuleFields({
                 <SelectItem value="page">{t("loginRule.answers.page")}</SelectItem>
               </SelectContent>
             </Select>
-            <p id="fail2ban-login-answer-hint" className="text-xs text-muted-foreground">{t("loginRule.answerHint")}</p>
+            <p id="fail2ban-login-answer-hint" className="text-xs text-muted-foreground">{t(loginAnswer === "page" ? "loginRule.answerHintPage" : "loginRule.answerHintError")}</p>
           </div>
         </div>
       ) : null}

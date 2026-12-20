@@ -188,6 +188,15 @@ describe("Application actions", () => {
     return { dialog, checkbox, input };
   }
 
+  test("deleting a Docker application skips the host database lookup", async (t) => {
+    const get = t.mock.method(ui.api, "get", async () => ({ data: { cronjobs: [] } }));
+    const application = { ...site, site_type: "docker", serving_profile: "docker" };
+    const menu = await openActions({ canManage: true, application });
+    await act(async () => fireEvent.click(menu.getByRole("menuitem", { name: "Delete application" })));
+    assert.ok(screen.getByRole("alertdialog", { name: "Delete Shop?" }));
+    assert.deepEqual(get.mock.calls.map((call) => call.arguments[0]), ["/cronjobs"]);
+  });
+
   test("deletion requires the domain and lets the user keep the named databases", async (t) => {
     const remove = t.mock.method(ui.api, "delete");
     const { dialog, checkbox, input } = await openDelete(t);

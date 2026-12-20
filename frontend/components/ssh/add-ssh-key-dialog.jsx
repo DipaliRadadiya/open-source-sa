@@ -37,6 +37,7 @@ import { FormModal } from "@/components/ui/form-modal";
 import { PasswordInput } from "@/components/ui/password-input";
 import { ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { TruncatedText } from "@/components/ui/truncated-text";
+import { SshNotEnforced } from "@/components/system-users/ssh-not-enforced";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
@@ -59,7 +60,7 @@ function startValues(sshKey, users, defaultUserIds = []) {
 }
 
 // Unmount on close to discard the generated private key.
-export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canOpenFirewall, login, onOpenChange }) {
+export function AddSshKeyDialog({ open, sshKey, users, sshEnforced, defaultUserIds = [], canOpenFirewall, login, onOpenChange }) {
   const t = useTranslations("ssh");
   const { refresh } = useRefresh();
   const [outcome, setOutcome] = useState(null);
@@ -124,6 +125,7 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
       if (added) toast.success(t("toast.added", { count: added }));
       refresh();
       const clean =
+        sshEnforced !== false &&
         parsed.results.length > 0 &&
         parsed.warnings.length === 0 &&
         parsed.results.every((r) => r.status === "added" && r.warnings.length === 0);
@@ -202,7 +204,14 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
           }
         >
           {outcome ? (
-            <Outcome outcome={outcome} canOpenFirewall={canOpenFirewall} login={login} saved={saved} onSaved={() => setSaved(true)} />
+            <Outcome
+              outcome={outcome}
+              sshEnforced={sshEnforced}
+              canOpenFirewall={canOpenFirewall}
+              login={login}
+              saved={saved}
+              onSaved={() => setSaved(true)}
+            />
           ) : (
             <>
               {sshKey ? null : (
@@ -393,7 +402,7 @@ export function AddSshKeyDialog({ open, sshKey, users, defaultUserIds = [], canO
   );
 }
 
-function Outcome({ outcome, canOpenFirewall, login, saved, onSaved }) {
+function Outcome({ outcome, sshEnforced, canOpenFirewall, login, saved, onSaved }) {
   const t = useTranslations("ssh");
 
   function download() {
@@ -461,7 +470,8 @@ function Outcome({ outcome, canOpenFirewall, login, saved, onSaved }) {
         </ol>
       ) : null}
 
-      <AccessOffNote results={outcome.results} />
+      {sshEnforced === false && outcome.results.some((row) => row.status !== "failed") ? <SshNotEnforced /> : null}
+      {sshEnforced === true ? <AccessOffNote results={outcome.results} /> : null}
       {outcome.warnings.includes("ssh_port_closed") ? (
         <Caution
           size="md"

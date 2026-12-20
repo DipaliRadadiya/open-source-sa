@@ -991,7 +991,7 @@
     "databaseUsernameReserved": "Ce nom appartient au serveur de base de données. Choisissez-en un autre.",
     "databaseHost": "Saisissez une adresse IPv4 comme 203.0.113.5, ou une plage comme 203.0.113.0/24.",
     "phpSizeUnit": "Utilisez un nombre avec une unité, comme 128M, 1G ou 512K.",
-    "phpMemoryMin": "Utilisez au moins 16M : en dessous, PHP ne peut pas démarrer la plupart des applications.",
+    "phpMemoryMin": "Utilisez au moins 32M : en dessous, PHP ne peut pas démarrer la plupart des applications.",
     "phpMemoryMax": "C'est plus de mémoire que ce serveur n'en possède.",
     "postBelowUpload": "Doit être au moins égal à la taille d'envoi maximale, sinon les envois entre les deux échouent.",
     "prependOutsideSite": "Utilisez un fichier situé dans le dossier de cette application.",
@@ -2225,7 +2225,7 @@
         "hint": "Root peut tout faire, donc les attaques le visent.",
         "option": {
           "yes": {
-            "label": "Oui, avec un mot de passe ou une clé",
+            "label": "Oui, avec toute méthode de connexion autorisée",
             "hint": "Déconseillé."
           },
           "prohibit-password": {
@@ -5196,7 +5196,8 @@
         "notMeasured": "Non mesuré"
       },
       "exactBytes": "{bytes, plural, one {# octet} other {# octets}}",
-      "dockerNote": "Modifiez <code>compose.yml</code> sur la page <link>Fichier compose</link>. Les modifications faites ici sont perdues à la prochaine mise à jour, et les données du conteneur sont dans des volumes Docker, pas ici."
+      "dockerNote": "Les fichiers compose gérés par le panneau sont en lecture seule ici. Modifiez <code>compose.yml</code> sur la page <link>Fichier compose</link>. Les données des conteneurs sont stockées dans des volumes Docker.",
+      "readOnly": "Lecture seule"
     },
     "workers": {
       "pageTitle": "Workers",
@@ -5535,10 +5536,11 @@
       "detectNothingYet": "Rien n'a encore été capturé.",
       "detect": {
         "title": "Ce qui a été capturé",
-        "subtitle": "Requêtes qui auraient été bloquées. Rien n'a été refusé.",
+        "subtitle": "Requêtes signalées par le pare-feu. Celles marquées Bloqué ont été refusées ; les autres ont seulement été enregistrées.",
         "count": "{count, plural, one {# requête} other {# requêtes}}",
         "empty": "Rien n'a encore été capturé. La liste se remplit à mesure que les visiteurs arrivent.",
-        "unreadable": "Impossible de lire ceci. Vos paramètres ne sont pas affectés."
+        "unreadable": "Impossible de lire ceci. Vos paramètres ne sont pas affectés.",
+        "blocked": "Bloqué"
       },
       "detectUnknown": "Impossible de lire ce qui a été capturé : vérifiez la liste ci-dessous avant de passer au blocage."
     },
@@ -5960,14 +5962,15 @@
         "pathHint": "Par exemple /login ou /admin/login.",
         "answerLabel": "Un mauvais mot de passe reçoit",
         "answers": {
-          "error": "Une erreur (401, 403 ou 422)",
+          "error": "Une erreur (401, 403, 422 ou 429)",
           "page": "De nouveau la page de connexion"
         },
-        "answerHint": "Une connexion réussie n'est jamais comptée.",
         "errors": {
           "required": "Saisissez d'abord l'adresse de la page de connexion.",
           "invalid": "Commencez par / et n'utilisez que des lettres, des chiffres et - _ . /"
-        }
+        },
+        "answerHintError": "Seules ces erreurs comptent, donc une connexion réussie ne compte jamais.",
+        "answerHintPage": "Chaque connexion qui réaffiche la page de connexion compte. Choisissez ceci seulement si une connexion réussie quitte cette page."
       },
       "rules": {
         "title": "Règles de bannissement",
@@ -6545,7 +6548,8 @@
       "imageSection": "Image",
       "saveImage": "Enregistrer le registre",
       "settingsSection": "Réseau et limites",
-      "pulling": "Récupération et redéploiement…"
+      "pulling": "Récupération et redéploiement…",
+      "registriesUnavailable": "Les identifiants du registre ne seront disponibles ici qu’une fois la configuration terminée."
     },
     "compose": {
       "title": "Fichier compose",
@@ -6565,7 +6569,11 @@
         "ports": "Ports ouverts sur ce serveur uniquement : les visiteurs atteignent l'app par son domaine",
         "mounts": "Montages limités au dossier de cette application"
       },
-      "tickFirst": "Cochez d'abord la case ci-dessus pour confirmer."
+      "tickFirst": "Cochez d'abord la case ci-dessus pour confirmer.",
+      "portGuidance": "Modifiez le fichier compose pour publier un seul port pour le service qui reçoit le trafic web.",
+      "savedRetry": "Fichier compose enregistré. Sélectionnez « Réessayer la configuration » dans le tableau de bord pour l’appliquer.",
+      "savedOnly": "Fichier compose enregistré, mais non appliqué.",
+      "saveOnlyHint": "Le fichier est enregistré sans redémarrer les conteneurs."
     },
     "nodeVersion": {
       "title": "Modifier la version de Node",
@@ -7718,7 +7726,10 @@
       "types": {
         "full": "Fichiers et base de données",
         "filesystem": "Fichiers uniquement",
-        "database": "Base de données uniquement"
+        "database": "Base de données uniquement",
+        "volumes_config": "Volumes, Compose et configuration",
+        "volumes": "Volumes",
+        "config": "Compose et configuration"
       },
       "sizePending": "Pas encore",
       "sizeNone": "Aucun fichier",

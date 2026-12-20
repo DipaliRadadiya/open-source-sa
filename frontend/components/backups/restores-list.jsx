@@ -6,9 +6,9 @@ import { RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiDuration } from "@/lib/format/api-date";
 import { reasonText } from "@/lib/backups/reason";
+import { backupTypeOptions } from "@/lib/backups/type-label";
 import {
   BACKUP_PERIODS,
-  BACKUP_TYPES,
   RESTORE_IN_FLIGHT,
   RESTORE_STATUSES,
 } from "@/lib/schemas/backup";
@@ -35,6 +35,7 @@ function statusLabel(restore, t) {
 
 export function RestoresList({ restores, applications = [], databases = [], hasFilters = false, canRestore = false, pager = null }) {
   const t = useTranslations("backups.restores");
+  const th = useTranslations("backups.history");
 
   const running = restores.some((restore) => RESTORE_IN_FLIGHT.includes(restore.status));
 
@@ -77,7 +78,7 @@ export function RestoresList({ restores, applications = [], databases = [], hasF
           paramKey="type"
           label={t("columns.type")}
           allLabel={t("allTypes")}
-          options={BACKUP_TYPES.map((value) => ({ value, label: t(`types.${value}`) }))}
+          options={backupTypeOptions(th)}
           className="min-w-0 flex-1 sm:w-auto sm:min-w-36 sm:flex-none sm:shrink-0"
         />
         <div className="sm:ml-auto">

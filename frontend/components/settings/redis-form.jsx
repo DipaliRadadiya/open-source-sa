@@ -131,7 +131,7 @@ export function RedisForm({ redis, canManage, changedBy }) {
   }
 
   return (
-    <DisabledReasonProvider denied={!canManage}>
+    <DisabledReasonProvider reason={canManage ? null : t("noPermission")}>
       <Form {...form}>
         <form noValidate onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}>
           <Section

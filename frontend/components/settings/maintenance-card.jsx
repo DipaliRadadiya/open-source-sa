@@ -81,8 +81,9 @@ export function MaintenanceCard({
   pendingReboot,
   pendingRebootFailed,
 }) {
+  const t = useTranslations("settings.common");
   return (
-    <DisabledReasonProvider denied={!canManage}>
+    <DisabledReasonProvider reason={canManage ? null : t("noPermission")}>
       <div className="space-y-4">
         <UpdatesSection updates={updates} canManage={canManage} />
         <RestartSection
@@ -342,6 +343,7 @@ function UpdatesSection({ updates, canManage }) {
                   <Switch
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    readOnly={!canManage}
                     disabled={!canManage}
                   />
                 </FormControl>
@@ -362,6 +364,7 @@ function UpdatesSection({ updates, canManage }) {
                   <Switch
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    readOnly={!canManage}
                     disabled={!canManage}
                   />
                 </FormControl>
@@ -410,6 +413,7 @@ function UpdatesSection({ updates, canManage }) {
                       <Switch
                         checked={field.value}
                         onCheckedChange={field.onChange}
+                        readOnly={!canManage}
                         disabled={!canManage}
                       />
                     </FormControl>
@@ -612,6 +616,7 @@ function RestartSection({ schedule, presets, presetsFailed, rebootRequired, pend
                   <Switch
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    readOnly={!canManage}
                     disabled={!canManage || presetsFailed}
                   />
                 </FormControl>

@@ -117,9 +117,10 @@ export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
   }
 
   const submitting = saving || form.formState.isSubmitting;
+  const disabledReason = canManage ? null : t("noPermission");
 
   return (
-    <DisabledReasonProvider denied={!canManage}>
+    <DisabledReasonProvider reason={disabledReason}>
       <Form {...form}>
         <form noValidate onSubmit={form.handleSubmit(onSubmit, () => scrollToFirstError())}>
           <Section
@@ -183,6 +184,7 @@ export function SwapForm({ swap, memoryTotal, canManage, changedBy }) {
               render={({ field }) => (
                 <Row
                   label={t("swap.size")}
+                  disabledReason={disabledReason}
                   hint={t("swap.sizeHint")}
                   error={validationMessage(
                     tv,

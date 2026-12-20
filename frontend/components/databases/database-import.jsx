@@ -231,8 +231,17 @@ export function DatabaseImport({ database, imports: initial = [], exports = [], 
                 {steps.map((step, index) => {
                   const current = steps.indexOf(stage);
                   const state = index < current ? "done" : index === current ? "current" : "next";
+                  const label = step === "checking" && running?.status === "queued"
+                    ? "status.queued"
+                    : step === "importing" && running?.step === "rolling_back"
+                      ? "rollingBack"
+                      : `steps.${step}`;
                   return (
-                    <li key={step} className={cn("flex items-center gap-2 text-sm", state === "next" && "text-muted-foreground")}>
+                    <li
+                      key={step}
+                      aria-current={state === "current" ? "step" : undefined}
+                      className={cn("flex items-center gap-2 text-sm", state === "next" && "text-muted-foreground")}
+                    >
                       {state === "done" ? (
                         <Check className="size-4 shrink-0 text-success" aria-hidden />
                       ) : state === "current" ? (
@@ -241,7 +250,7 @@ export function DatabaseImport({ database, imports: initial = [], exports = [], 
                         <Circle className="size-4 shrink-0" aria-hidden />
                       )}
                       <span className={cn(state === "current" && "font-medium")}>
-                        {step === "importing" && running?.step === "rolling_back" ? t("rollingBack") : t(`steps.${step}`)}
+                        {t(label)}
                         {step === "uploading" && upload ? ` ${Math.round(upload.progress * 100)}%` : ""}
                       </span>
                     </li>

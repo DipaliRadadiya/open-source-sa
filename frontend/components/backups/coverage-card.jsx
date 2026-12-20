@@ -7,7 +7,8 @@ import { useRefresh } from "@/hooks/use-refresh";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { SearchX, ShieldAlert, ShieldCheck, Archive } from "lucide-react";
-import { BACKUP_IN_FLIGHT, BACKUP_TYPES, RESTORE_IN_FLIGHT } from "@/lib/schemas/backup";
+import { BACKUP_IN_FLIGHT, RESTORE_IN_FLIGHT } from "@/lib/schemas/backup";
+import { backupTypeOptions } from "@/lib/backups/type-label";
 import { useRestoreWatch } from "@/components/backups/restore-watch";
 import { runBackupNow } from "@/lib/api/backups";
 import { backupStartedWithin } from "@/lib/backups/just-started";
@@ -117,7 +118,7 @@ export function CoverageCard({
           paramKey="type"
           allLabel={t("filters.anyType")}
           label={t("columns.type")}
-          options={BACKUP_TYPES.map((value) => ({ value, label: t(`types.${value}`) }))}
+          options={backupTypeOptions(th)}
           className="min-w-0 flex-1 sm:w-auto sm:min-w-36 sm:flex-none sm:shrink-0"
         />
         <div className="sm:ml-auto">
