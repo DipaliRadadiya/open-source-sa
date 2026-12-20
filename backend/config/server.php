@@ -2523,6 +2523,28 @@ return [
             // 7.3 appear in ondrej's repository).
             'min_offered' => (string) env('SERVER_PHP_MIN_OFFERED', '7.4'),
 
+            // Where PHP comes from: Ondřej Surý's own repository, the one install.sh writes on every
+            // release. His Launchpad PPA (ppa:ondrej/php) is deprecated -- its Label reads "PPA for PHP
+            // (deprecated)", it stopped publishing on 20 Nov 2026 and never published for 26.04 -- and
+            // `runtimes:switch-php-repository` moves a server installed before the change
+            // (App\Services\Server\Php\PhpRepository).
+            'repository' => [
+                'url' => 'https://packages.sury.org/php/',
+                'key_url' => 'https://packages.sury.org/php/apt.gpg',
+                // install.sh's SURY_KEY_FPR. The download is trusted only if it is exactly this one key.
+                'key_fingerprint' => '15058500A0235D97F5D10063B188E2B695BD4743',
+                // install.sh's paths, so a server switched here is indistinguishable from a fresh install.
+                'keyring' => '/etc/apt/keyrings/sury-php.gpg',
+                'list' => '/etc/apt/sources.list.d/sury-php.list',
+                'sources_dir' => '/etc/apt/sources.list.d',
+                'trusted_dir' => '/etc/apt/trusted.gpg.d',
+                // Where the PPA's files are moved. Moved, not deleted: apt stops reading them and an
+                // operator can still see what was there (install.sh's PHP_PPA_RETIRED_DIR).
+                'retired_dir' => '/var/backups/ondrej-php-ppa',
+                // Asked of apt when no PHP CLI or FPM package is installed to ask about.
+                'probe_package' => 'php8.4-cli',
+            ],
+
             /*
             | Why an install failed, matched against apt's output in order.
             |

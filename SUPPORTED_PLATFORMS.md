@@ -24,15 +24,22 @@ written down here rather than discovered.
 | | 22.04 | 24.04 | 26.04 |
 |---|---|---|---|
 | Codename | `jammy` | `noble` | `resolute` |
-| PHP repository | `ppa:ondrej/php` | `ppa:ondrej/php` | **`packages.sury.org`** |
+| PHP repository | `packages.sury.org` | `packages.sury.org` | `packages.sury.org` |
 | PostgreSQL (Ubuntu archive) | 14 | 16 | 18 |
 | MongoDB | ✅ | ✅ | ❌ **not published** |
 
-**PHP comes from a different place on 26.04.** The `ondrej/php` PPA does not
-publish for `resolute`; the same maintainer's `packages.sury.org` does, and the
-installer switches to it automatically. The panel's pinned PHP (8.4) exists there
-only through that repository — 26.04's own default is 8.5. Measured 2026-09-11:
-sury publishes PHP **5.6 → 8.6 for `resolute`, identical to `noble`**. No gap.
+**PHP comes from `packages.sury.org` on every release.** Ondřej Surý's Launchpad
+PPA (`ppa:ondrej/php`) is deprecated: its Label reads "PPA for PHP (deprecated)",
+it stopped publishing on 20 Nov 2026 and it never published for `resolute`. His
+own repository, `packages.sury.org`, carries the same packages and is current.
+The installer writes it on every release. A server installed with the PPA is
+moved by the panel's update (`artisan runtimes:switch-php-repository`), which
+also upgrades the PHP packages the PPA built; the PPA's files go to
+`/var/backups/ondrej-php-ppa`. The panel's pinned PHP (8.4) exists on 26.04 only
+through this repository — 26.04's own default is 8.5. Measured 2026-12-20: sury
+publishes PHP 8.4.29 for `jammy`, `noble` and `resolute` (2,544, 2,532 and 2,520
+packages); the PPA stopped at 8.4.28 for `jammy` and `noble`, and its `resolute`
+index is empty.
 
 ---
 

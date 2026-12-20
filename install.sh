@@ -16,7 +16,8 @@
 #   * The install never fails because TLS failed: a panel on a self-signed certificate is
 #     recoverable, a panel that does not exist is not.
 #   * Match what the panel expects. Node goes in via fnm (what the panel's Node feature manages);
-#     PHP needs the ondrej repository or the panel can only offer the one version Ubuntu ships.
+#     PHP needs Ondřej Surý's repository (packages.sury.org) or the panel can only offer the one
+#     version Ubuntu ships.
 #
 # -E (errtrace) is load-bearing: without it the ERR trap below is not inherited by functions or
 # subshells, and every step runs inside a function, so a failure would abort silently. Keep -E.
@@ -2049,12 +2050,9 @@ configure_swap() {
 
 # ─── Packages ────────────────────────────────────────────────────────────────
 
-# The panel offers PHP versions by asking apt, so a multi-version repository is a prerequisite.
-# The source differs by release:
-#   22.04 / 24.04  ppa:ondrej/php on Launchpad.
-#   26.04          the PPA does not publish for resolute; use packages.sury.org instead.
-#                  Ubuntu 26.04 ships PHP 8.5, so the pinned 8.4 exists only through it.
-# Existing installs keep the PPA they were installed with (a second source would duplicate it).
+# The panel offers PHP versions by asking apt, so a multi-version repository is a prerequisite:
+# packages.sury.org on every release (add_php_repository). Ubuntu 26.04 ships PHP 8.5, so there
+# the pinned 8.4 exists only through it.
 #
 # Which PHP the panel runs on, decided once from the stack.
 # LSPHP names its tree by the compacted version (`lsphp84`, not `lsphp8.4`); OLS does not check
@@ -2070,43 +2068,78 @@ derive_php_runtime() {
     fi
 }
 
+# PHP comes from Ondřej Surý's own repository, packages.sury.org, on every supported release.
+# His Launchpad PPA (ppa:ondrej/php) is deprecated: its Label reads "PPA for PHP (deprecated)"
+# (Dec 2026), it stopped publishing on 20 Nov 2026, so PHP 8.4.29's security fixes never reached
+# it, and it never published for 26.04 at all. Same maintainer, same package names, and
+# sury.org's builds sort above the PPA's, so an ordinary upgrade moves a server across.
+#
 # Writes the PHP source only; install_packages refreshes every source at once,
 # after all of them are written (see the note there).
 add_php_repository() {
-    if [[ "$OS_VERSION_ID" == "26.04" ]]; then
-        local keyring=/etc/apt/keyrings/sury-php.gpg
-        local list=/etc/apt/sources.list.d/sury-php.list
+    local keyrings="${APT_KEYRINGS_DIR:-/etc/apt/keyrings}"
+    local keyring="${keyrings}/sury-php.gpg"
+    local list="${APT_SOURCES_DIR:-/etc/apt/sources.list.d}/sury-php.list"
 
-        if [[ -f "$keyring" && -f "$list" ]]; then
-            skip "sury.org PHP repository"
-            return
-        fi
+    # Before the skip: a box that has both (a re-run after an interrupted switch) still drops the PPA.
+    retire_ondrej_ppa
 
-        run install -d -m 0755 /etc/apt/keyrings
-        fetch_apt_key "PHP repository" https://packages.sury.org/php/apt.gpg "$SURY_KEY_FPR" "$keyring"
-
-        # signed-by, not apt-key: a globally trusted key would sign for every repository.
-        if (( DRY_RUN )); then
-            printf '     %s$ write %s%s\n' "$DIM" "$list" "$RESET"
-        else
-            printf 'deb [signed-by=%s] https://packages.sury.org/php/ %s main\n' \
-                "$keyring" "$OS_CODENAME" >"$list"
-        fi
-
-        ok "sury.org PHP repository added (${OS_CODENAME})"
+    if [[ -f "$keyring" && -f "$list" ]]; then
+        skip "sury.org PHP repository"
         return
     fi
 
-    # A glob inside [[ -f ]] is not expanded, so match with compgen.
-    # install_packages refreshes every source afterwards even when the file already exists:
-    # `add-apt-repository` writes the file before the download succeeds, so an interrupted run
-    # leaves a source apt never fetched an index for.
-    # -n: no refresh of its own (one refresh for all sources).
-    if ! compgen -G "/etc/apt/sources.list.d/ondrej*php*" >/dev/null; then
-        run_progress "Adding the ondrej/php repository" add-apt-repository -y -n ppa:ondrej/php
+    run install -d -m 0755 "$keyrings"
+    fetch_apt_key "PHP repository" https://packages.sury.org/php/apt.gpg "$SURY_KEY_FPR" "$keyring"
+
+    # signed-by, not apt-key: a globally trusted key would sign for every repository.
+    if (( DRY_RUN )); then
+        printf '     %s$ write %s%s\n' "$DIM" "$list" "$RESET"
     else
-        skip "ondrej/php repository (refreshed with the others)"
+        printf 'deb [signed-by=%s] https://packages.sury.org/php/ %s main\n' \
+            "$keyring" "$OS_CODENAME" >"$list"
     fi
+
+    ok "sury.org PHP repository added (${OS_CODENAME})"
+}
+
+# The deprecated PPA, as an earlier install (or v7, on a server getting v8) left it.
+# add-apt-repository writes `ondrej-ubuntu-php-<codename>.sources` with the key inline on 24.04,
+# and a `.list` plus a key in trusted.gpg.d on 22.04 -- a key apt trusts for every repository.
+#
+# Moved aside, not deleted: apt stops reading them and the operator can still see what was there.
+# Left in place, apt would choose between two builds of every PHP package by version string, and
+# keep refreshing an index that no longer changes. `.save` copies are ignored by apt and stay.
+# The panel's own update does the same for servers it updates (runtimes:switch-php-repository).
+retire_ondrej_ppa() {
+    local sources="${APT_SOURCES_DIR:-/etc/apt/sources.list.d}"
+    local trusted="${APT_TRUSTED_DIR:-/etc/apt/trusted.gpg.d}"
+    local dest="${PHP_PPA_RETIRED_DIR:-/var/backups/ondrej-php-ppa}"
+    local -a found=()
+    local f
+
+    # compgen, not a bare glob: no nullglob here, and an unmatched glob would be taken literally.
+    # `|| true`: compgen exits 1 on no match, which the ERR trap would report as a failure.
+    mapfile -t found < <(
+        compgen -G "${sources}/ondrej*php*.list" || true
+        compgen -G "${sources}/ondrej*php*.sources" || true
+        compgen -G "${trusted}/ondrej*php*.gpg" || true
+        compgen -G "${trusted}/ondrej*php*.asc" || true
+    )
+
+    (( ${#found[@]} )) || return 0
+
+    if (( DRY_RUN )); then
+        printf '     %s$ move %s to %s%s\n' "$DIM" "${found[*]}" "$dest" "$RESET"
+        return 0
+    fi
+
+    run install -d -m 0755 "$dest"
+    for f in "${found[@]}"; do
+        run mv -f -- "$f" "${dest}/"
+    done
+
+    ok "the deprecated ondrej/php PPA retired (moved to ${dest})"
 }
 
 # The version apt would install for php${PHP_VERSION}-fpm, empty when there is none

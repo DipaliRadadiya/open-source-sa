@@ -41,6 +41,7 @@ class UpdateScript
         'refresh_lifecycle_catalogue',
         'repair_node_runtime',
         'repair_redis_policy',
+        'switch_php_repository',
         'optimize',
         'frontend_build',
         'configure_frontend_unit',
@@ -475,6 +476,16 @@ class UpdateScript
         # is what the server already had.
         note repair_redis_policy
         {$asUser}{$php} {$backend}/artisan redis:repair-installer-policy || echo "WARNING: Redis eviction policy not switched; run 'artisan redis:repair-installer-policy'"
+
+        # install.sh used to add the ondrej/php PPA, which is deprecated and
+        # stopped publishing on 20 Nov 2026: a server installed with it gets no
+        # more PHP security fixes. This moves it to packages.sury.org (same
+        # maintainer, same packages), where a fresh install now starts, and
+        # brings the PHP packages the PPA built to the current build. The PPA
+        # goes only after sury.org answers for the PHP on the box, so a failure
+        # leaves PHP where it was. Non-fatal: PHP keeps running either way.
+        note switch_php_repository
+        {$asUser}{$php} {$backend}/artisan runtimes:switch-php-repository || echo "WARNING: PHP not moved off the deprecated ondrej/php PPA; run 'artisan runtimes:switch-php-repository'"
 
         note optimize
         {$asUser}{$php} {$backend}/artisan optimize:clear

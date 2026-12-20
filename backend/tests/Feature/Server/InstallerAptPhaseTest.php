@@ -292,11 +292,15 @@ describe('the package step', function () {
             ->and($run['out'])->toContain('POSTFIX_STATE=preinstalled');
     });
 
-    it('adds the ondrej PPA with no refresh of its own, and refreshes nothing itself', function () {
+    it('adds sury.org for PHP with no refresh of its own, and refreshes nothing itself', function () {
         $fn = installerFn('add_php_repository');
 
-        expect($fn)->toContain('add-apt-repository -y -n ppa:ondrej/php')
+        // packages.sury.org, written as a file: the deprecated PPA came through add-apt-repository,
+        // which needed `-n` to keep it from refreshing on its own.
+        expect($fn)->toContain('https://packages.sury.org/php/')
+            ->and($fn)->not->toContain('add-apt-repository')
             ->and(preg_match('/apt-get[^\n]*update/', $fn))->toBe(0)
+            ->and(preg_match('/apt-get[^\n]*update/', installerFn('retire_ondrej_ppa')))->toBe(0)
             ->and(preg_match('/apt-get[^\n]*update/', installerFn('add_docker_repository')))->toBe(0)
             ->and(preg_match('/apt-get[^\n]*update/', installerFn('add_ols_repository')))->toBe(0);
     });
