@@ -18,6 +18,7 @@ import { handleValidationError } from "@/lib/api/handle-validation-error";
 import { useRefresh } from "@/hooks/use-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Caution } from "@/components/ui/caution";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -126,6 +127,9 @@ export function DockerDatabasesPanel({ databases, engines, networks, limits, can
           />
         ) : (
           <div className="@container">
+            <div className="pb-4 lg:border-b lg:px-5 lg:py-4">
+              <Caution size="md">{t("notBackedUp")}</Caution>
+            </div>
             <div className="hidden lg:block [&_table]:min-w-[54rem]">
               <DataTable bare roomy columns={columns} data={databases} rowId={(database) => String(database.id)} />
             </div>
@@ -382,6 +386,7 @@ function CreateDatabaseDialog({ engines, networks, limits, onClose }) {
           </>
         }
       >
+        <Caution>{t("notBackedUp")}</Caution>
         {text("name", {
           label: t("name"),
           placeholder: t("placeholder"),
@@ -549,12 +554,13 @@ function RemoveDatabaseDialog({ database, onClose }) {
     }
   }
 
-  const option = (id, checked, onChange, label, hint) => (
+  const option = (id, checked, onChange, label, hint, note = null) => (
     <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3">
       <Checkbox id={id} checked={checked} disabled={pending} onCheckedChange={(value) => onChange(value === true)} className="mt-0.5" />
       <div className="space-y-1">
         <Label htmlFor={id} className="text-sm font-medium">{label}</Label>
         <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
+        {note ? <p className="text-xs leading-5 font-medium">{note}</p> : null}
       </div>
     </div>
   );
@@ -574,7 +580,7 @@ function RemoveDatabaseDialog({ database, onClose }) {
       onConfirm={remove}
     >
       <div className="space-y-4">
-        {option("docker-db-remove-data", removeData, setRemoveData, t("removeData"), t("removeDataHint"))}
+        {option("docker-db-remove-data", removeData, setRemoveData, t("removeData"), t("removeDataHint"), t("removeDataNoBackup"))}
         {option("docker-db-remove-image", removeImage, setRemoveImage, t("removeImage"), t("removeImageHint"))}
         <TypeToConfirm
           id="docker-db-remove-confirm"

@@ -8584,6 +8584,8 @@
       "removeBody": "The container is removed.\nApplications using it lose their database.",
       "removeData": "Also delete its data",
       "removeDataHint": "Deletes its volume too. This can't be undone.",
+      "removeDataNoBackup": "There is no backup of this data in the panel.",
+      "notBackedUp": "Databases you create here are not included in backups, even when you back up an application that uses them. Save a copy of their data yourself.",
       "removeImage": "Also remove its image",
       "removeImageHint": "Removes the image it runs on from the server, unless another container uses it. It's downloaded again when needed.",
       "placeholder": "shop-db",

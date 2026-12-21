@@ -8584,6 +8584,8 @@
       "removeBody": "Der Container wird entfernt.\nAnwendungen, die ihn nutzen, verlieren ihre Datenbank.",
       "removeData": "Auch ihre Daten löschen",
       "removeDataHint": "Löscht auch ihr Volume. Das kann nicht rückgängig gemacht werden.",
+      "removeDataNoBackup": "Im Panel gibt es kein Backup dieser Daten.",
+      "notBackedUp": "Datenbanken, die Sie hier erstellen, sind in keinem Backup enthalten, auch nicht im Backup einer Anwendung, die sie nutzt. Sichern Sie ihre Daten selbst.",
       "removeImage": "Auch ihr Image entfernen",
       "removeImageHint": "Entfernt das Image, mit dem sie läuft, vom Server, sofern kein anderer Container es nutzt. Bei Bedarf wird es erneut heruntergeladen.",
       "placeholder": "shop-db",

@@ -8584,6 +8584,8 @@
       "removeBody": "Le conteneur est supprimé.\nLes applications qui l'utilisent perdent leur base de données.",
       "removeData": "Supprimer aussi ses données",
       "removeDataHint": "Supprime aussi son volume. Action irréversible.",
+      "removeDataNoBackup": "Le panneau ne contient aucune sauvegarde de ces données.",
+      "notBackedUp": "Les bases de données que vous créez ici ne sont pas incluses dans les sauvegardes, même lorsque vous sauvegardez une application qui les utilise. Conservez vous-même une copie de leurs données.",
       "removeImage": "Supprimer aussi son image",
       "removeImageHint": "Supprime du serveur l'image qu'elle utilise, sauf si un autre conteneur s'en sert. Elle est retéléchargée en cas de besoin.",
       "placeholder": "shop-db",

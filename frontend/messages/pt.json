@@ -8584,6 +8584,8 @@
       "removeBody": "O contêiner é removido.\nAs aplicações que o usam perdem o banco de dados.",
       "removeData": "Excluir também os dados",
       "removeDataHint": "Exclui também o volume. Isso não pode ser desfeito.",
+      "removeDataNoBackup": "Não há backup desses dados no painel.",
+      "notBackedUp": "Os bancos de dados que você cria aqui não são incluídos nos backups, mesmo quando você faz backup de uma aplicação que os usa. Salve você mesmo uma cópia dos dados.",
       "removeImage": "Remover também a imagem",
       "removeImageHint": "Remove do servidor a imagem em que ele roda, a menos que outro contêiner a use. Ela é baixada de novo quando necessário.",
       "placeholder": "shop-db",

@@ -63,6 +63,27 @@ describe("Docker databases", () => {
     assert.ok(!screen.queryByRole("button", { name: "Actions for shop-db" }));
   });
 
+  test("everyone who can see the list is told these databases are not backed up", () => {
+    for (const canManage of [false, true]) {
+      showDatabase(canManage);
+      assert.ok(screen.getByText(labels.notBackedUp), `canManage ${canManage}`);
+      cleanup();
+    }
+  });
+
+  test("the create dialog says it before the first database exists", async () => {
+    renderPanel(DockerDatabasesPanel, { databases: [], engines: [], networks: [], canManage: true });
+    assert.equal(screen.queryByText(labels.notBackedUp), null);
+    fireEvent.click(screen.getByRole("button", { name: labels.createAction }));
+    assert.ok(within(await screen.findByRole("dialog")).getByText(labels.notBackedUp));
+  });
+
+  test("the delete dialog says the panel holds no backup of the data", async () => {
+    showDatabase(true);
+    fireEvent.click((await openActions("Actions for shop-db")).getByRole("menuitem", { name: labels.remove }));
+    assert.ok(within(await screen.findByRole("alertdialog")).getByText(labels.removeDataNoBackup));
+  });
+
   test("deleting a database requires its name and keeps the data and image by default", async () => {
     const request = Promise.withResolvers();
     const sent = [];
