@@ -59,7 +59,7 @@ export function CentralSignIn() {
   return (
     <Card className="w-full gap-0 py-0 shadow-xl shadow-black/5">
       <CardContent className="flex flex-col items-center gap-6 py-8 text-center" aria-live="polite">
-        <Logo className="h-9 w-auto" />
+        <Logo size="card" className="-my-1" />
         {state === "working" ? (
           <>
             <div className="grid gap-1.5">

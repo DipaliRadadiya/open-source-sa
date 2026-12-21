@@ -23,7 +23,7 @@ export default async function SetupLayout({ children }) {
       <ErrorCopy />
       <div className="flex min-h-svh flex-col bg-gradient-to-b from-muted/30 via-background to-muted/50">
         <header className="flex items-center justify-between px-4 py-4 sm:px-6">
-          <Logo className="h-8 w-auto" />
+          <Logo className="-my-1" />
           <div className="flex items-center gap-2">
             <LocaleSwitcher />
             <ThemeToggle />

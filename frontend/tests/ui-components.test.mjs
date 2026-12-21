@@ -313,3 +313,25 @@ describe("Database installation warnings", () => {
     assert.equal(result.current.pollIssue, false);
   });
 });
+
+test("a logo of any shape is capped in height and width, and the collapsed sidebar uses the icon", async () => {
+  const { createElement } = await import("react");
+  const { cleanup, render } = await import("@testing-library/react");
+  const branding = { name: "Acme", logo: "/logo.png", logo_dark: "/dark.png", icon: "/icon.png", icon_dark: "/icon-dark.png" };
+  globalThis.__branding = branding;
+  const { Logo } = await loadComponent("components/logo.jsx", { "@/hooks/use-branding": "tests/support/branding-stub.js" });
+  const images = (props) => {
+    cleanup();
+    return [...render(createElement(Logo, props)).container.querySelectorAll("img")];
+  };
+  for (const [props, height, width] of [[{}, "h-10", "w-[170px]"], [{ size: "card" }, "h-11", "w-48"]]) {
+    for (const image of images(props)) {
+      for (const name of [height, width, "max-w-full", "object-contain"]) assert.ok(image.classList.contains(name), name);
+      assert.equal(image.classList.contains("w-auto"), false);
+    }
+  }
+  assert.deepEqual(images({}).map((image) => image.getAttribute("src")), ["/logo.png", "/dark.png"]);
+  assert.deepEqual(images({ size: "icon" }).map((image) => image.getAttribute("src")), ["/icon.png", "/icon-dark.png"]);
+  cleanup();
+  delete globalThis.__branding;
+});

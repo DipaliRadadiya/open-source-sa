@@ -44,7 +44,7 @@ export default async function LoginPage() {
   return (
     <Card className="w-full gap-0 shadow-xl shadow-black/5">
       <CardHeader className="flex flex-col items-center gap-2 pb-6 text-center">
-        <Logo className="mb-2 h-9 w-auto" />
+        <Logo size="card" className="-mt-1 mb-1" />
         <CardTitle className="text-xl">{t("loginTitle")}</CardTitle>
         <CardDescription>{t("loginSubtitle")}</CardDescription>
       </CardHeader>

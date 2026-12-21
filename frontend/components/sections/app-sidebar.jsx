@@ -159,9 +159,9 @@ export function AppSidebar({ items, initialGroups = {} }) {
           }}
         >
           {iconOnly ? (
-            <Logo collapsed className="size-8 object-contain" />
+            <Logo size="icon" />
           ) : (
-            <Logo className="h-8 w-auto max-w-full object-contain object-left" />
+            <Logo />
           )}
         </Link>
       </SidebarHeader>
