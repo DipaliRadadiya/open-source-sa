@@ -3226,6 +3226,7 @@
     "adopt": {
       "title": "{count, plural, one {# base de datos de este servidor aún no está en el panel} other {# bases de datos de este servidor aún no están en el panel}}",
       "description": "Se crearon fuera del panel. Añádelas para verlas y gestionarlas aquí.",
+      "unreadable": "No se pudo comprobar si hay bases de datos creadas fuera del panel en {names}.",
       "action": "Revisar",
       "confirmTitle": "Añadir bases de datos existentes al panel",
       "confirmDescription": "No se cambia ni se elimina nada: el panel simplemente empieza a gestionarlas.",
@@ -3714,6 +3715,7 @@
       "stillOpen": "{name} todavía acepta conexiones desde otras direcciones, pero ya ningún usuario de base de datos lo necesita.",
       "close": "Cerrar el acceso remoto",
       "openedByServer": "{name} acepta conexiones desde otras direcciones por la configuración propia del servidor. El panel lo deja como está.",
+      "unknown": "No se pudo comprobar si {name} acepta conexiones desde otras direcciones.",
       "confirmTitle": "¿Cerrar el acceso remoto a {name}?",
       "confirmBody": "! {name} se reinicia: las aplicaciones pierden la conexión un momento\n+ Después solo podrá conectarse este servidor",
       "confirm": "Reiniciar y cerrar",

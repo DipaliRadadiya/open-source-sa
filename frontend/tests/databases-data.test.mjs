@@ -23,16 +23,20 @@ import {
 } from "../lib/databases/import-formats.js";
 import { phpmyadminState, userCount } from "../lib/databases/phpmyadmin-state.js";
 import { toolInstallable, toolsInstallable } from "../lib/databases/tool-installable.js";
+import { untrackedList } from "../lib/databases/untracked.js";
 import { parseApiWallClock } from "../lib/format/api-date.js";
 import { rootLockResponseSchema } from "../lib/schemas/application.js";
 import { backupSchema, databaseBackupTargetResponseSchema } from "../lib/schemas/backup.js";
 import {
   connectionSchema,
+  databasesResponseSchema,
+  enginesResponseSchema,
   exportSchema,
   exportsResponseSchema,
   importSchema,
   RESERVED_NAMES,
   rootPasswordSchema,
+  untrackedResponseSchema,
 } from "../lib/schemas/database.js";
 
 const translations = Object.fromEntries(
@@ -528,5 +532,51 @@ describe("Account and folder access", () => {
       for (const key of labels) assert.ok(m.applications.rootLock[key], `${locale} rootLock.${key}`);
       assert.ok(m.applications.protection.folder && m.applications.attention.folderUnlocked && m.sync.results.wholeType, locale);
     }
+  });
+});
+
+describe("Databases page answers", () => {
+  const engines = [
+    { engine: "mysql", running: true },
+    { engine: "postgresql", running: true },
+    { engine: "mongodb", running: false },
+  ];
+  const list = (untracked) => untrackedList(untrackedResponseSchema.parse({ untracked }).untracked, engines);
+
+  test("untracked databases keep their engine, and null is unreadable rather than none", () => {
+    assert.deepEqual(list({ mysql: ["old_blog", "old_shop"], postgresql: [] }), {
+      untracked: [
+        { name: "old_blog", engine: "mysql" },
+        { name: "old_shop", engine: "mysql" },
+      ],
+      unreadable: [],
+    });
+    assert.deepEqual(list({ mysql: ["old_blog"], postgresql: null }), {
+      untracked: [{ name: "old_blog", engine: "mysql" }],
+      unreadable: ["postgresql"],
+    });
+    assert.deepEqual(list({}), { untracked: [], unreadable: [] });
+  });
+
+  test("a failed request leaves every running engine unreadable", () => {
+    assert.deepEqual(untrackedList(undefined, engines), { untracked: [], unreadable: ["mysql", "postgresql"] });
+  });
+
+  test("remote access is read from the engine list and cannot fail it", () => {
+    const state = { engine: "mysql", available: true, listening_remotely: true, opened_by_panel: true, remote_users: 0, can_close: true };
+    const parsed = enginesResponseSchema.parse({
+      engines: [
+        { engine: "mysql", remote_access: state },
+        { engine: "mongodb", remote_access: null },
+        { engine: "mariadb", remote_access: { engine: "mariadb" } },
+        { engine: "postgresql" },
+      ],
+    });
+    assert.deepEqual(parsed.engines.map((engine) => engine.remote_access), [state, null, null, undefined]);
+  });
+
+  test("the count of databases without an application survives the schema", () => {
+    const meta = { current_page: 1, per_page: 10, total: 1, last_page: 1, unlinked_total: 4 };
+    assert.equal(databasesResponseSchema.parse({ databases: [], meta }).meta.unlinked_total, 4);
   });
 });

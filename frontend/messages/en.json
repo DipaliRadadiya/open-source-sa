@@ -3226,6 +3226,7 @@
     "adopt": {
       "title": "{count, plural, one {# database on this server isn't in the panel yet} other {# databases on this server aren't in the panel yet}}",
       "description": "They were created outside the panel. Add them to see and manage them here.",
+      "unreadable": "Couldn't check {names} for databases created outside the panel.",
       "action": "Review",
       "confirmTitle": "Add existing databases to the panel",
       "confirmDescription": "Nothing is changed or deleted — the panel just starts managing them.",
@@ -3714,6 +3715,7 @@
       "stillOpen": "{name} still accepts connections from other addresses, but no database user needs that any more.",
       "close": "Close remote access",
       "openedByServer": "{name} accepts connections from other addresses because of the server's own settings. The panel leaves that as it is.",
+      "unknown": "Couldn't check whether {name} accepts connections from other addresses.",
       "confirmTitle": "Close remote access to {name}?",
       "confirmBody": "! {name} restarts — apps lose their connection briefly\n+ Afterwards only this server can connect",
       "confirm": "Restart and close",

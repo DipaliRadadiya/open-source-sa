@@ -73,8 +73,8 @@ export const engineSchema = z.object({
   install_reason: z.string().nullable().optional(),
   install_message: z.string().nullable().optional(),
   install_progress: databaseInstallProgressSchema.nullish(),
-  // Only sent when asked for.
-  remote_access: remoteAccessSchema.nullish(),
+  // Only sent when asked for. A value that cannot be read means unknown and must not fail the list.
+  remote_access: remoteAccessSchema.nullish().catch(null),
 });
 
 export const enginesResponseSchema = z.object({
@@ -123,7 +123,7 @@ export const databaseResponseSchema = z.object({ database: databaseSchema });
 
 // Names by engine; null when that engine could not be asked.
 export const untrackedResponseSchema = z.object({
-  untracked: z.record(z.string(), z.array(z.string()).nullable()).default({}),
+  untracked: z.record(z.string(), z.array(z.string()).nullable()),
 });
 
 const RESERVED_DATABASE_USERS = new Set(["root"]);

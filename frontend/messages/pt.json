@@ -3226,6 +3226,7 @@
     "adopt": {
       "title": "{count, plural, one {# banco de dados deste servidor ainda não está no painel} other {# bancos de dados deste servidor ainda não estão no painel}}",
       "description": "Foram criados fora do painel. Adicione-os para vê-los e gerenciá-los aqui.",
+      "unreadable": "Não foi possível verificar se há bancos de dados criados fora do painel em {names}.",
       "action": "Revisar",
       "confirmTitle": "Adicionar bancos de dados existentes ao painel",
       "confirmDescription": "Nada é alterado ou excluído — o painel apenas passa a gerenciá-los.",
@@ -3714,6 +3715,7 @@
       "stillOpen": "{name} ainda aceita conexões de outros endereços, mas nenhum usuário de banco de dados precisa mais disso.",
       "close": "Fechar o acesso remoto",
       "openedByServer": "{name} aceita conexões de outros endereços por causa das configurações do próprio servidor. O painel deixa como está.",
+      "unknown": "Não foi possível verificar se {name} aceita conexões de outros endereços.",
       "confirmTitle": "Fechar o acesso remoto ao {name}?",
       "confirmBody": "! {name} reinicia — as aplicações perdem a conexão por um instante\n+ Depois, só este servidor pode se conectar",
       "confirm": "Reiniciar e fechar",

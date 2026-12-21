@@ -65,7 +65,11 @@ export function RemoteAccessNotes({ states = [], canManage }) {
         ) : (
           <p key={state.engine} className="flex items-start gap-2 text-xs text-muted-foreground">
             <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            <span>{t("remoteAccess.openedByServer", { name: name(state.engine) })}</span>
+            <span>
+              {t(kind === "unknown" ? "remoteAccess.unknown" : "remoteAccess.openedByServer", {
+                name: name(state.engine),
+              })}
+            </span>
           </p>
         ),
       )}

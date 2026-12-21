@@ -35,12 +35,12 @@ export async function generateMetadata() {
 }
 
 // The notices ask the server about every engine, so the list doesn't wait for them.
-async function RemoteAccessNotice({ canManage }) {
-  return <RemoteAccessNotes states={await getRemoteAccess()} canManage={canManage} />;
+async function RemoteAccessNotice({ engines, canManage }) {
+  return <RemoteAccessNotes states={await getRemoteAccess(engines)} canManage={canManage} />;
 }
 
-async function UntrackedNotice() {
-  return <UntrackedBanner untracked={await getUntracked()} canManage />;
+async function UntrackedNotice({ engines }) {
+  return <UntrackedBanner {...(await getUntracked(engines))} canManage />;
 }
 
 export default async function DatabasesPage({ searchParams }) {
@@ -157,13 +157,13 @@ export default async function DatabasesPage({ searchParams }) {
             summary={summary}
             notices={
               <Suspense fallback={null}>
-                <RemoteAccessNotice canManage={canManage} />
+                <RemoteAccessNotice engines={engines} canManage={canManage} />
               </Suspense>
             }
           />
           {canManage ? (
             <Suspense fallback={null}>
-              <UntrackedNotice />
+              <UntrackedNotice engines={engines} />
             </Suspense>
           ) : null}
           <UnlinkedBanner

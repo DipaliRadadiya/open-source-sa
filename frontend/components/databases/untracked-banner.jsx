@@ -3,22 +3,42 @@
 import { useState } from "react";
 import { useRefresh } from "@/hooks/use-refresh";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
-import { PackageSearch } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import { Info, PackageSearch } from "lucide-react";
 import { adoptDatabases } from "@/lib/api/databases";
 import { apiMessage } from "@/lib/api/error-message";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-export function UntrackedBanner({ untracked = [], canManage }) {
+export function UntrackedBanner({ untracked = [], unreadable = [], canManage }) {
+  return (
+    <>
+      {untracked.length > 0 ? <AdoptBanner untracked={untracked} canManage={canManage} /> : null}
+      {unreadable.length > 0 ? <UnreadableNote engines={unreadable} /> : null}
+    </>
+  );
+}
+
+function UnreadableNote({ engines }) {
+  const t = useTranslations("databases");
+  const format = useFormatter();
+  const names = format.list(engines.map((engine) => t(`engines.${engine}`)), { type: "conjunction" });
+
+  return (
+    <p className="flex items-start gap-2 text-xs text-muted-foreground">
+      <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      <span>{t("adopt.unreadable", { names })}</span>
+    </p>
+  );
+}
+
+function AdoptBanner({ untracked, canManage }) {
   const t = useTranslations("databases");
   const { refreshAndWait } = useRefresh();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [chosen, setChosen] = useState(() => untracked.map((item) => item.name));
-
-  if (untracked.length === 0) return null;
 
   const allChosen = chosen.length === untracked.length;
 

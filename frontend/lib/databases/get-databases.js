@@ -9,6 +9,8 @@ import {
 import { rememberedPerPage } from "@/lib/tables/remembered-per-page";
 import { listQuery, EMPTY_LIST_META } from "@/lib/schemas/list";
 import { countByApplication } from "@/lib/backups/database-availability";
+import { remoteAccessStates } from "@/lib/databases/remote-access";
+import { untrackedList } from "@/lib/databases/untracked";
 
 export const getEngines = cache(async function getEngines() {
   const { data, failed, status, failure, message, debug } = await read(
@@ -56,10 +58,10 @@ export const getDatabaseCounts = cache(async function getDatabaseCounts() {
   };
 });
 
-export const getUntracked = cache(async function getUntracked() {
+export async function getUntracked(engines) {
   const { data } = await read("/databases/untracked", untrackedResponseSchema);
-  return Object.entries(data?.untracked ?? {}).flatMap(([engine, names]) => (names ?? []).map((name) => ({ name, engine })));
-});
+  return untrackedList(data?.untracked, engines);
+}
 
 export const getConnections = cache(async function getConnections() {
   const { data } = await read("/databases/connections", connectionsResponseSchema);
@@ -67,7 +69,7 @@ export const getConnections = cache(async function getConnections() {
 });
 
 // Asked apart from getEngines, because each engine has to be checked live.
-export async function getRemoteAccess() {
+export async function getRemoteAccess(engines) {
   const { data } = await read("/databases/engines", enginesResponseSchema, { searchParams: { include: "remote_access" } });
-  return (data?.engines ?? []).map((engine) => engine.remote_access).filter(Boolean);
+  return remoteAccessStates(data?.engines ?? engines);
 }

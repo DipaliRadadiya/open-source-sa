@@ -3226,6 +3226,7 @@
     "adopt": {
       "title": "{count, plural, one {# base de données de ce serveur n'est pas encore dans le panneau} other {# bases de données de ce serveur ne sont pas encore dans le panneau}}",
       "description": "Elles ont été créées hors du panneau. Ajoutez-les pour les voir et les gérer ici.",
+      "unreadable": "Impossible de vérifier s'il existe des bases de données créées hors du panneau dans {names}.",
       "action": "Examiner",
       "confirmTitle": "Ajouter les bases de données existantes au panneau",
       "confirmDescription": "Rien n'est modifié ni supprimé — le panneau commence simplement à les gérer.",
@@ -3714,6 +3715,7 @@
       "stillOpen": "{name} accepte encore des connexions depuis d'autres adresses, mais plus aucun utilisateur de base de données n'en a besoin.",
       "close": "Fermer l'accès distant",
       "openedByServer": "{name} accepte des connexions depuis d'autres adresses à cause des réglages propres du serveur. Le panneau n'y touche pas.",
+      "unknown": "Impossible de vérifier si {name} accepte des connexions depuis d'autres adresses.",
       "confirmTitle": "Fermer l'accès distant à {name} ?",
       "confirmBody": "! {name} redémarre — les applications perdent la connexion un instant\n+ Ensuite, seul ce serveur peut se connecter",
       "confirm": "Redémarrer et fermer",

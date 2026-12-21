@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { remoteAccessNote } from "../lib/databases/remote-access.js";
+import { remoteAccessNote, remoteAccessStates } from "../lib/databases/remote-access.js";
 import { toolsInstallable } from "../lib/databases/tool-installable.js";
 import { installDom, loadComponent } from "./support/dom.mjs";
 
@@ -27,6 +27,7 @@ const {
   RemoteAccessNotes,
   RootLockButton,
   RootPasswordDialog,
+  UntrackedBanner,
 } = await loadComponent("tests/support/databases-harness.jsx", {
   "@/lib/api/client": "tests/support/databases-client-stub.js",
   "@/lib/api/databases": "tests/support/databases-api-stub.js",
@@ -586,6 +587,27 @@ describe("Database clients", () => {
   });
 });
 
+describe("Databases outside the panel", () => {
+  const unreadable = (names) => db.adopt.unreadable.replace("{names}", names);
+
+  test("an engine that could not be read is named, not shown as having none", () => {
+    show(UntrackedBanner, { untracked: [], unreadable: ["mysql", "postgresql"], canManage: true });
+    assert.ok(screen.getByText(unreadable("MySQL and PostgreSQL")));
+    assert.equal(screen.queryByRole("button", { name: db.adopt.action }), null);
+  });
+
+  test("the engines that did answer can still be added", () => {
+    show(UntrackedBanner, { untracked: [{ name: "old_shop", engine: "mysql" }], unreadable: ["postgresql"], canManage: true });
+    assert.ok(screen.getByRole("button", { name: db.adopt.action }));
+    assert.ok(screen.getByText(unreadable("PostgreSQL")));
+  });
+
+  test("nothing renders when every engine answered and has none", () => {
+    const { container } = show(UntrackedBanner, { untracked: [], unreadable: [], canManage: true });
+    assert.equal(container.textContent, "");
+  });
+});
+
 describe("Remote access", () => {
   const ra = db.remoteAccess;
   let calls, answer, refreshesAtCall, refreshesAtToast;
@@ -621,6 +643,20 @@ describe("Remote access", () => {
     assert.equal(remoteAccessNote({ ...CLOSABLE, can_close: false, listening_remotely: false }), null, "already local");
     assert.equal(remoteAccessNote({ ...CLOSABLE, can_close: false, listening_remotely: null, opened_by_panel: null }), null, "engine not answering");
     assert.equal(remoteAccessNote(null), null);
+  });
+
+  test("an engine that could not be asked is unknown, but one without the setting is not", () => {
+    const states = remoteAccessStates([
+      { engine: "mariadb", running: true, remote_access: CLOSABLE },
+      { engine: "mysql", running: true, remote_access: null },
+      { engine: "postgresql", running: true, remote_access: { ...SERVER_OPENED, available: false, listening_remotely: null, opened_by_panel: null } },
+      { engine: "mongodb", running: true, remote_access: null },
+    ]);
+    assert.deepEqual(states, [CLOSABLE, { engine: "mysql", unknown: true }, { engine: "postgresql", unknown: true }]);
+    assert.deepEqual(remoteAccessStates([{ engine: "mysql", running: false, remote_access: null }]), []);
+    mount({ states, canManage: true });
+    assert.ok(screen.getByText(fill(ra.unknown, "MySQL")));
+    assert.ok(screen.getByText(fill(ra.unknown, "PostgreSQL")));
   });
 
   test("nothing renders when no engine needs a note", () => {
@@ -1200,6 +1236,8 @@ describe("Databases page requests", () => {
     const { prelude } = await prerender(createElement(DatabaseHarness, { messages }, page));
     const html = (await new Response(prelude).text()).replace(/<[^>]+>/g, "");
     assert.match(html, /4 databases are not linked/);
+    assert.ok(html.includes("check PostgreSQL for databases created outside the panel"));
+    assert.ok(html.includes("check whether MySQL accepts connections"), "the answer had no remote access state");
     // One request each for untracked databases and remote access, however many engines run.
     assert.deepEqual(asked(), ["/databases", "/databases/engines", "/databases/engines", "/databases/exports", "/databases/untracked"]);
   });

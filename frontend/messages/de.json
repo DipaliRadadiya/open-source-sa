@@ -3226,6 +3226,7 @@
     "adopt": {
       "title": "{count, plural, one {# Datenbank auf diesem Server ist noch nicht im Panel} other {# Datenbanken auf diesem Server sind noch nicht im Panel}}",
       "description": "Sie wurden außerhalb des Panels angelegt. Fügen Sie sie hinzu, um sie hier zu sehen und zu verwalten.",
+      "unreadable": "Es konnte nicht geprüft werden, ob es in {names} Datenbanken gibt, die außerhalb des Panels angelegt wurden.",
       "action": "Ansehen",
       "confirmTitle": "Vorhandene Datenbanken zum Panel hinzufügen",
       "confirmDescription": "Es wird nichts geändert oder gelöscht — das Panel beginnt nur, sie zu verwalten.",
@@ -3714,6 +3715,7 @@
       "stillOpen": "{name} nimmt noch Verbindungen von anderen Adressen an, aber kein Datenbankbenutzer braucht das mehr.",
       "close": "Fernzugriff schließen",
       "openedByServer": "{name} nimmt Verbindungen von anderen Adressen an, weil die eigenen Einstellungen des Servers das so vorsehen. Das Panel lässt das unverändert.",
+      "unknown": "Es konnte nicht geprüft werden, ob {name} Verbindungen von anderen Adressen annimmt.",
       "confirmTitle": "Fernzugriff auf {name} schließen?",
       "confirmBody": "! {name} startet neu — Anwendungen verlieren kurz die Verbindung\n+ Danach kann sich nur dieser Server verbinden",
       "confirm": "Neu starten und schließen",

@@ -17,3 +17,4 @@ export const lockApplicationRoot = request("lockApplicationRoot");
 export const getConnections = request("getConnections");
 export const attachDatabase = request("attachDatabase");
 export const deleteDatabase = request("deleteDatabase");
+export const adoptDatabases = request("adoptDatabases");

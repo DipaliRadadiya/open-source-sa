@@ -17,6 +17,7 @@ export { EngineState } from "@/components/databases/engine-state";
 export { PhpmyadminButton } from "@/components/databases/phpmyadmin-button";
 export { RemoteAccessNotes } from "@/components/databases/remote-access-note";
 export { RootPasswordDialog } from "@/components/databases/root-password-dialog";
+export { UntrackedBanner } from "@/components/databases/untracked-banner";
 export { RootLockButton } from "@/components/applications/root-lock-button";
 
 export function DatabaseHarness({ messages, children }) {
