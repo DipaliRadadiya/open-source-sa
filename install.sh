@@ -2110,7 +2110,7 @@ add_php_repository() {
 # not replaced); whether updates run at all stays the panel's Settings toggle. The packages carry
 # the minor version in their name (php8.4-*, lsphp84-*), so only fixes within an installed PHP
 # version arrive. On OpenLiteSpeed the same repository ships the web server, which stays a manual
-# upgrade. Byte for byte what the panel writes (PhpUpdateOrigins, `runtimes:include-php-updates`).
+# upgrade. Byte for byte what the panel writes (PhpUpdateOrigins, `runtimes:switch-php-repository`).
 # LiteSpeed's Release file has a Suite but no Codename, so it is matched by archive=, not codename=
 # (which never matches it: lsphp would never upgrade).
 # A config file only: no apt call, so nothing here can wait on a lock or read the terminal.

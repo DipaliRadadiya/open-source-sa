@@ -3,22 +3,68 @@
 namespace App\Console\Commands;
 
 use App\Services\Server\Php\PhpRepository;
+use App\Services\Server\Php\PhpUpdateOrigins;
 use Illuminate\Console\Command;
 
 /**
- * Move PHP off the deprecated ondrej/php PPA onto packages.sury.org ({@see PhpRepository}).
+ * Move PHP off the deprecated ondrej/php PPA onto packages.sury.org ({@see PhpRepository}), and put
+ * PHP's repository into the automatic security updates ({@see PhpUpdateOrigins}).
  *
- * Run by the panel's updater, so a server installed before install.sh switched gets there too.
- * Idempotent. A failure reports and exits 1, and the updater carries on: PHP keeps running from
- * wherever it came from.
+ * Run by the panel's updater, so a server installed before install.sh did both gets there too.
+ *
+ * One command, not a second update step: the update script is rendered by the release being
+ * updated FROM, so a step added to UpdateScript::STEPS runs only from the update after the one that
+ * brings it. This command runs on the first update as well, through `panel:configure-services`
+ * (`panel_update.update_repairs`), which every release's update script since v8.0.20 calls.
+ *
+ * Idempotent. The two halves are independent: the automatic-updates file is written whether or not
+ * the move happened (on OpenLiteSpeed there is nothing to move). A failure in either reports and
+ * exits 1, and the updater carries on: PHP keeps running from wherever it came from.
  */
 class SwitchPhpRepository extends Command
 {
     protected $signature = 'runtimes:switch-php-repository';
 
-    protected $description = 'Move PHP from the deprecated ondrej/php PPA to packages.sury.org, and upgrade the packages it built';
+    protected $description = "Move PHP from the deprecated ondrej/php PPA to packages.sury.org, upgrade the packages it built, and let the automatic security updates install PHP's security releases";
 
-    public function handle(PhpRepository $repository): int
+    public function handle(PhpRepository $repository, PhpUpdateOrigins $origins): int
+    {
+        $switched = $this->switchRepository($repository);
+        $included = $this->includeInUpdates($origins);
+
+        return $switched && $included ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * PHP's repository in the automatic security updates; true unless the file could not be written.
+     */
+    private function includeInUpdates(PhpUpdateOrigins $origins): bool
+    {
+        $outcome = $origins->apply();
+
+        $repository = $outcome['source'] === 'litespeed'
+            ? "LiteSpeed's repository (lsphp; the openlitespeed web server stays a manual upgrade)"
+            : 'packages.sury.org';
+
+        if ($outcome['status'] === PhpUpdateOrigins::FAILED) {
+            $this->error(sprintf(
+                "PHP's security releases were not added to the automatic updates: %s could not be written (reference %s). PHP updates still need a manual upgrade; the next panel update tries again.",
+                $outcome['path'],
+                $outcome['reference'] ?? 'none',
+            ));
+
+            return false;
+        }
+
+        $this->info($outcome['status'] === PhpUpdateOrigins::WRITTEN
+            ? "The automatic security updates now include PHP from {$repository} ({$outcome['path']})."
+            : "The automatic security updates already include PHP from {$repository}.");
+
+        return true;
+    }
+
+    /** The move off the PPA; true unless it failed. */
+    private function switchRepository(PhpRepository $repository): bool
     {
         $outcome = $repository->switchFromPpa();
 
@@ -37,7 +83,7 @@ class SwitchPhpRepository extends Command
                 $this->line('Asked apt about: '.implode(', ', $outcome['unpublished']));
             }
 
-            return self::FAILURE;
+            return false;
         }
 
         if ($outcome['status'] === PhpRepository::SWITCHED) {
@@ -60,10 +106,10 @@ class SwitchPhpRepository extends Command
         if ($outcome['upgrade_failed'] !== null) {
             $this->error("Upgrading the PHP packages failed (reference {$outcome['upgrade_failed']}). The next panel update tries again.");
 
-            return self::FAILURE;
+            return false;
         }
 
-        return self::SUCCESS;
+        return true;
     }
 
     private function explain(string $reason): string

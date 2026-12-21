@@ -30,8 +30,8 @@ use Illuminate\Support\Facades\Log;
  * (`Unattended-Upgrade::Package-Blacklist`).
  *
  * install.sh writes the same file for new installs (write_php_update_origins); the panel update
- * writes it for servers that exist (`runtimes:include-php-updates`). Idempotent: an unchanged file
- * is not rewritten, and only this one file is ever written.
+ * writes it for servers that exist, through `runtimes:switch-php-repository`. Idempotent: an
+ * unchanged file is not rewritten, and only this one file is ever written.
  */
 class PhpUpdateOrigins
 {

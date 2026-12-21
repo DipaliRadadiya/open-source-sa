@@ -40,7 +40,8 @@ return [
      * failure is reported and the update carries on.
      */
     'update_repairs' => [
-        // ondrej/php PPA (deprecated) -> packages.sury.org, and the PHP packages the PPA built.
+        // ondrej/php PPA (deprecated) -> packages.sury.org, and the PHP packages the PPA built;
+        // and PHP's repository into the automatic security updates (PhpUpdateOrigins).
         'runtimes:switch-php-repository',
     ],
 

@@ -7,6 +7,7 @@ use App\Services\Server\Php\PhpUpdateOrigins;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Symfony\Component\Process\Exception\RuntimeException;
 
 /*
  * PHP's repository in the automatic security updates (S-18).
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\Process;
  * packages.sury.org (LiteSpeed's lsphp on OpenLiteSpeed) never installed on their own: PHP 8.4.29
  * (17 Dec 2026, 15 advisories) reached no server unless someone ran apt by hand. A panel-owned
  * apt.conf.d drop-in adds PHP's origin; the installer writes it for new servers, the panel update
- * for existing ones, and Settings counts the PHP updates the automatic run will install.
+ * for existing ones (inside `runtimes:switch-php-repository`, not a step of its own: the update
+ * script is rendered by the release being updated FROM, so a new step would run only from the
+ * second update), and Settings counts the PHP updates the automatic run will install.
  */
 
 const PHP_ORIGINS_LOCALES = ['en', 'de', 'es', 'fr', 'hi', 'ja', 'pt', 'ru'];
@@ -51,6 +54,12 @@ function phpOriginsBox(array $options = []): ArrayObject
         $box['log'] = [...$box['log'], implode(' ', $cmd)];
 
         return match ($cmd[0]) {
+            // The switch's own look at apt's sources; a spawn failure is what "could not look" means.
+            'find' => ($options['find_fails'] ?? false)
+                ? throw new RuntimeException('proc_open(): posix_spawn() failed: Permission denied')
+                : Process::result(),
+            // No sury list, no PPA: the switch has nothing to do on these boxes.
+            'test' => Process::result(exitCode: 1),
             'cat' => is_file($cmd[1])
                 ? Process::result(output: (string) file_get_contents($cmd[1]))
                 : Process::result(exitCode: 1, errorOutput: "cat: {$cmd[1]}: No such file or directory"),
@@ -90,13 +99,13 @@ Unattended-Upgrade::Package-Blacklist {
 
 CONF;
 
-// ─── The panel update's step ────────────────────────────────────────────────
+// ─── The panel update: runtimes:switch-php-repository ───────────────────────
 
 it('adds packages.sury.org on the FPM stacks', function (string $stack, string $webServer) {
     phpOriginsStack($stack, $webServer);
     $box = phpOriginsBox();
 
-    $this->artisan('runtimes:include-php-updates')
+    $this->artisan('runtimes:switch-php-repository')
         ->expectsOutputToContain('now include PHP from packages.sury.org')
         ->assertSuccessful();
 
@@ -113,7 +122,7 @@ it("adds LiteSpeed's lsphp on OpenLiteSpeed, and keeps the openlitespeed web ser
     phpOriginsStack('ols', 'openlitespeed');
     phpOriginsBox();
 
-    $this->artisan('runtimes:include-php-updates')
+    $this->artisan('runtimes:switch-php-repository')
         ->expectsOutputToContain("now include PHP from LiteSpeed's repository")
         ->assertSuccessful();
 
@@ -138,7 +147,7 @@ it('leaves an unchanged file alone on a re-run, and rewrites only its own file w
     file_put_contents($this->dir.'/50unattended-upgrades', "Unattended-Upgrade::Allowed-Origins { };\n");
     $box = phpOriginsBox();
 
-    $this->artisan('runtimes:include-php-updates')->expectsOutputToContain('Nothing to do')->assertSuccessful();
+    $this->artisan('runtimes:switch-php-repository')->expectsOutputToContain('already include PHP from packages.sury.org')->assertSuccessful();
 
     expect(collect($box['log'])->filter(fn ($l) => str_starts_with($l, 'tee '))->all())->toBe([]);
 
@@ -146,7 +155,7 @@ it('leaves an unchanged file alone on a re-run, and rewrites only its own file w
     file_put_contents($this->dir.'/51panel-php-origins', "// edited\n");
     $box = phpOriginsBox();
 
-    $this->artisan('runtimes:include-php-updates')->assertSuccessful();
+    $this->artisan('runtimes:switch-php-repository')->assertSuccessful();
 
     expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(PHP_ORIGINS_SURY)
         ->and(file_get_contents($this->dir.'/50unattended-upgrades'))->toBe("Unattended-Upgrade::Allowed-Origins { };\n")
@@ -158,27 +167,39 @@ it('reports a write it could not make, with a reference, and fails the step', fu
     phpOriginsStack('lemp', 'nginx');
     phpOriginsBox(['tee_fails' => true]);
 
-    $this->artisan('runtimes:include-php-updates')
+    $this->artisan('runtimes:switch-php-repository')
         ->expectsOutputToContain('could not be written (reference ')
         ->assertFailed();
 
     expect(file_exists($this->dir.'/51panel-php-origins'))->toBeFalse();
 });
 
-it('runs on every panel update, after the PHP switch, and never fails the update', function () {
-    $steps = array_flip(UpdateScript::STEPS);
-
-    expect($steps)->toHaveKey('include_php_updates')
-        ->and($steps['include_php_updates'])->toBe($steps['switch_php_repository'] + 1)
-        ->and($steps['include_php_updates'])->toBeLessThan($steps['restart_services'])
+it('rides on the existing PHP switch command, not a new update step', function () {
+    // The update script is written by the release being updated FROM, so a step added here would
+    // not run on the first update to this release (found live: v8.2.8 -> main stayed on the PPA
+    // because v8.2.8's script has no switch step). Whatever reaches runtimes:switch-php-repository
+    // gets the automatic-updates file too.
+    expect(UpdateScript::STEPS)->toContain('switch_php_repository')
+        ->not->toContain('include_php_updates')
         ->and(file_get_contents(base_path('app/Services/Panel/UpdateScript.php')))
-        ->toContain('note include_php_updates')
-        ->toContain('artisan runtimes:include-php-updates || echo');
+        ->toContain('artisan runtimes:switch-php-repository || echo')
+        ->and(file_get_contents(base_path('app/Console/Commands/SwitchPhpRepository.php')))
+        ->toContain('PhpUpdateOrigins $origins')
+        ->toContain('$origins->apply()');
+});
 
-    foreach (PHP_ORIGINS_LOCALES as $locale) {
-        expect(trans('panel_update.steps.include_php_updates', [], $locale))->not->toBe('panel_update.steps.include_php_updates')
-            ->and(trans('panel_update.reasons.include_php_updates', [], $locale))->not->toBe('panel_update.reasons.include_php_updates');
-    }
+it('writes the file even when the move off the PPA fails, and reports both', function () {
+    // Independent halves: a server the switch cannot move still gets sury.org's origin, which
+    // matches nothing until the move succeeds on a later update.
+    phpOriginsStack('lemp', 'nginx');
+    phpOriginsBox(['find_fails' => true]);
+
+    $this->artisan('runtimes:switch-php-repository')
+        ->expectsOutputToContain('could not look at the server')
+        ->expectsOutputToContain('now include PHP from packages.sury.org')
+        ->assertFailed();
+
+    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(PHP_ORIGINS_SURY);
 });
 
 it('names the file from the panel slug, after Ubuntu\'s 50unattended-upgrades', function () {

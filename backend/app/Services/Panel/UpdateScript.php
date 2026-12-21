@@ -42,7 +42,6 @@ class UpdateScript
         'repair_node_runtime',
         'repair_redis_policy',
         'switch_php_repository',
-        'include_php_updates',
         'optimize',
         'frontend_build',
         'configure_frontend_unit',
@@ -489,21 +488,14 @@ class UpdateScript
         # maintainer, same packages), where a fresh install now starts, and
         # brings the PHP packages the PPA built to the current build. The PPA
         # goes only after sury.org answers for the PHP on the box, so a failure
-        # leaves PHP where it was. Non-fatal: PHP keeps running either way.
+        # leaves PHP where it was. The same command puts PHP's repository into
+        # the automatic security updates too (unattended-upgrades allowed
+        # Ubuntu's origins only), in one panel-owned apt.conf.d file.
+        # Non-fatal: PHP keeps running either way.
         # panel:configure-services ran it already (update_repairs), which is how
         # an update from an older release gets it; here it is a quick no-op.
         note switch_php_repository
         {$asUser}{$php} {$backend}/artisan runtimes:switch-php-repository || echo "WARNING: PHP not moved off the deprecated ondrej/php PPA; run 'artisan runtimes:switch-php-repository'"
-
-        # The automatic security updates (unattended-upgrades) allowed Ubuntu's
-        # own origins only, so PHP's security releases from packages.sury.org
-        # (LiteSpeed's lsphp on OpenLiteSpeed) never installed on their own.
-        # This adds PHP's origin in one panel-owned apt.conf.d file; Ubuntu's
-        # list, the reboot options and the Settings toggle stay as they are.
-        # After the switch, so the origin it names is the one PHP now comes
-        # from. Non-fatal: the updates keep covering Ubuntu's packages.
-        note include_php_updates
-        {$asUser}{$php} {$backend}/artisan runtimes:include-php-updates || echo "WARNING: PHP not added to the automatic security updates; run 'artisan runtimes:include-php-updates'"
 
         note optimize
         {$asUser}{$php} {$backend}/artisan optimize:clear

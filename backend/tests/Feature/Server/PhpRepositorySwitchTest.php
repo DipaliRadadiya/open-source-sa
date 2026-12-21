@@ -85,6 +85,10 @@ function phpRepoBox(array $files = [], array $installed = [], array $sury = [], 
                 return Process::result(output: implode("\n", $hits)."\n");
             })(),
             $cmd === ['cat', '/etc/os-release'] => Process::result(output: "NAME=\"Ubuntu\"\nVERSION_CODENAME={$box['codename']}\n"),
+            // The automatic-updates file the same command writes (PhpUpdateOrigins).
+            $cmd[0] === 'cat' => isset($files[$cmd[1]])
+                ? Process::result(output: $files[$cmd[1]])
+                : Process::result(exitCode: 1, errorOutput: "cat: {$cmd[1]}: No such file or directory"),
             $cmd[0] === 'test' => Process::result(exitCode: isset($files[$cmd[2]]) ? 0 : 1),
             $cmd[0] === 'curl' => Process::result(exitCode: $box['curl_fails'] ? 22 : 0, errorOutput: $box['curl_fails'] ? 'curl: (22) 404' : ''),
             $cmd[0] === 'gpg' => Process::result(output: $box['gpg']),
@@ -96,6 +100,11 @@ function phpRepoBox(array $files = [], array $installed = [], array $sury = [], 
             })(),
             $cmd === ['tee', SURY_LIST] => (function () use ($box, $process) {
                 $box['files'] = [...$box['files'], SURY_LIST => (string) $process->input];
+
+                return Process::result();
+            })(),
+            $cmd[0] === 'tee' => (function () use ($box, $cmd, $process) {
+                $box['files'] = [...$box['files'], $cmd[1] => (string) $process->input];
 
                 return Process::result();
             })(),
@@ -203,7 +212,12 @@ it('moves a 24.04 server from the PPA to sury.org and upgrades what the PPA buil
     $this->artisan('runtimes:switch-php-repository')
         ->expectsOutputToContain('PHP now comes from packages.sury.org')
         ->expectsOutputToContain('Upgraded 4 PHP package(s)')
+        // The same run puts sury.org into the automatic security updates (PhpUpdateOriginsTest).
+        ->expectsOutputToContain('now include PHP from packages.sury.org')
         ->assertSuccessful();
+
+    expect($box['files'][(string) config('server.php_update_origins.file')])
+        ->toContain('"origin=deb.sury.org,codename=${distro_codename}";');
 
     expect($box['files'][SURY_LIST])->toBe('deb [signed-by='.SURY_KEYRING."] https://packages.sury.org/php/ noble main\n")
         ->and($box['files'])->toHaveKey(SURY_KEYRING)
