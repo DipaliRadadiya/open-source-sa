@@ -57,4 +57,16 @@ enum BackupType: string
     {
         return in_array($this, self::container(), true);
     }
+
+    /** The narrowest type that captures both. */
+    public function with(self $other): self
+    {
+        return match (true) {
+            $this === $other => $this,
+            $this->isContainer() && $other->isContainer() => self::VolumesConfig,
+            ! $this->isContainer() && ! $other->isContainer() => self::Full,
+            // One site is never both families.
+            default => $other,
+        };
+    }
 }

@@ -34,7 +34,7 @@ class DumpDatabase implements BackupStep
 
     public function run(BackupContext $context): void
     {
-        $excluded = (array) ($context->target->database_excludes ?? []);
+        $excluded = $context->scope->databaseExcludes;
 
         // A database on its own is that database and nothing else; excludes
         // are a site's list of which of *its* databases to skip.

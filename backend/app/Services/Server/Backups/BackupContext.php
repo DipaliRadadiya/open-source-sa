@@ -31,12 +31,18 @@ class BackupContext
 
     public int $sizeBytes = 0;
 
+    /** What this run captures: the target's settings, or more for a restore's safety copy. */
+    public readonly BackupScope $scope;
+
     public function __construct(
         public readonly Backup $backup,
         public readonly BackupTarget $target,
         /** Working directory for this run's local artefacts. */
         public readonly string $workingDirectory,
-    ) {}
+        ?BackupScope $scope = null,
+    ) {
+        $this->scope = $scope ?? BackupScope::of($target);
+    }
 
     /** The site being backed up. Only for a site's target — see {@see self::isDatabaseTarget()}. */
     public function application(): Application
@@ -79,12 +85,12 @@ class BackupContext
 
     public function wantsDatabase(): bool
     {
-        return in_array($this->target->type->value, ['database', 'full'], true);
+        return in_array($this->scope->type->value, ['database', 'full'], true);
     }
 
     public function wantsFiles(): bool
     {
-        return in_array($this->target->type->value, ['filesystem', 'full'], true);
+        return in_array($this->scope->type->value, ['filesystem', 'full'], true);
     }
 
     /**
@@ -94,7 +100,7 @@ class BackupContext
      */
     public function wantsVolumes(): bool
     {
-        return in_array($this->target->type->value, ['volumes', 'volumes_config'], true);
+        return in_array($this->scope->type->value, ['volumes', 'volumes_config'], true);
     }
 
     /**
@@ -105,6 +111,6 @@ class BackupContext
      */
     public function wantsConfig(): bool
     {
-        return in_array($this->target->type->value, ['config', 'volumes_config'], true);
+        return in_array($this->scope->type->value, ['config', 'volumes_config'], true);
     }
 }

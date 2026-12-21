@@ -37,9 +37,11 @@ class BackupRunner
     /**
      * @param  bool  $isSafety  Whether this run is a restore's way back.
      *                          Stamped at creation, never afterwards.
+     * @param  BackupScope|null  $scope  What to capture; the target's own settings when null.
      */
-    public function run(BackupTarget $target, ?int $actorId = null, bool $isSafety = false): Backup
+    public function run(BackupTarget $target, ?int $actorId = null, bool $isSafety = false, ?BackupScope $scope = null): Backup
     {
+        $scope ??= BackupScope::of($target);
         $logKey = (string) Str::uuid();
 
         $backup = Backup::create([
@@ -50,7 +52,7 @@ class BackupRunner
             'subject_name' => $target->isDatabaseTarget() ? $target->database?->name : null,
             'subject_engine' => $target->isDatabaseTarget() ? $target->database?->engine : null,
             'user_id' => $actorId,
-            'type' => $target->type->value,
+            'type' => $scope->type->value,
 
             // Born flagged, never flagged afterwards: a worker that died in between would leave a
             // safety backup marked ordinary, and `PruneOldBackups` (which skips safety rows)
@@ -67,7 +69,7 @@ class BackupRunner
         ]);
 
         $workingDirectory = $this->workingDirectory($backup->id);
-        $context = new BackupContext($backup, $target, $workingDirectory);
+        $context = new BackupContext($backup, $target, $workingDirectory, $scope);
         $ran = [];
 
         try {

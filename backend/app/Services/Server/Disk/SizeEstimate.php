@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Backup;
 use App\Models\BackupTarget;
 use App\Models\Database;
+use App\Services\Server\Backups\BackupScope;
 
 /**
  * About how many bytes an action will write, from what the panel already
@@ -20,12 +21,62 @@ use App\Models\Database;
  */
 class SizeEstimate
 {
-    /** A backup of this target: its last finished one, else what it captures. */
-    public function backup(BackupTarget $target): ?int
+    /**
+     * A backup of this target: its last finished one, else what it captures.
+     *
+     * @param  BackupScope|null  $scope  what this run captures, which for a restore's safety copy can be
+     *                                   more than the schedule does
+     */
+    public function backup(BackupTarget $target, ?BackupScope $scope = null): ?int
+    {
+        $own = BackupScope::of($target);
+
+        return $scope !== null && $scope->widens($own)
+            ? $this->widerBackup($target, $scope, $own)
+            : $this->scheduledBackup($target);
+    }
+
+    /**
+     * A safety copy that holds more than the schedule: the last backup that held as much, else the
+     * schedule's own size plus the measured size of what is added.
+     */
+    private function widerBackup(BackupTarget $target, BackupScope $scope, BackupScope $own): ?int
+    {
+        $application = $target->application;
+
+        if ($application === null) {
+            return $this->scheduledBackup($target);
+        }
+
+        $databases = $application->databases()->pluck('name')->all();
+        $similar = Backup::query()
+            ->where('backup_target_id', $target->id)
+            ->where('status', BackupStatus::Verified)
+            ->where('type', $scope->type->value)
+            ->whereNotNull('size_bytes')
+            ->latest('id')
+            ->limit(20)
+            ->get()
+            ->first(fn (Backup $backup): bool => $scope->heldBy($backup, $databases));
+
+        return $similar !== null ? (int) $similar->size_bytes : $this->sum(
+            $this->scheduledBackup($target),
+            $scope->addsFiles($own) ? $this->files($application) : null,
+            $scope->addsDatabases($own) ? $this->databases($application) : null,
+            // Of the container types, only a configuration schedule leaves the volumes out.
+            $own->type === BackupType::Config ? $this->known($application->volume_size_bytes) : null,
+        );
+    }
+
+    private function scheduledBackup(BackupTarget $target): ?int
     {
         $last = Backup::query()
             ->where('backup_target_id', $target->id)
             ->where('status', BackupStatus::Verified)
+            // Not a backup from before the type was changed, and not a restore's safety copy: either
+            // can be many times the size of what the schedule takes.
+            ->where('type', $target->type->value)
+            ->where('is_safety', false)
             ->whereNotNull('size_bytes')
             ->latest('id')
             ->value('size_bytes');
@@ -78,7 +129,9 @@ class SizeEstimate
         } ?? ($archive > 0 ? $archive : null);
 
         $target = $database !== null ? $database->backupTarget : $backup->target;
-        $safety = $safetyCopy && $target !== null ? $this->backup($target) : null;
+        $safety = $safetyCopy && $target !== null
+            ? $this->backup($target, BackupScope::beforeRestore($target, $backup, BackupType::tryFrom($type) ?? $target->type))
+            : null;
 
         return $this->sum($download > 0 ? $download : null, $unpacked, $safety);
     }

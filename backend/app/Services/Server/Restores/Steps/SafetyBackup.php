@@ -10,6 +10,7 @@ use App\Exceptions\NotEnoughBackupSpace;
 use App\Models\Backup;
 use App\Models\Restore;
 use App\Services\Server\Backups\BackupRunner;
+use App\Services\Server\Backups\BackupScope;
 use App\Services\Server\Restores\RestoreContext;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -60,9 +61,15 @@ class SafetyBackup implements RestoreStep
         }
 
         // The whole configured target, not just the half being restored: a half backup is a half
-        // way back. Flagged safety at creation, since a worker dying mid-upload would otherwise
-        // leave an ordinary backup without the retention exemption. See BackupRunner::run().
-        $safety = $this->backups->run($target, $context->restore->user_id, isSafety: true);
+        // way back. And everything this restore replaces, even when the target has since been set
+        // to back up less. Flagged safety at creation, since a worker dying mid-upload would
+        // otherwise leave an ordinary backup without the retention exemption. See BackupRunner::run().
+        $safety = $this->backups->run(
+            $target,
+            $context->restore->user_id,
+            isSafety: true,
+            scope: BackupScope::beforeRestore($target, $context->backup, $context->restore->type),
+        );
 
         // Out of disk space is reported as such: the user can fix it by freeing space or restoring
         // without a copy.

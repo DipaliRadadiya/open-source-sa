@@ -58,7 +58,7 @@ class ArchiveFiles implements BackupStep
             // Excludes must not reach the database dumps: tar applies every --exclude to every
             // member, so an unanchored "*.sql" would drop the backup's own dump. Anchoring under
             // the site directory (tar's `*` crosses `/`) keeps them off the dumps at the archive root.
-            $excludes = self::excludes($context);
+            $excludes = $context->scope->fileExcludes;
             if ($excludes !== []) {
                 $command[] = '--anchored';
                 foreach ($excludes as $exclude) {
@@ -110,20 +110,6 @@ class ArchiveFiles implements BackupStep
         $context->archivePath = $archive;
         $context->sizeBytes = (int) filesize($archive);
         $context->manifest['archive_bytes'] = $context->sizeBytes;
-    }
-
-    /**
-     * The target's exclude patterns, relative to the site's directory.
-     * A leading "/" or "./" meant the same thing to the user and is dropped.
-     *
-     * @return array<int, string>
-     */
-    public static function excludes(BackupContext $context): array
-    {
-        return array_values(array_filter(array_map(
-            fn ($pattern) => ltrim(preg_replace('#^\./#', '', trim((string) $pattern)) ?? '', '/'),
-            (array) ($context->target->file_excludes ?? []),
-        ), fn (string $pattern) => $pattern !== ''));
     }
 
     public function cleanup(BackupContext $context): void

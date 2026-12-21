@@ -226,14 +226,14 @@ it('fails a volumes-only run of a site with no volumes, saying so', function () 
         ->toThrow(NoVolumesToBackUp::class);
 });
 
-it('does not call it "no volumes" when Docker did not answer', function () {
-    $this->target->update(['type' => 'volumes']);
+it('fails when Docker did not answer, instead of storing a backup without the data', function (string $type) {
+    // `volumes_config` still had the compose file to pack, so it used to end as verified.
+    $this->target->update(['type' => $type]);
     stubDiscovery(null);
 
-    $context = runArchiveVolumes($this->target, $this->working);
-
-    expect($context->manifest['volumes'])->toBe([]);
-});
+    expect(fn () => runArchiveVolumes($this->target, $this->working))
+        ->toThrow(RuntimeException::class, 'Docker did not list the volumes');
+})->with(['volumes', 'volumes_config']);
 
 it('records the reason on the backup row when the runner hits it', function () {
     // The scheduled half: a target saved before the save refused it.

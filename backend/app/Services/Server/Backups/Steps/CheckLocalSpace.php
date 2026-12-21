@@ -55,7 +55,7 @@ class CheckLocalSpace implements BackupStep
             throw new LocalBackupFolderException($problem);
         }
 
-        $estimate = $this->sizes->backup($context->target);
+        $estimate = $this->sizes->backup($context->target, $context->scope);
 
         if ($estimate === null) {
             return;

@@ -46,16 +46,20 @@ class ArchiveVolumes implements BackupStep
 
     public function run(BackupContext $context): void
     {
-        $found = $this->volumes->find($context->application());
+        $discovered = $this->volumes->find($context->application());
+
+        // Docker did not answer, which is not "none": with the compose file still to pack, the run
+        // would end as a verified backup without the data.
+        if ($discovered === null) {
+            throw new RuntimeException('Docker did not list the volumes');
+        }
 
         // Volumes only, of a site with none: tar refuses to write an empty archive, so say so
-        // here. `volumes_config` still has the compose file, so it carries on. Null (Docker did
-        // not answer) is not "none" and is left to fail.
-        if ($found === [] && ! $context->wantsConfig()) {
+        // here. `volumes_config` still has the compose file, so it carries on.
+        if ($discovered === [] && ! $context->wantsConfig()) {
             throw new NoVolumesToBackUp('the application has no volumes to back up');
         }
 
-        $discovered = $found ?? [];
         $selected = $this->selected($context, $discovered);
 
         // Recorded even when empty, so "no volumes" is distinguishable from a backup that
