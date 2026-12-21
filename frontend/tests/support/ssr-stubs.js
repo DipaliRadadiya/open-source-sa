@@ -1,6 +1,6 @@
 // Node tests run without a Next.js request context.
 export async function cookies() {
-  return { toString: () => "session=fixture" };
+  return { get: () => undefined, toString: () => "session=fixture" };
 }
 export async function serverLocale() {
   return "en";

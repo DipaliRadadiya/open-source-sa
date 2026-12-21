@@ -12,6 +12,7 @@ const { act, cleanup, fireEvent, render, screen, waitFor, within } = await impor
 const messages = JSON.parse(readFileSync("messages/en.json", "utf8"));
 const ui = await loadComponent("tests/support/application-overview-harness.jsx", {
   "@/lib/api/read": "tests/support/application-overview-server.js",
+  "@/lib/api/server-fetch": "tests/support/application-overview-server.js",
   "@/lib/permissions/get-permissions": "tests/support/application-overview-server.js",
   "@/components/applications/protection-card": "tests/support/application-overview-server.js",
   "@/lib/auth/get-current-user": "tests/support/permissions-server-stub.js",
@@ -20,6 +21,7 @@ const ui = await loadComponent("tests/support/application-overview-harness.jsx",
   "@/lib/api/client": "tests/support/applications-client-stub.js",
   "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
   "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+  "next/dynamic": "tests/support/next-dynamic-stub.jsx",
   "next/navigation": "tests/support/application-overview-server.js",
   sonner: "tests/support/sonner-stub.js",
 });
@@ -779,6 +781,54 @@ describe("Overview requests", () => {
     answer.resolve(true);
     assert.ok(await within(dialog).findByRole("combobox"));
     assert.deepEqual(asked().filter((path) => LATER.includes(path)).sort(), ["/node", "/site-types"]);
+  });
+});
+
+describe("Pages that don't wait for their slowest read", () => {
+  const never = new Promise(() => {});
+  const listMeta = { current_page: 1, per_page: 10, last_page: 1, total: 1 };
+  const grant = (level, names) => names.map((name) => ({ level, name, permissions: { view: true, manage: true } }));
+
+  test("the application list appears while the catalogue, databases and backups are still loading", async () => {
+    ui.fixture.permissions = [...grant("server", ["application", "database", "backup"]), ...grant("application", ["app_dashboard"])];
+    ui.fixture.responses = {
+      "/applications": { applications: [{ ...site, system_user: { id: 1, username: "shop" } }], meta: listMeta },
+      "/site-types": never, "/databases": never, "/backup-targets": never,
+    };
+    const page = await ui.ApplicationsPage({ searchParams: Promise.resolve({}) });
+    render(createElement(ui.ApplicationProviders, { messages }, page));
+    assert.ok(screen.getAllByText("Shop").length);
+    assert.ok(within(screen.getByRole("table")).getByRole("columnheader", { name: "Last backup" }));
+    assert.equal(screen.queryByText(messages.applications.noDatabaseBadge), null);
+    assert.equal(screen.queryByText(messages.applications.backups.notSetUp), null);
+  });
+
+  test("the badge, Backups column and filter fill in when their answers arrive", async () => {
+    const answers = [Promise.withResolvers(), Promise.withResolvers(), Promise.withResolvers()];
+    renderApp(ui.ApplicationsTable, {
+      applications: [site], meta: listMeta,
+      siteTypes: answers[0].promise, missingDatabase: answers[1].promise, backupStanding: answers[2].promise,
+    });
+    const table = within(screen.getByRole("table"));
+    assert.equal(table.queryByText(messages.applications.noDatabaseBadge), null);
+    await act(async () => {
+      answers[0].resolve([{ name: "wordpress", title: "WordPress" }]);
+      answers[1].resolve(new Set([7]));
+      answers[2].resolve({});
+    });
+    assert.ok(table.getByText(messages.applications.noDatabaseBadge));
+    assert.ok(table.getByText(messages.applications.backups.notSetUp));
+  });
+
+  test("backups that could not be read are not reported as missing", async () => {
+    renderApp(ui.ApplicationsTable, { applications: [site], meta: listMeta, backupStanding: false });
+    assert.equal(within(screen.getByRole("table")).queryByText(messages.applications.backups.notSetUp), null);
+  });
+
+  test("the dashboard appears while applications, services and engines are still loading", async () => {
+    ui.fixture.permissions = grant("server", ["dashboard", "application", "service", "database", "firewall", "setting"]);
+    ui.fixture.responses = Object.fromEntries(["/applications", "/services", "/databases/engines", "/firewall", "/setup", "/databases"].map((path) => [path, never]));
+    assert.ok(await ui.DashboardPage());
   });
 });
 

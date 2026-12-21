@@ -13,6 +13,8 @@ export async function getPermissions(level = "server") {
 export async function read(path, schema, options) {
   const params = new URLSearchParams(options?.searchParams ?? {});
   fixture.reads?.push(`${path}${params.size ? `?${decodeURIComponent(params)}` : ""}`);
-  const data = fixture.responses[path];
+  const data = await fixture.responses[path];
   return { data, failed: !data };
 }
+
+export const serverFetch = async () => new Response("{}", { status: 500 });

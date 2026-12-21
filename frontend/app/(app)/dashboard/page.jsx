@@ -22,6 +22,8 @@ import { ServerInfoCard } from "@/components/dashboard/server-info-card";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { DashboardOverviewSection, DashboardOverviewSkeleton } from "@/components/dashboard/dashboard-overview-section";
+import { AttentionSkeleton, DashboardHeroSkeleton } from "@/components/dashboard/dashboard-skeletons";
+import { SkCard, SkFacts } from "@/components/ui/skeleton-kit";
 import { ProcessesCard } from "@/components/dashboard/processes-card";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -30,6 +32,72 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const t = await getTranslations("serverDashboard");
   return { title: t("title") };
+}
+
+async function readApplications() {
+  const [result, appCatalog] = await Promise.all([getAllApplications(), getPermissions("application").catch(() => null)]);
+  const known = !result.failed;
+  const applications = known ? result.applications : [];
+  const startApp = known && applications.length === 1 && !isServedOverTls(applications[0]) ? applications[0] : null;
+  return {
+    known,
+    applications,
+    startApp,
+    firstRun: known && (applications.length === 0 || startApp !== null),
+    // The setup card already warns about missing HTTPS on the first application.
+    attention: attentionFindings(applications, appCatalog).filter((finding) => !(startApp && finding.id === `insecure:${startApp.id}`)),
+  };
+}
+
+async function HeroSection({ later, facts, canCreate, canViewLogs }) {
+  const [health, state] = await Promise.all([later.health, later.applications]);
+  return (
+    <DashboardHero
+      facts={facts}
+      health={health}
+      findings={state?.attention ?? []}
+      applications={state?.known ? state.applications : null}
+      canCreate={canCreate}
+      canViewLogs={canViewLogs}
+    />
+  );
+}
+
+async function AttentionSection({ later, facts, canCreate, canViewApplications, canViewServices }) {
+  const [health, state] = await Promise.all([later.health, later.applications]);
+  return (
+    <>
+      {state?.firstRun ? (
+        <GettingStarted
+          done={state.startApp ? 2 : 1}
+          sslHref={state.startApp ? `/applications/${state.startApp.id}/domains?tab=ssl` : null}
+          canCreate={canCreate}
+          ip={facts?.public_ip ?? facts?.ip}
+        />
+      ) : null}
+      {canViewApplications || health ? (
+        <AttentionPanel
+          findings={state?.attention ?? []}
+          health={health}
+          applicationsKnown={Boolean(state?.known) || !canViewApplications}
+          canViewServices={canViewServices}
+        />
+      ) : null}
+    </>
+  );
+}
+
+async function ServerInfoSection({ later, facts, canViewServices }) {
+  const [health, engines] = await Promise.all([later.health, later.engines]);
+  return (
+    <ServerInfoCard
+      facts={facts}
+      health={health}
+      engines={engines?.engines ?? []}
+      enginesFailed={Boolean(engines?.failed)}
+      canViewServices={canViewServices}
+    />
+  );
 }
 
 export default async function DashboardPage() {
@@ -55,38 +123,30 @@ export default async function DashboardPage() {
       })
     : null;
   const setupRead = canViewSetup ? getSetup() : null;
-  const [facts, processResult, health, history, appResult, engineResult] = allowed
-    ? await Promise.all([
-        getServerFacts(),
-        getServerProcesses(),
-        getServiceHealth(),
-        getServerHistory(),
-        canViewApplications ? getAllApplications() : Promise.resolve(null),
-        canViewDatabases ? getEngines() : Promise.resolve({ engines: [] }),
-      ])
-    : [null, { data: [], failed: false }, null, [], null, { engines: [] }];
-
-  const known = Boolean(appResult && !appResult.failed);
-  const applications = known ? appResult.applications : [];
-  const startApp = known && applications.length === 1 && !isServedOverTls(applications[0]) ? applications[0] : null;
-  const firstRun = known && (applications.length === 0 || startApp !== null);
-  const appCatalog = await getPermissions("application").catch(() => null);
-  // The setup card already warns about missing HTTPS on the first application.
-  const attention = attentionFindings(applications, appCatalog).filter((finding) => !(startApp && finding.id === `insecure:${startApp.id}`));
+  // Slower reads start now, but only the section that shows them waits.
+  const later = allowed
+    ? {
+        health: getServiceHealth(),
+        engines: canViewDatabases ? getEngines() : Promise.resolve({ engines: [] }),
+        applications: canViewApplications ? readApplications() : Promise.resolve(null),
+      }
+    : null;
+  const [facts, processResult, history] = allowed
+    ? await Promise.all([getServerFacts(), getServerProcesses(), getServerHistory()])
+    : [null, { data: [], failed: false }, []];
   const canViewServices = can(permissions, "service", "view");
-  const showAttention = canViewApplications || Boolean(health);
 
   return (
     <div className="space-y-6">
       {allowed ? (
-        <DashboardHero
-          facts={facts}
-          health={health}
-          findings={attention}
-          applications={known ? applications : null}
-          canCreate={can(permissions, "application", "manage")}
-          canViewLogs={can(permissions, "logs", "view")}
-        />
+        <Suspense fallback={<DashboardHeroSkeleton />}>
+          <HeroSection
+            later={later}
+            facts={facts}
+            canCreate={can(permissions, "application", "manage")}
+            canViewLogs={can(permissions, "logs", "view")}
+          />
+        </Suspense>
       ) : (
         <PageHeader title={t("title")} subtitle={t("subtitle")} />
       )}
@@ -94,7 +154,7 @@ export default async function DashboardPage() {
       {allowed ? (
         <Suspense fallback={<DashboardOverviewSkeleton />}>
           <DashboardOverviewSection
-            applications={canViewApplications ? (known ? applications : null) : undefined}
+            applications={canViewApplications ? later.applications.then((state) => (state.known ? state.applications : null)) : undefined}
             read={overviewRead}
             canManageFirewall={can(permissions, "firewall", "manage")}
           />
@@ -109,33 +169,22 @@ export default async function DashboardPage() {
 
       {allowed ? (
         <>
-          {firstRun ? (
-            <GettingStarted
-              done={startApp ? 2 : 1}
-              sslHref={startApp ? `/applications/${startApp.id}/domains?tab=ssl` : null}
+          <Suspense fallback={<AttentionSkeleton />}>
+            <AttentionSection
+              later={later}
+              facts={facts}
               canCreate={can(permissions, "application", "manage")}
-              ip={facts?.public_ip ?? facts?.ip}
-            />
-          ) : null}
-          {showAttention ? (
-            <AttentionPanel
-              findings={attention}
-              health={health}
-              applicationsKnown={known || !canViewApplications}
+              canViewApplications={canViewApplications}
               canViewServices={canViewServices}
             />
-          ) : null}
+          </Suspense>
           <LiveMetricsSection
             timeZone={facts?.timezone}
             history={historySeries(history)}
             between={
-              <ServerInfoCard
-                facts={facts}
-                health={health}
-                engines={engineResult?.engines ?? []}
-                enginesFailed={Boolean(engineResult?.failed)}
-                canViewServices={canViewServices}
-              />
+              <Suspense fallback={<SkCard><SkFacts count={8} /></SkCard>}>
+                <ServerInfoSection later={later} facts={facts} canViewServices={canViewServices} />
+              </Suspense>
             }
           />
           <ProcessesCard

@@ -3,9 +3,9 @@ import { SkCard } from "@/components/ui/skeleton-kit";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 
 export async function DashboardOverviewSection({ applications, read, canManageFirewall }) {
-  const overview = await read;
+  const [overview, known] = await Promise.all([read, applications]);
   if (!overview) return null;
-  return <DashboardOverview applications={applications} overview={overview} canManageFirewall={canManageFirewall} />;
+  return <DashboardOverview applications={known} overview={overview} canManageFirewall={canManageFirewall} />;
 }
 
 export function DashboardOverviewSkeleton() {
