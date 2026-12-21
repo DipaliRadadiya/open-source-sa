@@ -314,6 +314,8 @@ describe('the checks added for "routes error after setup"', function () {
     })->with([
         'MERN on 26.04' => ['mern', 'resolute', ['fail2ban-client', 'mysql', 'psql'], ['wp', 'mongosh']],
         'LEMP on 24.04' => ['lemp', 'noble', ['wp', 'mongosh', 'psql', 'mysql'], []],
+        // Databases run in containers there; the panel manages no host engine to use these with.
+        'Docker on 24.04' => ['docker', 'noble', ['fail2ban-client'], ['mysql', 'mongosh', 'psql']],
     ]);
 
     it('does not report phpenmod as missing on an OpenLiteSpeed server, whose PHP has no extension toggle', function () {

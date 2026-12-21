@@ -111,9 +111,11 @@ class BinariesCheck implements DoctorCheck
     private function featurePossible(string $binary): bool
     {
         return match ($binary) {
-            'mysql' => $this->engines->canInstall('mysql') || $this->engines->canInstall('mariadb'),
-            'mongosh' => $this->engines->canInstall('mongodb'),
-            'psql' => $this->engines->canInstall('postgresql'),
+            // A Docker server manages no host engine: databases run in containers there.
+            'mysql' => $this->capabilities->managesDatabases()
+                && ($this->engines->canInstall('mysql') || $this->engines->canInstall('mariadb')),
+            'mongosh' => $this->capabilities->managesDatabases() && $this->engines->canInstall('mongodb'),
+            'psql' => $this->capabilities->managesDatabases() && $this->engines->canInstall('postgresql'),
             'wp' => $this->siteTypeOffered('wordpress'),
             // Only a stack whose extension toggle runs it: LSPHP (OpenLiteSpeed) has no toggle.
             'phpenmod' => $this->capabilities->supports('php') && $this->phpStack->togglesExtensions(),
