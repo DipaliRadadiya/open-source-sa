@@ -25,13 +25,6 @@ use App\Services\Server\Runtimes\PhpRuntime;
  */
 class SiteTypeManager
 {
-    /**
-     * Engine name => can this server serve an application from it.
-     *
-     * @var array<string, bool>
-     */
-    private array $usableEngines = [];
-
     public function __construct(
         private ServerCapabilities $capabilities,
         private InstallerManager $installers,
@@ -67,6 +60,19 @@ class SiteTypeManager
     }
 
     /**
+     * The types this server could offer. all() reads every recipe, and only a server that hosts
+     * containers can offer one: anywhere else they were read just to be filtered out again.
+     *
+     * @return array<int, SiteType>
+     */
+    private function offerable(): array
+    {
+        return $this->capabilities->hosts('docker')
+            ? $this->all()
+            : array_map(fn (string $class): SiteType => app($class), array_values((array) config('server.site_types', [])));
+    }
+
+    /**
      * One type by name. Reads that type's recipe only, never the whole catalog: this runs for
      * every application a page shows.
      */
@@ -94,6 +100,7 @@ class SiteTypeManager
     /**
      * Site types whose own features() leave this one out (`app_backup`: phpMyAdmin and Adminer).
      * Read from the types, so a new type that turns a feature off is covered automatically.
+     * Of the types this server can have, so recipes count only where containers run.
      *
      * @return array<int, string>
      */
@@ -101,7 +108,7 @@ class SiteTypeManager
     {
         return array_values(array_map(
             fn (SiteType $type) => $type->name(),
-            array_filter($this->all(), fn (SiteType $type) => ! in_array($feature, $type->features(), true)),
+            array_filter($this->offerable(), fn (SiteType $type) => ! in_array($feature, $type->features(), true)),
         ));
     }
 
@@ -174,7 +181,7 @@ class SiteTypeManager
         // `array_values` is load-bearing: `array_filter` keeps keys, `json_encode` would emit an
         // object instead of an array and the frontend's `z.array()` would reject the payload.
         $types = array_values(array_filter(
-            $this->all(),
+            $this->offerable(),
             fn (SiteType $type) => ! in_array($this->unavailable($type)['code'] ?? null, [self::BLOCKED_STACK, self::BLOCKED_DEPRECATED], true),
         ));
 
@@ -477,19 +484,14 @@ class SiteTypeManager
     /**
      * Can this server actually serve an application from `$engine`?
      *
-     * Memoized for the request: `available()` is a live `SELECT 1` through `sudo`, asked once per
-     * type. It answers "did the query succeed", so an absent, stopped or not-permitted engine are
-     * all `false` (a broken sudo grant greys the whole catalog).
+     * Each question is a live query through `sudo`; EngineVersionSupport remembers the answers for
+     * the request, however many types ask. An absent, stopped or not-permitted engine are all
+     * `false` (a broken sudo grant greys the whole catalog).
      * `DatabaseManager::capabilities()` separates the three states.
      */
     private function engineUsable(string $engine): bool
     {
-        if (! array_key_exists($engine, $this->usableEngines)) {
-            $this->usableEngines[$engine] = in_array($engine, $this->databases->engineNames(), true)
-                && $this->databases->engine($engine)->available();
-        }
-
-        return $this->usableEngines[$engine];
+        return in_array($engine, $this->databases->engineNames(), true) && $this->versions->answers($engine);
     }
 
     /**

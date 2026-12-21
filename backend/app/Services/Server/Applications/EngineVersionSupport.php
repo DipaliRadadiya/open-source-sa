@@ -18,8 +18,11 @@ use App\Services\Server\Databases\DatabaseManager;
  */
 class EngineVersionSupport
 {
-    /** @var array<string, string|null> */
-    private array $versions = [];
+    /** @var array<string, string|null> what each engine asked so far reported, as it said it */
+    private array $reported = [];
+
+    /** @var array<string, bool> */
+    private array $answers = [];
 
     public function __construct(private DatabaseManager $databases) {}
 
@@ -50,28 +53,38 @@ class EngineVersionSupport
         return $this->meets($engine, $minimums) ? null : ($minimums[$engine] ?? null);
     }
 
-    /** What the engine reports, as a bare version number. */
-    public function version(string $engine): ?string
+    /**
+     * Whether the engine is running and lets the panel in.
+     *
+     * One that reports a version is, and the version is needed anyway, so a running engine is
+     * asked once. Without one it is asked directly: a running engine whose version comes back
+     * empty is still running.
+     */
+    public function answers(string $engine): bool
     {
-        if (! array_key_exists($engine, $this->versions)) {
-            $this->versions[$engine] = $this->read($engine);
-        }
-
-        return $this->versions[$engine];
+        return $this->answers[$engine] ??= $this->reported($engine) !== null
+            || $this->databases->engine($engine)->available();
     }
 
     /**
+     * What the engine reports, as a bare version number.
+     *
      * Only the leading number is a version: PostgreSQL answers `16.4 (Ubuntu 16.4-0ubuntu0...)`
      * on some builds and MySQL appends suffixes, which `version_compare` would mis-compare.
      */
-    private function read(string $engine): ?string
+    public function version(string $engine): ?string
     {
-        $reported = $this->databases->engine($engine)->version();
+        $reported = $this->reported($engine);
 
-        if ($reported === null || ! preg_match('/^\d+(\.\d+)*/', trim($reported), $m)) {
-            return null;
+        return $reported !== null && preg_match('/^\d+(\.\d+)*/', trim($reported), $m) === 1 ? $m[0] : null;
+    }
+
+    private function reported(string $engine): ?string
+    {
+        if (! array_key_exists($engine, $this->reported)) {
+            $this->reported[$engine] = $this->databases->engine($engine)->version();
         }
 
-        return $m[0];
+        return $this->reported[$engine];
     }
 }

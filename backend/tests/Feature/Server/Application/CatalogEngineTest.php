@@ -136,21 +136,31 @@ it('leaves a type that needs no database alone when nothing is installed', funct
     expect(siteTypeCatalog()['php']['available'])->toBeTrue();
 });
 
-it('probes each engine once however many types ask about it', function () {
-    // `available()` is a live query through sudo and now runs for eleven types: unmemoized, that is
-    // dozens of subprocesses to render the catalog.
-    onlyEngines(['mysql']);
+it('asks a running engine one question however many types ask about it', function () {
+    // A live query through sudo, and eleven types ask: unmemoized, that is dozens of subprocesses
+    // to render the catalog. The version answers "is it running" too, so there is no second one.
+    onlyEngines(['mysql', 'postgresql']);
 
-    siteTypeCatalog();
+    $types = siteTypeCatalog();
 
-    $probes = collect($GLOBALS['engineProbes']);
     $versions = collect($GLOBALS['engineVersionReads']);
+    $probes = collect($GLOBALS['engineProbes']);
 
-    // One per distinct engine, not one per type that asks — and the same for
-    // the version, which Moodle and Mautic both read from MySQL.
-    expect($probes->count())->toBe($probes->unique()->count())
-        ->and($versions)->not->toBeEmpty()
-        ->and($versions->count())->toBe($versions->unique()->count());
+    expect($types['wordpress']['available'])->toBeTrue()
+        ->and($versions)->toContain('mysql', 'postgresql', 'mariadb')
+        ->and($versions->count())->toBe($versions->unique()->count())
+        ->and($probes)->not->toContain('mysql', 'postgresql')
+        // One that gives no version is asked directly, once. MongoDB is `which` for its client
+        // before each of the two.
+        ->and($probes->countBy()->all())->toEqualCanonicalizing(['mariadb' => 1, 'mongodb' => 2]);
+});
+
+it('counts an engine whose version cannot be read as a number as running', function () {
+    // Unreadable is not "too old" and not "absent": the install then decides.
+    onlyEngines(['mysql'], ['mysql' => 'custom-build']);
+
+    expect(siteTypeCatalog()['wordpress']['available'])->toBeTrue()
+        ->and(siteTypeCatalog()['moodle']['available'])->toBeTrue();
 });
 
 it('publishes the engines each type accepts', function () {

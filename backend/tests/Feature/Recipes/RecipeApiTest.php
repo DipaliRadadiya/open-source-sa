@@ -155,3 +155,35 @@ it('lists and shows applications without reading the whole recipe catalog', func
     $this->getJson('/api/applications?filter[site_type]=nope')->assertUnprocessable();
     $this->getJson("/api/applications/{$application->id}")->assertOk()->assertJsonPath('application.site_type', 'demo_single');
 });
+
+it('reads no recipe for the catalog of a server that hosts no containers', function () {
+    // All 86 were read and then filtered out again, on every load of the Applications, Backups
+    // and Databases pages. An unreadable one shows whether any is read.
+    recipeApiSetup('lemp');
+    recipeApiFixture();
+    File::makeDirectory(config('recipes.path').'/broken');
+    app(RecipeRegistry::class)->flush();
+    $this->actingAs(User::factory()->admin()->create(), 'sanctum');
+
+    $names = collect($this->getJson('/api/site-types')->assertOk()->json('site_types'))->pluck('name');
+    expect($names)->toContain('wordpress', 'php')->not->toContain('demo_single', 'docker');
+    $this->getJson('/api/backup-targets')->assertOk();
+
+    // Still a known type, refused by name with the reason, not "unknown".
+    $this->postJson('/api/applications', [
+        'name' => 'Demo', 'domain' => 'demo.example.test', 'site_type' => 'demo_single', 'generate_system_user' => true,
+    ])->assertUnprocessable()->assertJsonPath('errors.site_type.0', __('application.unavailable.stack_profile'));
+});
+
+it('offers the same catalog as filtering every type would, on each stack', function (string $stack) {
+    recipeApiSetup($stack);
+    $this->actingAs(User::factory()->admin()->create(), 'sanctum');
+    $manager = app(SiteTypeManager::class);
+
+    $expected = collect($manager->all())
+        ->reject(fn ($type) => in_array($manager->unavailable($type)['code'] ?? null, [SiteTypeManager::BLOCKED_STACK, SiteTypeManager::BLOCKED_DEPRECATED], true))
+        ->map(fn ($type) => $type->name())->values()->all();
+    app(RecipeRegistry::class)->flush();
+
+    expect(collect($this->getJson('/api/site-types')->assertOk()->json('site_types'))->pluck('name')->all())->toBe($expected);
+})->with(['docker', 'lemp']);
