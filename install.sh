@@ -2111,13 +2111,16 @@ add_php_repository() {
 # the minor version in their name (php8.4-*, lsphp84-*), so only fixes within an installed PHP
 # version arrive. On OpenLiteSpeed the same repository ships the web server, which stays a manual
 # upgrade. Byte for byte what the panel writes (PhpUpdateOrigins, `runtimes:include-php-updates`).
+# LiteSpeed's Release file has a Suite but no Codename, so it is matched by archive=, not codename=
+# (which never matches it: lsphp would never upgrade).
 # A config file only: no apt call, so nothing here can wait on a lock or read the terminal.
 write_php_update_origins() {
     local conf="${APT_CONF_DIR:-/etc/apt/apt.conf.d}/51${PANEL_SLUG}-php-origins"
-    local origin="deb.sury.org" blacklist="" want
+    local origin="deb.sury.org" field="codename" blacklist="" want
 
     if [[ "$WEB_SERVER" == "openlitespeed" ]]; then
         origin="LiteSpeedTech"
+        field="archive"
         blacklist="openlitespeed"
     fi
 
@@ -2127,7 +2130,7 @@ write_php_update_origins() {
         printf '%s\n' "// Managed by the panel: PHP's security releases install with Ubuntu's own."
         printf '%s\n' '// Only fixes within each installed PHP version arrive (8.4.29 -> 8.4.30, never 8.5).'
         printf '%s\n' 'Unattended-Upgrade::Origins-Pattern {'
-        printf '    "origin=%s,codename=${distro_codename}";\n' "$origin"
+        printf '    "origin=%s,%s=${distro_codename}";\n' "$origin" "$field"
         printf '%s\n' '};'
         if [[ -n "$blacklist" ]]; then
             printf '%s\n' '// The web server from the same repository stays a manual upgrade.'

@@ -67,7 +67,7 @@ class PhpUpdateOrigins
             "// Managed by the panel: PHP's security releases install with Ubuntu's own.",
             '// Only fixes within each installed PHP version arrive (8.4.29 -> 8.4.30, never 8.5).',
             'Unattended-Upgrade::Origins-Pattern {',
-            '    "origin='.$config['origin'].',codename=${distro_codename}";',
+            '    "'.$config['pattern'].'";',
             '};',
         ];
 
@@ -258,13 +258,13 @@ class PhpUpdateOrigins
         return null;
     }
 
-    /** @return array<string, array{origin: string, host: string, blacklist: array<int, string>}> */
+    /** @return array<string, array{origin: string, pattern: string, host: string, blacklist: array<int, string>}> */
     private function sources(): array
     {
         return (array) config('server.php_update_origins.sources', []);
     }
 
-    /** @return array{origin: string, host: string, blacklist: array<int, string>} */
+    /** @return array{origin: string, pattern: string, host: string, blacklist: array<int, string>} */
     private function sourceConfig(string $source): array
     {
         $config = $this->sources()[$source] ?? null;

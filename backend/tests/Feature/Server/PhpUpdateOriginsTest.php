@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Process;
  * for existing ones, and Settings counts the PHP updates the automatic run will install.
  */
 
-const UPDATE_LOCALES = ['en', 'de', 'es', 'fr', 'hi', 'ja', 'pt', 'ru'];
+const PHP_ORIGINS_LOCALES = ['en', 'de', 'es', 'fr', 'hi', 'ja', 'pt', 'ru'];
 
 beforeEach(function () {
     $this->dir = sys_get_temp_dir().'/sv-oss-php-origins-'.getmypid().'-'.bin2hex(random_bytes(4));
@@ -28,7 +28,7 @@ beforeEach(function () {
 
 afterEach(fn () => File::deleteDirectory($this->dir));
 
-function recordStack(string $stack, string $webServer): void
+function phpOriginsStack(string $stack, string $webServer): void
 {
     ServerCapability::query()->delete();
     ServerCapability::create([
@@ -42,7 +42,7 @@ function recordStack(string $stack, string $webServer): void
  * A box answering the drop-in's two commands: `cat` (read as root) and `tee` (write as root).
  * Every command is logged, so "did not write" is an assertion, not an assumption.
  */
-function originsBox(array $options = []): ArrayObject
+function phpOriginsBox(array $options = []): ArrayObject
 {
     $box = new ArrayObject(['log' => []]);
 
@@ -68,7 +68,7 @@ function originsBox(array $options = []): ArrayObject
     return $box;
 }
 
-const SURY_DROP_IN = <<<'CONF'
+const PHP_ORIGINS_SURY = <<<'CONF'
 // Managed by the panel: PHP's security releases install with Ubuntu's own.
 // Only fixes within each installed PHP version arrive (8.4.29 -> 8.4.30, never 8.5).
 Unattended-Upgrade::Origins-Pattern {
@@ -77,11 +77,11 @@ Unattended-Upgrade::Origins-Pattern {
 
 CONF;
 
-const LITESPEED_DROP_IN = <<<'CONF'
+const PHP_ORIGINS_LITESPEED = <<<'CONF'
 // Managed by the panel: PHP's security releases install with Ubuntu's own.
 // Only fixes within each installed PHP version arrive (8.4.29 -> 8.4.30, never 8.5).
 Unattended-Upgrade::Origins-Pattern {
-    "origin=LiteSpeedTech,codename=${distro_codename}";
+    "origin=LiteSpeedTech,archive=${distro_codename}";
 };
 // The web server from the same repository stays a manual upgrade.
 Unattended-Upgrade::Package-Blacklist {
@@ -93,14 +93,14 @@ CONF;
 // ─── The panel update's step ────────────────────────────────────────────────
 
 it('adds packages.sury.org on the FPM stacks', function (string $stack, string $webServer) {
-    recordStack($stack, $webServer);
-    $box = originsBox();
+    phpOriginsStack($stack, $webServer);
+    $box = phpOriginsBox();
 
     $this->artisan('runtimes:include-php-updates')
         ->expectsOutputToContain('now include PHP from packages.sury.org')
         ->assertSuccessful();
 
-    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(SURY_DROP_IN)
+    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(PHP_ORIGINS_SURY)
         ->and(collect($box['log'])->filter(fn ($l) => str_starts_with($l, 'tee '))->count())->toBe(1);
 })->with([
     'lemp' => ['lemp', 'nginx'],
@@ -110,21 +110,33 @@ it('adds packages.sury.org on the FPM stacks', function (string $stack, string $
 ]);
 
 it("adds LiteSpeed's lsphp on OpenLiteSpeed, and keeps the openlitespeed web server a manual upgrade", function () {
-    recordStack('ols', 'openlitespeed');
-    originsBox();
+    phpOriginsStack('ols', 'openlitespeed');
+    phpOriginsBox();
 
     $this->artisan('runtimes:include-php-updates')
         ->expectsOutputToContain("now include PHP from LiteSpeed's repository")
         ->assertSuccessful();
 
-    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(LITESPEED_DROP_IN);
+    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(PHP_ORIGINS_LITESPEED);
+});
+
+it("matches LiteSpeed's repository by its Suite, because its Release file has no Codename", function () {
+    // Found live (24.04, Dec 2026): LiteSpeed's Release reads `Origin: LiteSpeedTech`,
+    // `Suite: noble` and no `Codename:` line, so unattended-upgrades' own is_allowed_origin()
+    // rejected lsphp84 under `codename=noble`: lsphp would never have upgraded. sury.org's Release
+    // has a Codename, so it keeps the codename match.
+    expect(config('server.php_update_origins.sources.litespeed.pattern'))
+        ->toBe('origin=LiteSpeedTech,archive=${distro_codename}')
+        ->not->toContain('codename=')
+        ->and(config('server.php_update_origins.sources.sury.pattern'))
+        ->toBe('origin=deb.sury.org,codename=${distro_codename}');
 });
 
 it('leaves an unchanged file alone on a re-run, and rewrites only its own file when it differs', function () {
-    recordStack('lemp', 'nginx');
-    file_put_contents($this->dir.'/51panel-php-origins', SURY_DROP_IN);
+    phpOriginsStack('lemp', 'nginx');
+    file_put_contents($this->dir.'/51panel-php-origins', PHP_ORIGINS_SURY);
     file_put_contents($this->dir.'/50unattended-upgrades', "Unattended-Upgrade::Allowed-Origins { };\n");
-    $box = originsBox();
+    $box = phpOriginsBox();
 
     $this->artisan('runtimes:include-php-updates')->expectsOutputToContain('Nothing to do')->assertSuccessful();
 
@@ -132,19 +144,19 @@ it('leaves an unchanged file alone on a re-run, and rewrites only its own file w
 
     // Edited by hand: put back. Nothing else is touched.
     file_put_contents($this->dir.'/51panel-php-origins', "// edited\n");
-    $box = originsBox();
+    $box = phpOriginsBox();
 
     $this->artisan('runtimes:include-php-updates')->assertSuccessful();
 
-    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(SURY_DROP_IN)
+    expect(file_get_contents($this->dir.'/51panel-php-origins'))->toBe(PHP_ORIGINS_SURY)
         ->and(file_get_contents($this->dir.'/50unattended-upgrades'))->toBe("Unattended-Upgrade::Allowed-Origins { };\n")
         ->and(collect($box['log'])->filter(fn ($l) => str_starts_with($l, 'tee '))->values()->all())
         ->toBe(['tee '.$this->dir.'/51panel-php-origins']);
 });
 
 it('reports a write it could not make, with a reference, and fails the step', function () {
-    recordStack('lemp', 'nginx');
-    originsBox(['tee_fails' => true]);
+    phpOriginsStack('lemp', 'nginx');
+    phpOriginsBox(['tee_fails' => true]);
 
     $this->artisan('runtimes:include-php-updates')
         ->expectsOutputToContain('could not be written (reference ')
@@ -163,7 +175,7 @@ it('runs on every panel update, after the PHP switch, and never fails the update
         ->toContain('note include_php_updates')
         ->toContain('artisan runtimes:include-php-updates || echo');
 
-    foreach (UPDATE_LOCALES as $locale) {
+    foreach (PHP_ORIGINS_LOCALES as $locale) {
         expect(trans('panel_update.steps.include_php_updates', [], $locale))->not->toBe('panel_update.steps.include_php_updates')
             ->and(trans('panel_update.reasons.include_php_updates', [], $locale))->not->toBe('panel_update.reasons.include_php_updates');
     }
@@ -184,7 +196,7 @@ it('names the file from the panel slug, after Ubuntu\'s 50unattended-upgrades', 
  *
  * @return array{out: string, code: int, file: string}
  */
-function runWritePhpUpdateOrigins(string $dir, string $webServer, int $times = 1, int $dryRun = 0): array
+function phpOriginsInstaller(string $dir, string $webServer, int $times = 1, int $dryRun = 0): array
 {
     $script = 'set -Eeuo pipefail
         trap \'echo "ERR trap: line $LINENO: $BASH_COMMAND"\' ERR
@@ -200,34 +212,34 @@ function runWritePhpUpdateOrigins(string $dir, string $webServer, int $times = 1
 }
 
 it('writes the FPM drop-in at install, byte for byte what the panel writes', function (string $webServer) {
-    $r = runWritePhpUpdateOrigins($this->dir, $webServer);
+    $r = phpOriginsInstaller($this->dir, $webServer);
 
     expect($r['code'])->toBe(0, $r['out'])
         ->and($r['out'])->not->toContain('ERR trap')
         ->and($r['out'])->toContain('ok: PHP\'s security releases added to the automatic updates (deb.sury.org)')
-        ->and(file_get_contents($r['file']))->toBe(SURY_DROP_IN)
+        ->and(file_get_contents($r['file']))->toBe(PHP_ORIGINS_SURY)
         ->and(file_get_contents($r['file']))->toBe(app(PhpUpdateOrigins::class)->render('sury'));
 })->with(['nginx', 'apache']);
 
 it('writes the OpenLiteSpeed drop-in with the web server blacklisted', function () {
-    $r = runWritePhpUpdateOrigins($this->dir, 'openlitespeed');
+    $r = phpOriginsInstaller($this->dir, 'openlitespeed');
 
     expect($r['code'])->toBe(0, $r['out'])
-        ->and(file_get_contents($r['file']))->toBe(LITESPEED_DROP_IN)
+        ->and(file_get_contents($r['file']))->toBe(PHP_ORIGINS_LITESPEED)
         ->and(file_get_contents($r['file']))->toBe(app(PhpUpdateOrigins::class)->render('litespeed'));
 });
 
 it('leaves the file unchanged on a re-run of the installer', function () {
-    $r = runWritePhpUpdateOrigins($this->dir, 'nginx', times: 2);
+    $r = phpOriginsInstaller($this->dir, 'nginx', times: 2);
 
     expect($r['code'])->toBe(0, $r['out'])
         ->and(substr_count($r['out'], 'ok: '))->toBe(1)
         ->and($r['out'])->toContain('skip: PHP in the automatic security updates')
-        ->and(file_get_contents($r['file']))->toBe(SURY_DROP_IN);
+        ->and(file_get_contents($r['file']))->toBe(PHP_ORIGINS_SURY);
 });
 
 it('writes nothing on a dry run', function () {
-    $r = runWritePhpUpdateOrigins($this->dir, 'nginx', dryRun: 1);
+    $r = phpOriginsInstaller($this->dir, 'nginx', dryRun: 1);
 
     expect($r['code'])->toBe(0, $r['out'])
         ->and($r['out'])->toContain('$ write '.$this->dir.'/51panel-php-origins')
@@ -245,7 +257,7 @@ it('is written with the other package sources, on every stack, with no apt call 
 // ─── Settings → Updates ──────────────────────────────────────────────────────
 
 /** `apt-get -s dist-upgrade`, as apt prints it. */
-function simulatedUpgrade(): string
+function phpOriginsSimulated(): string
 {
     return implode("\n", [
         'NOTE: This is only a simulation!',
@@ -265,7 +277,7 @@ function simulatedUpgrade(): string
 }
 
 /** `apt-cache policy` for the packages asked about, from the repositories they come from. */
-function policyFor(array $packages): string
+function phpOriginsPolicy(array $packages): string
 {
     $table = [
         'libc6' => ['2.39-0ubuntu8.6', '2.39-0ubuntu8.7', 'http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages'],
@@ -287,7 +299,7 @@ function policyFor(array $packages): string
 }
 
 /** What `apt-config dump` prints for the lists, with Ubuntu's own origins first. */
-function aptDump(array $patterns = [], array $blacklist = []): string
+function phpOriginsAptDump(array $patterns = [], array $blacklist = []): string
 {
     $dump = "APT \"\";\nAPT::Periodic::Unattended-Upgrade \"1\";\n"
         ."Unattended-Upgrade::Allowed-Origins \"\";\n"
@@ -313,7 +325,7 @@ function aptDump(array $patterns = [], array $blacklist = []): string
  * The settings read, against a box whose apt answers as given. apt-check says 43 waiting, 1 of
  * them Ubuntu security.
  */
-function settingsBox(string $dump, array $options = []): ArrayObject
+function phpOriginsSettingsBox(string $dump, array $options = []): ArrayObject
 {
     $aptCheck = test()->dir.'/apt-check';
     File::put($aptCheck, '');
@@ -334,8 +346,8 @@ function settingsBox(string $dump, array $options = []): ArrayObject
         return match (true) {
             $cmd === ['apt-config', 'dump'] => Process::result(output: $dump),
             $cmd[0] === $aptCheck => Process::result(errorOutput: '43;1'),
-            $cmd[0] === 'apt-get' && in_array('-s', $cmd, true) => $options['simulate'] ?? Process::result(output: simulatedUpgrade()),
-            $cmd[0] === 'apt-cache' && ($cmd[1] ?? '') === 'policy' => $options['policy'] ?? Process::result(output: policyFor(array_slice($cmd, 2))),
+            $cmd[0] === 'apt-get' && in_array('-s', $cmd, true) => $options['simulate'] ?? Process::result(output: phpOriginsSimulated()),
+            $cmd[0] === 'apt-cache' && ($cmd[1] ?? '') === 'policy' => $options['policy'] ?? Process::result(output: phpOriginsPolicy(array_slice($cmd, 2))),
             $cmd[0] === 'tail' => Process::result(exitCode: 1),
             default => Process::result(),
         };
@@ -344,7 +356,7 @@ function settingsBox(string $dump, array $options = []): ArrayObject
     return $box;
 }
 
-function updatesSettings(): array
+function phpOriginsUpdates(): array
 {
     test()->seed(PermissionSeeder::class);
     $admin = User::factory()->admin()->create();
@@ -353,9 +365,9 @@ function updatesSettings(): array
 }
 
 it('counts the PHP updates the automatic run will install as waiting security updates', function () {
-    settingsBox(aptDump(['origin=deb.sury.org,codename=${distro_codename}']));
+    phpOriginsSettingsBox(phpOriginsAptDump(['origin=deb.sury.org,codename=${distro_codename}']));
 
-    $updates = updatesSettings();
+    $updates = phpOriginsUpdates();
 
     // apt-check's 1 (Ubuntu -security) plus php8.4-cli and php8.4-fpm from sury.org. libc6 is
     // a plain Ubuntu update, lsphp/openlitespeed are not from an allowed origin, libnew1 is new.
@@ -366,9 +378,9 @@ it('counts the PHP updates the automatic run will install as waiting security up
 });
 
 it('counts lsphp on OpenLiteSpeed, but not the blacklisted web server', function () {
-    settingsBox(aptDump(['origin=LiteSpeedTech,codename=${distro_codename}'], ['openlitespeed']));
+    phpOriginsSettingsBox(phpOriginsAptDump(['origin=LiteSpeedTech,archive=${distro_codename}'], ['openlitespeed']));
 
-    $updates = updatesSettings();
+    $updates = phpOriginsUpdates();
 
     expect($updates['php_updates_origin'])->toBe('litespeed')
         ->and($updates['php_updates_available'])->toBe(1)
@@ -376,9 +388,9 @@ it('counts lsphp on OpenLiteSpeed, but not the blacklisted web server', function
 });
 
 it('leaves the count as apt-check says, and asks apt nothing more, when PHP is not included', function () {
-    $box = settingsBox(aptDump());
+    $box = phpOriginsSettingsBox(phpOriginsAptDump());
 
-    $updates = updatesSettings();
+    $updates = phpOriginsUpdates();
 
     expect($updates['php_updates_origin'])->toBeNull()
         ->and($updates['php_updates_available'])->toBeNull()
@@ -387,11 +399,11 @@ it('leaves the count as apt-check says, and asks apt nothing more, when PHP is n
 });
 
 it('says the security count is unknown, not a number without PHP, when apt cannot be asked', function (string $failing) {
-    settingsBox(aptDump(['origin=deb.sury.org,codename=${distro_codename}']), [
+    phpOriginsSettingsBox(phpOriginsAptDump(['origin=deb.sury.org,codename=${distro_codename}']), [
         $failing => Process::result(exitCode: 100, errorOutput: 'E: boom'),
     ]);
 
-    $updates = updatesSettings();
+    $updates = phpOriginsUpdates();
 
     expect($updates['php_updates_origin'])->toBe('sury')
         ->and($updates['php_updates_available'])->toBeNull()
@@ -400,9 +412,9 @@ it('says the security count is unknown, not a number without PHP, when apt canno
 })->with(['simulate', 'policy']);
 
 it('takes no lock for the PHP count: a simulation, never a real upgrade', function () {
-    $box = settingsBox(aptDump(['origin=deb.sury.org,codename=${distro_codename}']));
+    $box = phpOriginsSettingsBox(phpOriginsAptDump(['origin=deb.sury.org,codename=${distro_codename}']));
 
-    updatesSettings();
+    phpOriginsUpdates();
 
     expect(collect($box['log'])->filter(fn ($l) => str_starts_with($l, 'apt-get'))->values()->all())
         ->toBe(['apt-get -s -o Debug::NoLocking=true dist-upgrade']);
@@ -415,7 +427,7 @@ it('says on Settings -> Updates that PHP is included, in every locale', function
         test()->markTestSkipped('frontend/messages is not in this checkout');
     }
 
-    foreach (UPDATE_LOCALES as $locale) {
+    foreach (PHP_ORIGINS_LOCALES as $locale) {
         $messages = json_decode((string) file_get_contents("{$dir}/{$locale}.json"), true, flags: JSON_THROW_ON_ERROR);
         $text = $messages['settings']['maintenance']['updates']['phpIncluded'] ?? null;
 
