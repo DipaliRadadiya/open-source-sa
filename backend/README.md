@@ -54,14 +54,12 @@ DB_CONNECTION=sqlite
 SESSION_DRIVER=database
 QUEUE_CONNECTION=database
 CACHE_STORE=database
-CENTRAL_URL=
 ```
 
 Leave `DB_DATABASE` unset to use `database/database.sqlite`, or set an absolute
 path. The example enables SQLite WAL and a busy timeout for concurrent access.
 Keep `APP_KEY` private and stable: changing it can make encrypted integration
-credentials unreadable. `CENTRAL_URL=` explicitly disables the optional Central
-branding lookup for this local setup.
+credentials unreadable.
 
 Initialise the schema and permission catalog:
 

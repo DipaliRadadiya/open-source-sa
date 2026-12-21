@@ -3,15 +3,12 @@
 return [
 
     /*
-     * Central's own address. install.sh writes it when Central installs the
-     * server; `CENTRAL_URL=` (set, empty) turns Central off and the panel keeps
-     * its own branding (config/branding.php).
+     * Central's own address. install.sh writes it when Central installs the server.
      *
-     * The default is the new Central: v7's api.serveravatar.com has no
-     * /api/v1/site-settings (404). Change it here when Central moves to its
-     * production address.
+     * Empty by default: the panel then contacts no Central, keeps its own branding
+     * (config/branding.php) and refuses addon installs, which must come from this host.
      */
-    'url' => rtrim((string) env('CENTRAL_URL', 'https://sa-central-api.23-172-120-38.nip.io'), '/'),
+    'url' => rtrim((string) env('CENTRAL_URL', ''), '/'),
 
     // How long Central's public branding is kept before it is asked again,
     // and how long a failed fetch is remembered so a Central that is down is

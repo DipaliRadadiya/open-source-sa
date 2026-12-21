@@ -355,6 +355,20 @@ describe('telling the interface', function () {
     });
 });
 
+it('ships without a Central address, so a new panel contacts none', function () {
+    // phpunit.xml sets CENTRAL_URL for the suite; the shipped default is what counts here.
+    $keep = [$_ENV['CENTRAL_URL'] ?? null, $_SERVER['CENTRAL_URL'] ?? null];
+    unset($_ENV['CENTRAL_URL'], $_SERVER['CENTRAL_URL']);
+    putenv('CENTRAL_URL');
+
+    try {
+        expect((require config_path('central.php'))['url'])->toBe('');
+    } finally {
+        [$_ENV['CENTRAL_URL'], $_SERVER['CENTRAL_URL']] = [$keep[0] ?? '', $keep[1] ?? ''];
+        putenv('CENTRAL_URL=');
+    }
+});
+
 it('never calls Central when the panel has no Central address', function () {
     config(['central.url' => '']);
     Http::fake();
