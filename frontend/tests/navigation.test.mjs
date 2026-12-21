@@ -90,6 +90,19 @@ test("next= cannot be turned into an open redirect", () => {
   assert.equal(safeNext("javascript:alert(1)"), null);
   assert.equal(safeNext("evil.test"), null);
 
+  // A browser reads each of these as https://evil.test, although it starts with a single "/".
+  for (const evil of ["/\\evil.test", "/\\/evil.test", "/\t/evil.test", "/\n/evil.test", "/\r\n/evil.test", "/\t\\evil.test"]) {
+    assert.equal(new URL(evil, "https://panel.test").origin, "https://evil.test", JSON.stringify(evil));
+    assert.equal(safeNext(evil), null, `must refuse ${JSON.stringify(evil)}`);
+  }
+  assert.equal(safeNext("\\\\evil.test"), null);
+  for (const evil of ["/.//evil.test", "/x/..//evil.test", "/%2e//evil.test"]) {
+    assert.equal(new URL(evil, "https://panel.test").pathname, "//evil.test", evil);
+    assert.equal(safeNext(evil), null, `must refuse ${evil}`);
+  }
+  assert.equal(safeNext("/files?path=a%5Cb&q=%2F%2Fevil.test"), "/files?path=a%5Cb&q=%2F%2Fevil.test", "encoded characters stay in the path");
+  assert.equal(safeNext("/applications/3/files?path=/ブログ"), "/applications/3/files?path=/ブログ");
+
   assert.equal(safeNext("/login"), null);
   assert.equal(safeNext("/register"), null);
   assert.equal(safeNext("/setup"), null);
