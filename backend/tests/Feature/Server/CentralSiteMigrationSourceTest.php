@@ -15,8 +15,11 @@ use App\Models\Worker;
 use App\Services\Server\Applications\ApplicationProvisioner;
 use App\Services\Server\CentralTokenManager;
 use App\Services\Server\Migrations\MigrationAuthorizedKeys;
+use App\Services\Server\Migrations\MigrationSource;
 use App\Services\Server\Migrations\SourceFacts;
+use App\Support\ServerTimezone;
 use Database\Seeders\PermissionSeeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Support\TestCertificates;
@@ -244,13 +247,36 @@ it('installs a key restricted to read-only rsync of the one site folder, from th
         ->toContain('# BEGIN panel-migration 6f1c2a34-1111-4a2b-9c3d-123456789abc')
         ->toContain('command="/usr/bin/rrsync -ro /home/shopowner/shop"')
         ->toContain('from="203.0.113.7"')
-        ->toContain('expiry-time="202612150300Z"')
+        ->toContain('expiry-time="202612150300"')
         ->toContain('restrict,no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl')
         ->toContain('# END panel-migration 6f1c2a34-1111-4a2b-9c3d-123456789abc');
 
     // Written as the user, never root.
     Process::assertRan(fn ($process) => ($process->command[0] ?? null) !== 'tee' && in_array('runuser', (array) $process->command, true) && in_array('tee', (array) $process->command, true));
 });
+
+it('writes the expiry in the server\'s own time, without a zone', function (string $zone, string $expected) {
+    // sshd reads a time without a zone as local. The `Z` form is refused by Ubuntu 22.04's
+    // OpenSSH 8.9, so every move from such a server failed with `source_key_refused`; UTC without
+    // the `Z` refuses the key at once in India and accepts it for hours too long in New York.
+    $link = sys_get_temp_dir().'/sm-localtime-'.uniqid();
+    symlink('/usr/share/zoneinfo/'.$zone, $link);
+    config(['server.localtime_link' => $link]);
+    ServerTimezone::forget();
+
+    try {
+        $line = MigrationSource::keyLine('ssh-ed25519 AAAAkey', '/home/shopowner/shop', ['203.0.113.7'], Carbon::parse('2026-12-15 03:00', 'UTC'), 'uuid');
+    } finally {
+        unlink($link);
+        ServerTimezone::forget();
+    }
+
+    expect($line)->toContain('expiry-time="'.$expected.'",restrict');
+})->with([
+    'UTC' => ['Etc/UTC', '202612150300'],
+    'ahead of UTC' => ['Asia/Kolkata', '202612150830'],
+    'behind UTC, the day before' => ['America/New_York', '202612142200'],
+]);
 
 it('keeps every other line of authorized_keys, the panel block included, and takes only its own back', function () {
     $site = smSite();

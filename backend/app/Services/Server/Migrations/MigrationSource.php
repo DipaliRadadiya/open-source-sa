@@ -14,6 +14,7 @@ use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\ServerOps;
 use App\Services\Server\Settings\SecuritySettings;
 use App\Services\Server\SshKeyManager;
+use App\Support\ServerTimezone;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -130,6 +131,10 @@ class MigrationSource
      * until the expiry, with every other SSH feature off (`restrict` plus the explicit `no-*` for
      * an older sshd that ignores what it does not know).
      *
+     * The expiry is this server's wall clock without a zone, which every sshd reads as local time.
+     * Never with `Z` (UTC): Ubuntu 22.04's OpenSSH 8.9 does not know it and refuses the key. UTC
+     * without the `Z` would end the key hours early or late.
+     *
      * @param  list<string>  $allowFrom
      */
     public static function keyLine(string $publicKey, string $root, array $allowFrom, Carbon $expiresAt, string $uuid): string
@@ -139,7 +144,7 @@ class MigrationSource
         return implode(',', [
             'command="'.self::RRSYNC.' -ro '.$root.'"',
             'from="'.implode(',', $allowFrom).'"',
-            'expiry-time="'.$expiresAt->copy()->utc()->format('YmdHi').'Z"',
+            'expiry-time="'.$expiresAt->copy()->setTimezone(ServerTimezone::get())->format('YmdHi').'"',
             'restrict',
             'no-pty', 'no-port-forwarding', 'no-agent-forwarding', 'no-X11-forwarding', 'no-user-rc',
         ])." {$type} {$blob} panel-migration-{$uuid}";
