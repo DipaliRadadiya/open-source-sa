@@ -15,6 +15,9 @@ import {
   suggestedSiteType,
 } from "@/lib/applications/site-type-detection";
 import { SiteTypeRelabelDialog } from "@/components/applications/site-type-relabel-dialog";
+import { useOnDemand } from "@/hooks/use-on-demand";
+import { loadSiteTypes } from "@/lib/api/database-extras";
+import { loadInstalledNodeVersions } from "@/lib/api/node";
 import { apiMessage } from "@/lib/api/error-message";
 import { formatBytes } from "@/lib/format/bytes";
 import { parseApiDate } from "@/lib/format/api-date";
@@ -42,7 +45,7 @@ function factColumns(count) {
   return FACT_COLUMNS[4];
 }
 
-function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCopy = null, onEdit, editLabel, action, note, noteTone, menu, menuLabel, menuBusy = false, plain = false, strip = false, wide = false }) {
+function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCopy = null, onEdit, editLabel, action, note, noteTone, menu, menuLabel, menuBusy = false, onMenuOpen, plain = false, strip = false, wide = false }) {
   const noteNode = note ? (
     <p className={`mt-0.5 text-xs leading-snug ${noteTone === "warning" ? "text-[color-mix(in_oklch,var(--warning)_75%,var(--foreground))] dark:text-warning" : "text-muted-foreground"}`}>
       {note}
@@ -59,7 +62,7 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
         </Button>
       ) : null}
       {menu?.length ? (
-        <DropdownMenu>
+        <DropdownMenu onOpenChange={(open) => { if (open) onMenuOpen?.(); }}>
           <HoverHint content={menuLabel}><DropdownMenuTrigger asChild>
             <Button
               type="button"
@@ -78,8 +81,8 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
           </DropdownMenuTrigger></HoverHint>
           <DropdownMenuContent align="end">
             {menu.map((item) => (
-              <DropdownMenuItem key={item.key} onSelect={item.onSelect}>
-                <item.icon className="size-3.5" />
+              <DropdownMenuItem key={item.key} disabled={item.disabled} aria-busy={item.spin || undefined} onSelect={item.onSelect}>
+                <item.icon className={`size-3.5 ${item.spin ? "animate-spin" : ""}`} />
                 {item.label}
               </DropdownMenuItem>
             ))}
@@ -193,13 +196,17 @@ function Fact({ icon: Icon, label, value, mono, copy, copyValue = value, extraCo
   );
 }
 
-export function SiteFactsCard({ application, canManage = false, canManageSystemUsers = false, siteTypes = [], nodeVersions = [], nodeVersionsFailed = false, columns = null, list = false, strip = false, className }) {
+export function SiteFactsCard({ application, canManage = false, canManageSystemUsers = false, columns = null, list = false, strip = false, className }) {
   const t = useTranslations("applications");
   const format = useFormatter();
   const [editingWebRoot, setEditingWebRoot] = useState(false);
   const [editingNode, setEditingNode] = useState(false);
   const nodeChange = application.node_version_change ?? null;
   const nodeSwitching = nodeChange?.status === "switching";
+  // Only the type menu and the dialogs need these, so they load when one opens.
+  const types = useOnDemand(loadSiteTypes);
+  const nodeVersions = useOnDemand(loadInstalledNodeVersions);
+  const siteTypes = types.data ?? [];
   const nodeRange = siteTypes.find((type) => type.name === application.site_type)?.node_version_range ?? null;
   const [measuring, setMeasuring] = useState(false);
   const [ownerPassword, setOwnerPassword] = useState(undefined);
@@ -281,6 +288,10 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
         onSelect: detect,
       },
     ];
+
+    if (types.pending) {
+      items.push({ key: "loading", icon: Loader2, spin: true, disabled: true, label: t("siteTypeDetection.loading") });
+    }
 
     for (const name of narrowingTargets(application)) {
       const title = siteTypes.find((type) => type.name === name)?.title;
@@ -373,7 +384,10 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
       action:
         canManage && suggestion
           ? {
-              onClick: () => setRelabelTo(suggestion),
+              onClick: () => {
+                types.load();
+                setRelabelTo(suggestion);
+              },
               busy: probing,
               label: t("siteTypeDetection.reviewHint"),
               text: t("siteTypeDetection.reviewAction"),
@@ -382,6 +396,7 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
           : null,
       menuLabel: t("siteTypeDetection.menuHint"),
       menu: typeMenu,
+      onMenuOpen: types.load,
       menuBusy: probing,
     },
     {
@@ -427,7 +442,13 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
           : null,
       noteTone: nodeChange?.status === "failed" ? "warning" : null,
       action: nodeSwitching ? { busy: true, label: t("nodeVersion.switching", { target: nodeChange.target ?? "" }), icon: Hexagon } : null,
-      onEdit: canManage && !nodeSwitching ? () => setEditingNode(true) : null,
+      onEdit: canManage && !nodeSwitching
+        ? () => {
+            types.load();
+            nodeVersions.load();
+            setEditingNode(true);
+          }
+        : null,
       editLabel: t("nodeVersion.title"),
     },
     application.container_port
@@ -460,8 +481,9 @@ export function SiteFactsCard({ application, canManage = false, canManageSystemU
         <NodeVersionDialog
           application={application}
           range={nodeRange}
-          versions={nodeVersions}
-          versionsFailed={nodeVersionsFailed}
+          versions={nodeVersions.data ?? []}
+          versionsFailed={nodeVersions.failed}
+          versionsPending={nodeVersions.pending || types.pending}
           open={editingNode}
           onOpenChange={setEditingNode}
         />

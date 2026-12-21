@@ -6438,7 +6438,8 @@
       "reviewAction": "Review",
       "detectAction": "Check what is installed",
       "changeTo": "Treat as {type} instead",
-      "menuHint": "Application type options"
+      "menuHint": "Application type options",
+      "loading": "Loading…"
     },
     "rootLock": {
       "lock": "Lock",

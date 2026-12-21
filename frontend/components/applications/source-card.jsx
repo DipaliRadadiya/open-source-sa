@@ -83,7 +83,7 @@ export function SourceCard({ application, gitAccounts = [], canDeploy = false, c
           ) : null}
           {canSeeDeployment ? (
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/applications/${application.id}/deployment`}>
+              <Link href={`/applications/${application.id}/deployment`} prefetch={false}>
                 <Settings2 className="size-4" />
                 {t("manage")}
               </Link>

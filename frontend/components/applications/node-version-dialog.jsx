@@ -14,6 +14,7 @@ import { versionsInRange, rangeLabel } from "@/lib/runtime/version-range";
 import { Button } from "@/components/ui/button";
 import { FormModal } from "@/components/ui/form-modal";
 import { Note } from "@/components/ui/note";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -32,7 +33,7 @@ import {
 
 const schema = z.object({ node_version: z.string().min(1, "requiredField") });
 
-export function NodeVersionDialog({ application, range, versions = [], versionsFailed = false, open, onOpenChange }) {
+export function NodeVersionDialog({ application, range, versions = [], versionsFailed = false, versionsPending = false, open, onOpenChange }) {
   const t = useTranslations("applications.nodeVersion");
   const { refreshAndWait } = useRefresh();
   const [saving, setSaving] = useState(false);
@@ -84,7 +85,7 @@ export function NodeVersionDialog({ application, range, versions = [], versionsF
             <Button type="button" variant="outline" onClick={() => onOpenChange?.(false)} disabled={saving}>
               {t("cancel")}
             </Button>
-            {choices.length > 0 && !versionsFailed ? (
+            {choices.length > 0 && !versionsFailed && !versionsPending ? (
               <Button type="submit" disabled={saving}>
                 {saving ? <Loader2 className="size-4 animate-spin" /> : null}
                 {t("submit")}
@@ -98,7 +99,12 @@ export function NodeVersionDialog({ application, range, versions = [], versionsF
           {span ? ` ${t("range", { range: span })}` : null}
         </p>
 
-        {versionsFailed ? (
+        {versionsPending ? (
+          <div aria-busy="true" className="space-y-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-9 w-full" />
+          </div>
+        ) : versionsFailed ? (
           <Note>{t("loadFailed")}</Note>
         ) : choices.length === 0 ? (
           <Note>{t.rich(span ? "noneInRange" : "none", { range: span, link: nodePage })}</Note>

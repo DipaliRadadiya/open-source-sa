@@ -10,7 +10,9 @@ export async function getPermissions(level = "server") {
   return fixture.permissions.filter((entry) => entry.level === level);
 }
 
-export async function read(path) {
+export async function read(path, schema, options) {
+  const params = new URLSearchParams(options?.searchParams ?? {});
+  fixture.reads?.push(`${path}${params.size ? `?${decodeURIComponent(params)}` : ""}`);
   const data = fixture.responses[path];
   return { data, failed: !data };
 }

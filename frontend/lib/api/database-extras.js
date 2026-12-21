@@ -1,6 +1,6 @@
 import { api } from "@/lib/api/client";
 import { applicationsResponseSchema, siteTypesResponseSchema } from "@/lib/schemas/application";
-import { databasesResponseSchema } from "@/lib/schemas/database";
+import { databasesResponseSchema, enginesResponseSchema } from "@/lib/schemas/database";
 import { countByApplication } from "@/lib/backups/database-availability";
 
 const PAGE = 100;
@@ -30,6 +30,10 @@ export async function loadApplicationsAndTools() {
 
 export async function loadSiteTypes() {
   return (await list("/site-types", siteTypesResponseSchema)).site_types;
+}
+
+export async function loadEngines() {
+  return (await list("/databases/engines", enginesResponseSchema)).engines;
 }
 
 export async function loadDatabaseCounts() {

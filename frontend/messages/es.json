@@ -6438,7 +6438,8 @@
       "reviewAction": "Revisar",
       "detectAction": "Comprobar qué hay instalado",
       "changeTo": "Tratar como {type} en su lugar",
-      "menuHint": "Opciones del tipo de aplicación"
+      "menuHint": "Opciones del tipo de aplicación",
+      "loading": "Cargando…"
     },
     "rootLock": {
       "lock": "Bloquear",

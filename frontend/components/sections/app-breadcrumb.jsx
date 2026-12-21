@@ -92,6 +92,7 @@ export function AppBreadcrumb({ items }) {
                   <HoverHint content={item.hostname ? item.label : null}><BreadcrumbLink asChild>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       onClick={(event) => {
                         if (guardNavigation(item.href)) event.preventDefault();
                       }}

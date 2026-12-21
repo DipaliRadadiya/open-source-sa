@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Link2, Plus } from "lucide-react";
+import { ArrowRight, Link2, Loader2, Plus } from "lucide-react";
+import { useOnDemand } from "@/hooks/use-on-demand";
+import { loadEngines } from "@/lib/api/database-extras";
 import { Button } from "@/components/ui/button";
 import { AttachDatabaseDialog } from "@/components/applications/attach-database-dialog";
 import { CreateDatabaseDialog } from "@/components/databases/create-database-dialog";
@@ -12,12 +14,25 @@ export function DatabaseCardActions({
   application,
   databases = [],
   unattached = [],
-  engines = [],
+  // null means they load when the dialog opens.
+  engines = null,
   warn = false,
 }) {
   const t = useTranslations("applications.databaseCard");
   const [attaching, setAttaching] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const wanted = useOnDemand(loadEngines);
+  const dialogEngines = engines ?? wanted.data ?? (wanted.failed ? [] : null);
+
+  async function openCreate() {
+    if (engines === null) {
+      setOpening(true);
+      await wanted.load();
+      setOpening(false);
+    }
+    setCreating(true);
+  }
 
   const first = databases[0] ?? null;
 
@@ -35,16 +50,19 @@ export function DatabaseCardActions({
   if (unattached.length === 0) {
     return (
       <>
-        <Button variant={warn ? "default" : "outline"} size="sm" onClick={() => setCreating(true)}>
-          <Plus className="size-3.5" />
+        <Button variant={warn ? "default" : "outline"} size="sm" disabled={opening} onClick={openCreate}>
+          {opening ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
           {t("create")}
         </Button>
-        <CreateDatabaseDialog
-          engines={engines}
-          open={creating}
-          onOpenChange={setCreating}
-          applicationId={application.id}
-        />
+        {/* The form picks its engine when it mounts, so it waits for the list. */}
+        {dialogEngines ? (
+          <CreateDatabaseDialog
+            engines={dialogEngines}
+            open={creating}
+            onOpenChange={setCreating}
+            applicationId={application.id}
+          />
+        ) : null}
       </>
     );
   }

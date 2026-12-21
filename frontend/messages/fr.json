@@ -6438,7 +6438,8 @@
       "reviewAction": "Examiner",
       "detectAction": "Vérifier ce qui est installé",
       "changeTo": "Traiter plutôt comme {type}",
-      "menuHint": "Options du type d'application"
+      "menuHint": "Options du type d'application",
+      "loading": "Chargement…"
     },
     "rootLock": {
       "lock": "Verrouiller",

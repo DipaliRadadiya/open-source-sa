@@ -3,10 +3,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CircleAlert, ExternalLink } from "lucide-react";
 import { getPermissions } from "@/lib/permissions/get-permissions";
-import { getApplicationDatabases, getEngines, getUnattachedDatabases } from "@/lib/databases/get-databases";
+import { getApplicationDatabases, getUnattachedDatabases } from "@/lib/databases/get-databases";
 import { getSiteTypes } from "@/lib/applications/get-applications";
-import { getNode } from "@/lib/node/get-node";
-import { installedNodeVersions } from "@/lib/node/installed-node-versions";
 import { siteNeedsDatabase } from "@/lib/backups/database-availability";
 import { can } from "@/lib/permissions/can";
 import { getApplication, getApplicationIssues } from "@/lib/applications/get-applications";
@@ -57,6 +55,24 @@ export async function generateMetadata({ params }) {
   const { application } = await params;
   const result = await getApplication(application);
   return { title: result.application?.name ?? "Application" };
+}
+
+// Whether a database is expected takes the whole application catalogue to answer, so these wait on their own.
+async function needsDatabase(application) {
+  const { siteTypes } = await getSiteTypes().catch(() => ({ siteTypes: [] }));
+  return siteNeedsDatabase(siteTypes, application.site_type);
+}
+
+async function DatabaseAttention({ application, alertsFor }) {
+  return <AttentionList alerts={alertsFor(await needsDatabase(application))} />;
+}
+
+async function MissingDatabaseCard({ application, canManage }) {
+  const [needed, spare] = await Promise.all([
+    needsDatabase(application),
+    canManage ? getUnattachedDatabases() : { databases: [] },
+  ]);
+  return <DatabaseCard application={application} unattached={spare.databases} needsDatabase={needed} canSeeDatabases={canManage} />;
 }
 
 export default async function ApplicationDetailPage({ params }) {
@@ -114,7 +130,7 @@ export default async function ApplicationDetailPage({ params }) {
   const canSeeDatabases = can(permissions, "database", "view");
   const canManageDatabases = can(permissions, "database", "manage");
 
-  const [domainList, certificate, backup, backupRuns, siteDatabases, siteTypes, spareDatabases, engineList, rootLock, latestDeploy, node] = await Promise.all([
+  const [domainList, certificate, backup, backupRuns, siteDatabases, siteTypes, rootLock, latestDeploy, issues] = await Promise.all([
     settled && canSeeDomains
       ? getApplicationDomains(id)
       : Promise.resolve({ domains: [], failed: false }),
@@ -130,26 +146,21 @@ export default async function ApplicationDetailPage({ params }) {
     settled && canSeeDatabases
       ? getApplicationDatabases(id)
       : Promise.resolve({ databases: [], failed: false }),
-    settled && (canSeeDatabases || canManage)
+    // Only a container's logo comes from the catalogue; the layout reads it for the same reason.
+    application.serving_profile === "docker"
       ? getSiteTypes().catch(() => ({ siteTypes: [] }))
       : Promise.resolve({ siteTypes: [] }),
-    settled && canManageDatabases
-      ? getUnattachedDatabases()
-      : Promise.resolve({ databases: [] }),
-    settled && canManageDatabases ? getEngines() : Promise.resolve({ engines: [] }),
     settled ? getRootLock(id) : Promise.resolve({ rootLock: null, failed: false }),
     settled && isGit && canSeeDeployment
       ? getLatestDeployment(id)
       : Promise.resolve({ latest: null, failed: false }),
-    settled && canManage && application.node_version
-      ? getNode().catch(() => ({ data: null, failed: true }))
-      : Promise.resolve({ data: null, failed: false }),
+    settled && canSeeChecks
+      ? getApplicationIssues(id).catch(() => ({ issues: [], healthy: true, failed: true }))
+      : Promise.resolve({ issues: [], healthy: true, failed: false }),
   ]);
   const folderStatus = rootLock.rootLock?.status ?? null;
 
-  const needsDatabase = siteNeedsDatabase(siteTypes.siteTypes, application.site_type);
-  const missingDatabase =
-    canSeeDatabases && !siteDatabases.failed && needsDatabase && siteDatabases.databases.length === 0;
+  const withoutDatabase = settled && canSeeDatabases && !siteDatabases.failed && siteDatabases.databases.length === 0;
 
   const protectionItems = [
     can(appPermissions, "app_security", "view", "application") && {
@@ -207,16 +218,13 @@ export default async function ApplicationDetailPage({ params }) {
   const siteUrl =
     application.url ?? `${secured ? "https" : "http"}://${application.domain}`;
 
-  const issues = settled && canSeeChecks
-    ? await getApplicationIssues(id).catch(() => ({ issues: [], healthy: true, failed: true }))
-    : { issues: [], healthy: true, failed: false };
   const deployInFlight = Boolean(latestDeploy.latest?.in_flight);
   const issueList = firstDeployPending(application) || deployInFlight
     ? issues.issues.filter((issue) => issue.type !== "worker")
     : issues.issues;
   const superseded = localKeysSupersededBy(issueList);
 
-  const attentionItems = [
+  const alertsFor = (missingDatabase) => [
     ...issueItems(issueList, id, (type) => t(`attention.issueAction.${type}`)),
     issues.failed && { key: "checks", label: t("attention.checksFailed") },
     canSeeDomains && !domainList.failed && !certificate.failed && !secured && !certificateIssuing && {
@@ -254,11 +262,8 @@ export default async function ApplicationDetailPage({ params }) {
     })),
   ]
     .filter(Boolean)
-    .filter((item) => !superseded.has(item.key));
-
-  const alerts = attentionItems.filter(
-    (item) => item.key !== "backups" && !/^issue-deploy_failed-/.test(item.key),
-  );
+    .filter((item) => !superseded.has(item.key))
+    .filter((item) => item.key !== "backups" && !/^issue-deploy_failed-/.test(item.key));
   const backupState =
     canSeeBackups && !backup.failed
       ? {
@@ -278,17 +283,18 @@ export default async function ApplicationDetailPage({ params }) {
       href={`/applications/${id}/domains`}
     />
   ) : null;
-  const databaseCard = canSeeDatabases ? (
+  const databaseCard = !canSeeDatabases ? null : withoutDatabase ? (
+    <Suspense fallback={<DatabaseCard application={application} pending />}>
+      <MissingDatabaseCard application={application} canManage={canManageDatabases} />
+    </Suspense>
+  ) : (
     <DatabaseCard
       application={application}
-      unattached={spareDatabases.databases}
-      engines={engineList.engines}
       databases={siteDatabases.databases}
       failed={siteDatabases.failed}
-      needsDatabase={needsDatabase}
       canSeeDatabases={canManageDatabases}
     />
-  ) : null;
+  );
   const backupCard = canSeeBackups ? (
     <BackupCard
       applicationId={id}
@@ -384,9 +390,6 @@ export default async function ApplicationDetailPage({ params }) {
               application={application}
               canManage={canManage}
               canManageSystemUsers={can(permissions, "system_user", "manage")}
-              siteTypes={siteTypes.siteTypes}
-              nodeVersions={installedNodeVersions(node.data)}
-              nodeVersionsFailed={node.failed}
               strip
             />
           </div>
@@ -406,7 +409,13 @@ export default async function ApplicationDetailPage({ params }) {
           {containerFailure}
           {showFirstRunCredentials ? <FirstRunCredentials application={application} /> : null}
 
-          <AttentionList alerts={alerts} />
+          {withoutDatabase ? (
+            <Suspense fallback={<AttentionList alerts={alertsFor(false)} />}>
+              <DatabaseAttention application={application} alertsFor={alertsFor} />
+            </Suspense>
+          ) : (
+            <AttentionList alerts={alertsFor(false)} />
+          )}
 
           {settled && UPDATABLE_SITE_TYPES.includes(application.site_type) ? (
             <Suspense fallback={<UpdateCardSkeleton />}>

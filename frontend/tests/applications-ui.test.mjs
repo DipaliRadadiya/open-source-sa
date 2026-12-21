@@ -716,3 +716,69 @@ describe("Site logos", () => {
     assert.equal(container.querySelector("img").getAttribute("src"), uri);
   });
 });
+
+describe("Overview requests", () => {
+  const grants = [
+    { level: "server", name: "application", permissions: { view: true, manage: true } },
+    { level: "server", name: "database", permissions: { view: true, manage: true } },
+    ...["app_dashboard", "app_domain", "app_backup"].map((name) => ({ level: "application", name, permissions: { view: true, manage: true } })),
+  ];
+  const base = {
+    "/applications/7/domains": { domains: [] },
+    "/applications/7/certificate": { certificate: { status: "active" } },
+    "/applications/7/backup-target": { backup_target: null },
+    "/applications/7/backups": { backups: [], meta: { current_page: 1, last_page: 1, per_page: 5, total: 0 } },
+    "/applications/7/issues": { issues: [], healthy: true },
+    "/applications/7/root-lock": { root_lock: null },
+    "/site-types": { site_types: [{ name: "wordpress", title: "WordPress", needs_database: true }] },
+  };
+  async function overview(databases, application = site) {
+    const { prerender } = await import("react-dom/static");
+    ui.fixture.permissions = grants;
+    ui.fixture.reads = [];
+    ui.fixture.responses = { ...base, "/applications/7": { application }, "/databases": { databases, meta: {} } };
+    const page = await ui.ApplicationPage({ params: { application: "7" } });
+    const first = [...ui.fixture.reads];
+    const { prelude } = await prerender(createElement(ui.ApplicationProviders, { messages }, page));
+    const html = (await new Response(prelude).text()).replace(/<[^>]+>/g, " ");
+    const all = ui.fixture.reads;
+    delete ui.fixture.reads;
+    return { first, all, html };
+  }
+  const LATER = ["/site-types", "/node", "/databases/engines"];
+
+  test("an application with a database never reads the catalogue, Node versions or engines", async () => {
+    const { all, html } = await overview([{ id: 3, name: "shop_db", size_human: "1 MB" }], { ...site, node_version: "24.0.0" });
+    assert.deepEqual(all.filter((path) => LATER.includes(path.split("?")[0])), []);
+    assert.ok(!all.some((path) => path.includes("attached")));
+    assert.match(html, /shop_db/);
+    assert.doesNotMatch(html, new RegExp(messages.applications.attention.noDatabase));
+  });
+
+  test("a missing database is reported without holding back the page", async () => {
+    const { first, all, html } = await overview([]);
+    assert.ok(!first.includes("/site-types"));
+    assert.ok(all.includes("/site-types"));
+    assert.match(html, new RegExp(messages.applications.attention.noDatabase));
+    assert.match(html, new RegExp(messages.applications.databaseCard.notBackedUp));
+  });
+
+  test("Node versions are requested when the dialog opens", async (t) => {
+    const answer = Promise.withResolvers();
+    const get = t.mock.method(ui.api, "get", async (path) => ({
+      data: path === "/node"
+        ? await answer.promise && { node: { versions: [{ version: "22.1.0", status: "ready" }, { version: "24.0.0", status: "ready" }], system: null } }
+        : path === "/site-types" ? { site_types: [{ name: "git", title: "Git" }] } : {},
+    }));
+    renderApp(ui.SiteFactsCard, { application: { ...site, site_type: "git", serving_profile: "node", node_version: "24.0.0" }, canManage: true, strip: true });
+    const asked = () => get.mock.calls.map((call) => call.arguments[0]).filter((path) => path !== "/system-users");
+    assert.ok(!asked().includes("/node"));
+    fireEvent.click(screen.getAllByRole("button", { name: messages.applications.nodeVersion.title })[0]);
+    const dialog = await screen.findByRole("dialog");
+    assert.ok(dialog.querySelector("[aria-busy=true]"));
+    answer.resolve(true);
+    assert.ok(await within(dialog).findByRole("combobox"));
+    assert.deepEqual(asked().filter((path) => LATER.includes(path)).sort(), ["/node", "/site-types"]);
+  });
+});
+

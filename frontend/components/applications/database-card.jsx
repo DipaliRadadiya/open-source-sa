@@ -4,13 +4,16 @@ import { Database, TriangleAlert } from "lucide-react";
 import { DatabaseCardActions } from "@/components/applications/database-card-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SizeText } from "@/components/ui/size-text";
 
 export async function DatabaseCard({
   application,
   databases = [],
   unattached = [],
-  engines = [],
+  engines = null,
+  // Whether the application needs a database is still being checked.
+  pending = false,
   failed = false,
   needsDatabase = false,
   canSeeDatabases = false,
@@ -37,7 +40,7 @@ export async function DatabaseCard({
             </span>
           )}
         </CardTitle>
-        {canSeeDatabases ? (
+        {canSeeDatabases && !pending ? (
           <CardAction className="row-span-1 flex gap-2 self-center">
             <DatabaseCardActions
               application={application}
@@ -51,7 +54,11 @@ export async function DatabaseCard({
       </CardHeader>
 
       <CardContent className="p-0">
-        {failed ? (
+        {pending ? (
+          <div className="px-(--card-spacing)">
+            <Skeleton className="h-4 w-56 max-w-full" />
+          </div>
+        ) : failed ? (
           <p className="px-(--card-spacing) text-sm text-muted-foreground">{t("loadFailed")}</p>
         ) : missing ? (
           <p

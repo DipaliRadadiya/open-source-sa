@@ -1,5 +1,12 @@
 import { api } from "@/lib/api/client";
 import { RETRY_RESTART } from "@/lib/api/restart-blip";
+import { installedNodeVersions } from "@/lib/node/installed-node-versions";
+import { nodeGroupSchema } from "@/lib/schemas/node";
+
+export async function loadInstalledNodeVersions() {
+  const { data } = await api.get("/node");
+  return installedNodeVersions(nodeGroupSchema.parse(data?.node));
+}
 
 export function setDefaultNodeVersion(version) {
   return api.put("/node/default", { default: version });
