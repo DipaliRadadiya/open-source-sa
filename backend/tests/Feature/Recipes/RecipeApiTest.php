@@ -141,3 +141,17 @@ it('keeps the documented Ghost recipe payload identical to the API metadata', fu
         ->and(array_keys($documented['recipe']))->toBe(array_keys($entry))
         ->and($documented['recipe']['name'])->toBe($entry['name']);
 });
+
+it('lists and shows applications without reading the whole recipe catalog', function () {
+    recipeApiFixture();
+    $application = recipeSite();
+    // Beside the recipe in use, one that cannot be read: a request that reads them all fails.
+    File::makeDirectory(config('recipes.path').'/broken');
+    app(RecipeRegistry::class)->flush();
+    $this->actingAs(User::factory()->admin()->create(), 'sanctum');
+
+    $this->getJson('/api/applications')->assertOk()->assertJsonPath('applications.0.site_type', 'demo_single');
+    $this->getJson('/api/applications?filter[site_type]=demo_single')->assertOk()->assertJsonCount(1, 'applications');
+    $this->getJson('/api/applications?filter[site_type]=nope')->assertUnprocessable();
+    $this->getJson("/api/applications/{$application->id}")->assertOk()->assertJsonPath('application.site_type', 'demo_single');
+});

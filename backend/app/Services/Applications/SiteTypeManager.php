@@ -66,15 +66,29 @@ class SiteTypeManager
         return $types;
     }
 
+    /**
+     * One type by name. Reads that type's recipe only, never the whole catalog: this runs for
+     * every application a page shows.
+     */
     public function find(string $name): ?SiteType
     {
-        foreach ($this->all() as $type) {
+        foreach ((array) config('server.site_types', []) as $class) {
+            $type = app($class);
+
             if ($type->name() === $name) {
                 return $type;
             }
         }
 
-        return null;
+        $recipe = $this->hostsRecipes() ? $this->recipes->find($name) : null;
+
+        return $recipe === null ? null : new RecipeSiteType($recipe);
+    }
+
+    /** Recipes are offered through the Docker type; without it in the config there are none. */
+    private function hostsRecipes(): bool
+    {
+        return in_array(DockerSiteType::class, (array) config('server.site_types', []), true);
     }
 
     /**
@@ -92,11 +106,17 @@ class SiteTypeManager
     }
 
     /**
+     * Every type's name, in no particular order. Reads no recipe: list requests check their
+     * filter against this.
+     *
      * @return array<int, string>
      */
     public function names(): array
     {
-        return array_map(fn (SiteType $type) => $type->name(), $this->all());
+        return [
+            ...array_map(fn (string $class): string => app($class)->name(), array_values((array) config('server.site_types', []))),
+            ...($this->hostsRecipes() ? $this->recipes->slugs() : []),
+        ];
     }
 
     /**

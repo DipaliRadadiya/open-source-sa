@@ -14,7 +14,8 @@ beforeEach(fn () => recipeSetup());
 
 it('inserts recipes after Docker in registry order and supplies the one-click installer', function () {
     $manager = app(SiteTypeManager::class);
-    $names = $manager->names();
+    $names = array_map(fn ($type) => $type->name(), $manager->all());
+    expect($manager->names())->toEqualCanonicalizing($names);
     $docker = array_search('docker', $names, true);
     expect(array_slice($names, $docker + 1, 4))->toBe(['demo_multi', 'demo_single', 'demo_claim', 'demo_hook']);
     $entry = collect($manager->catalog())->firstWhere('name', 'demo_single');
