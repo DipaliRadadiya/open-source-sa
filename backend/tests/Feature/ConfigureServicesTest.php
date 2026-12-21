@@ -1,8 +1,11 @@
 <?php
 
 use App\Services\Panel\UpdateScript;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Redis;
+use Symfony\Component\Process\Exception\RuntimeException as SymfonyRuntimeException;
 
 /**
  * Pointing the queue and sessions at Redis, safely, on somebody else's server.
@@ -18,6 +21,10 @@ use Illuminate\Support\Facades\Redis;
  * never move the queue out from under jobs that are still sitting in it.
  */
 beforeEach(function () {
+    // The release's one-time repairs run real server commands; these tests are about the drivers.
+    // The repair tests below set their own list.
+    config(['panel_update.update_repairs' => []]);
+
     $this->envPath = base_path('.env');
     $this->original = is_file($this->envPath) ? file_get_contents($this->envPath) : null;
 });
@@ -145,4 +152,83 @@ it('runs during an update, before the config is cached', function () {
         ->and($steps['configure_services'])->toBeLessThan($steps['optimize'])
         // And after migrate, because it counts rows in the jobs table.
         ->and($steps['configure_services'])->toBeGreaterThan($steps['migrate']);
+});
+
+/*
+ * The release's one-time repairs (config panel_update.update_repairs).
+ *
+ * An update runs the script of the release it REPLACES, so a step a release adds to UpdateScript is
+ * not run by the update that installs it, only by the next one. Found live on 21 Dec 2026: a v8.2.8
+ * panel updated to the release that added the PHP repository switch stayed on the deprecated PPA.
+ * Every update script since v8.0.20 calls `panel:configure-services` from the new code, so the repairs
+ * run from there, on the first update.
+ */
+function fakeNoPpaServer(): void
+{
+    // find lists no PPA file, test says sury.org's list is not there, dpkg lists no packages.
+    Process::fake(fn ($process) => match ($process->command[0] ?? '') {
+        'find' => Process::result(output: ''),
+        'test' => Process::result(exitCode: 1),
+        'dpkg-query' => Process::result(output: ''),
+        default => Process::result(exitCode: 127, errorOutput: 'unexpected: '.implode(' ', (array) $process->command)),
+    });
+}
+
+it('runs the release\'s one-time repairs, even when the drivers are left alone', function (bool $redis) {
+    writeConfigureEnv("APP_ENV=production\nQUEUE_CONNECTION=redis\nSESSION_DRIVER=redis\nCACHE_STORE=redis\n");
+    fakeConfigureRedis($redis);
+    fakeNoPpaServer();
+    config(['panel_update.update_repairs' => ['runtimes:switch-php-repository']]);
+
+    $this->artisan('panel:configure-services')
+        ->expectsOutputToContain('No ondrej/php PPA on this server')
+        ->assertSuccessful();
+})->with([
+    'Redis answers and nothing is left to change' => [true],
+    'Redis does not answer' => [false],
+]);
+
+it('never fails the update over a repair, and says how to run it again', function (array $repairs, bool $breaks) {
+    writeConfigureEnv("APP_ENV=production\nQUEUE_CONNECTION=redis\nSESSION_DRIVER=redis\nCACHE_STORE=redis\n");
+    fakeConfigureRedis(true);
+
+    // The repair cannot even look at the server: it exits 1.
+    Process::fake(function ($process) use ($breaks) {
+        if ($breaks && ($process->command[0] ?? '') === 'find') {
+            throw new SymfonyRuntimeException('proc_open(): posix_spawn() failed: Permission denied');
+        }
+
+        return Process::result(exitCode: 1);
+    });
+    config(['panel_update.update_repairs' => $repairs]);
+
+    // Exit 0: older update scripts stop the whole update when this command fails.
+    $this->artisan('panel:configure-services')
+        ->expectsOutputToContain("WARNING: {$repairs[0]} did not finish; the update carries on. Run it again with: php artisan {$repairs[0]}")
+        ->assertSuccessful();
+})->with([
+    'a repair that exits 1' => [['runtimes:switch-php-repository'], true],
+    'a repair that throws' => [['no:such-repair'], false],
+]);
+
+it('runs no repair under --dry-run', function () {
+    writeConfigureEnv("APP_ENV=production\nQUEUE_CONNECTION=redis\nSESSION_DRIVER=redis\nCACHE_STORE=redis\n");
+    fakeConfigureRedis(true);
+    Process::fake();
+    config(['panel_update.update_repairs' => ['runtimes:switch-php-repository']]);
+
+    $this->artisan('panel:configure-services', ['--dry-run' => true])->assertSuccessful();
+
+    Process::assertNothingRan();
+});
+
+it('ships the PHP repository switch as a repair, and only commands that exist', function () {
+    // The shipped list, not the empty one set in beforeEach.
+    $repairs = (require base_path('config/panel_update.php'))['update_repairs'];
+
+    expect($repairs)->toContain('runtimes:switch-php-repository');
+
+    foreach ($repairs as $command) {
+        expect(array_keys(Artisan::all()))->toContain($command);
+    }
 });

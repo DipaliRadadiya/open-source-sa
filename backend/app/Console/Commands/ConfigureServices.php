@@ -32,7 +32,7 @@ class ConfigureServices extends Command
 {
     protected $signature = 'panel:configure-services {--dry-run : Report what would change without writing}';
 
-    protected $description = 'Point the queue, sessions and cache at Redis when it is available';
+    protected $description = 'Point the queue, sessions and cache at Redis when it is available, then run the release\'s one-time repairs';
 
     /** The values this panel ships with, and the only ones safe to replace. */
     private const SHIPPED_DEFAULTS = [
@@ -42,6 +42,42 @@ class ConfigureServices extends Command
     ];
 
     public function handle(): int
+    {
+        $result = $this->configureDrivers();
+
+        // A report, not a run: --dry-run changes nothing anywhere.
+        if (! $this->option('dry-run')) {
+            $this->runUpdateRepairs();
+        }
+
+        return $result;
+    }
+
+    /**
+     * The one-time repairs this release brings ({@see config('panel_update.update_repairs')}).
+     *
+     * Here because every update script since v8.0.20 calls this command from the new code, while a
+     * step added to UpdateScript runs only from the update after the one that installs it. Never
+     * fatal: older scripts fail the whole update when this command exits non-zero, and a repair
+     * that could not run leaves the server as it was. The next update tries again.
+     */
+    private function runUpdateRepairs(): void
+    {
+        foreach ((array) config('panel_update.update_repairs', []) as $command) {
+            try {
+                $exit = $this->call((string) $command);
+            } catch (Throwable $e) {
+                report($e);
+                $exit = self::FAILURE;
+            }
+
+            if ($exit !== self::SUCCESS) {
+                $this->warn("WARNING: {$command} did not finish; the update carries on. Run it again with: php artisan {$command}");
+            }
+        }
+    }
+
+    private function configureDrivers(): int
     {
         $path = base_path('.env');
 

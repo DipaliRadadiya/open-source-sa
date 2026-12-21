@@ -327,6 +327,11 @@ class UpdateScript
         # an update never rewrites .env, so it is fixed here. Proves Redis
         # answers first and changes nothing if it does not; must run before
         # `optimize`, which caches the config this rewrites.
+        # Also the release's one-time repairs (config panel_update.update_repairs). This
+        # script is written by the release being replaced, so a step added below
+        # runs only from the update after the one that installs it; every script
+        # since v8.0.20 calls this command from the new code, so a repair listed
+        # there runs on the first update. Put new one-time repairs there.
         note configure_services
         {$asUser}{$php} {$backend}/artisan panel:configure-services
 
@@ -484,6 +489,8 @@ class UpdateScript
         # brings the PHP packages the PPA built to the current build. The PPA
         # goes only after sury.org answers for the PHP on the box, so a failure
         # leaves PHP where it was. Non-fatal: PHP keeps running either way.
+        # panel:configure-services ran it already (update_repairs), which is how
+        # an update from an older release gets it; here it is a quick no-op.
         note switch_php_repository
         {$asUser}{$php} {$backend}/artisan runtimes:switch-php-repository || echo "WARNING: PHP not moved off the deprecated ondrej/php PPA; run 'artisan runtimes:switch-php-repository'"
 

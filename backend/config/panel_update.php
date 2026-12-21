@@ -30,6 +30,21 @@ return [
      * install.sh's configure_swap(). PANEL_UPDATE_MIN_MEMORY_MB is the escape hatch.
      */
     /*
+     * One-time repairs a release brings to servers that already exist, run by
+     * `panel:configure-services` after it has configured the drivers.
+     *
+     * The update script is written by the release being REPLACED, so a step a release adds to
+     * UpdateScript runs only from the update after the one that installs it. Every update script
+     * since v8.0.20 already calls `panel:configure-services` from the new code, so a repair listed
+     * here runs on the first update instead. Each must be idempotent and safe to run again; a
+     * failure is reported and the update carries on.
+     */
+    'update_repairs' => [
+        // ondrej/php PPA (deprecated) -> packages.sury.org, and the PHP packages the PPA built.
+        'runtimes:switch-php-repository',
+    ],
+
+    /*
      * Where the runner's script and state file live. Outside the repository on purpose: the
      * checkout they are recording would destroy them.
      */
