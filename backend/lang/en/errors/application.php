@@ -44,6 +44,7 @@ return [
     'domain_taken_by' => 'This domain is already in use by the application “:application”.',
     'domain_is_panel' => 'This is the address the panel itself is served on, so an application cannot use it.',
     'shop_name_characters' => 'The shop name cannot contain any of these characters: < > = { } | `',
+    'admin_name_characters' => 'The administrator\'s name cannot contain digits or any of these characters: ! < > , ; ? = + ( ) @ # " ° { } _ $ % : ¤ | `',
     'redirect_target_invalid' => 'The redirect target must be a plain web address: https://, a host and an optional path — no query string, spaces or characters such as ; # $ &.',
     'unsupported_web_server' => 'The panel cannot write application configuration for :web_server.',
     'no_web_server' => 'no detected web server',

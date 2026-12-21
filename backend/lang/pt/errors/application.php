@@ -44,6 +44,7 @@ return [
     'domain_taken_by' => 'Este domínio já é utilizado pela aplicação «:application».',
     'domain_is_panel' => 'Este é o endereço em que o próprio painel é servido, por isso uma aplicação não pode usá-lo.',
     'shop_name_characters' => 'O nome da loja não pode conter nenhum destes caracteres: < > = { } | `',
+    'admin_name_characters' => 'O nome do administrador não pode conter números nem nenhum destes caracteres: ! < > , ; ? = + ( ) @ # " ° { } _ $ % : ¤ | `',
     'redirect_target_invalid' => 'O destino do redirecionamento deve ser um endereço web simples: https://, um host e um caminho opcional, sem query string, espaços ou caracteres como ; # $ &.',
     'unsupported_web_server' => 'O painel não consegue gravar a configuração da aplicação para :web_server.',
     'no_web_server' => 'nenhum servidor web detectado',

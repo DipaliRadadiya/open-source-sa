@@ -44,6 +44,7 @@ return [
     'domain_taken_by' => 'Este dominio ya lo usa la aplicación «:application».',
     'domain_is_panel' => 'Esta es la dirección en la que se sirve el propio panel, así que una aplicación no puede usarla.',
     'shop_name_characters' => 'El nombre de la tienda no puede contener ninguno de estos caracteres: < > = { } | `',
+    'admin_name_characters' => 'El nombre del administrador no puede contener números ni ninguno de estos caracteres: ! < > , ; ? = + ( ) @ # " ° { } _ $ % : ¤ | `',
     'redirect_target_invalid' => 'El destino de la redirección debe ser una dirección web simple: https://, un host y una ruta opcional, sin cadena de consulta, espacios ni caracteres como ; # $ &.',
     'unsupported_web_server' => 'El panel no puede escribir la configuración de la aplicación para :web_server.',
     'no_web_server' => 'ningún servidor web detectado',

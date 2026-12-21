@@ -9,6 +9,7 @@ use App\Services\Applications\Types\PrestaShopSiteType;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * PrestaShop — e-commerce.
@@ -33,6 +34,13 @@ class PrestaShopInstaller extends AbstractPhpInstaller
      */
     public const SHOP_NAME_FORBIDDEN = '/[<>={}|`]/';
 
+    /**
+     * Characters an administrator's first or last name cannot hold. PrestaShop's installer checks
+     * both with `Validate::isName` (`/^[^0-9!<>,;?=+()@#"°{}_$%:¤|]*$/u`, PrestaShop 9.2.2) and
+     * stops the whole install on a miss; the backtick is the CLI parser's, as for the shop name.
+     */
+    public const ADMIN_NAME_FORBIDDEN = '/[0-9!<>,;?=+()@#"°{}_$%:¤|`]/u';
+
     public function siteType(): string
     {
         return 'prestashop';
@@ -52,6 +60,38 @@ class PrestaShopInstaller extends AbstractPhpInstaller
 
         $release = $this->release($application);
 
+        try {
+            $this->installShop($application, $release, $documentRoot, $context, $settings);
+        } catch (Throwable $e) {
+            // A failed install still has PrestaShop's setup wizard in the public web root, and
+            // anyone who opens it can finish the setup with their own database. Retry setup
+            // downloads the release again, so nothing is lost by removing it.
+            try {
+                $this->removeWizard($application, $documentRoot);
+            } catch (Throwable $cleanup) {
+                // The install's own error is the one the user needs; this one is only logged.
+                report($cleanup);
+            }
+
+            throw $e;
+        }
+
+        $this->recordRelease($application, $release);
+
+        $this->removeWizard($application, $documentRoot);
+    }
+
+    /**
+     * Download, unpack and run PrestaShop's own installer, then check that it installed.
+     *
+     * @param  array<string, mixed>  $release
+     * @param  array<string, mixed>  $context
+     * @param  array<string, mixed>  $settings
+     *
+     * @throws ProvisioningFailedException
+     */
+    private function installShop(Application $application, array $release, string $documentRoot, array $context, array $settings): void
+    {
         $this->downloadAndExtract($application, $release['zip_download_url'], $documentRoot);
 
         // The second unzip. Without it the web root holds an archive.
@@ -87,15 +127,19 @@ class PrestaShopInstaller extends AbstractPhpInstaller
             '--db_clear=0',
         ], null, $documentRoot);
 
-        // Exit 0 is not evidence: `index_cli.php` can succeed having written no configuration. The
-        // config is checked before anything is destroyed (the last gate before the irreversible
-        // step); failing here leaves `install/` in place so the site can be rescued in a browser.
+        // Exit 0 is not evidence: `index_cli.php` can succeed having written no configuration, so
+        // the site is reported failed rather than running.
         $this->assertInstalled($application, $documentRoot);
+    }
 
-        $this->recordRelease($application, $release);
-
-        // The installer directory is a working install wizard left in a public
-        // web root; upstream requires its removal before the shop is usable.
+    /**
+     * Remove the setup wizard: a working installer in a public web root. Upstream requires its
+     * removal before the shop is usable.
+     *
+     * @throws ProvisioningFailedException
+     */
+    private function removeWizard(Application $application, string $documentRoot): void
+    {
         $this->run('harden', ['rm', '-rf', "{$documentRoot}/install"], $application);
     }
 

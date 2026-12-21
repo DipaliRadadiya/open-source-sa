@@ -270,32 +270,94 @@ it('leaves --db_server bare on a stock database', function () {
     expect($command)->toContain('--db_server=127.0.0.1');
 });
 
-it('checks the shop was really installed before removing the wizard', function () {
-    // `index_cli.php` can exit 0 having written no configuration. Trusting that, the harden step
-    // removed `install/` and the shop answered `"install" directory is missing`, with the wizard
-    // that could have finished the job gone. The config is checked before that irreversible step,
-    // and a failure leaves `install/` alone so the site can be rescued in a browser.
-    fakePrestaShopReleases();
-
+/**
+ * Fakes every command, failing the ones `$fails` picks, and provisions the shop.
+ *
+ * @return array{0: ArrayObject, 1: Throwable|null}
+ */
+function installPrestaShopFailing(Closure $fails): array
+{
     $runs = new ArrayObject;
-    Process::fake(function ($process) use ($runs) {
+    Process::fake(function ($process) use ($runs, $fails) {
         $runs[] = ['command' => $process->command];
 
-        // Everything succeeds except the check for a written config.
-        return in_array('test', $process->command, true) && in_array('-f', $process->command, true)
-            ? Process::result(exitCode: 1)
-            : Process::result(exitCode: 0);
+        return $fails($process->command)
+            ? Process::result(output: '', errorOutput: 'failed', exitCode: 1)
+            : (fakeDatabaseAnswer($process) ?? Process::result(exitCode: 0));
     });
 
-    expect(fn () => app(ApplicationProvisioner::class)->provision(test()->application))
-        ->toThrow(ProvisioningFailedException::class);
+    try {
+        app(ApplicationProvisioner::class)->provision(test()->application);
+        $error = null;
+    } catch (Throwable $e) {
+        $error = $e;
+    }
 
-    $removedWizard = collect($runs)->contains(
-        fn ($run) => ($run['command'][0] ?? '') === 'rm'
-            && str_ends_with((string) end($run['command']), '/install'),
+    return [$runs, $error];
+}
+
+function removedWizardAt(ArrayObject $runs): ?int
+{
+    foreach (array_values($runs->getArrayCopy()) as $i => $run) {
+        if ($run['command'] === ['rm', '-rf', test()->docRoot.'/install']) {
+            return $i;
+        }
+    }
+
+    return null;
+}
+
+it('reports a shop that wrote no configuration as failed, and removes the wizard', function () {
+    // `index_cli.php` can exit 0 having written no configuration: the config check makes that a
+    // failure instead of a running site.
+    fakePrestaShopReleases();
+
+    [$runs, $error] = installPrestaShopFailing(
+        fn (array $command) => in_array('test', $command, true) && in_array('-f', $command, true),
     );
 
-    expect($removedWizard)->toBeFalse();
+    expect($error)->toBeInstanceOf(ProvisioningFailedException::class)
+        ->and(removedWizardAt($runs))->not->toBeNull();
+});
+
+it('removes the setup wizard when PrestaShop\'s own installer fails', function () {
+    // A failed install left `install/` in the public web root: anyone could open the wizard and
+    // finish the setup with their own database (a digit in the admin's first name was enough).
+    // Retry setup downloads the release again, so removing it loses nothing.
+    fakePrestaShopReleases();
+
+    [$runs, $error] = installPrestaShopFailing(
+        fn (array $command) => in_array('install/index_cli.php', $command, true),
+    );
+
+    $installer = collect($runs)->search(fn ($run) => in_array('install/index_cli.php', $run['command'], true));
+
+    expect($error)->toBeInstanceOf(ProvisioningFailedException::class)
+        ->and($error->step)->toBe('install_app')
+        ->and(removedWizardAt($runs))->toBeGreaterThan($installer);
+});
+
+it('removes the setup wizard when unpacking fails', function () {
+    fakePrestaShopReleases();
+
+    [$runs, $error] = installPrestaShopFailing(
+        fn (array $command) => $command === ['rm', '-f', test()->docRoot.'/prestashop.zip'],
+    );
+
+    expect($error)->toBeInstanceOf(ProvisioningFailedException::class)
+        ->and(removedWizardAt($runs))->not->toBeNull();
+});
+
+it('reports the install\'s own failure when removing the wizard fails too', function () {
+    fakePrestaShopReleases();
+
+    [, $error] = installPrestaShopFailing(
+        fn (array $command) => in_array('install/index_cli.php', $command, true)
+            || $command === ['rm', '-rf', test()->docRoot.'/install'],
+    );
+
+    expect($error)->toBeInstanceOf(ProvisioningFailedException::class)
+        ->and($error->step)->toBe('install_app');
 });
 
 it('updates the shop URL and the SSL flags when a certificate is issued', function () {
@@ -435,4 +497,28 @@ it('refuses a shop name PrestaShop would drop or reject', function (string $name
     'backtick (dropped by the CLI parser)' => ['A`B', false],
     'angle bracket (fails isGenericName)' => ['<b>Shop</b>', false],
     'brace (fails isGenericName)' => ['Shop {1}', false],
+]);
+
+it('refuses an administrator name PrestaShop\'s installer would reject', function (string $name, bool $accepted) {
+    $rules = app(SiteTypeManager::class)->find('prestashop')->rules();
+
+    foreach (['admin_first_name', 'admin_last_name'] as $field) {
+        $validator = Validator::make([$field => $name], [$field => $rules[$field]]);
+
+        expect($validator->fails())->toBe(! $accepted);
+
+        if (! $accepted) {
+            expect($validator->errors()->first($field))->toBe(__('errors/application.admin_name_characters'));
+        }
+    }
+})->with([
+    'plain' => ['Admin', true],
+    'accents, hyphen, apostrophe, space' => ["José-María O'Brien", true],
+    'non-Latin' => ['Дипали', true],
+    'digit (the reported failure)' => ['Admin1', false],
+    'underscore' => ['Admin_User', false],
+    'at sign' => ['me@shop', false],
+    'degree sign' => ['N°1', false],
+    'currency sign' => ['A¤B', false],
+    'backtick (dropped by the CLI parser)' => ['A`B', false],
 ]);

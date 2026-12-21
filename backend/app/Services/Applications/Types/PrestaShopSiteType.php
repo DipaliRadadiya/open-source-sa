@@ -119,8 +119,10 @@ class PrestaShopSiteType extends AbstractSiteType
                     $fail(__('errors/application.shop_name_characters'));
                 }
             }],
-            'admin_first_name' => ['required', 'string', 'max:64'],
-            'admin_last_name' => ['required', 'string', 'max:64'],
+            // PrestaShop's installer stops the whole install on a name its isName check refuses
+            // (a digit is enough), so the form refuses it first.
+            'admin_first_name' => ['required', 'string', 'max:64', $this->adminNameRule()],
+            'admin_last_name' => ['required', 'string', 'max:64', $this->adminNameRule()],
             'admin_email' => ['required', 'email', 'max:255'],
             // PrestaShop's own minimum is 8.
             'admin_password' => ['required', 'string', 'min:10'],
@@ -131,6 +133,15 @@ class PrestaShopSiteType extends AbstractSiteType
             'timezone' => ['nullable', Rule::in(app(Timezones::class)->identifiers())],
             'table_prefix' => ['nullable', 'string', 'max:10', 'regex:/^[a-z0-9_]+$/'],
         ];
+    }
+
+    private function adminNameRule(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if (is_string($value) && preg_match(PrestaShopInstaller::ADMIN_NAME_FORBIDDEN, $value) === 1) {
+                $fail(__('errors/application.admin_name_characters'));
+            }
+        };
     }
 
     /**
