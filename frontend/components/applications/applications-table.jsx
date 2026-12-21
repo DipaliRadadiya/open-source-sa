@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLater } from "@/hooks/use-later";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "@/components/ui/app-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -61,7 +63,10 @@ function RunsOnCell({ row }) {
 // Reserve red for failed backups, not unconfigured ones.
 function LastBackupCell({ row, table }) {
   const t = useTranslations("applications");
-  const standing = table.options.meta?.backupStanding?.[row.original.id];
+  const standings = table.options.meta?.backupStanding;
+  if (standings === undefined) return <Skeleton className="h-4 w-20" />;
+  if (standings === false) return <span className="text-sm text-muted-foreground">—</span>;
+  const standing = standings?.[row.original.id];
   if (!standing || standing.state === "unprotected") {
     return (
       <HoverHint content={t("backups.setUp")}><Link
@@ -232,22 +237,29 @@ export function ApplicationsTable(props) {
   );
 }
 
+const NO_TYPES = [];
+const NONE_MISSING = new Set();
+
 function ApplicationsList({
   applications = [],
   meta,
-  siteTypes = [],
+  // These three may arrive after the list, as promises.
+  siteTypes: siteTypesSource,
   canManage = false,
   canOpen = true,
   canMagicLogin = false,
   canRemoveSystemUser = false,
   canManageDocker = false,
-  missingDatabase = new Set(),
+  missingDatabase: missingDatabaseSource,
   gitProviders = new Map(),
-  // null hides the Backups column.
-  backupStanding = null,
+  // null hides the Backups column; false means it could not be read.
+  backupStanding: backupStandingSource = null,
 }) {
   const t = useTranslations("applications");
-  const withBackups = backupStanding !== null;
+  const siteTypes = useLater(siteTypesSource, NO_TYPES);
+  const missingDatabase = useLater(missingDatabaseSource, NONE_MISSING);
+  const backupStanding = useLater(backupStandingSource, undefined);
+  const withBackups = backupStandingSource !== null;
   const widths = COLUMN_WIDTHS[withBackups ? "withBackups" : "withoutBackups"];
   const tCommon = useTranslations("common");
   const searchParams = useSearchParams();
@@ -261,10 +273,14 @@ function ApplicationsList({
     () => APPLICATION_STATUSES.map((value) => [value, t(`status.${value}`)]),
     [t],
   );
-  const typeOptions = useMemo(
-    () => siteTypes.map((type) => [type.name, type.title ?? type.name]),
-    [siteTypes],
-  );
+  const chosenType = searchParams.get("site_type");
+  const typeOptions = useMemo(() => {
+    if (siteTypes.length) return siteTypes.map((type) => [type.name, type.title ?? type.name]);
+    // Until the catalogue arrives, the filter still names the current choice and the types on this page.
+    const seen = new Map(applications.map((application) => [application.site_type, application.site_type_title ?? application.site_type]));
+    if (chosenType && !seen.has(chosenType)) seen.set(chosenType, chosenType);
+    return [...seen];
+  }, [siteTypes, applications, chosenType]);
 
   const hasWorkingApplication = applications.some((application) => application.status === "pending" || application.status === "provisioning");
   const quietRefresh = useQuietRefresh();

@@ -30,19 +30,14 @@ export default async function ApplicationsPage({ searchParams }) {
     Object.entries(sp ?? {}).filter(([, v]) => typeof v === "string"),
   ).toString();
 
-  const [permissions, appPermissions, t, result, { siteTypes }] = await Promise.all([
+  const [permissions, appPermissions, t, result] = await Promise.all([
     getPermissions(),
     getPermissions("application").catch(() => null),
     getTranslations("applications"),
     getApplications(query),
-    getSiteTypes(),
   ]);
 
   if (!can(permissions, "application", "view")) return <PermissionDenied title={t("title")} />;
-  const [dbCounts, backupStanding] = await Promise.all([
-    can(permissions, "database", "view") ? getDatabaseCounts() : { counts: null, known: false },
-    can(permissions, "backup", "view") ? getBackupStanding().catch(() => null) : null,
-  ]);
 
   const needsGitAccounts =
     can(permissions, "git", "view") &&
@@ -63,6 +58,19 @@ export default async function ApplicationsPage({ searchParams }) {
   if (result.failed) return <LoadFailed description={t("loadFailed")} status={result.status} failure={result.failure} message={result.message} debug={result.debug} />;
 
   redirectOutOfRange("/applications", sp, result.meta, result.failed);
+
+  // The list doesn't wait for these: they only add the type filter, a badge and the Backups column.
+  const siteTypes = getSiteTypes().then((catalogue) => catalogue.siteTypes, () => []);
+  const missingDatabase = can(permissions, "database", "view")
+    ? Promise.all([siteTypes, getDatabaseCounts()]).then(
+        ([types, dbCounts]) => sitesMissingDatabase(result.applications, types, dbCounts.counts, dbCounts.known),
+        () => new Set(),
+      )
+    : new Set();
+  const backupStanding = can(permissions, "backup", "view")
+    ? getBackupStanding().then((standing) => standing ?? false, () => false)
+    : null;
+
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} />
@@ -87,12 +95,7 @@ export default async function ApplicationsPage({ searchParams }) {
         canManageDocker={can(permissions, "docker", "manage")}
         gitProviders={gitProviders}
         backupStanding={backupStanding}
-        missingDatabase={sitesMissingDatabase(
-          result.applications,
-          siteTypes,
-          dbCounts.counts,
-          dbCounts.known,
-        )}
+        missingDatabase={missingDatabase}
       />
     </div>
   );
