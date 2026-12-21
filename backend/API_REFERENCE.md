@@ -8194,7 +8194,7 @@ The user changes DNS themselves (MVP). The old site stays on the source until th
 
 **`POST /central/migrations/source/sites/{application}/authorize`**: `{"migration_id": "<target id>", "public_key": "ssh-ed25519 AAAA… panel-migration-…", "allow_from": ["203.0.113.7"], "expires_in_minutes": 360}` (10–1440, default 360).
 Adds **one line** to the site owner's `~/.ssh/authorized_keys`, in its own block (`# BEGIN panel-migration <id>`), outside the panel's managed keys:
-`command="/usr/bin/rrsync -ro /home/<user>/<slug>",from="<allow_from>",expiry-time="YYYYMMDDHHMMZ",restrict,no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc <key>`. That allows read-only rsync of that one site folder, from the target only, until the expiry, and nothing else (no shell, no forwarding).
+`command="/usr/bin/rrsync -ro /home/<user>/<slug>",from="<allow_from>",expiry-time="YYYYMMDDHHMM",restrict,no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-user-rc <key>`. That allows read-only rsync of that one site folder, from the target only, until the expiry, and nothing else (no shell, no forwarding). The expiry is written in the source server's own timezone, without a zone suffix: OpenSSH before 9.1 (Ubuntu 22.04) refuses a key whose expiry ends in `Z`.
 **201** (200 when the same request is repeated):
 ```json
 {"data": {"id": "6f1c…", "status": "authorized", "application_id": 1, "key_fingerprint": "SHA256:…", "allow_from": ["203.0.113.7"],
