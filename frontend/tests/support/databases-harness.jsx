@@ -10,6 +10,7 @@ export { DatabaseImport } from "@/components/databases/database-import";
 export { DatabaseInstallProgress } from "@/components/databases/database-install-progress";
 export { DatabaseRowActions } from "@/components/databases/database-row-actions";
 export { DatabasesCards } from "@/components/databases/databases-cards";
+export { DatabasesTable } from "@/components/databases/databases-table";
 export { EditUserDialog } from "@/components/databases/edit-user-dialog";
 export { EngineBar } from "@/components/databases/engine-bar";
 export { EngineState } from "@/components/databases/engine-state";

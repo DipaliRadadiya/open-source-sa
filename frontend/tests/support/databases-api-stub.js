@@ -14,3 +14,6 @@ export const startImport = request("startImport");
 export const uploadAndStartImport = request("uploadAndStartImport");
 export const updateDatabaseUser = request("updateDatabaseUser");
 export const lockApplicationRoot = request("lockApplicationRoot");
+export const getConnections = request("getConnections");
+export const attachDatabase = request("attachDatabase");
+export const deleteDatabase = request("deleteDatabase");

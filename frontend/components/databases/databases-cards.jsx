@@ -14,11 +14,8 @@ export function DatabasesCards({
   engineName,
   lastBackup = {},
   backupsUnknown = false,
-  phpmyadminSites = null,
-  adminerSites = null,
-  installable = {},
+  tools = {},
   onDelete,
-  applications = [],
   canOpenApplications = false,
   onAttach = null,
 }) {
@@ -29,7 +26,7 @@ export function DatabasesCards({
       {databases.map((database) => {
         const backup = lastBackup?.[database.id];
         const users = userCount(database);
-        const attached = attachedApplication(database, applications);
+        const attached = attachedApplication(database);
         const ownedBy = attached?.name ? attached : null;
         const orphanUnknown = Boolean(attached) && !ownedBy;
 
@@ -40,6 +37,7 @@ export function DatabasesCards({
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/databases/${database.id}`}
+                  prefetch={false}
                   className="group flex items-center gap-1.5 font-mono text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
                 >
                   <span className="truncate">{database.name}</span>
@@ -54,9 +52,7 @@ export function DatabasesCards({
                 database={database}
                 onDelete={onDelete}
                 canManage={canManage}
-                phpmyadminSites={phpmyadminSites}
-                adminerSites={adminerSites}
-                installable={installable}
+                {...tools}
               />
             </div>
 

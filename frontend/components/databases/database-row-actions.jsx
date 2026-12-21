@@ -27,6 +27,8 @@ export function DatabaseRowActions({
   phpmyadminSites = null,
   adminerSites = null,
   installable = {},
+  toolsPending = {},
+  onMenuOpen,
   showManage = true,
   menu = false,
   className = TABLE_ROW,
@@ -35,13 +37,13 @@ export function DatabaseRowActions({
   const openingDialog = useRef(false);
   const stateArgs = { engine: database.engine, driver: database.driver, users: userCount(database) };
   const hasClientActions =
-    phpmyadminState({ ...stateArgs, installed: phpmyadminSites === null ? null : phpmyadminSites.length > 0, installable: installable.phpmyadmin ?? null }) !== "hidden" ||
-    adminerState({ ...stateArgs, installed: adminerSites === null ? null : adminerSites.length > 0, installable: installable.adminer ?? null }) !== "hidden";
+    phpmyadminState({ ...stateArgs, installed: toolsPending.phpmyadmin || (phpmyadminSites === null ? null : phpmyadminSites.length > 0), installable: installable.phpmyadmin ?? null }) !== "hidden" ||
+    adminerState({ ...stateArgs, installed: toolsPending.adminer || (adminerSites === null ? null : adminerSites.length > 0), installable: installable.adminer ?? null }) !== "hidden";
 
   const clients = (
     <>
-      <PhpmyadminButton database={database} canManage={canManage} sites={phpmyadminSites} installable={installable.phpmyadmin ?? null} compact menuItem={menu} />
-      <AdminerButton database={database} canManage={canManage} sites={adminerSites} installable={installable.adminer ?? null} compact menuItem={menu} />
+      <PhpmyadminButton database={database} canManage={canManage} sites={phpmyadminSites} installable={installable.phpmyadmin ?? null} pending={toolsPending.phpmyadmin} compact menuItem={menu} />
+      <AdminerButton database={database} canManage={canManage} sites={adminerSites} installable={installable.adminer ?? null} pending={toolsPending.adminer} compact menuItem={menu} />
     </>
   );
 
@@ -63,7 +65,7 @@ export function DatabaseRowActions({
 
       {menu ? (
         canManage && (hasClientActions || onDelete) ? (
-          <DropdownMenu>
+          <DropdownMenu onOpenChange={(open) => { if (open && hasClientActions) onMenuOpen?.(); }}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className={cn(ROW_ICON, "shrink-0")} aria-label={`${t("actions")}: ${database.name}`}>
                 <MoreHorizontal className="size-4" />

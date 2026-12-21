@@ -38,11 +38,13 @@ export function DbToolButton({
   sites = null,
   // Installation requires PHP.
   installable = null,
+  // The sites are still being requested, so the menu item can't be used yet.
+  pending = false,
 }) {
   const t = useTranslations(tool.namespace);
   const { Icon } = tool;
   const [opening, setOpening] = useState(false);
-  const installed = sites === null ? null : sites.length > 0;
+  const installed = pending || (sites === null ? null : sites.length > 0);
 
   const state = tool.stateOf({
     engine: database.engine,
@@ -53,6 +55,15 @@ export function DbToolButton({
   });
 
   if (state === "hidden" || !canManage) return null;
+
+  if (pending) {
+    return (
+      <DropdownMenuItem disabled aria-busy>
+        <Loader2 className="size-4 animate-spin" />
+        {t("open")}
+      </DropdownMenuItem>
+    );
+  }
 
   const Action = menuItem ? DropdownMenuItem : Button;
   const tile = compact && !menuItem ? ROW_TEXT : undefined;

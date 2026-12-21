@@ -41,12 +41,16 @@ import {
 } from "@/components/ui/form";
 import { CreatedCredentials } from "@/components/databases/created-credentials";
 import { UserFields } from "@/components/databases/user-fields";
+import { ApplicationsLoadFailed } from "@/components/databases/applications-load-failed";
 
 export function CreateDatabaseDialog({
   engines = [],
   open,
   onOpenChange,
   applications = [],
+  applicationsPending = false,
+  applicationsFailed = false,
+  onRetryApplications,
   databaseCounts = null,
   databasesKnown = false,
   siteTypes = [],
@@ -54,6 +58,7 @@ export function CreateDatabaseDialog({
 }) {
   const t = useTranslations("databases");
   const tEngines = useTranslations("databases.engines");
+  const tApps = useTranslations("common.applicationContext");
   const restart = useRestartConfirm();
   const { refreshAndWait } = useRefresh();
   const [advanced, setAdvanced] = useState(false);
@@ -241,7 +246,7 @@ export function CreateDatabaseDialog({
           />
         ) : null}
 
-        {applications.length > 0 && !applicationId ? (
+        {(applications.length > 0 || applicationsPending || applicationsFailed) && !applicationId ? (
           <FormField
             control={form.control}
             name="application_id"
@@ -252,9 +257,10 @@ export function CreateDatabaseDialog({
                   <Combobox
                     value={field.value}
                     onChange={field.onChange}
-                    placeholder={t("create.applicationNone")}
+                    disabled={applicationsPending || applicationsFailed}
+                    placeholder={applicationsPending ? tApps("loading") : t("create.applicationNone")}
                     searchPlaceholder={t("create.applicationSearch")}
-                    options={[
+                    options={applicationsPending ? [] : [
                       { value: "", label: t("create.applicationNone") },
                       ...applicationOptions(
                         applications,
@@ -274,6 +280,7 @@ export function CreateDatabaseDialog({
                     className="w-full"
                   />
                 </FormControl>
+                {applicationsFailed ? <ApplicationsLoadFailed onRetry={onRetryApplications} /> : null}
                 <FormMessage />
               </FormItem>
             )}

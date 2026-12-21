@@ -19,6 +19,7 @@ const {
   DatabaseInstallProgress,
   DatabaseRowActions,
   DatabasesCards,
+  DatabasesTable,
   EditUserDialog,
   EngineBar,
   EngineState,
@@ -27,6 +28,7 @@ const {
   RootLockButton,
   RootPasswordDialog,
 } = await loadComponent("tests/support/databases-harness.jsx", {
+  "@/lib/api/client": "tests/support/databases-client-stub.js",
   "@/lib/api/databases": "tests/support/databases-api-stub.js",
   "@/lib/api/applications": "tests/support/databases-api-stub.js",
   "@/lib/api/server-metrics": "tests/support/databases-api-stub.js",
@@ -1059,5 +1061,137 @@ describe("Database imports and exports", () => {
     assert.equal(globalThis.__refreshes, 1);
     assert.equal(screen.queryByRole("alertdialog"), null);
     assert.deepEqual(globalThis.__toasts, [{ kind: "success", message: exp.deleted }]);
+  });
+});
+
+describe("Databases page requests", () => {
+  const site = (over) => ({ id: 1, name: "blog", domain: "blog.test", site_type: "wordpress", status: "active", ...over });
+  const row = { ...mysql, application_id: null, size_bytes: 10, size_human: "10 B" };
+  const meta = (total) => ({ current_page: 1, last_page: 1, per_page: 100, total });
+  const listProps = { data: [row], meta: { current_page: 1, last_page: 1, per_page: 10, total: 1 }, engines: [MYSQL], canManage: true };
+  let asked, answers;
+
+  beforeEach(() => {
+    asked = [];
+    answers = {
+      "/applications": { applications: [site(), site({ id: 2, name: "pma", domain: "pma.test", site_type: "phpmyadmin" })], meta: meta(2) },
+      "/site-types": { site_types: [] },
+      "/databases": { databases: [{ ...row, id: 9, name: "taken", application_id: 1 }], meta: meta(1) },
+    };
+    globalThis.__databaseClient = async (path) => {
+      asked.push(path);
+      const answer = await answers[path];
+      if (!answer) throw new Error("offline");
+      return { data: answer };
+    };
+  });
+
+  const openMenu = () => fireEvent.keyDown(screen.getAllByRole("button", { name: "Actions: shop" })[0], { key: "Enter" });
+
+  test("the list asks for nothing until a menu or dialog opens", () => {
+    show(DatabasesTable, listProps);
+    assert.ok(screen.getAllByText("shop").length);
+    assert.deepEqual(asked, []);
+  });
+
+  test("the row menu shows the tools as loading, then offers the installed one", async () => {
+    let answer;
+    answers["/applications"] = new Promise((resolve) => { answer = resolve; });
+    show(DatabasesTable, listProps);
+    openMenu();
+    const loading = await screen.findByRole("menuitem", { name: db.phpmyadmin.open });
+    assert.equal(loading.getAttribute("aria-busy"), "true");
+    assert.equal(loading.getAttribute("aria-disabled"), "true");
+    await act(async () => answer({ applications: [site({ site_type: "phpmyadmin" })], meta: meta(1) }));
+    await waitFor(() => assert.equal(screen.getByRole("menuitem", { name: db.phpmyadmin.open }).getAttribute("aria-busy"), null));
+    // Adminer isn't on this server, so the menu offers to install it.
+    assert.ok(await screen.findByRole("menuitem", { name: db.adminer.install }));
+    assert.equal(asked.filter((path) => path === "/applications").length, 1);
+  });
+
+  test("a MongoDB row has no tools to look up", async () => {
+    show(DatabasesTable, { ...listProps, data: [{ ...row, engine: "mongodb", driver: "mongo" }] });
+    openMenu();
+    await screen.findByRole("menuitem", { name: db.delete.action });
+    assert.deepEqual(asked, []);
+  });
+
+  test("tools are looked up on their own when the server has more applications than one page", async () => {
+    const calls = [];
+    globalThis.__databaseClient = async (path, params) => {
+      calls.push(params?.["filter[site_type]"] ?? path);
+      return { data: path === "/site-types" ? { site_types: [] } : { applications: [site()], meta: meta(250) } };
+    };
+    show(DatabasesTable, listProps);
+    openMenu();
+    await waitFor(() => assert.ok(calls.includes("phpmyadmin") && calls.includes("adminer")));
+  });
+
+  test("the picker waits for its data, marks linked applications and reuses the answers", async () => {
+    const list = show(DatabasesTable, listProps);
+    fireEvent.click(screen.getByRole("button", { name: db.create.action }));
+    assert.ok(screen.getByText(messages.common.applicationContext.loading).closest("button").disabled);
+    await waitFor(() => assert.deepEqual([...asked].sort(), ["/applications", "/databases", "/site-types"]));
+    await waitFor(() => assert.equal(screen.queryByText(messages.common.applicationContext.loading), null));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getAllByText(db.columns.notLinked)[0]);
+    await screen.findByText(db.attach.hint);
+    assert.equal(asked.length, 3);
+    fireEvent.click(document.getElementById("attach-application"));
+    assert.equal((await screen.findByRole("option", { name: /blog/ })).disabled, true);
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: db.attach.cancel }));
+    list.rerender({ data: [{ ...row }] });
+    fireEvent.click(screen.getAllByText(db.columns.notLinked)[0]);
+    await waitFor(() => assert.equal(asked.filter((path) => path === "/databases").length, 2));
+    assert.equal(asked.filter((path) => path === "/applications").length, 1);
+  });
+
+  test("a failed picker says so and can be tried again without closing the dialog", async () => {
+    const working = answers["/applications"];
+    answers["/applications"] = null;
+    show(DatabasesTable, listProps);
+    fireEvent.click(screen.getAllByText(db.columns.notLinked)[0]);
+    const alert = await screen.findByText(messages.common.applicationContext.loadFailed);
+    answers["/applications"] = working;
+    fireEvent.click(within(alert).getByRole("button", { name: messages.common.applicationContext.retry }));
+    await waitFor(() => assert.equal(screen.queryByText(messages.common.applicationContext.loadFailed), null));
+  });
+
+  test("root password details are requested when its dialog opens", async () => {
+    let calls = 0;
+    api.getConnections = async () => {
+      calls += 1;
+      return { data: { connections: [{ engine: "mysql", has_root_password: true }] } };
+    };
+    show(EngineBar, { engines: [MYSQL], canManage: true });
+    assert.equal(calls, 0);
+    fireEvent.click(screen.getByRole("button", { name: db.rootPassword.action }));
+    assert.ok(await screen.findByText(db.rootPassword.descriptionKnown));
+    assert.equal(calls, 1);
+  });
+
+  test("the page waits only for the engines, the list and the last exports", async () => {
+    globalThis.__databasePage = {
+      reads: [],
+      permissions: ["database", "application"].map((name) => ({ level: "server", name, permissions: { view: true, manage: true } })),
+      responses: {
+        "/databases/engines": { engines: [MYSQL, PG] },
+        "/databases": { databases: [row], meta: listProps.meta },
+        "/databases/exports": { exports: [] },
+      },
+    };
+    const stubs = "tests/support/databases-page-stubs.js";
+    const { default: DatabasesPage } = await loadComponent("app/(app)/databases/page.jsx", {
+      "@/lib/api/read": stubs,
+      "@/lib/permissions/get-permissions": stubs,
+      "@/lib/tables/remembered-per-page": stubs,
+      "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+      "next-intl/server": "tests/support/dashboard-intl-stub.js",
+      "next/headers": "tests/support/ssr-stubs.js",
+      "next/navigation": stubs,
+    });
+    await DatabasesPage({ searchParams: Promise.resolve({}) });
+    assert.deepEqual(globalThis.__databasePage.reads.map((url) => url.split("?")[0]).sort(), ["/databases", "/databases/engines", "/databases/exports"]);
   });
 });

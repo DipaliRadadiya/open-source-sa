@@ -15,7 +15,9 @@ import { EngineLogo } from "@/components/databases/engine-logo";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { ListCard } from "@/components/data-table/list-card";
 import { NavTransitionProvider } from "@/components/data-table/nav-transition";
+import { useOnDemand } from "@/hooks/use-on-demand";
 import { useSetQuery } from "@/hooks/use-set-query";
+import { loadApplicationsAndTools, loadDatabaseCounts, loadSiteTypes } from "@/lib/api/database-extras";
 import { SortHeader } from "@/components/data-table/sort-header";
 import { RefreshButton } from "@/components/data-table/refresh-button";
 import { CreateDatabaseDialog } from "@/components/databases/create-database-dialog";
@@ -36,6 +38,7 @@ function NameCell({ row }) {
   return (
     <HoverHint content={row.original.name}><Link
       href={`/databases/${row.original.id}`}
+      prefetch={false}
       className="group flex min-w-0 items-center gap-1.5 font-mono font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
     >
       <span className="max-w-54 truncate">{row.original.name}</span>
@@ -66,9 +69,9 @@ function SizeCell({ row }) {
   );
 }
 
-function ApplicationCell({ database, applications, canOpenApplications, onAttach }) {
+function ApplicationCell({ database, canOpenApplications, onAttach }) {
   const t = useTranslations("databases");
-  const application = attachedApplication(database, applications);
+  const application = attachedApplication(database);
 
   if (application?.name) {
     return canOpenApplications ? (
@@ -144,9 +147,7 @@ function RowActionsCell({ row, table }) {
       database={row.original}
       onDelete={table.options.meta.onDelete}
       canManage={table.options.meta.canManage}
-      phpmyadminSites={table.options.meta.phpmyadminSites}
-      adminerSites={table.options.meta.adminerSites}
-      installable={table.options.meta.installable}
+      {...table.options.meta.tools}
       showManage={false}
       menu
       className="flex items-center justify-end gap-1.5"
@@ -169,21 +170,50 @@ function DatabasesList({
   canManage = false,
   lastBackup = {},
   backupsUnknown = false,
-  phpmyadminSites = null,
-  adminerSites = null,
-  siteTypes = [],
-  applications = [],
   canOpenApplications = false,
-  databaseCounts = null,
-  databasesKnown = false,
 }) {
   const t = useTranslations("databases");
-  const installable = toolsInstallable(siteTypes);
+  const sites = useOnDemand(loadApplicationsAndTools);
+  const siteTypes = useOnDemand(loadSiteTypes);
+  const counts = useOnDemand(loadDatabaseCounts, data);
   const searchParams = useSearchParams();
   const setQuery = useSetQuery();
   const [createOpen, setCreateOpen] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [attaching, setAttaching] = useState(null);
+
+  const { phpmyadmin = null, adminer = null } = sites.data ?? {};
+  // Whether a tool can be installed only matters when it isn't installed yet.
+  const toolPending = (found) => sites.pending || (found?.length === 0 && siteTypes.pending);
+  const tools = {
+    phpmyadminSites: phpmyadmin,
+    adminerSites: adminer,
+    installable: toolsInstallable(siteTypes.data),
+    toolsPending: { phpmyadmin: toolPending(phpmyadmin), adminer: toolPending(adminer) },
+    onMenuOpen: async () => {
+      const found = await sites.load();
+      if (found && (!found.phpmyadmin.length || !found.adminer.length)) siteTypes.load();
+    },
+  };
+
+  const loadPicker = () => [sites, siteTypes, counts].forEach((source) => source.load());
+  const picker = {
+    applications: sites.data?.applications ?? [],
+    applicationsPending: sites.pending || siteTypes.pending || counts.pending,
+    applicationsFailed: sites.failed,
+    onRetryApplications: loadPicker,
+    databaseCounts: counts.data?.counts ?? null,
+    databasesKnown: counts.data?.known ?? false,
+    siteTypes: siteTypes.data ?? [],
+  };
+  const openCreate = () => {
+    loadPicker();
+    setCreateOpen(true);
+  };
+  const openAttach = (database) => {
+    loadPicker();
+    setAttaching(database);
+  };
 
   const showEngine = engines.length > 1;
 
@@ -194,15 +224,14 @@ function DatabasesList({
       : []),
     {
       id: "application",
-      accessorFn: (row) => attachedApplication(row, applications)?.name ?? "",
+      accessorFn: (row) => attachedApplication(row)?.name ?? "",
       header: t("columns.application"),
       meta: { className: "min-w-24 whitespace-normal" },
       cell: ({ row }) => (
         <ApplicationCell
           database={row.original}
-          applications={applications}
           canOpenApplications={canOpenApplications}
-          onAttach={canManage ? setAttaching : null}
+          onAttach={canManage ? openAttach : null}
         />
       ),
       sortingFn: "text",
@@ -249,7 +278,7 @@ function DatabasesList({
 
   const createButton = (
     <ReasonTooltip reason={createReason}>
-      <Button disabled={Boolean(createReason)} onClick={() => setCreateOpen(true)}>
+      <Button disabled={Boolean(createReason)} onClick={openCreate}>
         <Plus className="size-4" />
         {t("create.action")}
       </Button>
@@ -303,16 +332,13 @@ function DatabasesList({
               databases={data}
               canManage={canManage}
               onDelete={setDeleting}
-              phpmyadminSites={phpmyadminSites}
-              adminerSites={adminerSites}
-              installable={installable}
+              tools={tools}
               showEngine={showEngine}
               engineName={(engine) => t(`engines.${engine}`)}
               lastBackup={lastBackup}
               backupsUnknown={backupsUnknown}
-              applications={applications}
               canOpenApplications={canOpenApplications}
-              onAttach={canManage ? setAttaching : null}
+              onAttach={canManage ? openAttach : null}
             />
           </div>
           <div className="hidden lg:block [&_table]:min-w-[54rem]">
@@ -327,9 +353,7 @@ function DatabasesList({
                 engineName: (engine) => t(`engines.${engine}`),
                 lastBackup,
                 backupsUnknown,
-                phpmyadminSites,
-                adminerSites,
-                installable,
+                tools,
               }}
             />
           </div>
@@ -342,23 +366,17 @@ function DatabasesList({
             engines={engines}
             open={createOpen}
             onOpenChange={setCreateOpen}
-            applications={applications}
-            databaseCounts={databaseCounts}
-            databasesKnown={databasesKnown}
-            siteTypes={siteTypes}
+            {...picker}
           />
           <AttachApplicationDialog
             database={attaching}
             open={attaching !== null}
             onOpenChange={(next) => !next && setAttaching(null)}
-            applications={applications}
-            databaseCounts={databaseCounts}
-            databasesKnown={databasesKnown}
-            siteTypes={siteTypes}
+            {...picker}
           />
           <DeleteDatabaseDialog
             database={deleting}
-            application={attachedApplication(deleting, applications)?.name ? attachedApplication(deleting, applications) : null}
+            application={attachedApplication(deleting)?.name ? attachedApplication(deleting) : null}
             open={deleting !== null}
             onOpenChange={(next) => !next && setDeleting(null)}
           />

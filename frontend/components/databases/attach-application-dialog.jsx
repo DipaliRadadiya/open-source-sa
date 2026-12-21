@@ -11,18 +11,23 @@ import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { FormModal } from "@/components/ui/form-modal";
 import { ReasonTooltip } from "@/components/ui/reason-tooltip";
+import { ApplicationsLoadFailed } from "@/components/databases/applications-load-failed";
 
 export function AttachApplicationDialog({
   database,
   open,
   onOpenChange,
   applications = [],
+  applicationsPending = false,
+  applicationsFailed = false,
+  onRetryApplications,
   databaseCounts = null,
   databasesKnown = false,
   siteTypes = [],
 }) {
   const t = useTranslations("databases.attach");
   const tEngines = useTranslations("databases.engines");
+  const tApps = useTranslations("common.applicationContext");
   const { refreshAndWait } = useRefresh();
   const [picked, setPicked] = useState(null);
   const [pending, setPending] = useState(false);
@@ -100,11 +105,11 @@ export function AttachApplicationDialog({
             setPicked(next);
             setError(null);
           }}
-          disabled={pending}
-          placeholder={t("none")}
+          disabled={pending || applicationsPending || applicationsFailed}
+          placeholder={applicationsPending ? tApps("loading") : t("none")}
           searchPlaceholder={t("search")}
           className="w-full"
-          options={[
+          options={applicationsPending ? [] : [
             { value: "", label: t("none") },
             ...applicationOptions(
               applications,
@@ -123,6 +128,8 @@ export function AttachApplicationDialog({
             ),
           ]}
         />
+
+        {applicationsFailed ? <ApplicationsLoadFailed onRetry={onRetryApplications} /> : null}
 
         {error ? (
           <p role="alert" className="text-sm font-medium text-destructive">

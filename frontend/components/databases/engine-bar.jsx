@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { HoverHint } from "@/components/ui/hover-hint";
-import { RemoteAccessNotes } from "@/components/databases/remote-access-note";
+import { getConnections } from "@/lib/api/databases";
 
 function EngineMark({ engine, status, t }) {
   const name = t(`engines.${engine}`);
@@ -43,11 +43,12 @@ function EngineMark({ engine, status, t }) {
   );
 }
 
-export function EngineBar({ engines = [], connections = [], remoteAccess = [], canManage, summary }) {
+export function EngineBar({ engines = [], canManage, summary, notices = null }) {
   const t = useTranslations("databases");
   const router = useRouter();
   const [pending, setPending] = useState(null);
   const [rootFor, setRootFor] = useState(null);
+  const [rootConnections, setRootConnections] = useState([]);
   const {
     engines: list,
     installingEngine,
@@ -55,6 +56,14 @@ export function EngineBar({ engines = [], connections = [], remoteAccess = [], c
     pollIssue,
     markStarted,
   } = useEngineInstallPolling(engines);
+
+  // Whether a root password is already saved only changes the dialog's wording.
+  function openRoot(engine) {
+    setRootFor(engine);
+    getConnections()
+      .then(({ data }) => setRootConnections(data?.connections ?? []))
+      .catch(() => {});
+  }
 
   const running = list.filter((engine) => engine.running);
   const installing = list.filter(
@@ -162,7 +171,7 @@ export function EngineBar({ engines = [], connections = [], remoteAccess = [], c
 
         {rootEngines.length === 1 ? (
           <ReasonTooltip reason={canManage ? null : DENIED}>
-            <Button variant="outline" size="sm" disabled={!canManage} onClick={() => setRootFor(rootEngines[0].engine)}>
+            <Button variant="outline" size="sm" disabled={!canManage} onClick={() => openRoot(rootEngines[0].engine)}>
               <KeyRound className="size-4" />
               {t("rootPassword.action")}
             </Button>
@@ -179,7 +188,7 @@ export function EngineBar({ engines = [], connections = [], remoteAccess = [], c
             </ReasonTooltip>
             <DropdownMenuContent align="end">
               {rootEngines.map((engine) => (
-                <DropdownMenuItem key={engine.engine} onSelect={() => setRootFor(engine.engine)}>
+                <DropdownMenuItem key={engine.engine} onSelect={() => openRoot(engine.engine)}>
                   {t(`engines.${engine.engine}`)}
                 </DropdownMenuItem>
               ))}
@@ -255,11 +264,11 @@ export function EngineBar({ engines = [], connections = [], remoteAccess = [], c
         </p>
       ) : null}
 
-      <RemoteAccessNotes states={remoteAccess} canManage={canManage} />
+      {notices}
 
       <RootPasswordDialog
         engine={rootFor}
-        connection={connections.find((c) => c.engine === rootFor)}
+        connection={rootConnections.find((c) => c.engine === rootFor)}
         open={rootFor !== null}
         onOpenChange={(next) => !next && setRootFor(null)}
       />
