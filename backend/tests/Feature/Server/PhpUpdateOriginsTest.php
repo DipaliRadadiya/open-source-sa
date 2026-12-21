@@ -398,6 +398,46 @@ it('counts the PHP updates the automatic run will install as waiting security up
         ->and($updates['updates_available'])->toBe(43);
 });
 
+it('does not count a package twice when apt-check already calls its upgrade security', function () {
+    // Found live: sury.org's libgd3 masks a newer Ubuntu -security libgd3, so apt-check counts it
+    // already. libpcre2 is the opposite: its -security version is older than the installed one.
+    phpOriginsSettingsBox(phpOriginsAptDump(['origin=deb.sury.org,codename=${distro_codename}']), [
+        'simulate' => Process::result(output: "Inst libgd3 [2.3.3-9ubuntu5] (2.3.3-17+debsuryorg24.04.1+php+2 noble [amd64])\n"
+            ."Inst libpcre2-8-0 [10.48-1+debsuryorg24.04.1+1] (10.49-1+debsuryorg24.04.1+1 noble [amd64])\n"),
+        'policy' => Process::result(output: <<<'POLICY'
+        libgd3:
+          Installed: 2.3.3-9ubuntu5
+          Candidate: 2.3.3-17+debsuryorg24.04.1+php+2
+          Version table:
+             2.3.3-17+debsuryorg24.04.1+php+2 500
+                500 https://packages.sury.org/php noble/main amd64 Packages
+             2.3.3-9ubuntu5.1 500
+                500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+                500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+         *** 2.3.3-9ubuntu5 500
+                500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+                100 /var/lib/dpkg/status
+        libpcre2-8-0:
+          Installed: 10.48-1+debsuryorg24.04.1+1
+          Candidate: 10.49-1+debsuryorg24.04.1+1
+          Version table:
+             10.49-1+debsuryorg24.04.1+1 500
+                500 https://packages.sury.org/php noble/main amd64 Packages
+         *** 10.48-1+debsuryorg24.04.1+1 100
+                100 /var/lib/dpkg/status
+             10.42-4ubuntu2.2 500
+                500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+
+        POLICY),
+    ]);
+
+    $updates = phpOriginsUpdates();
+
+    // apt-check's 1 is libgd3; only libpcre2 is added to it.
+    expect($updates['php_updates_available'])->toBe(2)
+        ->and($updates['security_updates_available'])->toBe(2);
+});
+
 it('counts lsphp on OpenLiteSpeed, but not the blacklisted web server', function () {
     phpOriginsSettingsBox(phpOriginsAptDump(['origin=LiteSpeedTech,archive=${distro_codename}'], ['openlitespeed']));
 

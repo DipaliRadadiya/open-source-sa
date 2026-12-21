@@ -96,7 +96,7 @@ class UpdateSettings implements SettingGroup
      */
     private function pending(?string $dump): array
     {
-        $php = $this->phpUpdates($dump);
+        [$php, $uncounted] = $this->phpUpdates($dump);
 
         $none = ['updates_available' => null, 'security_updates_available' => null, ...$php];
 
@@ -120,7 +120,7 @@ class UpdateSettings implements SettingGroup
         $security = (int) $counts[2];
 
         if ($php['php_updates_origin'] !== null) {
-            $security = $php['php_updates_available'] === null ? null : $security + $php['php_updates_available'];
+            $security = $uncounted === null ? null : $security + $uncounted;
         }
 
         return [
@@ -132,23 +132,26 @@ class UpdateSettings implements SettingGroup
 
     /**
      * Which PHP repository the automatic updates include (`sury`, `litespeed`, or null for none),
-     * and how many of its upgrades are waiting.
+     * and how many of its upgrades are waiting; then how many of those apt-check's security number
+     * leaves out, which is what may be added to it without counting a package twice.
      *
-     * @return array{php_updates_origin: ?string, php_updates_available: ?int}
+     * @return array{0: array{php_updates_origin: ?string, php_updates_available: ?int}, 1: ?int}
      */
     private function phpUpdates(?string $dump): array
     {
         if ($dump === null) {
-            return ['php_updates_origin' => null, 'php_updates_available' => null];
+            return [['php_updates_origin' => null, 'php_updates_available' => null], null];
         }
 
         $source = $this->phpOrigins->includedSource($this->aptList($dump, 'Unattended-Upgrade::Origins-Pattern'));
 
+        $pending = $source === null
+            ? null
+            : $this->phpOrigins->pending($source, $this->aptList($dump, 'Unattended-Upgrade::Package-Blacklist'));
+
         return [
-            'php_updates_origin' => $source,
-            'php_updates_available' => $source === null
-                ? null
-                : $this->phpOrigins->pending($source, $this->aptList($dump, 'Unattended-Upgrade::Package-Blacklist')),
+            ['php_updates_origin' => $source, 'php_updates_available' => $pending['total'] ?? null],
+            $pending['uncounted'] ?? null,
         ];
     }
 

@@ -144,15 +144,18 @@ class PhpUpdateOrigins
      * candidate comes from the source's repository, minus the blacklist. Null when apt could not
      * be asked (unknown is never 0).
      *
-     * Ubuntu's apt-check counts only Ubuntu's `-security` pocket as security, so it leaves these out.
+     * Ubuntu's apt-check counts only Ubuntu's `-security` pocket as security, so it leaves most of
+     * these out -- but not all: it also counts an upgrade that MASKS a security version, which is
+     * what sury.org's libgd3 does to Ubuntu's (found live). `uncounted` is what to add to its number.
      *
      * A simulation (`apt-get -s`) takes no lock and changes nothing; dist-upgrade rather than
      * upgrade because unattended-upgrades also takes a new dependency from an allowed origin. Held
      * packages are not in it, as unattended-upgrades skips them too.
      *
      * @param  array<int, string>  $blacklist  `Unattended-Upgrade::Package-Blacklist` entries
+     * @return array{total: int, uncounted: int}|null
      */
-    public function pending(string $source, array $blacklist = []): ?int
+    public function pending(string $source, array $blacklist = []): ?array
     {
         $simulated = $this->serverOps->run(
             ['apt-get', '-s', '-o', 'Debug::NoLocking=true', 'dist-upgrade'],
@@ -175,7 +178,7 @@ class PhpUpdateOrigins
         }
 
         if ($upgrades === []) {
-            return 0;
+            return ['total' => 0, 'uncounted' => 0];
         }
 
         $policy = $this->serverOps->run(['apt-cache', 'policy', ...array_keys($upgrades)], $this->context('policy'));
@@ -187,11 +190,16 @@ class PhpUpdateOrigins
         $host = $this->sourceConfig($source)['host'];
         $origins = $this->candidateHosts($policy->output());
 
-        return count(array_filter(
+        $php = array_filter(
             $upgrades,
             fn (string $version, string $package): bool => in_array($host, $origins[$package][$version] ?? [], true),
             ARRAY_FILTER_USE_BOTH,
-        ));
+        );
+
+        return [
+            'total' => count($php),
+            'uncounted' => count(array_diff_key($php, array_flip($this->masksUbuntuSecurity($policy->output())))),
+        ];
     }
 
     public function path(): string
@@ -223,6 +231,35 @@ class PhpUpdateOrigins
         }
 
         return $hosts;
+    }
+
+    /**
+     * Packages with an Ubuntu `-security` version newer than the installed one: apt-check counts
+     * their upgrade as security whatever repository the candidate comes from.
+     *
+     * The version table runs newest first and marks the installed version `***`, so only the rows
+     * above that mark are newer.
+     *
+     * @return array<int, string>
+     */
+    private function masksUbuntuSecurity(string $output): array
+    {
+        $masking = [];
+        $package = null;
+        $newer = false;
+
+        foreach (preg_split('/\R/', $output) ?: [] as $line) {
+            if (preg_match('/^(\S+):$/', $line, $m) === 1) {
+                $package = explode(':', $m[1])[0];
+                $newer = true;
+            } elseif (str_starts_with($line, ' *** ')) {
+                $newer = false;
+            } elseif ($package !== null && $newer && preg_match('/^\s+-?\d+ \w+:\/\/\S+ [a-z]+-security\//', $line) === 1) {
+                $masking[$package] = $package;
+            }
+        }
+
+        return array_values($masking);
     }
 
     /**
