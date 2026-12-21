@@ -31,7 +31,7 @@ export function DatabaseBackups({ database, read, backups, destinations, backupO
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href={`/applications/${owner.application_id}/backups`}>{t("backedUpWith.action")}</Link>
+            <Link href={`/applications/${owner.application_id}/backups`} prefetch={false}>{t("backedUpWith.action")}</Link>
           </Button>
         </CardContent>
       </Card>

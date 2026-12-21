@@ -1195,3 +1195,98 @@ describe("Databases page requests", () => {
     assert.deepEqual(globalThis.__databasePage.reads.map((url) => url.split("?")[0]).sort(), ["/databases", "/databases/engines", "/databases/exports"]);
   });
 });
+
+describe("Single database page requests", () => {
+  const stubs = "tests/support/databases-page-stubs.js";
+  const site = (over) => ({ id: 4, name: "Bookshop", domain: "shop.test", site_type: "wordpress", status: "active", system_user: { id: 1, username: "shop" }, ...over });
+  const meta = { current_page: 1, last_page: 1, per_page: 100, total: 1 };
+  const linked = { ...mysql, application_id: 4, users: [], size_human: "1 MB" };
+  let page;
+
+  beforeEach(async () => {
+    globalThis.__databasePage = {
+      reads: [],
+      permissions: ["database", "application", "backup"].map((name) => ({ level: "server", name, permissions: { view: true, manage: true } })),
+      responses: {
+        "/databases/7": { database: linked },
+        "/databases/engines": { engines: [MYSQL] },
+        "/databases/exports": { exports: [] },
+        "/databases/7/tables": { tables: [{ name: "a" }, { name: "b" }] },
+        "/databases/7/imports": { imports: [] },
+        "/databases/7/backups": { backups: [], meta },
+        "/databases/7/backup-target": { backup_target: null, backed_up_with: { application_id: 4, application_name: "Bookshop" } },
+        "/applications": { applications: [site(), site({ id: 5, site_type: "phpmyadmin" }), site({ id: 6, site_type: "adminer" })], meta: { ...meta, total: 3 } },
+        "/applications/4": { application: site() },
+        "/applications/4/backup-target": { backup_target: { type: "full" } },
+        "/integrations/storage/destinations": { destinations: [] },
+        "/backup-targets/options": { options: null },
+      },
+    };
+    page ??= await loadComponent("app/(app)/databases/[database]/page.jsx", {
+      "@/lib/api/read": stubs,
+      "@/lib/api/server-fetch": stubs,
+      "@/lib/permissions/get-permissions": stubs,
+      "@/lib/tables/remembered-per-page": stubs,
+      "@/components/ui/app-link": "tests/support/app-link-stub.jsx",
+      "@/hooks/use-refresh": "tests/support/use-refresh-stub.js",
+      "next-intl/server": "tests/support/dashboard-intl-stub.js",
+      "next/headers": stubs,
+      "next/navigation": stubs,
+    });
+  });
+
+  const paths = () => globalThis.__databasePage.reads.map((url) => url.split("?")[0]).sort();
+  const BASE = ["/databases/7", "/databases/engines", "/databases/exports"];
+  async function whole(tab) {
+    const { prerender } = await import("react-dom/static");
+    const element = await page.default({ params: Promise.resolve({ database: "7" }), searchParams: Promise.resolve(tab ? { tab } : {}) });
+    const { prelude } = await prerender(createElement(DatabaseHarness, { messages }, element));
+    return new Response(prelude).text();
+  }
+
+  test("the page appears after the database, its engine and the exports", async () => {
+    await page.default({ params: Promise.resolve({ database: "7" }), searchParams: Promise.resolve({}) });
+    assert.deepEqual(paths(), BASE);
+  });
+
+  test("Overview never reads imports, backups, storage or application types", async () => {
+    const html = await whole();
+    assert.deepEqual(paths(), [...BASE, "/applications", "/applications/4", "/applications/4/backup-target", "/databases/7/tables"].sort());
+    assert.match(html, /Bookshop/);
+    assert.match(html, new RegExp(db.usedBy.included.slice(0, 20)));
+    assert.match(html, new RegExp(db.phpmyadmin.open));
+  });
+
+  test("each heavy tab reads its own data only when the address asks for it", async () => {
+    await whole("exports");
+    assert.ok(paths().includes("/databases/7/imports"));
+    assert.ok(!paths().includes("/integrations/storage/destinations"));
+    globalThis.__databasePage.reads = [];
+    await whole("backups");
+    assert.ok(["/databases/7/backup-target", "/databases/7/backups", "/backup-targets/options", "/integrations/storage/destinations"].every((path) => paths().includes(path)));
+    assert.ok(!paths().includes("/databases/7/imports"));
+  });
+
+  test("app types are read only when a tool is missing", async () => {
+    globalThis.__databasePage.responses["/applications"] = { applications: [site(), site({ id: 5, site_type: "phpmyadmin" })], meta: { ...meta, total: 2 } };
+    globalThis.__databasePage.responses["/site-types"] = { site_types: [] };
+    const html = await whole();
+    assert.ok(paths().includes("/site-types"));
+    assert.match(html, new RegExp(db.adminer.install));
+  });
+
+  test("an unlinked database looks at its own backups instead of an application's", async () => {
+    globalThis.__databasePage.responses["/databases/7"] = { database: { ...linked, application_id: null } };
+    await whole();
+    assert.ok(paths().includes("/databases/7/backups"));
+    assert.ok(!paths().some((path) => path.startsWith("/applications/")));
+  });
+
+  test("Change and Delete wait until the page knows who uses the database", () => {
+    show(DatabaseDetailsCard, { database: linked, engineName: "MySQL", canManage: true, pending: true });
+    assert.equal(screen.getByRole("button", { name: db.usedBy.change }).disabled, true);
+    assert.equal(screen.queryByText(db.usedBy.unknownSite), null);
+    assert.equal(screen.queryByText(db.usedBy.noneWarning), null);
+  });
+});
+

@@ -1,17 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { ScrollFade } from "@/components/ui/scroll-fade";
+import { SkCard } from "@/components/ui/skeleton-kit";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const VALUES = ["overview", "users", "tables", "exports", "backups"];
 const LEGACY = {};
+// The server sends these tabs only when the address asks for them.
+const ON_DEMAND = ["exports", "backups"];
 
-export function DatabaseTabs({ overview, users, tables, exports: exportsNode, backups: backupsNode, counts, initial, mongo = false }) {
+export function TabLoading() {
+  return (
+    <div aria-busy="true">
+      <SkCard>
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+        </div>
+      </SkCard>
+    </div>
+  );
+}
+
+export function DatabaseTabs({ overview, users, tables, exports: exportsNode, backups: backupsNode, counts, tablesBadge = null, initial, mongo = false }) {
   const t = useTranslations("databases.tabs");
   const tTables = useTranslations("databases.tables");
+  const router = useRouter();
+  const [asked, setAsked] = useState(null);
   const [tab, setTab] = useState(() => {
     const wanted = LEGACY[initial] ?? initial;
     return VALUES.includes(wanted) ? wanted : "overview";
@@ -20,13 +41,15 @@ export function DatabaseTabs({ overview, users, tables, exports: exportsNode, ba
   if (initial !== seenInitial) {
     setSeenInitial(initial);
     const wanted = LEGACY[initial] ?? initial;
-    if (VALUES.includes(wanted)) setTab(wanted);
+    // An answer to our own request must not pull back someone who has moved to another tab.
+    if (VALUES.includes(wanted) && wanted !== asked) setTab(wanted);
+    setAsked(null);
   }
 
   const sections = [
     { value: "overview", label: t("overview"), count: null, node: overview },
     { value: "users", label: t("users"), count: counts.users, node: users },
-    { value: "tables", label: mongo ? tTables("titleMongo") : t("tables"), count: counts.tables, node: tables },
+    { value: "tables", label: mongo ? tTables("titleMongo") : t("tables"), count: null, badge: tablesBadge, node: tables },
     { value: "exports", label: t("exports"), count: counts.exports, node: exportsNode },
     { value: "backups", label: t("backups"), count: null, node: backupsNode },
   ];
@@ -35,6 +58,11 @@ export function DatabaseTabs({ overview, users, tables, exports: exportsNode, ba
     setTab(next);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
+    if (ON_DEMAND.includes(next) && !sections.find((section) => section.value === next).node) {
+      setAsked(next);
+      startTransition(() => router.replace(`${url.pathname}${url.search}`, { scroll: false }));
+      return;
+    }
     window.history.replaceState(null, "", url);
   }
 
@@ -50,6 +78,7 @@ export function DatabaseTabs({ overview, users, tables, exports: exportsNode, ba
                 className="!h-auto gap-2 px-4 py-2"
               >
                 {section.label}
+                {section.badge ?? null}
                 {section.count === null ? null : (
                   <Badge variant="secondary" className="ml-1.5 font-normal tabular-nums">
                     {section.count}
@@ -62,7 +91,7 @@ export function DatabaseTabs({ overview, users, tables, exports: exportsNode, ba
 
         {sections.map((section) => (
           <TabsContent key={section.value} value={section.value}>
-            {section.node}
+            {section.node ?? <TabLoading />}
           </TabsContent>
         ))}
       </Tabs>

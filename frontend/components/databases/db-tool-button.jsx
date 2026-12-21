@@ -38,7 +38,7 @@ export function DbToolButton({
   sites = null,
   // Installation requires PHP.
   installable = null,
-  // The sites are still being requested, so the menu item can't be used yet.
+  // The sites are still being requested, so the tool can't be opened yet.
   pending = false,
 }) {
   const t = useTranslations(tool.namespace);
@@ -57,11 +57,16 @@ export function DbToolButton({
   if (state === "hidden" || !canManage) return null;
 
   if (pending) {
-    return (
-      <DropdownMenuItem disabled aria-busy>
+    const busy = (
+      <>
         <Loader2 className="size-4 animate-spin" />
         {t("open")}
-      </DropdownMenuItem>
+      </>
+    );
+    return menuItem ? (
+      <DropdownMenuItem disabled aria-busy>{busy}</DropdownMenuItem>
+    ) : (
+      <Button type="button" variant={variant} size={size} disabled aria-busy>{busy}</Button>
     );
   }
 

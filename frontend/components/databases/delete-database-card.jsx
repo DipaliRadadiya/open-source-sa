@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { CardIcon } from "@/components/ui/card-icon";
 import { DeleteDatabaseDialog } from "@/components/databases/delete-database-dialog";
 
-export function DeleteDatabaseCard({ database, application = null, canManage }) {
+export function DeleteDatabaseCard({ database, application = null, canManage, pending = false }) {
   const t = useTranslations("databases.delete");
   const [open, setOpen] = useState(false);
 
@@ -25,7 +25,7 @@ export function DeleteDatabaseCard({ database, application = null, canManage }) 
           </div>
         </div>
 
-        <Button variant="destructive" onClick={() => setOpen(true)}>
+        <Button variant="destructive" disabled={pending} onClick={() => setOpen(true)}>
           <Trash2 className="size-4" />
           {t("action")}
         </Button>

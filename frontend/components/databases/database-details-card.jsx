@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "@/components/ui/app-link";
 import { useTranslations } from "next-intl";
 import { CircleCheck, Database, TriangleAlert } from "lucide-react";
-import { applicationById } from "@/lib/backups/database-availability";
+import { useApplicationPicker } from "@/hooks/use-application-picker";
 import { Card } from "@/components/ui/card";
 import { CardIcon } from "@/components/ui/card-icon";
 import { DENIED, ReasonTooltip } from "@/components/ui/reason-tooltip";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AttachApplicationDialog } from "@/components/databases/attach-application-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FACT_LABEL } from "@/lib/theme/facts";
 
 export function DatabaseDetailsCard({
@@ -19,10 +20,9 @@ export function DatabaseDetailsCard({
   engineDown = false,
   lastExport,
   canManage,
-  applications = [],
-  databaseCounts = null,
-  databasesKnown = false,
-  siteTypes = [],
+  application = null,
+  // Who uses the database and whether it is backed up are still loading.
+  pending = false,
   appCoverage = "unknown",
   hasStandaloneBackup = false,
 }) {
@@ -30,8 +30,8 @@ export function DatabaseDetailsCard({
   const tu = useTranslations("databases.usedBy");
 
   const [open, setOpen] = useState(false);
+  const picker = useApplicationPicker(database);
 
-  const application = applicationById(applications, database.application_id);
   // A failed coverage check doesn't mean the database is unprotected.
   const notBackedUp = Boolean(application) && (appCoverage === "filesOnly" || appCoverage === "none");
   const attachedButUnknown = database.application_id !== null
@@ -66,15 +66,20 @@ export function DatabaseDetailsCard({
         <ReasonTooltip reason={canManage ? null : DENIED}>
           <button
             type="button"
-            disabled={!canManage}
-            onClick={() => setOpen(true)}
+            disabled={!canManage || pending}
+            onClick={() => {
+              picker.load();
+              setOpen(true);
+            }}
             className="text-xs font-medium text-primary underline-offset-4 hover:underline disabled:opacity-50"
           >
             {application || attachedButUnknown ? tu("change") : tu("attach")}
           </button>
         </ReasonTooltip>
       ),
-      value: application ? (
+      value: pending ? (
+        <Skeleton className="h-5 w-24" />
+      ) : application ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <Link
@@ -115,30 +120,32 @@ export function DatabaseDetailsCard({
           ))}
         </dl>
 
-        <p className="flex items-start gap-2 border-t px-5 py-3 text-xs text-muted-foreground">
-          {standalone || (application && !notBackedUp) ? (
+        <div className="flex items-start gap-2 border-t px-5 py-3 text-xs text-muted-foreground">
+          {pending ? (
+            <Skeleton className="mt-px size-3.5 shrink-0 rounded-full" />
+          ) : standalone || (application && !notBackedUp) ? (
             <CircleCheck className="mt-px size-3.5 shrink-0 text-success" aria-hidden />
           ) : (
             <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" aria-hidden />
           )}
-          <span>
-            {!application
+          <div>
+            {pending ? <Skeleton className="my-0.5 h-3 w-52 max-w-full" /> : !application
               ? attachedButUnknown ? tu("unknownSite") : tu(standalone ? "standalone" : "noneWarning")
               : appCoverage === "filesOnly"
                 ? tu("filesOnly")
                 : appCoverage === "none"
                   ? tu("notSetUp")
                   : tu("included")}
-            {notBackedUp ? (
+            {!pending && notBackedUp ? (
               <>
                 {" "}
-                <Link href={`/applications/${application.id}/backups`} className="font-medium text-foreground underline underline-offset-2">
+                <Link href={`/applications/${application.id}/backups`} prefetch={false} className="font-medium text-foreground underline underline-offset-2">
                   {tu("openBackups")}
                 </Link>
               </>
             ) : null}
-          </span>
-        </p>
+          </div>
+        </div>
       </Card>
 
       {canManage ? (
@@ -146,10 +153,7 @@ export function DatabaseDetailsCard({
           database={database}
           open={open}
           onOpenChange={setOpen}
-          applications={applications}
-          databaseCounts={databaseCounts}
-          databasesKnown={databasesKnown}
-          siteTypes={siteTypes}
+          {...picker.pickerProps}
         />
       ) : null}
     </>

@@ -120,13 +120,35 @@ describe("Settings controls", () => {
 describe("Database and backup actions", () => {
   test("MongoDB shows Collections instead of Tables with the same count", () => {
     const update = show(ui.DatabaseTabs, {
-      mongo: true, initial: "tables", counts: { tables: 5, users: 1, exports: 0 }, tables: "Products",
+      mongo: true, initial: "tables", counts: { users: 1, exports: 0 }, tablesBadge: 5, tables: "Products",
     });
     assert.ok(screen.getByRole("tab", { name: /^Collections\s*5$/, selected: true }));
     assert.ok(screen.getByText("Products"));
     assert.equal(screen.queryByRole("tab", { name: /Tables/ }), null);
     update({ mongo: false });
     assert.ok(screen.getByRole("tab", { name: /^Tables\s*5$/, selected: true }));
+  });
+
+  test("Backups is requested when first opened, and its answer doesn't pull back someone who moved on", (t) => {
+    const asked = [];
+    globalThis.__routerReplace = (href) => asked.push(href);
+    t.after(() => delete globalThis.__routerReplace);
+    const props = { counts: { users: 1, exports: null }, overview: "Facts", users: "People", tables: "Rows", exports: null, backups: null };
+    const update = show(ui.DatabaseTabs, props);
+    const open = (name) => fireEvent.mouseDown(screen.getByRole("tab", { name }), { button: 0 });
+    open(/^Backups/);
+    assert.equal(asked.length, 1);
+    assert.match(asked[0], /tab=backups/);
+    assert.ok(screen.getByRole("tabpanel").querySelector("[aria-busy=true]"));
+    open(/^Users/);
+    update({ initial: "backups", backups: "Copies" });
+    assert.ok(screen.getByText("People"));
+    open(/^Backups/);
+    assert.ok(screen.getByText("Copies"));
+    assert.equal(asked.length, 1);
+    // A link to another tab still switches to it.
+    update({ initial: "users", backups: "Copies" });
+    assert.ok(screen.getByText("People"));
   });
 
   test("deleting a database names the affected site and requires the exact database name", async (t) => {

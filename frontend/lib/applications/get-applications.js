@@ -36,7 +36,7 @@ export const getAllApplications = cache(async function getAllApplications() {
   const result = await read("/applications", applicationsResponseSchema, {
     searchParams: { per_page: 100 },
   });
-  return { applications: result.data?.applications ?? [], failed: result.failed, status: result.status, failure: result.failure, message: result.message, debug: result.debug };
+  return { applications: result.data?.applications ?? [], total: result.data?.meta?.total ?? 0, failed: result.failed, status: result.status, failure: result.failure, message: result.message, debug: result.debug };
 });
 
 export const getSiteTypes = cache(async function getSiteTypes() {

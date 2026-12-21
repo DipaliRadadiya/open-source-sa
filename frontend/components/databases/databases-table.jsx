@@ -15,9 +15,8 @@ import { EngineLogo } from "@/components/databases/engine-logo";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { ListCard } from "@/components/data-table/list-card";
 import { NavTransitionProvider } from "@/components/data-table/nav-transition";
-import { useOnDemand } from "@/hooks/use-on-demand";
+import { useApplicationPicker } from "@/hooks/use-application-picker";
 import { useSetQuery } from "@/hooks/use-set-query";
-import { loadApplicationsAndTools, loadDatabaseCounts, loadSiteTypes } from "@/lib/api/database-extras";
 import { SortHeader } from "@/components/data-table/sort-header";
 import { RefreshButton } from "@/components/data-table/refresh-button";
 import { CreateDatabaseDialog } from "@/components/databases/create-database-dialog";
@@ -173,9 +172,7 @@ function DatabasesList({
   canOpenApplications = false,
 }) {
   const t = useTranslations("databases");
-  const sites = useOnDemand(loadApplicationsAndTools);
-  const siteTypes = useOnDemand(loadSiteTypes);
-  const counts = useOnDemand(loadDatabaseCounts, data);
+  const { sites, siteTypes, load: loadPicker, pickerProps } = useApplicationPicker(data);
   const searchParams = useSearchParams();
   const setQuery = useSetQuery();
   const [createOpen, setCreateOpen] = useState(false);
@@ -196,16 +193,6 @@ function DatabasesList({
     },
   };
 
-  const loadPicker = () => [sites, siteTypes, counts].forEach((source) => source.load());
-  const picker = {
-    applications: sites.data?.applications ?? [],
-    applicationsPending: sites.pending || siteTypes.pending || counts.pending,
-    applicationsFailed: sites.failed,
-    onRetryApplications: loadPicker,
-    databaseCounts: counts.data?.counts ?? null,
-    databasesKnown: counts.data?.known ?? false,
-    siteTypes: siteTypes.data ?? [],
-  };
   const openCreate = () => {
     loadPicker();
     setCreateOpen(true);
@@ -366,13 +353,13 @@ function DatabasesList({
             engines={engines}
             open={createOpen}
             onOpenChange={setCreateOpen}
-            {...picker}
+            {...pickerProps}
           />
           <AttachApplicationDialog
             database={attaching}
             open={attaching !== null}
             onOpenChange={(next) => !next && setAttaching(null)}
-            {...picker}
+            {...pickerProps}
           />
           <DeleteDatabaseDialog
             database={deleting}
