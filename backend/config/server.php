@@ -2351,6 +2351,39 @@ return [
 
     'unattended_upgrades_file' => env('SERVER_UNATTENDED_UPGRADES', '/etc/apt/apt.conf.d/99-panel-upgrades'),
 
+    /*
+    | PHP's repository in the automatic security updates (App\Services\Server\Php\PhpUpdateOrigins).
+    |
+    | Ubuntu's 50unattended-upgrades allows only Ubuntu's own origins, so PHP's security releases
+    | (packages.sury.org on the FPM stacks, LiteSpeed's lsphp on OpenLiteSpeed) never installed on
+    | their own. This panel-owned drop-in ADDS PHP's origin to that list; it replaces nothing, and
+    | whether updates run at all is still the Settings toggle (99-panel-upgrades).
+    |
+    | Only fixes within an installed PHP version arrive: the packages carry the minor version in
+    | their name (php8.4-fpm, lsphp84), so 8.4.29 -> 8.4.30, never 8.5. install.sh writes the same
+    | file (write_php_update_origins), named from PANEL_SLUG; 51 sorts it after Ubuntu's 50.
+    |
+    | `origin` is the repository's Release `Origin`. `blacklist` is what stays a manual upgrade even
+    | though its repository is allowed: LiteSpeed's repository also ships the openlitespeed web
+    | server itself.
+    */
+    'php_update_origins' => [
+        'file' => env('SERVER_PHP_UPDATE_ORIGINS', '/etc/apt/apt.conf.d/51'.env('PANEL_SLUG', 'panel').'-php-origins'),
+        'sources' => [
+            'sury' => [
+                'origin' => 'deb.sury.org',
+                // Where apt fetches it from, as `apt-cache policy` prints it.
+                'host' => 'packages.sury.org',
+                'blacklist' => [],
+            ],
+            'litespeed' => [
+                'origin' => 'LiteSpeedTech',
+                'host' => 'rpms.litespeedtech.com',
+                'blacklist' => ['openlitespeed'],
+            ],
+        ],
+    ],
+
     'reboot_required_file' => env('SERVER_REBOOT_REQUIRED', '/var/run/reboot-required'),
 
     /*

@@ -2354,6 +2354,7 @@
         "withUsers": "Neustart, während Benutzer angemeldet sind",
         "security": "Sicherheitsupdates automatisch installieren",
         "securityHint": "Wendet nur Sicherheitspatches an. Andere Pakete bleiben unverändert.",
+        "phpIncluded": "{origin, select, litespeed {Die Sicherheitsupdates von LiteSpeeds PHP (lsphp) sind ebenfalls enthalten, innerhalb jeder installierten PHP-Version; der OpenLiteSpeed-Webserver bleibt ein manuelles Upgrade.} other {Die PHP-Sicherheitsupdates von packages.sury.org sind ebenfalls enthalten, innerhalb jeder installierten PHP-Version (8.4.29 → 8.4.30, nie eine neue PHP-Version).}}",
         "afterUpdate": "Neustart nach Updates",
         "afterUpdateHint": "Startet nur neu, wenn ein installierter Patch dies zur Aktivierung erfordert.",
         "rebootTimeHint": "Serverzeit. Wählen Sie einen Zeitraum mit wenig Datenverkehr.",

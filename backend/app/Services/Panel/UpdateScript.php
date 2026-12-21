@@ -42,6 +42,7 @@ class UpdateScript
         'repair_node_runtime',
         'repair_redis_policy',
         'switch_php_repository',
+        'include_php_updates',
         'optimize',
         'frontend_build',
         'configure_frontend_unit',
@@ -493,6 +494,16 @@ class UpdateScript
         # an update from an older release gets it; here it is a quick no-op.
         note switch_php_repository
         {$asUser}{$php} {$backend}/artisan runtimes:switch-php-repository || echo "WARNING: PHP not moved off the deprecated ondrej/php PPA; run 'artisan runtimes:switch-php-repository'"
+
+        # The automatic security updates (unattended-upgrades) allowed Ubuntu's
+        # own origins only, so PHP's security releases from packages.sury.org
+        # (LiteSpeed's lsphp on OpenLiteSpeed) never installed on their own.
+        # This adds PHP's origin in one panel-owned apt.conf.d file; Ubuntu's
+        # list, the reboot options and the Settings toggle stay as they are.
+        # After the switch, so the origin it names is the one PHP now comes
+        # from. Non-fatal: the updates keep covering Ubuntu's packages.
+        note include_php_updates
+        {$asUser}{$php} {$backend}/artisan runtimes:include-php-updates || echo "WARNING: PHP not added to the automatic security updates; run 'artisan runtimes:include-php-updates'"
 
         note optimize
         {$asUser}{$php} {$backend}/artisan optimize:clear

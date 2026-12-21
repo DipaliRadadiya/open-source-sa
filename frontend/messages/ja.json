@@ -2354,6 +2354,7 @@
         "withUsers": "サインイン中のユーザーがいても再起動する",
         "security": "セキュリティ更新を自動的にインストールする",
         "securityHint": "セキュリティパッチのみが適用されます。他のパッケージは変更されません。",
+        "phpIncluded": "{origin, select, litespeed {LiteSpeed の PHP (lsphp) のセキュリティリリースも、インストール済みの各 PHP バージョンの範囲で含まれます。OpenLiteSpeed Web サーバーは手動アップグレードのままです。} other {packages.sury.org の PHP セキュリティリリースも、インストール済みの各 PHP バージョンの範囲で含まれます (8.4.29 → 8.4.30。新しい PHP にはなりません)。}}",
         "afterUpdate": "更新後に再起動する",
         "afterUpdateHint": "インストールされたパッチが有効化に再起動を必要とする場合のみ再起動します。",
         "rebootTimeHint": "サーバー時刻。トラフィックの少ない時間帯を選んでください。",

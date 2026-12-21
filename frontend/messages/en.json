@@ -2354,6 +2354,7 @@
         "withUsers": "Restart while users are signed in",
         "security": "Install security updates automatically",
         "securityHint": "Applies security patches only. Other packages are left unchanged.",
+        "phpIncluded": "{origin, select, litespeed {LiteSpeed's PHP (lsphp) security releases are included too, within each installed PHP version; the OpenLiteSpeed web server stays a manual upgrade.} other {PHP's security releases from packages.sury.org are included too, within each installed PHP version (8.4.29 → 8.4.30, never a new PHP).}}",
         "afterUpdate": "Restart after updates",
         "afterUpdateHint": "Restart only when an installed patch requires one to take effect.",
         "rebootTimeHint": "Server time. Choose a period of low traffic.",

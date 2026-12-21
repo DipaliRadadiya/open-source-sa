@@ -2354,6 +2354,7 @@
         "withUsers": "Redémarrer pendant que des utilisateurs sont connectés",
         "security": "Installer automatiquement les mises à jour de sécurité",
         "securityHint": "Applique uniquement les correctifs de sécurité. Les autres paquets restent inchangés.",
+        "phpIncluded": "{origin, select, litespeed {Les correctifs de sécurité du PHP de LiteSpeed (lsphp) sont aussi inclus, dans chaque version de PHP installée ; le serveur web OpenLiteSpeed reste une mise à jour manuelle.} other {Les correctifs de sécurité de PHP de packages.sury.org sont aussi inclus, dans chaque version de PHP installée (8.4.29 → 8.4.30, jamais un nouveau PHP).}}",
         "afterUpdate": "Redémarrer après les mises à jour",
         "afterUpdateHint": "Redémarre uniquement quand un correctif installé l'exige pour prendre effet.",
         "rebootTimeHint": "Heure du serveur. Choisissez une période de faible trafic.",

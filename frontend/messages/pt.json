@@ -2354,6 +2354,7 @@
         "withUsers": "Reiniciar com usuários conectados",
         "security": "Instalar atualizações de segurança automaticamente",
         "securityHint": "Aplica apenas patches de segurança. Outros pacotes não são alterados.",
+        "phpIncluded": "{origin, select, litespeed {As versões de segurança do PHP da LiteSpeed (lsphp) também estão incluídas, dentro de cada versão do PHP instalada; o servidor web OpenLiteSpeed continua sendo atualizado manualmente.} other {As versões de segurança do PHP do packages.sury.org também estão incluídas, dentro de cada versão do PHP instalada (8.4.29 → 8.4.30, nunca um PHP novo).}}",
         "afterUpdate": "Reiniciar após atualizações",
         "afterUpdateHint": "Reinicia apenas quando um patch instalado exige um reinício para fazer efeito.",
         "rebootTimeHint": "Horário do servidor. Escolha um período de pouco tráfego.",

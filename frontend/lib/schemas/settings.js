@@ -57,6 +57,10 @@ export const updateSettingsSchema = z.object({
   reboot_required: z.boolean().optional().default(false),
   updates_available: z.number().nullable().optional(),
   security_updates_available: z.number().nullable().optional(),
+  // Which PHP repository the automatic updates include ("sury", "litespeed"), null for none.
+  // Its waiting upgrades are already counted in security_updates_available.
+  php_updates_origin: z.string().nullable().optional(),
+  php_updates_available: z.number().nullable().optional(),
   lists_refreshed_at: z.string().nullable().optional(),
   lists_refreshed_at_human: z.string().nullable().optional(),
   unattended_last_run_at: z.string().nullable().optional(),

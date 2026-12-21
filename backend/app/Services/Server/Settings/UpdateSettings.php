@@ -5,6 +5,7 @@ namespace App\Services\Server\Settings;
 use App\Contracts\SettingGroup;
 use App\Exceptions\Server\Setting\SettingOperationException;
 use App\Services\Server\ManagedFile;
+use App\Services\Server\Php\PhpUpdateOrigins;
 use App\Services\Server\ServerOps;
 use App\Support\CommandRedactor;
 use App\Support\ServerTimezone;
@@ -43,6 +44,7 @@ class UpdateSettings implements SettingGroup
         private ManagedFile $files,
         private ServerOps $serverOps,
         private SecurityUpdateTracker $runs,
+        private PhpUpdateOrigins $phpOrigins,
     ) {}
 
     public function key(): string
@@ -60,7 +62,8 @@ class UpdateSettings implements SettingGroup
      */
     public function read(): array
     {
-        $config = $this->currentConfig();
+        $dump = $this->aptConfigDump();
+        $config = $this->currentConfig($dump);
 
         return [
             'security_updates_enabled' => ($config['APT::Periodic::Unattended-Upgrade'] ?? '0') === '1',
@@ -70,7 +73,7 @@ class UpdateSettings implements SettingGroup
             // to false and make it a deliberate choice.
             'reboot_with_users' => ($config['Unattended-Upgrade::Automatic-Reboot-WithUsers'] ?? 'false') === 'true',
             'reboot_required' => is_file((string) config('server.reboot_required_file', '/var/run/reboot-required')),
-            ...$this->pending(),
+            ...$this->pending($dump),
             ...$this->lastRefresh(),
             ...$this->lastUnattendedRun(),
             // The panel's own run, carried on the first paint so a run just started shows at once.
@@ -84,11 +87,18 @@ class UpdateSettings implements SettingGroup
      * `apt-check` prints `updates;security` to **stderr** and nothing to stdout, so this reads the
      * error stream on purpose. It takes no lock and touches no network, unlike `apt-get -s upgrade`.
      *
-     * @return array<string, int|null>
+     * PHP's security releases are counted in too when apt's configuration lets the automatic run
+     * install them ({@see PhpUpdateOrigins}): apt-check's security number is Ubuntu's `-security`
+     * pocket only, so a waiting PHP 8.4.30 would otherwise read "up to date". When that PHP count
+     * cannot be taken, the security count is unknown (`null`), never a number that leaves it out.
+     *
+     * @return array<string, int|string|null>
      */
-    private function pending(): array
+    private function pending(?string $dump): array
     {
-        $none = ['updates_available' => null, 'security_updates_available' => null];
+        $php = $this->phpUpdates($dump);
+
+        $none = ['updates_available' => null, 'security_updates_available' => null, ...$php];
 
         $binary = (string) config('server.apt_check');
 
@@ -107,10 +117,51 @@ class UpdateSettings implements SettingGroup
             return $none;
         }
 
+        $security = (int) $counts[2];
+
+        if ($php['php_updates_origin'] !== null) {
+            $security = $php['php_updates_available'] === null ? null : $security + $php['php_updates_available'];
+        }
+
         return [
             'updates_available' => (int) $counts[1],
-            'security_updates_available' => (int) $counts[2],
+            'security_updates_available' => $security,
+            ...$php,
         ];
+    }
+
+    /**
+     * Which PHP repository the automatic updates include (`sury`, `litespeed`, or null for none),
+     * and how many of its upgrades are waiting.
+     *
+     * @return array{php_updates_origin: ?string, php_updates_available: ?int}
+     */
+    private function phpUpdates(?string $dump): array
+    {
+        if ($dump === null) {
+            return ['php_updates_origin' => null, 'php_updates_available' => null];
+        }
+
+        $source = $this->phpOrigins->includedSource($this->aptList($dump, 'Unattended-Upgrade::Origins-Pattern'));
+
+        return [
+            'php_updates_origin' => $source,
+            'php_updates_available' => $source === null
+                ? null
+                : $this->phpOrigins->pending($source, $this->aptList($dump, 'Unattended-Upgrade::Package-Blacklist')),
+        ];
+    }
+
+    /**
+     * A list's entries from `apt-config dump`, which prints each as `Key:: "value";`.
+     *
+     * @return array<int, string>
+     */
+    private function aptList(string $dump, string $key): array
+    {
+        preg_match_all('/^'.preg_quote($key, '/').'::\s+"([^"]*)"\s*;/m', $dump, $matches);
+
+        return $matches[1];
     }
 
     /**
@@ -419,17 +470,12 @@ class UpdateSettings implements SettingGroup
      *
      * @return array<string, string>
      */
-    private function currentConfig(): array
+    private function currentConfig(?string $dump): array
     {
-        $dump = $this->serverOps->run(
-            ['apt-config', 'dump'],
-            ['feature' => 'setting', 'group' => 'updates', 'op' => 'apt_config'],
-        );
-
-        if ($dump->ok && trim($dump->output()) !== '') {
+        if ($dump !== null) {
             $config = [];
 
-            foreach (preg_split('/\r?\n/', $dump->output()) ?: [] as $line) {
+            foreach (preg_split('/\r?\n/', $dump) ?: [] as $line) {
                 if (preg_match('/^\s*([\w:-]+)\s+"([^"]*)"\s*;/', $line, $m)) {
                     $config[$m[1]] = $m[2];
                 }
@@ -439,6 +485,17 @@ class UpdateSettings implements SettingGroup
         }
 
         return $this->panelFileConfig();
+    }
+
+    /** `apt-config dump`, or null when apt could not answer. */
+    private function aptConfigDump(): ?string
+    {
+        $dump = $this->serverOps->run(
+            ['apt-config', 'dump'],
+            ['feature' => 'setting', 'group' => 'updates', 'op' => 'apt_config'],
+        );
+
+        return $dump->ok && trim($dump->output()) !== '' ? $dump->output() : null;
     }
 
     /**

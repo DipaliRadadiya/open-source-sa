@@ -2103,6 +2103,54 @@ add_php_repository() {
     ok "sury.org PHP repository added (${OS_CODENAME})"
 }
 
+# PHP's repository in the automatic security updates (unattended-upgrades).
+#
+# Ubuntu's 50unattended-upgrades allows Ubuntu's own origins only, so PHP's security releases never
+# installed on their own. This file ADDS PHP's origin (an apt list in a later file is appended to,
+# not replaced); whether updates run at all stays the panel's Settings toggle. The packages carry
+# the minor version in their name (php8.4-*, lsphp84-*), so only fixes within an installed PHP
+# version arrive. On OpenLiteSpeed the same repository ships the web server, which stays a manual
+# upgrade. Byte for byte what the panel writes (PhpUpdateOrigins, `runtimes:include-php-updates`).
+# A config file only: no apt call, so nothing here can wait on a lock or read the terminal.
+write_php_update_origins() {
+    local conf="${APT_CONF_DIR:-/etc/apt/apt.conf.d}/51${PANEL_SLUG}-php-origins"
+    local origin="deb.sury.org" blacklist="" want
+
+    if [[ "$WEB_SERVER" == "openlitespeed" ]]; then
+        origin="LiteSpeedTech"
+        blacklist="openlitespeed"
+    fi
+
+    # ${distro_codename} is unattended-upgrades' own placeholder, written literally.
+    # shellcheck disable=SC2016
+    want="$(
+        printf '%s\n' "// Managed by the panel: PHP's security releases install with Ubuntu's own."
+        printf '%s\n' '// Only fixes within each installed PHP version arrive (8.4.29 -> 8.4.30, never 8.5).'
+        printf '%s\n' 'Unattended-Upgrade::Origins-Pattern {'
+        printf '    "origin=%s,codename=${distro_codename}";\n' "$origin"
+        printf '%s\n' '};'
+        if [[ -n "$blacklist" ]]; then
+            printf '%s\n' '// The web server from the same repository stays a manual upgrade.'
+            printf '%s\n' 'Unattended-Upgrade::Package-Blacklist {'
+            printf '    "%s";\n' "$blacklist"
+            printf '%s\n' '};'
+        fi
+    )"
+
+    if [[ -f "$conf" && "$(cat "$conf")" == "$want" ]]; then
+        skip "PHP in the automatic security updates"
+        return 0
+    fi
+
+    if (( DRY_RUN )); then
+        printf '     %s$ write %s%s\n' "$DIM" "$conf" "$RESET"
+        return 0
+    fi
+
+    printf '%s\n' "$want" >"$conf"
+    ok "PHP's security releases added to the automatic updates (${origin})"
+}
+
 # The deprecated PPA, as an earlier install (or v7, on a server getting v8) left it.
 # add-apt-repository writes `ondrej-ubuntu-php-<codename>.sources` with the key inline on 24.04,
 # and a `.list` plus a key in trusted.gpg.d on 22.04 -- a key apt trusts for every repository.
@@ -2569,6 +2617,7 @@ add_package_sources() {
     if [[ "$WEB_SERVER" == "openlitespeed" ]]; then
         add_ols_repository
     fi
+    write_php_update_origins
 }
 
 # Local mail, installed right after the main list. A call of its own because it is never fatal

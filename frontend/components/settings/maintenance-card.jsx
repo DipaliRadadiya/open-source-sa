@@ -337,7 +337,11 @@ function UpdatesSection({ updates, canManage }) {
               <Row
                 toggle
                 label={t("updates.security")}
-                hint={t("updates.securityHint")}
+                hint={
+                  updates?.php_updates_origin
+                    ? `${t("updates.securityHint")} ${t("updates.phpIncluded", { origin: updates.php_updates_origin })}`
+                    : t("updates.securityHint")
+                }
               >
                 <FormControl>
                   <Switch

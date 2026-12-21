@@ -251,6 +251,9 @@ const APT_WITHOUT_WAITING = [
     // A simulation run when the disk-cleaner screen opens: apt()'s long lock wait would hang the
     // page just to show a number. Its `clean()` does wait.
     'Services/Server/DiskCleaner/Targets/AptOrphansTarget.php',
+    // The same for Settings -> Updates: `apt-get -s dist-upgrade` counts the PHP updates waiting
+    // when the page opens. A simulation, with Debug::NoLocking; it installs nothing.
+    'Services/Server/Php/PhpUpdateOrigins.php',
 ];
 
 it('routes every apt command through the waiting wrapper', function () {
