@@ -1,7 +1,7 @@
 <?php
 
 /*
- * A fresh install is a one-commit clone of main with no tags, so the panel could not name its
+ * A fresh install is a one-commit clone of a branch with no tags, so the panel could not name its
  * release and showed the VERSION file instead (1.0.14 for months, while releases were at v8.2).
  * fetch_release_tags() brings the tags and the history back to the newest one, so
  * `git describe --tags` answers. It must never stop an install.

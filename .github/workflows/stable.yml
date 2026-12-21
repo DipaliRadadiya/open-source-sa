@@ -1,0 +1,31 @@
+# New installs clone `stable` (install.sh). It follows the newest release, so a push to `main`
+# reaches no new server before it is released.
+name: Move stable to the newest release
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: stable-branch
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point stable at the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/stable" --silent; then
+            # Without force, GitHub refuses anything but a move forward.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/stable" -f sha="$commit" -F force=false
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/stable -f sha="$commit"
+          fi
+          echo "stable is now $tag ($commit)"

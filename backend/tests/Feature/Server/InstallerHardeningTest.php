@@ -440,6 +440,75 @@ describe('a directory in the panel\'s place is moved aside, never deleted', func
     });
 });
 
+describe('running the installer again on a panel', function () {
+    /*
+     * New servers are installed from `stable`, which moves only with a release. A panel installed from
+     * `main`, or already updated past it, would have been reset to older code under a database that was
+     * migrated for the newer one. Real repositories, cloned the way the installer clones them.
+     */
+    beforeEach(function () {
+        $this->root = installerTempDir();
+        $this->git = function (string $arguments): string {
+            exec('git -c user.name=t -c user.email=t@example.com -c init.defaultBranch=main '.$arguments.' 2>&1', $out, $code);
+            expect($code)->toBe(0, implode("\n", $out));
+
+            return trim(implode("\n", $out));
+        };
+        ($this->git)("init -q {$this->root}/origin");
+        $this->commit = function (string $message, string $branch): string {
+            ($this->git)("-C {$this->root}/origin commit -q --allow-empty -m {$message}");
+            ($this->git)("-C {$this->root}/origin branch -f {$branch} HEAD");
+
+            return ($this->git)("-C {$this->root}/origin rev-parse HEAD");
+        };
+        $this->installed = fn (string $branch) => ($this->git)("clone -q --depth 1 --branch {$branch} file://{$this->root}/origin {$this->root}/panel");
+        $this->again = function (): array {
+            $run = installerBash(installerFunctions('panel_is_ahead', 'fetch_source_body').'
+                run() { "$@"; }; sudo() { shift 3; "$@"; }; chown() { :; }
+                progress_start() { :; }; progress_stop() { :; }
+                assert_panel_knows_stack() { :; }; fetch_release_tags() { :; }
+                export HOME='.escapeshellarg($this->root).'; DRY_RUN=0; LOG_FILE=/dev/null
+                APP_DIR='.escapeshellarg($this->root.'/panel').'; APP_USER=panel; REPO_BRANCH=stable; REPO_URL=file://'.$this->root.'/origin
+                fetch_source_body >'.escapeshellarg($this->root.'/run.txt').'; cat '.escapeshellarg($this->root.'/run.txt'));
+            expect($run['code'])->toBe(0, $run['out']);
+
+            return [($this->git)("-C {$this->root}/panel rev-parse HEAD"), $run['out']];
+        };
+    });
+
+    it('keeps newer code instead of going back to the last release', function () {
+        ($this->commit)('release', 'stable');
+        $newer = ($this->commit)('after-the-release', 'next');
+        ($this->installed)('next');
+
+        [$head, $out] = ($this->again)();
+
+        expect($head)->toBe($newer)->and($out)->toContain('already runs newer code than the stable branch');
+    });
+
+    it('updates it once the release has caught up', function () {
+        ($this->commit)('release', 'stable');
+        ($this->commit)('after-the-release', 'next');
+        ($this->installed)('next');
+        $release = ($this->commit)('next-release', 'stable');
+
+        [$head, $out] = ($this->again)();
+
+        expect($head)->toBe($release)->and($out)->toContain('updated to the latest stable');
+    });
+
+    it('updates an ordinary panel to the newest release', function () {
+        ($this->commit)('release', 'stable');
+        ($this->installed)('stable');
+        ($this->commit)('work', 'next');
+        $release = ($this->commit)('next-release', 'stable');
+
+        expect(($this->again)()[0])->toBe($release)
+            // And again with nothing new.
+            ->and(($this->again)()[0])->toBe($release);
+    });
+});
+
 /**
  * A function out of install.sh whose body has a `}` line of its own (a
  * heredoc), which installerFn would stop at: everything up to the function

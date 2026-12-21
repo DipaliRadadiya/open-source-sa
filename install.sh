@@ -2,7 +2,7 @@
 #
 # Self-hosted server control panel — installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/DipaliRadadiya/open-source-sa/main/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/DipaliRadadiya/open-source-sa/stable/install.sh | sudo bash
 #
 # Installs only what the panel needs to run itself. Everything it manages (database engines, extra
 # PHP/Node versions, another web server, fail2ban) is installed later from the panel's setup page,
@@ -31,7 +31,9 @@ umask 022
 # ─── Defaults ────────────────────────────────────────────────────────────────
 
 REPO_URL="${REPO_URL:-https://github.com/DipaliRadadiya/open-source-sa.git}"
-REPO_BRANCH="${REPO_BRANCH:-main}"
+# `stable` is the newest release: publishing one moves it (.github/workflows/stable.yml). `main` is
+# where the next release is built, so installing from it means running unreleased code.
+REPO_BRANCH="${REPO_BRANCH:-stable}"
 # Every artifact this script creates (account, paths, systemd units, sudoers and cron files) is
 # named from this one slug and carries no product name: the panel is white-labelled, so a
 # reseller's customer must not find an upstream brand on their server. Overridable for rebranding.
@@ -861,8 +863,11 @@ Control panel installer
   --domain=panel.example.com   Use your own domain instead of a nip.io name.
                                Point its A record at this server first.
   --email=you@example.com      Address for Let's Encrypt expiry warnings.
-  --branch=main                Branch to install from.
+  --branch=stable              Branch to install from: stable is the newest
+                               release, main the development version.
   --repo=URL                   Git repository to install from (a fork or mirror).
+                               A fork usually has no stable branch: add
+                               --branch=main.
   --no-ssl                     Serve plain HTTP. Fine behind another proxy.
   --dry-run                    Run the checks and print the plan, then stop.
                                Nothing on the server is changed.
@@ -3021,7 +3026,7 @@ create_user() {
 # ─── Source ──────────────────────────────────────────────────────────────────
 
 # Does the panel we just checked out know the requested stack? The script may come from a branch
-# URL while the panel is cloned from $REPO_BRANCH (default main), so `--stack=newthing` would only
+# URL while the panel is cloned from $REPO_BRANCH (default stable), so `--stack=newthing` would only
 # fail at `artisan server:record-stack`, the LAST step of setup_backend. Fail here, before any of
 # that work, and name the flag that fixes it.
 #
@@ -3043,6 +3048,25 @@ assert_panel_knows_stack() {
      If the stack is new, install the panel from the same branch:
 
        --branch=<the branch this installer came from>"
+}
+
+# Would the reset in fetch_source_body move this panel backwards? One installed from main, or updated to
+# a release the branch does not have yet, runs newer code, and its database was migrated for it. A
+# one-commit clone cannot tell, so its history is fetched first. No answer counts as no, as before.
+panel_is_ahead() {
+    (( DRY_RUN )) && return 1
+    local -a git=(sudo -u "${APP_USER}" -H git -C "$APP_DIR")
+    local head target
+
+    head="$("${git[@]}" rev-parse HEAD 2>/dev/null)" || return 1
+    target="$("${git[@]}" rev-parse "origin/${REPO_BRANCH}" 2>/dev/null)" || return 1
+    [[ "$head" != "$target" ]] || return 1
+
+    if [[ "$("${git[@]}" rev-parse --is-shallow-repository 2>/dev/null)" == true ]]; then
+        "${git[@]}" fetch --quiet --unshallow origin >>"$LOG_FILE" 2>&1 || return 1
+    fi
+
+    "${git[@]}" merge-base --is-ancestor "$target" "$head" 2>/dev/null
 }
 
 fetch_source() {
@@ -3075,8 +3099,12 @@ fetch_source_body() {
         run sudo -u "${APP_USER}" -H git -C "$APP_DIR" fetch --depth 1 origin \
             "+refs/heads/${REPO_BRANCH}:refs/remotes/origin/${REPO_BRANCH}"
         progress_stop
-        run sudo -u "${APP_USER}" -H git -C "$APP_DIR" reset --hard "origin/${REPO_BRANCH}"
-        ok "updated to the latest ${REPO_BRANCH}"
+        if panel_is_ahead; then
+            ok "this panel already runs newer code than the ${REPO_BRANCH} branch; its code is kept"
+        else
+            run sudo -u "${APP_USER}" -H git -C "$APP_DIR" reset --hard "origin/${REPO_BRANCH}"
+            ok "updated to the latest ${REPO_BRANCH}"
+        fi
     else
         mkdir -p "$(dirname "$APP_DIR")"
         if [[ -e "$APP_DIR" ]]; then
