@@ -5,9 +5,9 @@ It runs on the server it manages: create applications, manage databases and
 runtimes, deploy code, and handle routine server operations from a browser.
 Optional Central integration provides remote management and access to paid addons.
 
-> **Pre-1.0:** evaluate on a disposable server first. Features and platform support
-> depend on the selected stack, installed runtimes, and upstream packages. This
-> README describes the current source, not a guarantee of production readiness.
+> **Before you use it in production:** try it on a disposable server first, and keep
+> backups somewhere other than the server itself. What is available depends on the
+> stack you choose, the runtimes you install and upstream packages.
 
 ## What it does
 
@@ -24,9 +24,9 @@ Optional Central integration provides remote management and access to paid addon
   versions and Node.js through fnm. The panel's own database defaults to SQLite.
 - **Backups:** manual and scheduled application backups, standalone database
   backups, retention, verification, downloads and restores. Destinations are
-  S3-compatible storage, FTP, SFTP and Google Drive (service account or OAuth).
-  There is **no local archive destination**; temporary local files are not a
-  substitute for configuring backup storage.
+  S3-compatible storage, FTP, SFTP, Google Drive (service account or OAuth) and a
+  folder on the server itself. A local folder is lost together with the server, so
+  keep a copy somewhere else as well.
 - **Security:** per-site Linux accounts, PHP isolation, firewall and fail2ban
   management, SSH settings, per-site 8G WAF and AI bot controls where supported.
 - **Operations:** CPU/memory/disk metrics, service management and resource usage,
@@ -43,7 +43,8 @@ permissions and feature-specific restrictions.
 Use a **fresh, dedicated server** with root access:
 
 - Ubuntu **22.04, 24.04 or 26.04 LTS** on **x86_64 or aarch64**, on a virtual
-  machine or bare metal. A container (LXC/LXD, OpenVZ) works only if it has
+  machine or bare metal. The installer accepts both, but our install tests run on
+  x86_64, so try aarch64 on a spare server first. A container (LXC/LXD, OpenVZ) works only if it has
   enough memory without swap, and a Docker server in LXC needs nesting turned on.
 - Ports **80 and 443** available for the selected web server, reachable for HTTP
   traffic and certificate validation; outbound access to package repositories
@@ -73,7 +74,7 @@ run it on your workstation or an existing production server as a development
 setup. Review [install.sh](install.sh) before running it.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DipaliRadadiya/open-source-sa/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/DipaliRadadiya/open-source-sa/stable/install.sh \
   -o install.sh
 sudo bash install.sh --stack=lemp
 ```
@@ -103,8 +104,8 @@ to LEMP. Other supported options:
 | `--email=you@example.com` | Contact for Let's Encrypt expiry warnings. |
 | `--no-ssl` | Serve plain HTTP, for example behind a separately secured proxy. |
 | `--dry-run` | Run checks and print the plan without changing the server. |
-| `--branch=main` | Select the source branch. |
-| `--repo=URL` | Select a fork or mirror. |
+| `--branch=stable` | Source branch: `stable` (default) is the newest release, `main` the development version. |
+| `--repo=URL` | Select a fork or mirror. A fork usually has no `stable` branch: add `--branch=main`. |
 | `--force` | Bypass the fresh-server guard; **not** a migration or compatibility guarantee. |
 
 Without a domain, the installer derives a nip.io hostname from the server's IP.
@@ -152,10 +153,10 @@ sessions. Central cannot use its token to change panel users or roles.
 
 **Network behaviour:** this is not an offline-only panel. Installers, release and
 runtime metadata, certificate issuance, configured storage/integrations and
-Central features contact external services. Central's public branding endpoint
-has a configured default; explicitly set `CENTRAL_URL=` in the backend environment
-(and clear cached configuration) to disable that branding lookup. Revoking the
-management token and disabling branding lookup are separate settings.
+Central features contact external services. The panel contacts Central only when
+`CENTRAL_URL` is set in the backend environment, which an installation started by
+Central does. Empty it (and clear cached configuration) to stop the branding
+lookup; revoking the management token is a separate setting.
 
 ### Optional paid addons
 
@@ -168,16 +169,15 @@ checks. Installing the OSS panel does not install, update or unlock them. See [C
 for the bounded operations and error responses; this repository does not provide
 a standalone addon installation/update guide.
 
-## Migration baseline — 23 October 2026
+## Updating
 
-The migration history was consolidated into a **fresh-install baseline** (files
-named `2026_10_24_*`). Older panels must be **reinstalled** for this baseline;
-do not treat a normal update or `php artisan migrate` as an upgrade path for their
-old databases. Preserve application data and verified off-server backups before
-reinstallation. There is no general v7 migration promise here.
+**Admin → Panel Update** installs the newest release. It copies the panel's own
+database first and returns to the previous version if a step fails. Hosted
+applications stay online.
 
-For future changes, **add new, reversible migrations after the baseline**. Do not
-edit the baseline create-table migrations to change an installed schema.
+Panels installed before v8.2.6 were test installations and can't be updated;
+reinstall them after saving their data somewhere else. There is no upgrade path from
+ServerAvatar v7 yet.
 
 ## Development and checks
 
@@ -224,6 +224,11 @@ The backend also has a small Vite asset build (`npm ci && npm run build` inside
 Laravel skeleton's `composer setup`/`composer dev` scripts for the complete panel
 setup documented in the backend guide.
 
+## Security
+
+Found a security problem? Please don't open a public issue; [SECURITY.md](SECURITY.md)
+says how to report it.
+
 ## Repository layout and contributing
 
 ```text
@@ -234,8 +239,9 @@ install.sh               server installer
 SUPPORTED_PLATFORMS.md   OS and upstream-package caveats
 ```
 
-Use Pest for backend tests and cover validation and authorization for changed
-endpoints. Keep user-facing strings in translation dictionaries across all eight
+A migration that has been released is never edited: change the schema with a new,
+reversible migration. Use Pest for backend tests and cover validation and
+authorization for changed endpoints. Keep user-facing strings in translation dictionaries across all eight
 locales. Match existing services, Form Requests, Resources and policies; do not
 put server-operation logic directly in controllers. Keep secrets and generated
 files out of commits. Run the relevant tests, formatting/static analysis and

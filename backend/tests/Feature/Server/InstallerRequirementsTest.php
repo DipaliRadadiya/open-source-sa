@@ -416,4 +416,19 @@ describe('the README', function () {
             ->and($docker[0])->toContain($gb(installerNumber('DOCKER_MIN_DISK_MB')).' free on `/var`')
             ->and($readme)->toContain(installerNumber('BUILD_MEMORY_MB').' MB RAM + swap');
     });
+
+    it('downloads the installer from the branch it installs, which only a release moves', function () {
+        $installer = (string) file_get_contents(base_path('../install.sh'));
+        $url = '#raw\.githubusercontent\.com/[^/\s]+/[^/\s]+/([^/\s]+)/install\.sh#';
+
+        expect(preg_match('/^REPO_BRANCH="\$\{REPO_BRANCH:-([^}]+)\}"$/m', $installer, $default))->toBe(1)
+            // An installer from one branch and a panel from another can need each other's code.
+            ->and(preg_match($url, (string) file_get_contents(base_path('../README.md')), $readme))->toBe(1)
+            ->and(preg_match($url, $installer, $header))->toBe(1)
+            ->and([$readme[1], $header[1]])->toBe([$default[1], $default[1]])
+            // Unreleased work lands on main, so a new server must never start there.
+            ->and($default[1])->toBe('stable')
+            ->and((string) file_get_contents(base_path('../.github/workflows/stable.yml')))
+            ->toContain('git/refs/heads/stable')->toContain('force=false');
+    });
 });
