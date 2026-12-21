@@ -10,9 +10,10 @@ use App\Enums\ExportStatus;
 use App\Enums\InstallStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Server\Database\AdoptDatabasesRequest;
-use App\Http\Requests\Server\Database\DatabaseEngineRequest;
 use App\Http\Requests\Server\Database\IndexDatabasesRequest;
+use App\Http\Requests\Server\Database\IndexEnginesRequest;
 use App\Http\Requests\Server\Database\StoreDatabaseRequest;
+use App\Http\Requests\Server\Database\UntrackedDatabasesRequest;
 use App\Http\Requests\Server\Database\UpdateDatabaseApplicationRequest;
 use App\Http\Resources\DatabaseExportResource;
 use App\Http\Resources\DatabaseResource;
@@ -29,6 +30,7 @@ use App\Services\Runtime\InstallTracker;
 use App\Services\Server\Databases\DatabaseManager;
 use App\Services\Server\Databases\DatabaseSizes;
 use App\Services\Server\Databases\Installers\EngineInstallerManager;
+use App\Services\Server\Databases\RemoteAccessState;
 use App\Support\ListSearch;
 use App\Support\ListSort;
 use App\Support\ProbeCache;
@@ -37,6 +39,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
 
 class DatabaseController extends Controller
 {
@@ -49,16 +52,21 @@ class DatabaseController extends Controller
      *
      * `system_schemas` is the engine's own databases, which the panel never creates, drops or
      * alters; published so the frontend does not hardcode its own list.
+     *
+     * `remote_access` only when asked for (`include=remote_access`): it asks each engine, and most
+     * screens that load this list do not show it.
      */
-    public function engines(DatabaseManager $manager, EngineInstallerManager $installers): JsonResponse
+    public function engines(IndexEnginesRequest $request, DatabaseManager $manager, EngineInstallerManager $installers, RemoteAccessState $remote): JsonResponse
     {
         $progress = app(InstallTracker::class)->versions('database')->keyBy('version');
         // Detection (a version query and a package question per engine) is cached; install
         // progress below is read fresh.
-        $capabilities = ProbeCache::remember('database-engines', fn (): array => $manager->capabilities());
+        $capabilities = $this->detectedEngines($manager);
         $installed = array_column($capabilities, 'installed', 'engine');
 
-        $engines = array_map(function (array $engine) use ($manager, $installers, $progress, $installed) {
+        $withRemoteAccess = $request->wantsRemoteAccess();
+
+        $engines = array_map(function (array $engine) use ($manager, $installers, $progress, $installed, $remote, $withRemoteAccess) {
             $name = (string) $engine['engine'];
             $row = $progress->get($name);
             // Read from the detection above, not asked again per row.
@@ -78,10 +86,46 @@ class DatabaseController extends Controller
                 // The model's own message, so every screen words a failure the same way.
                 'install_message' => $row?->message(),
                 'install_progress' => $row === null ? null : DatabaseInstallProgress::describe($row),
-            ];
+            ] + ($withRemoteAccess ? ['remote_access' => $this->remoteAccessOf($engine, $remote)] : []);
         }, $capabilities);
 
         return response()->json(['engines' => $engines]);
+    }
+
+    /**
+     * Which engines are here and running: a version query and a package question per engine,
+     * remembered for a few seconds.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function detectedEngines(DatabaseManager $manager): array
+    {
+        return ProbeCache::remember('database-engines', fn (): array => $manager->capabilities());
+    }
+
+    /**
+     * The same state as `GET /databases/connections/{engine}/remote-access`, read now and never
+     * remembered: it says whether the engine is reachable from outside. Null when the engine is
+     * not running, has no such setting, or could not be asked, which is not "closed".
+     *
+     * @param  array<string, mixed>  $engine
+     * @return array<string, mixed>|null
+     */
+    private function remoteAccessOf(array $engine, RemoteAccessState $remote): ?array
+    {
+        $name = (string) $engine['engine'];
+
+        if (! $engine['running'] || ! $remote->supports($name)) {
+            return null;
+        }
+
+        try {
+            return $remote->of($name);
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /**
@@ -179,6 +223,8 @@ class DatabaseController extends Controller
                 'per_page' => $databases->perPage(),
                 'total' => $databases->total(),
                 'last_page' => $databases->lastPage(),
+                // Every database without an application, whatever this page is filtered to.
+                'unlinked_total' => Database::query()->whereNull('application_id')->count(),
             ],
         ]);
     }
@@ -247,18 +293,45 @@ class DatabaseController extends Controller
     }
 
     /**
-     * Server databases not yet tracked by the panel (brownfield discovery).
+     * Databases on the server that the panel does not manage yet.
+     *
+     * With `engine`, that engine's names. Without it, every running engine in one answer, by
+     * engine. An error on one is null and does not hide the others; an engine that stops
+     * answering lists nothing, as it does with `engine`.
      */
-    public function untracked(DatabaseEngineRequest $request, DatabaseManager $manager): JsonResponse
+    public function untracked(UntrackedDatabasesRequest $request, DatabaseManager $manager): JsonResponse
     {
-        $engineName = $request->engine();
+        if (($name = $request->engine()) !== null) {
+            return response()->json(['untracked' => $this->untrackedOn($name, $manager)]);
+        }
 
-        $onServer = $manager->engine($engineName)->listDatabases();
-        $tracked = Database::query()->where('engine', $engineName)->pluck('name')->all();
+        $untracked = [];
 
-        return response()->json([
-            'untracked' => array_values(array_diff($onServer, $tracked)),
-        ]);
+        foreach ($this->detectedEngines($manager) as $engine) {
+            if (! $engine['running']) {
+                continue;
+            }
+
+            try {
+                $untracked[$engine['engine']] = $this->untrackedOn((string) $engine['engine'], $manager);
+            } catch (Throwable $e) {
+                report($e);
+                $untracked[$engine['engine']] = null;
+            }
+        }
+
+        // An object even when no engine runs, so the shape does not change to a list.
+        return response()->json(['untracked' => (object) $untracked]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function untrackedOn(string $engine, DatabaseManager $manager): array
+    {
+        $tracked = Database::query()->where('engine', $engine)->pluck('name')->all();
+
+        return array_values(array_diff($manager->engine($engine)->listDatabases(), $tracked));
     }
 
     public function adopt(AdoptDatabasesRequest $request, AdoptDatabases $action): JsonResponse

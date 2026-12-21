@@ -55,7 +55,7 @@ it('keeps every existing field and the pagination meta, adding only application_
         'size_bytes', 'size_human', 'users_count', 'created_at', 'created_at_human',
     ])
         ->and(array_keys($response->json()))->toBe(['databases', 'meta'])
-        ->and($response->json('meta'))->toBe(['current_page' => 1, 'per_page' => 10, 'total' => 1, 'last_page' => 1]);
+        ->and($response->json('meta'))->toBe(['current_page' => 1, 'per_page' => 10, 'total' => 1, 'last_page' => 1, 'unlinked_total' => 0]);
 });
 
 it('shows the current name of the application, not a stale one', function () {

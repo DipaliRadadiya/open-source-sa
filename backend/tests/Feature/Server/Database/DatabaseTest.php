@@ -632,7 +632,7 @@ it('answers 422 naming engine, not 404, when a per-engine endpoint has no or an 
 })->with([
     'processes' => ['GET', '/api/databases/processes'],
     'kill' => ['DELETE', '/api/databases/processes/12'],
-    'untracked' => ['GET', '/api/databases/untracked'],
+    // Not `untracked`: without an engine it answers for all of them (DatabaseListSummaryTest).
     'history' => ['GET', '/api/databases/metrics/history'],
 ]);
 

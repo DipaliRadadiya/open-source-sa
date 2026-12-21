@@ -4425,6 +4425,8 @@ Poll `GET /restores/{id}` until `status` is `succeeded` or `failed`.
 
 Capability list for every engine the panel knows. **Four** — PostgreSQL joined MySQL, MariaDB and MongoDB.
 
+**`?include=remote_access`** adds `remote_access` to each engine: the same object as `GET /databases/connections/{engine}/remote-access`, so a screen that shows it needs no request per engine. It is read from the engine each time (never remembered) and costs a few server commands per running engine, so ask for it only where it is shown. `null` when the engine is not running, has no remote access setting (MongoDB), or could not be asked: show that as unknown, not as closed. Without `include` the key is absent. Any other value → `422` on `include`.
+
 **PostgreSQL is installable** from Ubuntu's own archive — no third-party repository, unlike MongoDB. `POST /databases/engines/postgresql` installs it, starts its cluster and provisions the panel's own role.
 
 **`system_schemas`** — the engine's own databases, which the panel never creates, drops or alters. Read it from here rather than hardcoding a list: it is per *driver*, so MySQL and MariaDB answer identically, and a new engine arrives with its own set.
@@ -4652,7 +4654,7 @@ Needs `database` manage. Body `{"restart": true}` (required: closing restarts th
 ### GET `/databases`
 **Permission:** `database` (view)
 
-Paged. `?search=` case-insensitively matches the database name; `?filter[engine]=mariadb` (validated against the configured engines — an unknown one is a **422**, not an empty list); `?filter[application_id]=1` for the databases attached to one application; `?filter[attached]=0|1` for the unattached ones (what an attach picker lists) or the attached ones; `?sort=created_at|name|engine|users_count`, default `-created_at`, with case-insensitive name ordering; `?per_page=10|20|30|50|100`, default 10. Responds `meta{current_page, per_page, total, last_page}`.
+Paged. `?search=` case-insensitively matches the database name; `?filter[engine]=mariadb` (validated against the configured engines — an unknown one is a **422**, not an empty list); `?filter[application_id]=1` for the databases attached to one application; `?filter[attached]=0|1` for the unattached ones (what an attach picker lists) or the attached ones; `?sort=created_at|name|engine|users_count`, default `-created_at`, with case-insensitive name ordering; `?per_page=10|20|30|50|100`, default 10. Responds `meta{current_page, per_page, total, last_page, unlinked_total}`. `unlinked_total` counts every database without an application, whatever the search, filter or page.
 
 ```json
 {"databases": [{
@@ -4748,9 +4750,15 @@ Drops the database and cascades its users. No orphans.
 
 Server databases not yet under panel management (brownfield discovery).
 
-**Query:** `?engine=mariadb` (required; missing or unknown → `422` on `engine`)
+**All running engines in one request:** leave `engine` out. The answer is an object by engine, with only the engines that are running (`{}` when none is). Use this for a screen that shows them together.
 
-**Response `200`:** `{"untracked": ["legacy_app_db", "old_cms"]}`
+```json
+{"untracked": {"mariadb": ["legacy_app_db", "old_cms"], "postgresql": []}}
+```
+
+An engine's value is `null` when asking it raised an error; the others are still answered.
+
+**One engine:** `?engine=mariadb` answers a plain list: `{"untracked": ["legacy_app_db", "old_cms"]}`. An unknown or empty `engine` → `422` on `engine`.
 
 ---
 
