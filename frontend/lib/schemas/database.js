@@ -46,6 +46,15 @@ const charsetsSchema = z
   .optional()
   .transform((value) => (value && !Array.isArray(value) ? value : {}));
 
+export const remoteAccessSchema = z.object({
+  engine: z.string(),
+  available: z.boolean().nullish(),
+  listening_remotely: z.boolean().nullable(),
+  opened_by_panel: z.boolean().nullable(),
+  remote_users: z.number().int().nonnegative().default(0),
+  can_close: z.boolean().default(false),
+});
+
 export const engineSchema = z.object({
   engine: z.string(),
   driver: z.string().nullable().optional(),
@@ -64,6 +73,8 @@ export const engineSchema = z.object({
   install_reason: z.string().nullable().optional(),
   install_message: z.string().nullable().optional(),
   install_progress: databaseInstallProgressSchema.nullish(),
+  // Only sent when asked for.
+  remote_access: remoteAccessSchema.nullish(),
 });
 
 export const enginesResponseSchema = z.object({
@@ -105,13 +116,14 @@ export const databaseSchema = z.object({
 
 export const databasesResponseSchema = z.object({
   databases: z.array(databaseSchema).default([]),
-  meta: listMetaSchema,
+  meta: listMetaSchema.extend({ unlinked_total: z.number().optional() }),
 });
 
 export const databaseResponseSchema = z.object({ database: databaseSchema });
 
+// Names by engine; null when that engine could not be asked.
 export const untrackedResponseSchema = z.object({
-  untracked: z.array(z.string()).default([]),
+  untracked: z.record(z.string(), z.array(z.string()).nullable()).default({}),
 });
 
 const RESERVED_DATABASE_USERS = new Set(["root"]);
@@ -204,19 +216,6 @@ export const rootPasswordSchema = z
 
 export const connectionsResponseSchema = z.object({
   connections: z.array(connectionSchema).default([]),
-});
-
-export const remoteAccessSchema = z.object({
-  engine: z.string(),
-  available: z.boolean().nullish(),
-  listening_remotely: z.boolean().nullable(),
-  opened_by_panel: z.boolean().nullable(),
-  remote_users: z.number().int().nonnegative().default(0),
-  can_close: z.boolean().default(false),
-});
-
-export const remoteAccessResponseSchema = z.object({
-  remote_access: remoteAccessSchema,
 });
 
 export const connectionFormSchema = z

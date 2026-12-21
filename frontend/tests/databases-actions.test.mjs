@@ -1191,8 +1191,17 @@ describe("Databases page requests", () => {
       "next/headers": "tests/support/ssr-stubs.js",
       "next/navigation": stubs,
     });
-    await DatabasesPage({ searchParams: Promise.resolve({}) });
-    assert.deepEqual(globalThis.__databasePage.reads.map((url) => url.split("?")[0]).sort(), ["/databases", "/databases/engines", "/databases/exports"]);
+    const { prerender } = await import("react-dom/static");
+    globalThis.__databasePage.responses["/databases"].meta = { ...listProps.meta, unlinked_total: 4 };
+    globalThis.__databasePage.responses["/databases/untracked"] = { untracked: { mysql: ["old_shop"], postgresql: null } };
+    const page = await DatabasesPage({ searchParams: Promise.resolve({}) });
+    const asked = () => globalThis.__databasePage.reads.map((url) => url.split("?")[0]).sort();
+    assert.deepEqual(asked(), ["/databases", "/databases/engines", "/databases/exports"]);
+    const { prelude } = await prerender(createElement(DatabaseHarness, { messages }, page));
+    const html = (await new Response(prelude).text()).replace(/<[^>]+>/g, "");
+    assert.match(html, /4 databases are not linked/);
+    // One request each for untracked databases and remote access, however many engines run.
+    assert.deepEqual(asked(), ["/databases", "/databases/engines", "/databases/engines", "/databases/exports", "/databases/untracked"]);
   });
 });
 

@@ -9,7 +9,6 @@ import {
   getUntracked,
   getConnections,
   getRemoteAccess,
-  getUnlinkedCount,
 } from "@/lib/databases/get-databases";
 import { getExports } from "@/lib/databases/get-exports";
 import { formatBytes } from "@/lib/format/bytes";
@@ -36,16 +35,12 @@ export async function generateMetadata() {
 }
 
 // The notices ask the server about every engine, so the list doesn't wait for them.
-async function RemoteAccessNotice({ engines, canManage }) {
-  return <RemoteAccessNotes states={await getRemoteAccess(engines)} canManage={canManage} />;
+async function RemoteAccessNotice({ canManage }) {
+  return <RemoteAccessNotes states={await getRemoteAccess()} canManage={canManage} />;
 }
 
-async function UntrackedNotice({ engines }) {
-  return <UntrackedBanner untracked={await getUntracked(engines)} canManage />;
-}
-
-async function UnlinkedNotice({ filtered }) {
-  return <UnlinkedBanner count={await getUnlinkedCount()} filtered={filtered} />;
+async function UntrackedNotice() {
+  return <UntrackedBanner untracked={await getUntracked()} canManage />;
 }
 
 export default async function DatabasesPage({ searchParams }) {
@@ -162,18 +157,19 @@ export default async function DatabasesPage({ searchParams }) {
             summary={summary}
             notices={
               <Suspense fallback={null}>
-                <RemoteAccessNotice engines={engines} canManage={canManage} />
+                <RemoteAccessNotice canManage={canManage} />
               </Suspense>
             }
           />
           {canManage ? (
             <Suspense fallback={null}>
-              <UntrackedNotice engines={engines} />
+              <UntrackedNotice />
             </Suspense>
           ) : null}
-          <Suspense fallback={null}>
-            <UnlinkedNotice filtered={new URLSearchParams(query).get("attached") === "0"} />
-          </Suspense>
+          <UnlinkedBanner
+            count={dbMeta?.unlinked_total ?? 0}
+            filtered={new URLSearchParams(query).get("attached") === "0"}
+          />
           <DatabasesTable
             data={databases}
             meta={dbMeta}

@@ -5,7 +5,6 @@ import {
   databasesResponseSchema,
   untrackedResponseSchema,
   connectionsResponseSchema,
-  remoteAccessResponseSchema,
 } from "@/lib/schemas/database";
 import { rememberedPerPage } from "@/lib/tables/remembered-per-page";
 import { listQuery, EMPTY_LIST_META } from "@/lib/schemas/list";
@@ -25,15 +24,6 @@ export const getDatabases = cache(async function getDatabases(query = "") {
     searchParams: listQuery(query, { filters: { engine: "engine", attached: "attached" }, defaultPerPage: await rememberedPerPage() }),
   });
   return { databases: data?.databases ?? [], meta: data?.meta ?? EMPTY_LIST_META, failed, status, failure, message, debug };
-});
-
-export const getUnlinkedCount = cache(async function getUnlinkedCount() {
-  const { data, failed } = await read("/databases", databasesResponseSchema, {
-    // The smallest page the API accepts is 10, even for a count.
-    searchParams: { "filter[attached]": 0, per_page: 10 },
-  });
-
-  return failed ? 0 : (data?.meta?.total ?? 0);
 });
 
 export const getApplicationDatabases = cache(async function getApplicationDatabases(applicationId) {
@@ -66,24 +56,9 @@ export const getDatabaseCounts = cache(async function getDatabaseCounts() {
   };
 });
 
-export const getUntracked = cache(async function getUntracked(engines) {
-  const running = (engines ?? []).filter((engine) => engine.running);
-  if (running.length === 0) return [];
-
-  const results = await Promise.all(
-    running.map(async (engine) => {
-      const { data } = await read(
-        `/databases/untracked?engine=${encodeURIComponent(engine.engine)}`,
-        untrackedResponseSchema,
-      );
-      return (data?.untracked ?? []).map((name) => ({
-        name,
-        engine: engine.engine,
-      }));
-    }),
-  );
-
-  return results.flat();
+export const getUntracked = cache(async function getUntracked() {
+  const { data } = await read("/databases/untracked", untrackedResponseSchema);
+  return Object.entries(data?.untracked ?? {}).flatMap(([engine, names]) => (names ?? []).map((name) => ({ name, engine })));
 });
 
 export const getConnections = cache(async function getConnections() {
@@ -91,21 +66,8 @@ export const getConnections = cache(async function getConnections() {
   return data?.connections ?? [];
 });
 
-export const REMOTE_ACCESS_ENGINES = ["mysql", "mariadb", "postgresql"];
-
-// A failed lookup doesn't mean remote access is disabled.
-export async function getRemoteAccess(engines = []) {
-  const names = engines
-    .filter((engine) => engine.running && REMOTE_ACCESS_ENGINES.includes(engine.engine))
-    .map((engine) => engine.engine);
-  const states = await Promise.all(
-    names.map(async (name) => {
-      const { data } = await read(
-        `/databases/connections/${encodeURIComponent(name)}/remote-access`,
-        remoteAccessResponseSchema,
-      );
-      return data?.remote_access ?? null;
-    }),
-  );
-  return states.filter(Boolean);
+// Asked apart from getEngines, because each engine has to be checked live.
+export async function getRemoteAccess() {
+  const { data } = await read("/databases/engines", enginesResponseSchema, { searchParams: { include: "remote_access" } });
+  return (data?.engines ?? []).map((engine) => engine.remote_access).filter(Boolean);
 }
